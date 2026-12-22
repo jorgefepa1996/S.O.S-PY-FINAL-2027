@@ -77,5 +77,14 @@ Integrar las aplicaciones S.O.S.PY de forma segura y construir controles indepen
 - [ ] Definir y aprobar el Bundle Identifier de iOS antes de registrar la app iOS en Firebase.
 - [ ] Revisar capacidades iOS y sus límites reales; no asumir equivalencia de ejecución en segundo plano con Android.
 
+## Migración Android — 2026-12-22
+- [x] Se actualizó `applicationId` y `namespace` a `py.sospy.ciudadana`.
+- [x] Se migraron las declaraciones de paquete Kotlin y las acciones/broadcasts internos de las seis clases Android.
+- [x] Se actualizó el MethodChannel de la app Flutter para usar el identificador nuevo.
+- [x] Se actualizó el action del receiver en AndroidManifest.
+- [ ] Validar compilación Android: el workflow actual ejecuta análisis Dart y pruebas, pero no compila APK; además falta la configuración oficial Firebase requerida por el proyecto.
+- [ ] Revisar la ubicación física de los fuentes Kotlin: las declaraciones ya usan el paquete nuevo, pero los archivos siguen en la ruta histórica `com/example/panic_button_flutter/`; el compilador Kotlin no exige que el path refleje el paquete, pero conviene normalizarlo en una tarea posterior.
+- [ ] Registrar Android en Firebase con el identificador definitivo y obtener los archivos oficiales antes de ejecutar build Android integral.
+
 ## Próxima tarea atómica
 Aplicar integralmente `py.sospy.ciudadana` en la configuración Android y referencias internas, validar compilación; después registrar Android en Firebase y generar la configuración oficial. Confirmar por separado si iOS está en alcance.
