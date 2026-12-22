@@ -11,7 +11,7 @@
 - Android aplica Google Services; falta `android/app/google-services.json`. Para iOS, si está en alcance, se requiere `ios/Runner/GoogleService-Info.plist`.
 - El propietario debe generar la configuración oficial del proyecto Firebase correcto y entregarla por canal privado. No crear archivos ni valores ficticios ni publicar secretos.
 
-## App policial — scaffold fuente auditado, aún no importado
+## App policial — scaffold fuente auditado; paquete manual preparado, importación pendiente
 - Fuente: `DOC-20261220-WA0021.zip`, SHA-256 `e494314b13767517561d65090e03a114146a8fc09c69e2b0c1243f1cbbb86dfc`.
 - El ZIP contiene `mobile/police_response_app/` con 10 archivos (README, pubspec, 3 Dart, 3 fragmentos Android/XML/recursos y estado de bootstrap) y `scripts/bootstrap-police-platforms.sh`.
 - Verificación del árbol remoto `main`: `mobile/` contiene únicamente `panic_button_flutter-master/`; la app policial y el script bootstrap no están publicados.
@@ -33,3 +33,12 @@
 - El identificador Android actual `com.example.panic_button_flutter` es provisional; no registrar hasta confirmación institucional.
 - Bloqueo: falta el ID real del proyecto Firebase y la confirmación de identificadores Android/iOS. No se generaron opciones ni archivos falsos.
 - Se publicó la guía segura `docs/FIREBASE_SETUP.md`; contiene pasos oficiales, validaciones y exclusiones de secretos.
+
+
+## Paquete manual de scaffold policial — 2026-12-22
+- Paquete: `SOSPY-police-scaffold-manual-upload.zip`; SHA-256 `82fdd658b517b712d609e162e1abdb18d2daf02a16937257456ceccbee3d0b2c`.
+- Incluye 10 archivos originales en `mobile/police_response_app/`, `scripts/bootstrap-police-platforms.sh`, `scripts/verify-police-scaffold.sh`, y `.github/workflows/police-scaffold-validation.yml`.
+- Validación local aprobada: inventario exacto, sintaxis Bash y prueba de integridad ZIP. La carga a GitHub y el workflow remoto siguen pendientes.
+- El paquete contiene `docs/POLICE_SCAFFOLD_IMPORT_NOTES.md` con los bloques documentales para registrar el avance sin sobrescribir el historial existente.
+- Bloqueo crítico sin resolver: restringir el host HTTPS antes de enviar el Firebase ID token como Bearer. No usar cuentas reales ni desplegar hasta implementar y probar una allowlist institucional.
+- No ejecutar el bootstrap hasta confirmar institucionalmente `py.sospy` y `sospy_police_response`; no generar plataformas ni credenciales ficticias.
