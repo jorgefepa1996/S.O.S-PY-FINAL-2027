@@ -1,0 +1,67 @@
+name: Import citizen app ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "SOSPY-citizen-app-import.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  import-citizen-app:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Verify and extract the prepared package
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="SOSPY-citizen-app-import.zip"
+          expected_sha="3a2c0ca394bdced3dbe90465cba9e79c9cf2ab81032406f2561521bba9927f66"
+          test -f "$archive"
+          actual_sha="$(sha256sum "$archive" | awk '{print $1}')"
+          if [[ "$actual_sha" != "$expected_sha" ]]; then
+            echo "::error::ZIP SHA-256 mismatch: $actual_sha"
+            exit 1
+          fi
+
+          temp_dir="$RUNNER_TEMP/citizen-import"
+          mkdir -p "$temp_dir"
+          unzip -q "$archive" -d "$temp_dir"
+          source_dir="$temp_dir/panic_button_flutter-master"
+          test -d "$source_dir"
+
+          file_count="$(find "$source_dir" -type f | wc -l | tr -d ' ')"
+          if [[ "$file_count" != "208" ]]; then
+            echo "::error::Expected 208 files, found $file_count"
+            exit 1
+          fi
+
+          test -f "$source_dir/pubspec.yaml"
+          test -f "$source_dir/pubspec.lock"
+          test -f "$source_dir/test/shake_detector_test.dart"
+          test -f "$source_dir/test/services/storage_service_outbox_test.dart"
+          if grep -Fq 'org.gradle.java.home=' "$source_dir/android/gradle.properties"; then
+            echo "::error::Windows-specific Gradle Java path was found"
+            exit 1
+          fi
+
+          mkdir -p mobile/panic_button_flutter-master
+          cp -a "$source_dir/." mobile/panic_button_flutter-master/
+
+      - name: Commit imported application
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mobile/panic_button_flutter-master
+          git rm SOSPY-citizen-app-import.zip
+          git commit -m "feat: import citizen Flutter application"
+          git push origin HEAD:main
