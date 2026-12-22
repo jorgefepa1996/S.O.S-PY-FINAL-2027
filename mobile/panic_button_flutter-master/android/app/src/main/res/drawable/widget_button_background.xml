@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Glow effect / Outer shadow -->
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#20DC2626" />
+        </shape>
+    </item>
+    
+    <!-- Main Button -->
+    <item android:bottom="4dp" android:left="4dp" android:right="4dp" android:top="4dp">
+        <shape android:shape="oval">
+            <gradient
+                android:startColor="#D946EF"
+                android:endColor="#DC2626"
+                android:angle="45" />
+            <stroke
+                android:width="2dp"
+                android:color="#40FFFFFF" />
+        </shape>
+    </item>
+</layer-list>

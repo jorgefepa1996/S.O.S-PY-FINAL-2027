@@ -1,0 +1,3 @@
+# Firebase Functions dependencies
+node_modules/
+*.log
