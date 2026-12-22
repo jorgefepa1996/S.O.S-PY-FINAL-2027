@@ -85,7 +85,7 @@ void main() async {
   // MainActivity envía al MethodChannel del engine PRINCIPAL (este isolate).
   // Llamamos directamente a HomeController para activar la emergencia.
   const physicalButtonChannel = MethodChannel(
-    'com.example.panic_button_flutter/physical_buttons',
+    'py.sospy.ciudadana/physical_buttons',
   );
   physicalButtonChannel.setMethodCallHandler((call) async {
     if (call.method == 'onPhysicalButtonTrigger') {
