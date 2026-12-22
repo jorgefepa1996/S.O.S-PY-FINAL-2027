@@ -9,7 +9,9 @@ Integrar las aplicaciones de S.O.S.PY de forma segura y construir controles inde
 - [x] App ciudadana preparada: `SOSPY-citizen-app-import.zip`, 208 archivos, 1.414.203 bytes; SHA-256 `3a2c0ca394bdced3dbe90465cba9e79c9cf2ab81032406f2561521bba9927f66`.
 - [x] Reapertura, prueba ZIP y extracción temporal PASS: 208 archivos; `pubspec.yaml`, `pubspec.lock`, ambos tests Dart y `android/gradle.properties` presentes; ruta Java absoluta de Windows ausente.
 - [x] `.gitignore` raíz reforzado para excluir secretos y conservar lockfiles.
-- [ ] Publicar los 208 archivos bajo `mobile/panic_button_flutter-master/` y verificar el árbol remoto.
+- [x] Workflow `.github/workflows/import-citizen-zip.yml` publicado: verifica SHA-256, cuenta 208 archivos, comprueba lockfile/tests y ausencia de la ruta Java Windows; después extrae y publica en la ruta de la app ciudadana.
+- [ ] Subir `SOSPY-citizen-app-import.zip` a la raíz del repositorio mediante GitHub web; esperar y verificar el workflow de importación.
+- [ ] Verificar el árbol remoto completo y preservar los dos tests y el lockfile.
 - [ ] Incorporar scaffold policial auditado.
 - [ ] Crear ocho controles CI independientes.
 - [ ] Resolver Firebase legítimamente y ejecutar análisis, pruebas y build Android debug.
@@ -20,9 +22,10 @@ Integrar las aplicaciones de S.O.S.PY de forma segura y construir controles inde
 - No inventar valores Firebase, endpoints, package IDs ni secretos.
 - No modificar lógica de negocio durante la importación; excluir credenciales y configuración privada.
 - El ZIP no contiene metadatos Git; no se reconstruye historial.
+- No crear otro repositorio: se conserva `jorgefepa1996/S.O.S-PY-FINAL-2027`.
 
-## Bloqueo operativo — 2026-12-22
-Se verificó la alternativa de publicar por bloques. GitHub expone creación de blobs base64, árboles y commits, pero las herramientas GitHub están aisladas del sistema de archivos del contenedor donde está el ZIP extraído. No hay puente para transferir los bytes de los 208 archivos a esas llamadas. Además, el contenedor no resuelve `github.com` por DNS y no tiene credenciales Git configuradas. Dividir el ZIP en bloques no elimina estas limitaciones. La app ciudadana todavía NO está importada en GitHub; no se simula una carga parcial.
+## Validación pendiente
+El workflow ya está publicado, pero todavía no se ha ejecutado: se activa únicamente cuando el ZIP exacto se suba a la raíz de `main`. Si el permiso de escritura de `GITHUB_TOKEN` está restringido por la configuración del repositorio, el run lo mostrará y habrá que ajustar ese permiso.
 
 ## Próxima tarea atómica
-Habilitar un canal real de transferencia binaria/push autenticado entre el entorno de archivos y GitHub (por ejemplo, una sesión de navegador con carga de archivos o un cliente Git con autenticación ya autorizada). Después publicar los 208 archivos y verificar el árbol remoto antes de avanzar al scaffold policial.
+Subir el ZIP preparado a la raíz del repositorio y verificar que el workflow termine correctamente y que los 208 archivos queden publicados bajo `mobile/panic_button_flutter-master/`.
