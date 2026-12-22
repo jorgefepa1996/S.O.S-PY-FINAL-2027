@@ -25,5 +25,12 @@ Integrar las aplicaciones de S.O.S.PY de forma segura y construir controles inde
 - El ZIP no contiene metadatos Git; no se reconstruye historial.
 - Se conserva el repositorio `jorgefepa1996/S.O.S-PY-FINAL-2027`.
 
+
+## Requisito funcional documentado — 2026-12-22
+- [x] Se creó `docs/ARQUITECTURA-FUNCIONAL.md` para registrar el enrolamiento con cédula frente/dorso, selfie y prueba de vida, muestra/plantilla de voz, búsqueda dirigida desde Dashboard por cédula, fuentes policiales y móviles participantes, análisis asistido por IA y confirmación humana.
+- [x] Se documentaron límites: no vigilancia continua ni activación remota silenciosa; fuentes sujetas a acceso legítimo; coincidencias no concluyentes ni acciones automáticas.
+- [x] Se marcaron como pendientes la implementación, integraciones, autorizaciones, evaluación de precisión, protección, conservación y auditoría. La documentación no acredita disponibilidad operativa.
+
+
 ## Próxima tarea atómica
 Ejecutar el workflow Flutter de análisis y pruebas, revisar ambos resultados y corregir únicamente los errores demostrados en la app ciudadana.
