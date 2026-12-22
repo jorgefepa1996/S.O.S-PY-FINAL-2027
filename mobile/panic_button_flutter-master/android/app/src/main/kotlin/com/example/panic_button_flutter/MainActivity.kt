@@ -1,4 +1,4 @@
-package com.example.panic_button_flutter
+package py.sospy.ciudadana
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -12,7 +12,7 @@ import android.util.Log
 
 class MainActivity : FlutterFragmentActivity() {
     private val TAG = "PanicButton"
-    private val CHANNEL = "com.example.panic_button_flutter/physical_buttons"
+    private val CHANNEL = "py.sospy.ciudadana/physical_buttons"
     private var methodChannel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
