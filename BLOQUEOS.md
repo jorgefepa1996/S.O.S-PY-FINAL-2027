@@ -48,3 +48,13 @@
 - flutter analyze quedó omitido debido al fallo del paso de publicación.
 - Workflow corregido en commit 062391fd26db227a7fc98102c146092d65de2f37: fetch + rebase antes de push; el paso de publicación continúa sin bloquear analyze/tests y la validación final verifica también el resultado de publicación.
 - Pendiente: confirmar en el siguiente run que pubspec.lock se publica y que analyze/tests se ejecutan. No declarar CI aprobado antes de ello.
+
+## Diagnóstico Flutter CI — run 51180093161
+- `flutter pub get`: success con Flutter 3.50.4 / Dart 3.14.4.
+- `flutter test --no-pub`: 6/6 pruebas aprobadas.
+- `flutter analyze --no-pub`: failure por errores reales de código/configuración: falta `lib/firebase_options.dart` (referencias desde `main.dart`, `services/background_service.dart` y `services/cleanup_service.dart`); `DefaultFirebaseOptions` queda sin definir; `AppTheme.orange500` no existe en `theme.dart`.
+- No generar `firebase_options.dart` con valores inventados. Se necesita configuración Firebase autorizada del proyecto (o una decisión explícita de arquitectura para desacoplar Firebase en desarrollo).
+- La publicación del lockfile falló antes del rebase: `git rebase origin/main` reportó cambios sin guardar en el working tree después de `flutter pub get`.
+- Corrección publicada en commit `6d5418e3d5c9ce9448fae489ddd89ad6a6c86e62`: rebase con `--autostash`.
+- Run de comprobación de la corrección: `51181110912`, pendiente de ejecución al actualizar este documento.
+- Estado: no aprobar validación global hasta confirmar publicación del lockfile y resolver los errores de análisis.
