@@ -25,12 +25,18 @@ Integrar las aplicaciones de S.O.S.PY de forma segura y construir controles inde
 - El ZIP no contiene metadatos Git; no se reconstruye historial.
 - Se conserva el repositorio `jorgefepa1996/S.O.S-PY-FINAL-2027`.
 
-
 ## Requisito funcional documentado — 2026-12-22
 - [x] Se creó `docs/ARQUITECTURA-FUNCIONAL.md` para registrar el enrolamiento con cédula frente/dorso, selfie y prueba de vida, muestra/plantilla de voz, búsqueda dirigida desde Dashboard por cédula, fuentes policiales y móviles participantes, análisis asistido por IA y confirmación humana.
 - [x] Se documentaron límites: no vigilancia continua ni activación remota silenciosa; fuentes sujetas a acceso legítimo; coincidencias no concluyentes ni acciones automáticas.
 - [x] Se marcaron como pendientes la implementación, integraciones, autorizaciones, evaluación de precisión, protección, conservación y auditoría. La documentación no acredita disponibilidad operativa.
 
+## Decisión funcional añadida — 2026-12-22
+- [x] Se incorporó la confirmación del responsable: los teléfonos registrados y habilitados pueden recibir automáticamente órdenes de búsqueda y ejecutar en segundo plano las tareas permitidas, sin exigir abrir manualmente la aplicación para cada orden.
+- [x] Se especificaron autenticación del dispositivo, alcance por búsqueda/expediente, vigencia, cancelación y auditoría de emisión/recepción/ejecución/rechazo/expiración.
+- [x] Se aclaró que la recepción automática no habilita encender cámara o micrófono en silencio, eludir permisos ni mantener vigilancia continua. La captura nueva requiere controles visibles, permisos y habilitación aplicable.
+- [x] Se documentaron límites de ejecución impuestos por Android/iOS y que no se garantiza ejecución inmediata si el sistema operativo la restringe.
+- [x] Actualización publicada en `docs/ARQUITECTURA-FUNCIONAL.md`, commit `55073f9a5b30387626d675f76d2a9e0a8113b2d3`.
+- [ ] Diseñar e implementar el protocolo de órdenes remotas y su ejecución móvil; permanece fuera del código hasta completar análisis de amenazas, autorización y diseño verificable.
 
 ## Próxima tarea atómica
 Ejecutar el workflow Flutter de análisis y pruebas, revisar ambos resultados y corregir únicamente los errores demostrados en la app ciudadana.
