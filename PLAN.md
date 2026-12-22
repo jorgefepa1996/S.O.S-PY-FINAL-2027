@@ -9,7 +9,7 @@ Restablecer una ejecución verificable de GitHub Actions en el repositorio propi
 - [x] Revisar los archivos iniciales `README.md` y `.gitignore`; no contienen credenciales.
 - [x] Añadir workflow mínimo `.github/workflows/runner-health.yml`.
 - [x] Ejecutar el run `51159732509`: resultado `success`.
-- [x] Confirmar asignación de runner: `GitHub Actions 1000000000`, etiqueta `ubuntu-latest`; los tres pasos finalizaron correctamente.
+- [x] Confirmar asignación de runner: jobs exitosos en `ubuntu-latest`; la API registra nueve ejecuciones del workflow `runner-health.yml`, todas `completed/success` (nueve runs del mismo smoke test, no nueve agentes ni ocho pipelines Flutter/Dart).
 - [x] Localizar y materializar la fuente maestra `DOC-20261220-WA0021.zip` desde la Biblioteca.
 - [x] Verificar el ZIP: 8.991.621 bytes, 574 entradas, 481 archivos, `testzip=PASS` y SHA-256 `e494314b13767517561d65090e03a114146a8fc09c69e2b0c1243f1cbbb86dfc` (coincide con el informe previo).
 - [x] Inventariar ambas aplicaciones Flutter: ciudadana `mobile/panic_button_flutter-master` (208 archivos) y policial `mobile/police_response_app` (10 archivos).
