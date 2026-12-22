@@ -88,3 +88,15 @@ Integrar las aplicaciones S.O.S.PY de forma segura y construir controles indepen
 
 ## Próxima tarea atómica
 Aplicar integralmente `py.sospy.ciudadana` en la configuración Android y referencias internas, validar compilación; después registrar Android en Firebase y generar la configuración oficial. Confirmar por separado si iOS está en alcance.
+
+## Cierre de bloque — migración Android (2026-12-22)
+- [x] Verificado en GitHub que el workflow de runner del commit `30a13599e06363685659448d84f2aa6026264512` terminó correctamente.
+- [x] Verificado el workflow ciudadano `51192414548`: `flutter pub get` y publicación de `pubspec.lock` correctos; `flutter test --no-pub`: 6/6 pruebas aprobadas.
+- [ ] `flutter analyze` continúa fallando por seis errores vinculados a `firebase_options.dart`/`DefaultFirebaseOptions` ausentes en `main.dart`, `background_service.dart` y `cleanup_service.dart`; no es un fallo de las pruebas.
+- [x] La migración de `applicationId`, `namespace`, paquetes Kotlin, acciones internas y MethodChannel a `py.sospy.ciudadana` está publicada.
+- [ ] No se declara compilación APK validada: el workflow no ejecuta `flutter build apk` y faltan archivos Firebase oficiales.
+- [ ] Próximo paso bloqueante: el propietario debe registrar la app Android con el package `py.sospy.ciudadana` en el proyecto Firebase `sos-py-final-2027` y proporcionar la configuración oficial por un canal privado/seguro. Después se retoma análisis y build.
+- [ ] La normalización de la ruta física Kotlin queda pospuesta; no bloquea por sí sola al compilador.
+
+## Próxima tarea atómica
+Completar la configuración Firebase oficial de Android (sin credenciales en el repositorio público); luego volver a ejecutar análisis y build Android. El propietario no necesita hacer otra cosa hasta que se le indique cómo obtener/entregar esos archivos de forma segura.
