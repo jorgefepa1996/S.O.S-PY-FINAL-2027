@@ -58,3 +58,10 @@
 - Corrección publicada en commit `6d5418e3d5c9ce9448fae489ddd89ad6a6c86e62`: rebase con `--autostash`.
 - Run de comprobación de la corrección: `51181110912`, pendiente de ejecución al actualizar este documento.
 - Estado: no aprobar validación global hasta confirmar publicación del lockfile y resolver los errores de análisis.
+
+## Firebase pendiente: configuración legítima del proyecto
+- Confirmado en CI (run `51181110912`): faltan `lib/firebase_options.dart` y `DefaultFirebaseOptions` en `main.dart` y `background_service.dart`; `cleanup_service.dart` también importa el archivo inexistente.
+- La configuración y credenciales Firebase fueron excluidas del ZIP de importación por seguridad. No crear `firebase_options.dart`, `google-services.json` ni `GoogleService-Info.plist` con valores inventados.
+- Para cerrar este bloqueo se requiere que el propietario del proyecto genere/descargue la configuración oficial para Android/iOS desde Firebase Console (o ejecute FlutterFire CLI autenticado en el proyecto Firebase correcto) y la entregue por un canal privado. No publicar secretos en repositorios públicos.
+- Hasta disponer de esa configuración no se puede validar la inicialización real de Firebase, FCM, Auth ni el servicio en segundo plano.
+- No se modifica aún la inicialización para omitir Firebase: eso cambiaría comportamiento de autenticación y notificaciones y requiere decisión explícita sobre el modo offline/desarrollo.
