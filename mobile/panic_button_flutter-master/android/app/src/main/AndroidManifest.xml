@@ -95,7 +95,7 @@
             android:enabled="true"
             android:exported="false">
             <intent-filter>
-                <action android:name="com.example.panic_button_flutter.TRIGGER_PANIC" />
+                <action android:name="py.sospy.ciudadana.TRIGGER_PANIC" />
             </intent-filter>
         </receiver>
 
