@@ -79,3 +79,11 @@
 - Migradas las acciones de broadcast del flujo SOS/widget y el MethodChannel de Flutter; AndroidManifest actualizado.
 - La ruta física Kotlin todavía conserva `com/example/panic_button_flutter/`; no impide la compilación Kotlin por sí misma, pero queda pendiente normalizarla.
 - La compilación Android aún no está validada. El workflow CI vigente no ejecuta `flutter build apk`; además la app no dispone todavía de `lib/firebase_options.dart` ni `android/app/google-services.json`. No fabricar configuración ni credenciales. La validación integral requiere registrar la app Android en el proyecto Firebase informado y obtener su configuración oficial.
+
+
+## Estado confirmado de CI — 2026-12-22
+- Workflow ciudadano `51192414548`, commit `30a13599e06363685659448d84f2aa6026264512`: `flutter pub get` y publicación del lockfile aprobados; `flutter test --no-pub` aprobó 6/6 pruebas.
+- `flutter analyze` falla por seis errores de configuración: falta `firebase_options.dart` en `lib/main.dart`, `lib/services/background_service.dart` y `lib/services/cleanup_service.dart`; faltan las referencias `DefaultFirebaseOptions` en `main.dart` (dos) y `background_service.dart` (una).
+- El workflow termina en failure porque la etapa de validación exige `ANALYZE_RESULT=success`; no se debe interpretar como fallo de las seis pruebas.
+- Bloqueo real: falta generar la configuración oficial para la app Android registrada con package `py.sospy.ciudadana` dentro del proyecto Firebase informado `sos-py-final-2027`. No crear opciones falsas ni subir archivos de configuración/credenciales al repositorio público.
+- La compilación APK todavía no se ha ejecutado por CI. Requiere configuración oficial Firebase antes de afirmar build validado.
