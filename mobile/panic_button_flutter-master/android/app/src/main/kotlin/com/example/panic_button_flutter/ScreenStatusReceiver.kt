@@ -1,4 +1,4 @@
-package com.example.panic_button_flutter
+package py.sospy.ciudadana
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -36,7 +36,7 @@ class ScreenStatusReceiver : BroadcastReceiver() {
 
     private fun triggerEmergency(context: Context?) {
         Log.d("ScreenStatusReceiver", "!!! EMERGENCY TRIGGERED BY SCREEN TOGGLES !!!")
-        val triggerIntent = Intent("com.example.panic_button_flutter.TRIGGER_PANIC")
+        val triggerIntent = Intent("py.sospy.ciudadana.TRIGGER_PANIC")
         triggerIntent.putExtra("trigger", "physical_power_button")
         context?.sendBroadcast(triggerIntent)
     }
