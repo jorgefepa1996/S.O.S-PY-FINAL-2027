@@ -57,3 +57,10 @@
 - El ID se registra como dato proporcionado por el propietario; no se afirma una verificación independiente dentro de la cuenta Firebase.
 - El `applicationId` leído en `android/app/build.gradle.kts` es `com.example.panic_button_flutter` y el propio archivo lo identifica como valor por personalizar; se considera provisional y no debe registrarse en Firebase sin aprobación.
 - Próximo bloqueo: confirmar el identificador Android institucional definitivo y si iOS forma parte del alcance. No generar ni inventar `firebase_options.dart` o archivos de plataforma antes de resolverlo.
+
+
+## Decisión de identificador Android — 2026-12-22
+- El propietario aprobó `py.sospy.ciudadana` como identificador de la app ciudadana.
+- El código actual usa `com.example.panic_button_flutter` en `applicationId`, `namespace`, paquetes Kotlin y canales/acciones internos. No basta con cambiar una sola línea.
+- La migración integral y su validación de compilación quedan pendientes. No registrar todavía la app Android en Firebase ni generar archivos de configuración hasta completar y validar esa migración.
+- También falta confirmar si iOS está dentro del alcance.
