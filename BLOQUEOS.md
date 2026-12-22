@@ -26,3 +26,10 @@
 - No existe `key.properties` ni keystore; no ejecutar build release firmado.
 - Las 6 pruebas ciudadanas no validan build Android, Firebase real, integración institucional ni pruebas en dispositivos.
 - El repositorio público debe permanecer libre de secretos, datos personales y credenciales institucionales.
+
+
+## Paquete de configuración Firebase — 2026-12-22
+- Se inspeccionó el código de `main`: faltan `lib/firebase_options.dart`, `android/app/google-services.json` e `ios/Runner/GoogleService-Info.plist`.
+- El identificador Android actual `com.example.panic_button_flutter` es provisional; no registrar hasta confirmación institucional.
+- Bloqueo: falta el ID real del proyecto Firebase y la confirmación de identificadores Android/iOS. No se generaron opciones ni archivos falsos.
+- Se publicó la guía segura `docs/FIREBASE_SETUP.md`; contiene pasos oficiales, validaciones y exclusiones de secretos.
