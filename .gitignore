@@ -1,5 +1,7 @@
 *.class
 *.lock
+!**/pubspec.lock
+!**/package-lock.json
 *.log
 *.pyc
 *.swp
