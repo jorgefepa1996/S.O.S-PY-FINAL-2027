@@ -59,4 +59,12 @@ Integrar las aplicaciones S.O.S.PY de forma segura y construir controles indepen
 - [ ] Configuración funcional bloqueada hasta recibir el ID real del proyecto Firebase y confirmar los identificadores Android/iOS.
 
 ## Próxima tarea atómica
-Preparar la importación fiel del scaffold policial (10 archivos y script bootstrap) a GitHub sin generar plataformas ni credenciales; añadir validación de inventario/sintaxis del script y conservar los bloqueos de host institucional e identificadores de paquete.
+Cargar el paquete manual `SOSPY-police-scaffold-manual-upload.zip` en la raíz del repositorio, comprobar los 10 archivos en `mobile/police_response_app/`, y verificar el workflow `Police scaffold validation`. Después resolver el host HTTPS institucional y el aislamiento UID/servidor antes de pruebas con cuentas reales.
+
+
+## Paquete manual de scaffold policial — 2026-12-22
+- [x] Paquete ZIP preparado con rutas relativas exactas a la raíz del repositorio: 10 archivos fuente originales, bootstrap original, validador y workflow CI.
+- [x] Validación local: `bash -n` de ambos scripts y `scripts/verify-police-scaffold.sh` aprobados; ZIP íntegro.
+- [ ] Carga manual del paquete a `main` y verificación del commit/ejecución CI pendientes.
+- [x] No se añadieron plataformas Android/iOS, Firebase, credenciales ni IDs institucionales inventados.
+- [ ] El host HTTPS arbitrario aún debe restringirse antes de enviar tokens Firebase; el bootstrap conserva `py.sospy` y `sospy_police_response` sin aprobación confirmada.
