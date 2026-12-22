@@ -26,3 +26,9 @@
 - `scripts/bootstrap-police-platforms.sh` genera plataformas sin sobrescribir carpetas existentes.
 - Firebase institucional y endpoint backend no están configurados. `https://TU-SERVIDOR` es un marcador.
 - No inventar project ID, package ID, endpoint, secretos ni credenciales.
+
+## Incidencia CI Flutter — 2026-12-22
+- Run `51171620773`, job `158042687577`: falló `flutter pub get --enforce-lockfile` antes de ejecutar análisis o pruebas.
+- Causa observada en log: Flutter 3.38.4 instala Dart 3.10.3, pero `pubspec.yaml` exige `^3.11.1`.
+- Se cambió el pin del workflow a Flutter 3.50.4, versión recomendada por el resolvedor de Pub.
+- Estado: corrección publicada; pendiente nueva ejecución para confirmar que el SDK resuelve dependencias y permite ejecutar analyze/test. No marcar validación como aprobada hasta obtener esos resultados.
