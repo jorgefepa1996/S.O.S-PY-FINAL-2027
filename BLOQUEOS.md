@@ -71,3 +71,11 @@
 - Android mantiene prioridad: completar primero la migración integral a `py.sospy.ciudadana` y validar compilación.
 - Bloqueo iOS pendiente: definir y aprobar el Bundle Identifier antes de registrar la app en Firebase y generar su configuración oficial.
 - No prometer equivalencia de funciones en segundo plano entre Android e iOS; deben validarse por separado según las capacidades y restricciones del sistema operativo.
+
+
+## Migración Android — 2026-12-22
+- Migrados `applicationId` y `namespace` a `py.sospy.ciudadana`.
+- Migradas las declaraciones de paquete Kotlin de MainActivity, EmergencyAccessibilityService, PanicTriggerReceiver, PanicWidgetActionReceiver, PanicWidgetProvider y ScreenStatusReceiver.
+- Migradas las acciones de broadcast del flujo SOS/widget y el MethodChannel de Flutter; AndroidManifest actualizado.
+- La ruta física Kotlin todavía conserva `com/example/panic_button_flutter/`; no impide la compilación Kotlin por sí misma, pero queda pendiente normalizarla.
+- La compilación Android aún no está validada. El workflow CI vigente no ejecuta `flutter build apk`; además la app no dispone todavía de `lib/firebase_options.dart` ni `android/app/google-services.json`. No fabricar configuración ni credenciales. La validación integral requiere registrar la app Android en el proyecto Firebase informado y obtener su configuración oficial.
