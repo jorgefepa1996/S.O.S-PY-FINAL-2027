@@ -45,14 +45,18 @@ jobs:
         run: flutter pub get
 
       - name: Commit refreshed lockfile on main pushes
+        id: publish_lockfile
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
         run: |
           git -C "$GITHUB_WORKSPACE" config user.name "github-actions[bot]"
           git -C "$GITHUB_WORKSPACE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C "$GITHUB_WORKSPACE" add mobile/panic_button_flutter-master/pubspec.lock
           if ! git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
             git -C "$GITHUB_WORKSPACE" commit -m "chore(flutter): refresh citizen app lockfile"
-            git -C "$GITHUB_WORKSPACE" push
+            git -C "$GITHUB_WORKSPACE" fetch origin main
+            git -C "$GITHUB_WORKSPACE" rebase origin/main
+            git -C "$GITHUB_WORKSPACE" push origin HEAD:main
           else
             echo "Lockfile already matches pubspec.yaml."
           fi
@@ -72,12 +76,17 @@ jobs:
         if: always()
         env:
           PUB_GET_RESULT: ${{ steps.pub_get.outcome }}
+          LOCKFILE_PUBLISH_RESULT: ${{ steps.publish_lockfile.outcome }}
           ANALYZE_RESULT: ${{ steps.analyze.outcome }}
           TEST_RESULT: ${{ steps.tests.outcome }}
         run: |
           echo "pub_get=${PUB_GET_RESULT}"
+          echo "lockfile_publish=${LOCKFILE_PUBLISH_RESULT}"
           echo "analyze=${ANALYZE_RESULT}"
           echo "test=${TEST_RESULT}"
           test "${PUB_GET_RESULT}" = "success"
+          if [ "${GITHUB_EVENT_NAME}" = "push" ] && [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            test "${LOCKFILE_PUBLISH_RESULT}" = "success"
+          fi
           test "${ANALYZE_RESULT}" = "success"
           test "${TEST_RESULT}" = "success"
