@@ -1,27 +1,28 @@
 # BLOQUEOS — S.O.S-PY-FINAL-2027
 
 ## Configuración Firebase de la app ciudadana
-- Run de validación: `51181659954`, commit `0defd77a843004dc9f7b972a467f28741a36cc1a`.
-- `flutter pub get`: success; publicación del lockfile: success; pruebas Flutter: 6/6 success.
-- `flutter analyze`: failure por cinco errores vinculados a configuración Firebase ausente:
-  - `lib/main.dart`: import `firebase_options.dart` no encontrado y dos referencias `DefaultFirebaseOptions` sin definir.
-  - `lib/services/background_service.dart`: import `../firebase_options.dart` no encontrado y referencia `DefaultFirebaseOptions` sin definir.
-  - `lib/services/cleanup_service.dart`: import `../firebase_options.dart` no encontrado.
-- `AppTheme.orange500` fue añadido y ya no aparece como error en el análisis.
-- El análisis reporta 321 issues en total; los cinco errores anteriores bloquean el resultado, mientras los demás son warnings e infos de lint/deprecación.
-- Android aplica Google Services; falta `android/app/google-services.json`. Para iOS, si está en alcance, también se necesita `ios/Runner/GoogleService-Info.plist`.
-- No generar `firebase_options.dart`, `google-services.json` ni `GoogleService-Info.plist` con valores ficticios.
-- El propietario debe generar/descargar la configuración oficial para el proyecto Firebase correcto desde Firebase Console o FlutterFire CLI autenticado y entregarla por un canal privado. No publicar secretos en el repositorio público ni en mensajes.
-- Hasta disponer de esa configuración no se puede validar la inicialización real de Firebase, FCM, Auth ni el servicio en segundo plano.
-- No modificar aún la inicialización para omitir Firebase: eso cambiaría comportamiento de autenticación y notificaciones y requiere decisión explícita sobre el modo offline/desarrollo.
+- Run `51181659954`, commit `0defd77a843004dc9f7b972a467f28741a36cc1a`: `flutter pub get` y publicación del lockfile correctos; 6/6 pruebas aprobadas.
+- `flutter analyze` falla por cinco errores:
+  - `lib/main.dart`: import `firebase_options.dart` ausente y dos referencias `DefaultFirebaseOptions` indefinidas.
+  - `lib/services/background_service.dart`: import `../firebase_options.dart` ausente y referencia `DefaultFirebaseOptions` indefinida.
+  - `lib/services/cleanup_service.dart`: import `../firebase_options.dart` ausente.
+- `AppTheme.orange500` ya está corregido y no aparece entre los errores.
+- El análisis registra 321 issues totales; warnings e infos restantes no equivalen a errores de compilación.
+- Android aplica Google Services; falta `android/app/google-services.json`. Para iOS, si está en alcance, se requiere `ios/Runner/GoogleService-Info.plist`.
+- El propietario debe generar la configuración oficial del proyecto Firebase correcto y entregarla por canal privado. No crear archivos ni valores ficticios ni publicar secretos.
 
-## App policial
-- El scaffold existente está identificado en `mobile/police_response_app/`; el inventario preliminar previo registró 10 archivos, sin `pubspec.lock`, pruebas ni scaffold Android/iOS.
-- `scripts/bootstrap-police-platforms.sh` existe para generar plataformas sin sobrescribir carpetas existentes.
-- Firebase institucional y endpoint backend no están configurados; cualquier texto tipo `https://TU-SERVIDOR` es un marcador, no una API real.
-- No inventar project ID, package ID, endpoint, secretos ni credenciales. Auditar el scaffold antes de decidir su siguiente cambio.
+## App policial — scaffold fuente auditado, aún no importado
+- Fuente: `DOC-20261220-WA0021.zip`, SHA-256 `e494314b13767517561d65090e03a114146a8fc09c69e2b0c1243f1cbbb86dfc`.
+- El ZIP contiene `mobile/police_response_app/` con 10 archivos (README, pubspec, 3 Dart, 3 fragmentos Android/XML/recursos y estado de bootstrap) y `scripts/bootstrap-police-platforms.sh`.
+- Verificación del árbol remoto `main`: `mobile/` contiene únicamente `panic_button_flutter-master/`; la app policial y el script bootstrap no están publicados.
+- El scaffold policial no incluye directorios nativos Android/iOS, `pubspec.lock` ni pruebas. No se debe presentar como app compilable.
+- El script bootstrap fija `--org py.sospy` y el nombre de proyecto `sospy_police_response`. No ejecutarlo hasta confirmar los identificadores institucionales Android/iOS.
+- Bloqueo crítico de seguridad: `lib/main.dart` permite introducir cualquier URL HTTPS y luego envía el Firebase ID token como Bearer a ese host. Antes de cualquier uso con cuentas reales, se debe limitar el destino a un host institucional confiable, provisionado y verificable. El host aún no fue suministrado; no inventarlo.
+- La cola local policial usa `FlutterSecureStorage`, pero los elementos no llevan ámbito explícito de UID/servidor. Revisar aislamiento y comportamiento de cambio de sesión antes de despliegue multiagente.
+- El callback iOS de background retorna `true` sin implementar el ciclo de seguimiento. La UI ya limita el seguimiento a Android; no declarar seguimiento iOS operativo.
+- Firebase policial institucional no está configurado; `Firebase.initializeApp()` no basta sin archivos/configuración oficiales.
 
 ## Otros límites de validación
 - No existe `key.properties` ni keystore; no ejecutar build release firmado.
-- La validación Flutter 6/6 cubre las pruebas unitarias existentes, no build Android, integración Firebase ni pruebas en dispositivos reales.
+- Las 6 pruebas ciudadanas no validan build Android, Firebase real, integración institucional ni pruebas en dispositivos.
 - El repositorio público debe permanecer libre de secretos, datos personales y credenciales institucionales.
