@@ -58,3 +58,16 @@ Reejecutar la validación Flutter con el SDK corregido; revisar logs de `pub get
 
 ## Próxima tarea atómica
 Revisar el run de CI disparado por el cambio del workflow; si la resolución termina bien, revisar y corregir errores demostrados por analyze/tests antes de continuar.
+
+
+## Diagnóstico CI Flutter — run 51179778220
+- [x] Flutter 3.50.4 / Dart 3.14.4 y resolución de dependencias completados correctamente.
+- [x] flutter pub get regeneró el lockfile en el runner; el archivo remoto main aún conservaba la versión anterior al revisar el run.
+- [x] flutter test --no-pub se ejecutó: 6/6 pruebas pasaron (3 de outbox y 3 de shake detector).
+- [x] Causa del fallo de publicación identificada en logs: git push fue rechazado por actualización remota no incorporada (fetch first / non-fast-forward).
+- [ ] flutter analyze no se ejecutó en este run porque el paso anterior falló.
+- [x] Workflow corregido en commit 062391fd26db227a7fc98102c146092d65de2f37: obtiene origin/main, rebasea el commit del lockfile y publica; el paso de publicación no impide que analyze/tests se ejecuten; la comprobación final exige publicación exitosa en pushes a main.
+- [ ] Verificar el siguiente run: publicación remota del lockfile, analyze y tests.
+
+## Próxima tarea atómica
+Comprobar el run disparado por 062391f; no avanzar hasta confirmar lockfile publicado, flutter analyze ejecutado y flutter test exitoso, corrigiendo cualquier error real.
