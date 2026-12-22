@@ -20,3 +20,11 @@ No hay un bloqueo de asignación en la prueba mínima realizada. Esto demuestra 
 
 ## Pendiente técnico
 Antes de importar, auditar configuración Firebase/servicios, dependencias, pruebas y exclusiones. Mantener fuera del repositorio público cualquier clave privada, token, credencial, keystore de firma y dato personal. No afirmar que el pipeline Flutter/Android está validado hasta ejecutarlo en Actions.
+
+ 
+## Verificación ampliada de Actions — 2026-12-22
+- La API de GitHub registra 9 ejecuciones del workflow `.github/workflows/runner-health.yml`; las 9 terminaron `completed / success`.
+- Las nueve ejecuciones corresponden al mismo workflow de diagnóstico de runner, no a nueve agentes distintos ni a ocho pipelines Flutter/Dart.
+- El workflow contiene un solo job (`Verify GitHub-hosted runner`) sobre `ubuntu-latest` y tres pasos. No instala Flutter/Dart, no ejecuta `flutter analyze`, `dart analyze`, `flutter test` ni compila Android.
+- El directorio `.github/workflows` contiene únicamente `runner-health.yml`. La raíz del repositorio todavía no contiene las dos apps; el código permanece en el ZIP maestro y está pendiente de migración segura.
+- Conclusión: la asignación básica de runner está resuelta y repetidamente comprobada. No está demostrado que los ocho agentes/controles Flutter-Dart estén configurados o corriendo. Tampoco puede afirmarse que todos los errores estén corregidos: todavía no se ejecutó el conjunto de validaciones sobre el código dentro de este repositorio.
