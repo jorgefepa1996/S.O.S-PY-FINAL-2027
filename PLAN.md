@@ -10,8 +10,8 @@ Integrar las aplicaciones de S.O.S.PY de forma segura y construir controles inde
 - [x] Workflow `.github/workflows/import-citizen-zip.yml` ejecutado con éxito (run `51169513204`): validó hash, 208 archivos, lockfile, dos tests y ruta Java.
 - [x] App ciudadana importada en `mobile/panic_button_flutter-master/`; commit `d5e58e041dc6eb141c3298d6ac7be06f4c5aede1`.
 - [x] Verificación remota: `pubspec.yaml`, `pubspec.lock`, `analysis_options.yaml`, configuración Android Kotlin DSL y dos archivos de pruebas presentes.
-- [x] Se confirmó Dart `^3.11.1` en pubspec y Flutter `>=3.38.4` en lockfile; CI fijará Flutter 3.38.4 para respetar la resolución existente.
-- [ ] Ejecutar `flutter analyze` y `flutter test` en GitHub Actions; workflow de validación preparado, ejecución pendiente.
+- [x] Se confirmó Dart `^3.11.1` en pubspec. La primera ejecución de CI demostró que Flutter 3.38.4 incluye Dart 3.10.3 y no satisface esa restricción; se ajustó CI a Flutter 3.50.4, versión sugerida por el resolvedor de dependencias.
+- [ ] Reejecutar `flutter pub get --enforce-lockfile`, `flutter analyze` y `flutter test` con Flutter 3.50.4; la primera ejecución falló antes del análisis por incompatibilidad del SDK.
 - [ ] Resolver configuración Firebase legítimamente: faltan `lib/firebase_options.dart` y `android/app/google-services.json`; no inventar configuración.
 - [ ] Incorporar scaffold policial auditado.
 - [ ] Crear ocho controles CI independientes.
@@ -38,5 +38,12 @@ Integrar las aplicaciones de S.O.S.PY de forma segura y construir controles inde
 - [x] Actualización publicada en `docs/ARQUITECTURA-FUNCIONAL.md`, commit `55073f9a5b30387626d675f76d2a9e0a8113b2d3`.
 - [ ] Diseñar e implementar el protocolo de órdenes remotas y su ejecución móvil; permanece fuera del código hasta completar análisis de amenazas, autorización y diseño verificable.
 
+## Diagnóstico de CI — 2026-12-22
+- [x] Primera ejecución del workflow: run `51171620773`, job `158042687577`.
+- [x] Checkout y configuración de Flutter finalizaron correctamente.
+- [x] `flutter pub get --enforce-lockfile` falló porque Flutter 3.38.4 instaló Dart 3.10.3, incompatible con `sdk: ^3.11.1`.
+- [x] Análisis y pruebas quedaron omitidos; no hay resultados de tests todavía.
+- [x] Se actualizó el workflow para usar Flutter 3.50.4, sugerido por el resolvedor. Pendiente comprobar el resultado real.
+
 ## Próxima tarea atómica
-Ejecutar el workflow Flutter de análisis y pruebas, revisar ambos resultados y corregir únicamente los errores demostrados en la app ciudadana.
+Reejecutar la validación Flutter con el SDK corregido; revisar logs de `pub get`, análisis y pruebas antes de modificar código de la aplicación.
