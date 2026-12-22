@@ -11,5 +11,12 @@
 ## Estado del bloqueo de runners
 No hay un bloqueo de asignación en la prueba mínima realizada. Esto demuestra que un runner GitHub-hosted puede ejecutar jobs en este repositorio. No demuestra aún que el pipeline Flutter/Android compile ni que todos los runners/colas estén disponibles permanentemente.
 
+## Fuente maestra — 2026-12-22
+- ZIP `DOC-20261220-WA0021.zip` localizado en la Biblioteca y materializado correctamente.
+- SHA-256 verificado: `e494314b13767517561d65090e03a114146a8fc09c69e2b0c1243f1cbbb86dfc`; integridad ZIP: PASS.
+- Inventariadas las apps Flutter ciudadana (208 archivos) y policial (10 archivos).
+- Revisión heurística inicial: sin archivos de claves/secretos por nombre ni patrones de alta confianza de llaves privadas/tokens en los archivos de texto examinados. Una coincidencia de contraseña fue un falso positivo de una regla de validación de formulario.
+- Limitación: esta búsqueda heurística no garantiza ausencia de credenciales. El ZIP no contiene directorios/metadatos `.git`, por lo que no se puede auditar historial Git con esta fuente.
+
 ## Pendiente técnico
-El repositorio nuevo todavía no contiene el código Flutter/Dart de la aplicación. Antes de migrar la fuente maestra hay que inspeccionar sus archivos e historial para detectar secretos, credenciales Firebase, tokens, claves de firma y datos personales. No copiar ni publicar esos elementos.
+Antes de importar, auditar configuración Firebase/servicios, dependencias, pruebas y exclusiones. Mantener fuera del repositorio público cualquier clave privada, token, credencial, keystore de firma y dato personal. No afirmar que el pipeline Flutter/Android está validado hasta ejecutarlo en Actions.
