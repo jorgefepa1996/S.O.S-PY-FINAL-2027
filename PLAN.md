@@ -57,15 +57,19 @@ Integrar las aplicaciones S.O.S.PY de forma segura y construir controles indepen
 - [x] Confirmado que faltan `lib/firebase_options.dart`, `android/app/google-services.json` e `ios/Runner/GoogleService-Info.plist`.
 - [x] Documentado el procedimiento oficial de configuración sin fabricar credenciales ni publicar secretos (`docs/FIREBASE_SETUP.md`).
 - [x] El propietario informó el ID del proyecto Firebase: `sos-py-final-2027` (nombre visible informado: `sospyfinal2027`; dato recibido el 2026-12-22, no verificado directamente en la consola).
-- [ ] Configuración funcional bloqueada hasta aprobar el identificador Android definitivo y confirmar si iOS está en alcance.
+- [x] El propietario aprobó como identificador Android propuesto `py.sospy.ciudadana`.
+- [ ] Aplicar el cambio de forma integral: `applicationId`, `namespace`, paquetes/rutas Kotlin, canales y acciones internas que dependan del identificador; validar build antes de registrar Android en Firebase.
+- [ ] Confirmar si iOS está en alcance.
 
 ## Paquete de preparación Firebase — 2026-12-22
 - [x] Se inspeccionó el estado remoto de `main` y la guía `docs/FIREBASE_SETUP.md`.
 - [x] Se preparó `SOSPY-Firebase-Setup-Package.zip` con guía, datos pendientes y verificador local; SHA-256 `2e261fe73e2305caa18bfc899ecbba15c3e37d07334b076ab66f0045c3386fea`; 3.893 bytes.
 - [x] Se validó la integridad ZIP (`unzip -t`) y la sintaxis del verificador (`bash -n`).
 - [x] Recibido del propietario el ID Firebase `sos-py-final-2027`; queda registrado como dato proporcionado por el propietario, no como verificación directa de la consola.
-- [ ] Configuración Firebase funcional pendiente: confirmar/aprobar el identificador Android definitivo y decidir si iOS está en alcance.
+- [x] Identificador Android aprobado por el propietario: `py.sospy.ciudadana`.
+- [ ] Aplicar y validar el cambio integral en el código Android; luego registrar la app Android en Firebase.
+- [ ] Decidir si iOS está en alcance.
 - [ ] El ZIP es un paquete de preparación local, no contiene credenciales ni configuración Firebase generada y no debe confundirse con el paquete policial.
 
 ## Próxima tarea atómica
-Confirmar el identificador Android definitivo (el actual `com.example.panic_button_flutter` está marcado como provisional) y si iOS está en alcance; luego registrar las plataformas correctas en Firebase, generar los archivos oficiales y validar `flutter analyze` y `flutter test`.
+Aplicar integralmente `py.sospy.ciudadana` en la configuración Android y referencias internas, validar compilación; después registrar Android en Firebase y generar la configuración oficial. Confirmar por separado si iOS está en alcance.
