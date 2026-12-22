@@ -42,3 +42,11 @@
 - El paquete contiene `docs/POLICE_SCAFFOLD_IMPORT_NOTES.md` con los bloques documentales para registrar el avance sin sobrescribir el historial existente.
 - Bloqueo crítico sin resolver: restringir el host HTTPS antes de enviar el Firebase ID token como Bearer. No usar cuentas reales ni desplegar hasta implementar y probar una allowlist institucional.
 - No ejecutar el bootstrap hasta confirmar institucionalmente `py.sospy` y `sospy_police_response`; no generar plataformas ni credenciales ficticias.
+
+
+## Paquete de preparación Firebase — 2026-12-22
+- ZIP preparado: `SOSPY-Firebase-Setup-Package.zip` (3.893 bytes; SHA-256 `2e261fe73e2305caa18bfc899ecbba15c3e37d07334b076ab66f0045c3386fea`).
+- Contenido: guía de configuración, datos que debe confirmar el propietario y script de verificación local. Integridad ZIP y sintaxis Bash verificadas.
+- Este paquete no contiene `firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist` ni credenciales; no puede completar Firebase por sí solo.
+- Bloqueo real sin resolver: falta el ID del proyecto Firebase oficial y la aprobación de los identificadores Android/iOS. No inventar ni reutilizar el ID provisional `com.example.panic_button_flutter`.
+- El paquete Firebase es distinto del ZIP `SOSPY-police-scaffold-manual-upload.zip`; no sustituye ni importa el scaffold policial.
