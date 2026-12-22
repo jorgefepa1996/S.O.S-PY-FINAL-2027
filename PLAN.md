@@ -1,41 +1,38 @@
 # PLAN — S.O.S-PY-FINAL-2027
 
-## Objetivo inmediato
-Restablecer una ejecución verificable de GitHub Actions en el repositorio propiedad de `jorgefepa1996`, y luego validar Flutter/Dart y la compilación Android.
+## Objetivo
+Integrar las aplicaciones de S.O.S.PY de forma segura y construir controles independientes en GitHub Actions para Dart, Flutter y Android.
 
-## Estado
-- [x] Crear el repositorio público `jorgefepa1996/S.O.S-PY-FINAL-2027`.
-- [x] Confirmar propiedad y permisos de administrador de `jorgefepa1996`.
-- [x] Revisar los archivos iniciales `README.md` y `.gitignore`; no contienen credenciales.
-- [x] Añadir workflow mínimo `.github/workflows/runner-health.yml`.
-- [x] Ejecutar el run `51159732509`: resultado `success`.
-- [x] Confirmar asignación de runner: jobs exitosos en `ubuntu-latest`; la API registra nueve ejecuciones del workflow `runner-health.yml`, todas `completed/success` (nueve runs del mismo smoke test, no nueve agentes ni ocho pipelines Flutter/Dart).
-- [x] Localizar y materializar la fuente maestra `DOC-20261220-WA0021.zip` desde la Biblioteca.
-- [x] Verificar el ZIP: 8.991.621 bytes, 574 entradas, 481 archivos, `testzip=PASS` y SHA-256 `e494314b13767517561d65090e03a114146a8fc09c69e2b0c1243f1cbbb86dfc` (coincide con el informe previo).
-- [x] Inventariar ambas aplicaciones Flutter: ciudadana `mobile/panic_button_flutter-master` (208 archivos) y policial `mobile/police_response_app` (10 archivos).
-- [x] Ejecutar revisión heurística inicial de archivos/nombres sensibles: no aparecieron archivos típicos de claves/secretos ni coincidencias de alta confianza en patrones de tokens/llaves privadas; una coincidencia de contraseña fue un falso positivo de validación de formulario en `UserManagement.tsx`.
-- [x] Auditar manifiestos, dependencias, pruebas, configuración Android/Firebase y exclusiones de ambas apps; documentar los bloqueos encontrados.
-- [ ] Preparar una migración controlada de las apps al repositorio nuevo, sin secretos ni datos personales; separar la app ciudadana ejecutable de la base policial incompleta.
-- [ ] Ejecutar análisis y pruebas Flutter/Dart en GitHub Actions.
-- [ ] Compilar la aplicación Android y corregir cualquier fallo antes de continuar.
+## Estado verificado
+- [x] Repositorio público creado: `jorgefepa1996/S.O.S-PY-FINAL-2027`.
+- [x] Workflow mínimo de asignación de runner ejecutado con éxito nueve veces.
+- [x] ZIP maestro `DOC-20261220-WA0021.zip` verificado: 8.991.621 bytes, 574 entradas, 481 archivos, SHA-256 `e494314b13767517561d65090e03a114146a8fc09c69e2b0c1243f1cbbb86dfc`.
+- [x] App ciudadana inventariada: 208 archivos, `pubspec.yaml`, `pubspec.lock`, scaffold Android/iOS y dos archivos de pruebas.
+- [x] App policial inventariada: 10 archivos; base incompleta sin scaffold Android/iOS, lockfile ni pruebas.
+- [x] Reglas raíz de `.gitignore` reforzadas para excluir variables de entorno, configuración Firebase, service accounts y material de firma/llaves privadas.
+- [ ] Importar íntegramente la app ciudadana, preservando los 208 archivos elegibles y sus dos archivos de pruebas.
+- [ ] Corregir sólo la ruta Java absoluta de Windows en `android/gradle.properties` durante la importación.
+- [ ] Ejecutar validaciones de integridad y confirmar el árbol remoto completo.
+- [ ] Incorporar scaffold policial con el script auditado, sin sobrescribir ni inventar configuración institucional.
+- [ ] Crear ocho controles CI independientes y visibles; definir sus comandos según herramientas y configuración reales.
+- [ ] Resolver configuración Firebase por secretos/configuración legítima y ejecutar análisis, pruebas y build Android debug.
 
-## Hallazgos de auditoría Flutter/Dart (2026-12-22)
-- App ciudadana: 208 archivos, `pubspec.yaml` y `pubspec.lock` presentes, dos archivos de prueba Dart, `analysis_options.yaml` y scaffold Android/iOS existentes.
-- App ciudadana: `lib/main.dart` importa `lib/firebase_options.dart`, pero ese archivo no existe en el ZIP. `android/app/build.gradle.kts` aplica Google Services sin que haya `google-services.json`. No se puede afirmar que compile tal como está.
-- App ciudadana: `android/gradle.properties` fija `org.gradle.java.home` a una ruta absoluta de Windows (`C:\\Program Files\\Android\\Android Studio\\jbr`), no portable a runner Ubuntu.
-- App ciudadana: la configuración de firma release depende de `key.properties`; no se encontró keystore ni propiedades de firma. El pipeline inicial debe limitarse a build debug sin secretos.
-- App policial: 10 archivos, contiene `pubspec.yaml` y código `lib/`, pero no `pubspec.lock`, carpeta `test/` ni scaffold `android/`/`ios/`. README y `PLATFORM_BOOTSTRAP_STATUS.md` advierten que no es aún un proyecto Flutter ejecutable completo. Existe `scripts/bootstrap-police-platforms.sh`, que genera scaffolds Android/iOS sin sobrescribirlos.
-- App policial: `Firebase.initializeApp()` requiere configuración nativa institucional que no está incluida. La URL del backend es un marcador `https://TU-SERVIDOR`.
-- Revisión de nombres: no se encontraron archivos `.env`, service accounts, `google-services.json`, `GoogleService-Info.plist`, keystores ni `key.properties` en estas dos apps. Esto no sustituye un escaneo exhaustivo del contenido/historial.
+## Hallazgos que condicionan la integración
+- Ciudadana: `lib/main.dart` importa `lib/firebase_options.dart`, ausente del ZIP. No generar valores Firebase ficticios.
+- Ciudadana: Google Services está aplicado en Gradle, pero no hay `google-services.json`. No incluirlo en el repositorio público.
+- Ciudadana: `android/gradle.properties` fija `org.gradle.java.home` a una ruta Windows; debe retirarse para usar el JDK configurado por el runner.
+- Ciudadana: firma release depende de `key.properties`; no hay keystore. La primera build debe ser debug, sin firma de producción.
+- Policial: scaffold y configuración Firebase/backend institucional pendientes. URL actual `https://TU-SERVIDOR` es un marcador, no un endpoint utilizable.
 
 ## Decisiones
-- El repositorio nuevo es la fuente de trabajo: `jorgefepa1996/S.O.S-PY-FINAL-2027`.
-- El primer workflow no instala dependencias ni usa secretos: sólo verifica la asignación de un runner GitHub-hosted.
-- El ZIP maestro es íntegro y coincide con el SHA-256 registrado.
-- La revisión de secretos realizada es heurística, no una auditoría exhaustiva; no se autoriza todavía publicar el contenido completo.
-- El ZIP no contiene metadatos `.git`; por tanto, su historial Git no puede verificarse desde este archivo.
-- La auditoría inicial ya está completada; no se migrarán credenciales. La app ciudadana puede prepararse para CI debug tras corregir su configuración portable/Firebase; la app policial requiere scaffold y configuración institucional antes de compilar.
-- La asignación de runner está comprobada para este job; aún no está validado el pipeline Flutter/Android.
+- No modificar lógica de negocio durante la importación.
+- Mantener nombres y rutas de la fuente maestra: `mobile/panic_button_flutter-master/`.
+- Excluir credenciales, datos personales, configuración Firebase específica y llaves de firma.
+- No declarar CI verde hasta ejecutar los comandos reales sobre el código importado.
+- El ZIP no contiene metadatos Git; no se puede reconstruir su historial de commits.
+
+## Bloqueo operativo actual — 2026-12-22
+La integración GitHub disponible en esta sesión permite crear blobs/árboles y actualizar archivos de texto, pero no expone una operación de carga de directorio/archivo binario desde el contenedor. No se pudo transferir el contenido local del ZIP al repositorio: la aplicación ciudadana todavía NO está importada. No se simula la importación ni se marca como completada. Se requiere habilitar una vía de push Git autenticada o una carga de archivos/directorio al repositorio.
 
 ## Próxima tarea atómica
-Preparar la importación segura de la app ciudadana y aislar la base policial incompleta, conservando sus notas de bootstrap y sin inventar configuración Firebase institucional.
+Completar la transferencia real de `mobile/panic_button_flutter-master/` al repositorio (208 archivos elegibles), aplicar la única corrección de portabilidad indicada y verificar el árbol remoto contra el inventario local.
