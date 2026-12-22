@@ -9,14 +9,16 @@ Integrar las aplicaciones de S.O.S.PY de forma segura y construir controles inde
 - [x] Paquete ciudadano preparado y validado: 208 archivos; SHA-256 `3a2c0ca394bdced3dbe90465cba9e79c9cf2ab81032406f2561521bba9927f66`.
 - [x] Workflow `.github/workflows/import-citizen-zip.yml` ejecutado con éxito (run `51169513204`): validó hash, 208 archivos, lockfile, dos tests y ruta Java.
 - [x] App ciudadana importada en `mobile/panic_button_flutter-master/`; commit `d5e58e041dc6eb141c3298d6ac7be06f4c5aede1`.
-- [x] Verificación remota: `pubspec.yaml`, `pubspec.lock`, `test/shake_detector_test.dart` y `test/services/storage_service_outbox_test.dart` presentes.
-- [x] El ZIP de transferencia fue retirado del repositorio por el workflow tras la importación.
-- [ ] Ejecutar `flutter analyze`, `flutter test` y build Android debug en CI; Flutter/Dart no están instalados en este entorno.
-- [ ] Resolver configuración Firebase legítimamente: faltan `firebase_options.dart` y `google-services.json`.
+- [x] Verificación remota: `pubspec.yaml`, `pubspec.lock`, `analysis_options.yaml`, configuración Android Kotlin DSL y dos archivos de pruebas presentes.
+- [x] Se confirmó Dart `^3.11.1` en pubspec y Flutter `>=3.38.4` en lockfile; CI fijará Flutter 3.38.4 para respetar la resolución existente.
+- [ ] Ejecutar `flutter analyze` y `flutter test` en GitHub Actions; workflow de validación preparado, ejecución pendiente.
+- [ ] Resolver configuración Firebase legítimamente: faltan `lib/firebase_options.dart` y `android/app/google-services.json`; no inventar configuración.
 - [ ] Incorporar scaffold policial auditado.
 - [ ] Crear ocho controles CI independientes.
 
 ## Hallazgos y decisiones
+- `lib/main.dart` importa `lib/firebase_options.dart`, que no está en la rama `main`; el análisis puede reportar ese error hasta que se incorpore la configuración autorizada.
+- Android aplica Google Services; falta `google-services.json`. Esto bloquea la configuración/build Android que aplique el plugin, no es requisito para ejecutar análisis Dart y pruebas unitarias.
 - No existe `key.properties` ni keystore; no intentar build release firmado.
 - No inventar valores Firebase, endpoints, package IDs ni secretos.
 - No modificar lógica de negocio durante la importación; excluir credenciales y configuración privada.
@@ -24,4 +26,4 @@ Integrar las aplicaciones de S.O.S.PY de forma segura y construir controles inde
 - Se conserva el repositorio `jorgefepa1996/S.O.S-PY-FINAL-2027`.
 
 ## Próxima tarea atómica
-Revisar el scaffold/configuración Flutter de la app ciudadana y preparar la primera validación real de `flutter analyze` y `flutter test`, documentando y corrigiendo los errores antes de avanzar.
+Ejecutar el workflow Flutter de análisis y pruebas, revisar ambos resultados y corregir únicamente los errores demostrados en la app ciudadana.
