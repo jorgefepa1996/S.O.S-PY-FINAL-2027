@@ -20,6 +20,7 @@ class AppTheme {
   static const Color red600 = Color(0xFFDC2626);
   static const Color red900 = Color(0xFF7F1D1D);
   static const Color amber400 = Color(0xFFFBBF24);
+  static const Color orange500 = Color(0xFFF97316);
 
   static ThemeData darkTheme = ThemeData(
     useMaterial3: true,
