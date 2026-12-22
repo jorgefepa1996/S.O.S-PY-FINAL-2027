@@ -31,7 +31,7 @@
 ## Paquete de configuración Firebase — 2026-12-22
 - Se inspeccionó el código de `main`: faltan `lib/firebase_options.dart`, `android/app/google-services.json` e `ios/Runner/GoogleService-Info.plist`.
 - El identificador Android actual `com.example.panic_button_flutter` es provisional; no registrar hasta confirmación institucional.
-- Bloqueo: falta el ID real del proyecto Firebase y la confirmación de identificadores Android/iOS. No se generaron opciones ni archivos falsos.
+- El ID Firebase fue informado por el propietario (`sos-py-final-2027`); no se generaron opciones ni archivos falsos. El identificador Android fue aprobado como `py.sospy.ciudadana`; iOS está confirmado en alcance, pero su Bundle Identifier aún debe definirse y aprobarse.
 - Se publicó la guía segura `docs/FIREBASE_SETUP.md`; contiene pasos oficiales, validaciones y exclusiones de secretos.
 
 
@@ -48,7 +48,7 @@
 - ZIP preparado: `SOSPY-Firebase-Setup-Package.zip` (3.893 bytes; SHA-256 `2e261fe73e2305caa18bfc899ecbba15c3e37d07334b076ab66f0045c3386fea`).
 - Contenido: guía de configuración, datos que debe confirmar el propietario y script de verificación local. Integridad ZIP y sintaxis Bash verificadas.
 - Este paquete no contiene `firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist` ni credenciales; no puede completar Firebase por sí solo.
-- Bloqueo real sin resolver: falta el ID del proyecto Firebase oficial y la aprobación de los identificadores Android/iOS. No inventar ni reutilizar el ID provisional `com.example.panic_button_flutter`.
+- El propietario informó el ID Firebase `sos-py-final-2027` y aprobó Android `py.sospy.ciudadana`. iOS está confirmado en alcance, pero falta definir/aprobar su Bundle Identifier. El paquete no contiene configuración generada; no inventar archivos ni reutilizar el ID Android provisional anterior.
 - El paquete Firebase es distinto del ZIP `SOSPY-police-scaffold-manual-upload.zip`; no sustituye ni importa el scaffold policial.
 
 
@@ -56,11 +56,18 @@
 - El propietario informó que creó el proyecto Firebase con nombre visible `sospyfinal2027` e ID `sos-py-final-2027`.
 - El ID se registra como dato proporcionado por el propietario; no se afirma una verificación independiente dentro de la cuenta Firebase.
 - El `applicationId` leído en `android/app/build.gradle.kts` es `com.example.panic_button_flutter` y el propio archivo lo identifica como valor por personalizar; se considera provisional y no debe registrarse en Firebase sin aprobación.
-- Próximo bloqueo: confirmar el identificador Android institucional definitivo y si iOS forma parte del alcance. No generar ni inventar `firebase_options.dart` o archivos de plataforma antes de resolverlo.
+- El identificador Android definitivo `py.sospy.ciudadana` fue aprobado posteriormente; iOS también fue confirmado en alcance. No generar ni inventar `firebase_options.dart` o archivos de plataforma antes de completar la migración Android y definir/aprobar el Bundle Identifier iOS.
 
 
 ## Decisión de identificador Android — 2026-12-22
 - El propietario aprobó `py.sospy.ciudadana` como identificador de la app ciudadana.
 - El código actual usa `com.example.panic_button_flutter` en `applicationId`, `namespace`, paquetes Kotlin y canales/acciones internos. No basta con cambiar una sola línea.
 - La migración integral y su validación de compilación quedan pendientes. No registrar todavía la app Android en Firebase ni generar archivos de configuración hasta completar y validar esa migración.
-- También falta confirmar si iOS está dentro del alcance.
+- iOS está confirmado en alcance por el propietario (2026-12-22); falta definir y aprobar su Bundle Identifier. Android conserva prioridad.
+
+
+## Alcance iOS confirmado — 2026-12-22
+- El propietario confirmó que la app ciudadana debe contemplar Android e iOS.
+- Android mantiene prioridad: completar primero la migración integral a `py.sospy.ciudadana` y validar compilación.
+- Bloqueo iOS pendiente: definir y aprobar el Bundle Identifier antes de registrar la app en Firebase y generar su configuración oficial.
+- No prometer equivalencia de funciones en segundo plano entre Android e iOS; deben validarse por separado según las capacidades y restricciones del sistema operativo.
