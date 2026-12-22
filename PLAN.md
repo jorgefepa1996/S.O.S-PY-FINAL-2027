@@ -58,13 +58,12 @@ Integrar las aplicaciones S.O.S.PY de forma segura y construir controles indepen
 - [x] Documentado el procedimiento oficial de configuración sin fabricar credenciales ni publicar secretos (`docs/FIREBASE_SETUP.md`).
 - [ ] Configuración funcional bloqueada hasta recibir el ID real del proyecto Firebase y confirmar los identificadores Android/iOS.
 
+## Paquete de preparación Firebase — 2026-12-22
+- [x] Se inspeccionó el estado remoto de `main` y la guía `docs/FIREBASE_SETUP.md`.
+- [x] Se preparó `SOSPY-Firebase-Setup-Package.zip` con guía, datos pendientes y verificador local; SHA-256 `2e261fe73e2305caa18bfc899ecbba15c3e37d07334b076ab66f0045c3386fea`; 3.893 bytes.
+- [x] Se validó la integridad ZIP (`unzip -t`) y la sintaxis del verificador (`bash -n`).
+- [ ] Configuración Firebase funcional pendiente: falta el ID real del proyecto y confirmar los identificadores Android/iOS.
+- [ ] El ZIP es un paquete de preparación local, no contiene credenciales ni configuración Firebase generada y no debe confundirse con el paquete policial.
+
 ## Próxima tarea atómica
-Cargar el paquete manual `SOSPY-police-scaffold-manual-upload.zip` en la raíz del repositorio, comprobar los 10 archivos en `mobile/police_response_app/`, y verificar el workflow `Police scaffold validation`. Después resolver el host HTTPS institucional y el aislamiento UID/servidor antes de pruebas con cuentas reales.
-
-
-## Paquete manual de scaffold policial — 2026-12-22
-- [x] Paquete ZIP preparado con rutas relativas exactas a la raíz del repositorio: 10 archivos fuente originales, bootstrap original, validador y workflow CI.
-- [x] Validación local: `bash -n` de ambos scripts y `scripts/verify-police-scaffold.sh` aprobados; ZIP íntegro.
-- [ ] Carga manual del paquete a `main` y verificación del commit/ejecución CI pendientes.
-- [x] No se añadieron plataformas Android/iOS, Firebase, credenciales ni IDs institucionales inventados.
-- [ ] El host HTTPS arbitrario aún debe restringirse antes de enviar tokens Firebase; el bootstrap conserva `py.sospy` y `sospy_police_response` sin aprobación confirmada.
+Confirmar el ID real del proyecto Firebase y los identificadores Android/iOS aprobados; después generar/descargar los archivos oficiales, configurarlos localmente y ejecutar `flutter analyze` y `flutter test`.
