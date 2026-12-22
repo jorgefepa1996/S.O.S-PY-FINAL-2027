@@ -1,4 +1,4 @@
-package com.example.panic_button_flutter
+package py.sospy.ciudadana
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -8,7 +8,7 @@ import id.flutter.flutter_background_service.FlutterBackgroundServicePlugin
 
 class PanicTriggerReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == "com.example.panic_button_flutter.TRIGGER_PANIC") {
+        if (intent.action == "py.sospy.ciudadana.TRIGGER_PANIC") {
             val trigger = intent.getStringExtra("trigger") ?: "unknown"
             Log.d("PanicTriggerReceiver", "Received TRIGGER_PANIC from $trigger")
             
