@@ -59,7 +59,7 @@ Integrar las aplicaciones S.O.S.PY de forma segura y construir controles indepen
 - [x] El propietario informó el ID del proyecto Firebase: `sos-py-final-2027` (nombre visible informado: `sospyfinal2027`; dato recibido el 2026-12-22, no verificado directamente en la consola).
 - [x] El propietario aprobó como identificador Android propuesto `py.sospy.ciudadana`.
 - [ ] Aplicar el cambio de forma integral: `applicationId`, `namespace`, paquetes/rutas Kotlin, canales y acciones internas que dependan del identificador; validar build antes de registrar Android en Firebase.
-- [ ] Confirmar si iOS está en alcance.
+- [x] El propietario confirmó que iOS forma parte del alcance, además de Android (2026-12-22).
 
 ## Paquete de preparación Firebase — 2026-12-22
 - [x] Se inspeccionó el estado remoto de `main` y la guía `docs/FIREBASE_SETUP.md`.
@@ -68,8 +68,14 @@ Integrar las aplicaciones S.O.S.PY de forma segura y construir controles indepen
 - [x] Recibido del propietario el ID Firebase `sos-py-final-2027`; queda registrado como dato proporcionado por el propietario, no como verificación directa de la consola.
 - [x] Identificador Android aprobado por el propietario: `py.sospy.ciudadana`.
 - [ ] Aplicar y validar el cambio integral en el código Android; luego registrar la app Android en Firebase.
-- [ ] Decidir si iOS está en alcance.
+- [x] Decidido: Android e iOS forman parte del alcance; Android mantiene prioridad.
 - [ ] El ZIP es un paquete de preparación local, no contiene credenciales ni configuración Firebase generada y no debe confundirse con el paquete policial.
+
+## Decisión de plataforma — 2026-12-22
+- [x] Alcance confirmado: app ciudadana para Android e iOS.
+- [x] Prioridad de ejecución: completar primero la migración y validación Android.
+- [ ] Definir y aprobar el Bundle Identifier de iOS antes de registrar la app iOS en Firebase.
+- [ ] Revisar capacidades iOS y sus límites reales; no asumir equivalencia de ejecución en segundo plano con Android.
 
 ## Próxima tarea atómica
 Aplicar integralmente `py.sospy.ciudadana` en la configuración Android y referencias internas, validar compilación; después registrar Android en Firebase y generar la configuración oficial. Confirmar por separado si iOS está en alcance.
