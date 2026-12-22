@@ -1,4 +1,4 @@
-package com.example.panic_button_flutter
+package py.sospy.ciudadana
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -44,7 +44,7 @@ class PanicWidgetProvider : AppWidgetProvider() {
 
         // 3. Intent para disparar el pánico
         val intent = Intent(context, PanicWidgetActionReceiver::class.java).apply {
-            action = "com.example.panic_button_flutter.ACTION_WIDGET_PANIC"
+            action = "py.sospy.ciudadana.ACTION_WIDGET_PANIC"
         }
         
         val pendingIntent = PendingIntent.getBroadcast(
