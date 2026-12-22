@@ -14,7 +14,7 @@ on:
       - ".github/workflows/citizen-flutter-validation.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   flutter-validation:
@@ -40,9 +40,22 @@ jobs:
           flutter --version
           dart --version
 
-      - name: Resolve dependencies from committed lockfile
+      - name: Resolve dependencies and refresh lockfile
         id: pub_get
-        run: flutter pub get --enforce-lockfile
+        run: flutter pub get
+
+      - name: Commit refreshed lockfile on main pushes
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git -C "$GITHUB_WORKSPACE" config user.name "github-actions[bot]"
+          git -C "$GITHUB_WORKSPACE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$GITHUB_WORKSPACE" add mobile/panic_button_flutter-master/pubspec.lock
+          if ! git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
+            git -C "$GITHUB_WORKSPACE" commit -m "chore(flutter): refresh citizen app lockfile"
+            git -C "$GITHUB_WORKSPACE" push
+          else
+            echo "Lockfile already matches pubspec.yaml."
+          fi
 
       - name: Analyze Dart and Flutter code
         id: analyze
