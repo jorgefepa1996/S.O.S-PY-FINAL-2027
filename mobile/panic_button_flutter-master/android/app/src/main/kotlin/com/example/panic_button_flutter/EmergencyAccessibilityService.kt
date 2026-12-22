@@ -1,4 +1,4 @@
-package com.example.panic_button_flutter
+package py.sospy.ciudadana
 
 import android.accessibilityservice.AccessibilityService
 import android.view.accessibility.AccessibilityEvent
@@ -68,9 +68,9 @@ class EmergencyAccessibilityService : AccessibilityService() {
     }
 
     private fun triggerEmergency() {
-        val intent = Intent("com.example.panic_button_flutter.TRIGGER_PANIC")
+        val intent = Intent("py.sospy.ciudadana.TRIGGER_PANIC")
         intent.putExtra("trigger", "volume_up_down_chord")
-        intent.setPackage("com.example.panic_button_flutter")
+        intent.setPackage("py.sospy.ciudadana")
         sendBroadcast(intent)
     }
 
