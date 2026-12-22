@@ -85,3 +85,10 @@ Comprobar el run disparado por 062391f; no avanzar hasta confirmar lockfile publ
 
 ## Próxima tarea atómica
 Confirmar que el run `51181110912` termina y que el lockfile queda publicado; después corregir el primer error de análisis que no dependa de credenciales (getter `orange500`) y volver a validar.
+
+## Firebase — bloqueo de configuración
+- [x] Confirmar en CI que la publicación del lockfile se ejecuta correctamente: run `51181110912`, `LOCKFILE_PUBLISH_RESULT=success`.
+- [x] Corregir el getter `AppTheme.orange500` faltante, commit `0defd77a843004dc9f7b972a467f28741a36cc1a`.
+- [ ] Validar el nuevo commit con `flutter analyze` y `flutter test`.
+- [ ] Obtener configuración Firebase oficial del proyecto (sin fabricar credenciales ni publicar secretos).
+- Bloqueo: `firebase_options.dart` no está en el repo; también faltan los archivos de configuración nativa Firebase. La validación completa de Firebase queda detenida hasta recibir la configuración oficial.
