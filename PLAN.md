@@ -47,3 +47,14 @@ Integrar las aplicaciones de S.O.S.PY de forma segura y construir controles inde
 
 ## Próxima tarea atómica
 Reejecutar la validación Flutter con el SDK corregido; revisar logs de `pub get`, análisis y pruebas antes de modificar código de la aplicación.
+
+
+## Diagnóstico CI Flutter — run 51179264886
+- [x] Flutter 3.50.4 / Dart 3.14.4 instalados correctamente.
+- [x] `flutter pub get --enforce-lockfile` detectó que el lockfile no corresponde al manifiesto: 22 cambios de dependencias y eliminación de `another_telephony`, que no figura en `pubspec.yaml`.
+- [x] Búsqueda de código en el repositorio para `another_telephony`: sin resultados.
+- [x] Workflow actualizado para regenerar `pubspec.lock` con `flutter pub get` y publicar el lockfile actualizado en pushes a `main`; después ejecutará analyze y tests.
+- [ ] Esperar run posterior al commit `efe702b`; confirmar actualización del lockfile, analyze y tests.
+
+## Próxima tarea atómica
+Revisar el run de CI disparado por el cambio del workflow; si la resolución termina bien, revisar y corregir errores demostrados por analyze/tests antes de continuar.
