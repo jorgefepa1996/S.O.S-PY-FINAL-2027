@@ -4,14 +4,14 @@
 - Runner GitHub-hosted: asignación confirmada en nueve ejecuciones del workflow `.github/workflows/runner-health.yml`, todas exitosas.
 - Esto sólo valida el smoke test de runner. No valida Flutter, Dart, Android ni los ocho controles CI.
 
-## Integración de app ciudadana — 2026-12-22
-- Fuente: `DOC-20261220-WA0021.zip`; SHA-256 `e494314b13767517561d65090e03a114146a8fc09c69e2b0c1243f1cbbb86dfc`; integridad ZIP PASS.
-- Ruta fuente: `SOS.PY_FINAL_INTEGRADO/mobile/panic_button_flutter-master/`.
+## Importación de app ciudadana — 2026-12-22
 - Paquete: `SOSPY-citizen-app-import.zip`, 208 archivos, 1.414.203 bytes, SHA-256 `3a2c0ca394bdced3dbe90465cba9e79c9cf2ab81032406f2561521bba9927f66`.
-- Revalidación local: `unzip -t` PASS; extracción temporal produjo 208 archivos. Se verificaron `pubspec.yaml`, `pubspec.lock`, `test/shake_detector_test.dart`, `test/services/storage_service_outbox_test.dart` y `android/gradle.properties`. No aparece la ruta absoluta Java de Windows.
-- Se comprobó publicación por bloques: GitHub permite crear blobs base64, árboles y commits, pero esas herramientas no pueden leer el sistema de archivos del contenedor. El contenedor tampoco resuelve `github.com` por DNS ni tiene credenciales Git configuradas.
-- Dividir el ZIP no resuelve la falta de canal para transportar los bytes. No se crea una app parcial ni se declara importación completa.
-- Estado real: app ciudadana todavía NO está en GitHub. Se necesita un canal de transferencia binaria/push autenticado, por ejemplo navegador con carga de archivos o cliente Git con autenticación autorizada.
+- Integridad ZIP PASS; inventario y archivos críticos verificados localmente.
+- Se publicó `.github/workflows/import-citizen-zip.yml`. La importación automatizada queda pendiente de que el usuario suba ese ZIP exacto a la raíz de `main`.
+- El workflow rechazará el archivo si no coincide el SHA-256, si no contiene exactamente 208 archivos, si falta `pubspec.lock` o cualquiera de los dos tests, o si reaparece la ruta Java absoluta de Windows.
+- Tras validar, extraerá los archivos bajo `mobile/panic_button_flutter-master/`, hará commit y retirará el ZIP del repositorio.
+- El workflow aún no se ha ejecutado; no afirmar que la app está publicada hasta comprobar el run y el árbol remoto.
+- Posible bloqueo posterior: si la política del repositorio impide escritura de `GITHUB_TOKEN`, el paso de commit/push fallará; ajustar Actions permissions sólo si el error lo confirma.
 
 ## Preparación de seguridad
 - `.gitignore` raíz excluye `.env*` (con excepciones para ejemplos), `google-services.json`, `GoogleService-Info.plist`, `firebase_options.dart`, service-account JSON, `key.properties`, keystores y extensiones de claves/certificados privados.
