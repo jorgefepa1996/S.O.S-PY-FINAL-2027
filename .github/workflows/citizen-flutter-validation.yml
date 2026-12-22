@@ -55,7 +55,7 @@ jobs:
           if ! git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
             git -C "$GITHUB_WORKSPACE" commit -m "chore(flutter): refresh citizen app lockfile"
             git -C "$GITHUB_WORKSPACE" fetch origin main
-            git -C "$GITHUB_WORKSPACE" rebase origin/main
+            git -C "$GITHUB_WORKSPACE" rebase --autostash origin/main
             git -C "$GITHUB_WORKSPACE" push origin HEAD:main
           else
             echo "Lockfile already matches pubspec.yaml."
