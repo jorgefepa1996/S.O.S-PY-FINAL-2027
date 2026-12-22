@@ -71,3 +71,17 @@ Revisar el run de CI disparado por el cambio del workflow; si la resolución ter
 
 ## Próxima tarea atómica
 Comprobar el run disparado por 062391f; no avanzar hasta confirmar lockfile publicado, flutter analyze ejecutado y flutter test exitoso, corrigiendo cualquier error real.
+
+## Resultado y siguiente paso — run 51180093161
+- [x] Flutter 3.50.4 / Dart 3.14.4 y `flutter pub get`: success.
+- [x] `flutter test --no-pub`: 6/6 pruebas aprobadas.
+- [x] Se aislaron los errores de análisis: archivo `firebase_options.dart` ausente y referencias `DefaultFirebaseOptions` en tres archivos; getter `AppTheme.orange500` inexistente.
+- [x] Se identificó la causa exacta del fallo de publicación: el rebase encontró modificaciones sin guardar en el working tree.
+- [x] Corrección del workflow publicada: `git rebase --autostash origin/main`, commit `6d5418e3d5c9ce9448fae489ddd89ad6a6c86e62`.
+- [ ] Verificar run `51181110912` para confirmar publicación del lockfile.
+- [ ] Resolver `AppTheme.orange500` con un cambio de código validado.
+- [ ] Obtener configuración Firebase legítima o acordar desacoplamiento de inicialización para el modo de desarrollo; no fabricar opciones ni credenciales.
+- [ ] Repetir `flutter analyze` y pruebas tras cada corrección.
+
+## Próxima tarea atómica
+Confirmar que el run `51181110912` termina y que el lockfile queda publicado; después corregir el primer error de análisis que no dependa de credenciales (getter `orange500`) y volver a validar.
