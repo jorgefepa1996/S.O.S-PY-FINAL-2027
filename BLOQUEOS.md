@@ -39,3 +39,12 @@
 - Búsqueda de código para `another_telephony` sin resultados en el repositorio.
 - Workflow ajustado para ejecutar `flutter pub get` y, en pushes a `main`, publicar el lockfile regenerado; permisos `contents: write` limitados a este workflow.
 - Estado: pendiente ejecución y revisión. Analyze/tests aún no han sido ejecutados en el run anterior.
+
+
+## Incidencia de publicación lockfile — run 51179778220
+- Flutter 3.50.4 / Dart 3.14.4 y flutter pub get finalizaron correctamente.
+- El lockfile se regeneró en el runner, pero no quedó publicado en main: el push fue rechazado por non-fast-forward (el remoto avanzó desde el checkout del runner).
+- flutter test --no-pub terminó con 6/6 pruebas aprobadas.
+- flutter analyze quedó omitido debido al fallo del paso de publicación.
+- Workflow corregido en commit 062391fd26db227a7fc98102c146092d65de2f37: fetch + rebase antes de push; el paso de publicación continúa sin bloquear analyze/tests y la validación final verifica también el resultado de publicación.
+- Pendiente: confirmar en el siguiente run que pubspec.lock se publica y que analyze/tests se ejecutan. No declarar CI aprobado antes de ello.
