@@ -32,3 +32,10 @@
 - Causa observada en log: Flutter 3.38.4 instala Dart 3.10.3, pero `pubspec.yaml` exige `^3.11.1`.
 - Se cambió el pin del workflow a Flutter 3.50.4, versión recomendada por el resolvedor de Pub.
 - Estado: corrección publicada; pendiente nueva ejecución para confirmar que el SDK resuelve dependencias y permite ejecutar analyze/test. No marcar validación como aprobada hasta obtener esos resultados.
+
+## Incidencia lockfile Flutter — 2026-12-22
+- Run `51179264886`: Flutter 3.50.4 / Dart 3.14.4 instalados correctamente.
+- `flutter pub get --enforce-lockfile` falló porque `pubspec.lock` está desincronizado con `pubspec.yaml` (22 cambios propuestos; `another_telephony` quedó como dependencia obsoleta no declarada).
+- Búsqueda de código para `another_telephony` sin resultados en el repositorio.
+- Workflow ajustado para ejecutar `flutter pub get` y, en pushes a `main`, publicar el lockfile regenerado; permisos `contents: write` limitados a este workflow.
+- Estado: pendiente ejecución y revisión. Analyze/tests aún no han sido ejecutados en el run anterior.
