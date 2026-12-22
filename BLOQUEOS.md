@@ -2,18 +2,19 @@
 
 ## Importación de app ciudadana — 2026-12-22
 - Paquete exacto: 208 archivos, 1.414.203 bytes; SHA-256 `3a2c0ca394bdced3dbe90465cba9e79c9cf2ab81032406f2561521bba9927f66`.
-- Workflow `.github/workflows/import-citizen-zip.yml`: run `51169513204`, estado `completed/success`; los pasos de verificación/extracción y commit terminaron correctamente.
+- Workflow `.github/workflows/import-citizen-zip.yml`: run `51169513204`, estado `completed/success`; verificación, extracción y commit correctos.
 - Commit de importación: `d5e58e041dc6eb141c3298d6ac7be06f4c5aede1`.
-- Verificados en la rama principal: `pubspec.yaml`, `pubspec.lock`, `test/shake_detector_test.dart` y `test/services/storage_service_outbox_test.dart`.
+- Verificados en `main`: `pubspec.yaml`, `pubspec.lock`, `analysis_options.yaml`, configuración Gradle Kotlin DSL y las dos pruebas Flutter conservadas.
 - El ZIP temporal fue retirado del repositorio tras la importación.
-- La ejecución exitosa valida la transferencia e inventario del paquete; no equivale a pruebas Flutter ni build Android.
+- La ejecución exitosa valida transferencia e inventario; no equivale a pruebas Flutter ni build Android.
 
-## Bloqueos técnicos de la app ciudadana
-- `lib/main.dart` importa `lib/firebase_options.dart`, ausente.
-- Android aplica Google Services, pero falta `google-services.json`.
-- La ruta Java absoluta de Windows fue eliminada del paquete.
+## Configuración y validación Flutter
+- `pubspec.yaml` declara Dart `^3.11.1`; `pubspec.lock` declara Flutter `>=3.38.4` y Dart `>=3.11.1 <4.0.0`.
+- Workflow de CI preparado para Flutter 3.38.4, `flutter pub get --enforce-lockfile`, `flutter analyze` y `flutter test`. Pendiente verificar su primera ejecución.
+- `lib/main.dart` importa `lib/firebase_options.dart`, ausente en la rama `main`. No generar valores ficticios. El analizador puede señalar este import faltante.
+- Android aplica el plugin Google Services; no está publicado `android/app/google-services.json`. No ejecutar build Android hasta disponer de configuración autorizada.
 - No existe `key.properties` ni keystore; no intentar build release firmado.
-- Pendiente ejecutar `flutter analyze`, `flutter test` y build Android debug en runner con Flutter instalado.
+- La ruta Java absoluta de Windows fue eliminada del paquete.
 
 ## Preparación de seguridad
 - `.gitignore` raíz excluye secretos y configuraciones Firebase específicas, y conserva lockfiles.
