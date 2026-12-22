@@ -50,3 +50,10 @@
 - Este paquete no contiene `firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist` ni credenciales; no puede completar Firebase por sí solo.
 - Bloqueo real sin resolver: falta el ID del proyecto Firebase oficial y la aprobación de los identificadores Android/iOS. No inventar ni reutilizar el ID provisional `com.example.panic_button_flutter`.
 - El paquete Firebase es distinto del ZIP `SOSPY-police-scaffold-manual-upload.zip`; no sustituye ni importa el scaffold policial.
+
+
+## Actualización Firebase — 2026-12-22
+- El propietario informó que creó el proyecto Firebase con nombre visible `sospyfinal2027` e ID `sos-py-final-2027`.
+- El ID se registra como dato proporcionado por el propietario; no se afirma una verificación independiente dentro de la cuenta Firebase.
+- El `applicationId` leído en `android/app/build.gradle.kts` es `com.example.panic_button_flutter` y el propio archivo lo identifica como valor por personalizar; se considera provisional y no debe registrarse en Firebase sin aprobación.
+- Próximo bloqueo: confirmar el identificador Android institucional definitivo y si iOS forma parte del alcance. No generar ni inventar `firebase_options.dart` o archivos de plataforma antes de resolverlo.
