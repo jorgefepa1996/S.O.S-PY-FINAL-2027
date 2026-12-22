@@ -52,5 +52,11 @@ Integrar las aplicaciones S.O.S.PY de forma segura y construir controles indepen
 - [ ] `flutter analyze`: failure por configuración Firebase ciudadana ausente (imports de `firebase_options.dart` en main/background_service/cleanup_service y referencias `DefaultFirebaseOptions`).
 - [ ] Warnings e infos de lint: revisar por grupos después de resolver los errores de configuración.
 
+## Configuración Firebase — app ciudadana (2026-12-22)
+- [x] Inspeccionados los archivos reales de `main`: dependencias Firebase declaradas y referencias a `firebase_options.dart` confirmadas.
+- [x] Confirmado que faltan `lib/firebase_options.dart`, `android/app/google-services.json` e `ios/Runner/GoogleService-Info.plist`.
+- [x] Documentado el procedimiento oficial de configuración sin fabricar credenciales ni publicar secretos (`docs/FIREBASE_SETUP.md`).
+- [ ] Configuración funcional bloqueada hasta recibir el ID real del proyecto Firebase y confirmar los identificadores Android/iOS.
+
 ## Próxima tarea atómica
 Preparar la importación fiel del scaffold policial (10 archivos y script bootstrap) a GitHub sin generar plataformas ni credenciales; añadir validación de inventario/sintaxis del script y conservar los bloqueos de host institucional e identificadores de paquete.
