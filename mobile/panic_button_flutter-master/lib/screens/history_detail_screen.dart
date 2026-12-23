@@ -119,6 +119,16 @@ class HistoryDetailScreen extends StatelessWidget {
                       children: [
                         _buildStatusHeader(status, isResolved),
                         const SizedBox(height: 24),
+                        _buildInfoSection(
+                          icon: Icons.calendar_today_rounded,
+                          title: 'ACTIVACIÓN',
+                          content: dateStr,
+                          subtitle: 'Hora: $timeStr',
+                          extra: deactivatedAt != null
+                              ? 'Finalizada: ${DateFormat('dd MMM yyyy, hh:mm a').format(deactivatedAt.toDate())}'
+                              : null,
+                        ),
+                        const SizedBox(height: 24),
                         
                         _buildInfoSection(
                           icon: Icons.location_on_rounded,
@@ -343,8 +353,8 @@ class HistoryDetailScreen extends StatelessWidget {
           Column(
             children: [
               Container(
-                width: 12,
-                height: 12,
+                width: 28,
+                height: 28,
                 decoration: BoxDecoration(
                   color: color,
                   shape: BoxShape.circle,
@@ -353,11 +363,7 @@ class HistoryDetailScreen extends StatelessWidget {
                   ],
                 ),
                 child: Center(
-                  child: Container(
-                    width: 4,
-                    height: 4,
-                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                  ),
+                  child: Icon(icon, color: Colors.white, size: 14),
                 ),
               ),
               if (!isLast)
