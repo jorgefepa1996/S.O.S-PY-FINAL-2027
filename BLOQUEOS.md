@@ -221,3 +221,10 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - `package.json` importado con `firebase-admin ^13.0.2`.
 - El workflow inicial falló antes de instalar dependencias porque `actions/setup-node` configuraba caché contra un `package-lock.json` que aún no existía. El workflow se corrigió para generar el lockfile primero y luego ejecutar `npm ci`.
 - El run `51262612603` no alcanzó a ejecutar npm. Aún no hay un nuevo run visible para la versión corregida; el lockfile no se ha generado ni publicado. Mantener este punto abierto hasta comprobar `npm ci` y el lockfile resultante.
+
+
+## Dependencias backend y persistencia SQLite — 2026-12-23
+- Lockfile resuelto: `firebase-admin ^13.0.2` en manifiesto y lockfile; paquete bloqueado `13.10.0`. Run GitHub Actions `51263591920` aprobó `npm ci` y la comprobación de versión. Commit del lockfile `38dcad40cc03ee945b9e7dec5d735905000b90df`.
+- Persistencia SQLite: preparado `SOSPY_SQLITE_PERSISTENCE_PATCH.zip` con la modificación de `database.js`, helper de ruta, prueba integrada y ejemplo de entorno. SHA-256 `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`.
+- Validaciones locales del parche: sintaxis Node y helper de rutas PASS. La prueba con la clase `EmergencyDatabase` no se ejecutó todavía porque el backend fuente no está importado en `main`; el ZIP es el origen auditado. No marcar persistencia como implementada ni probada hasta importar el parche y ejecutar el test en Actions.
+- Bloqueo vigente: importar el parche conservando rutas y ejecutar la prueba SQLite. No desplegar ni crear infraestructura.
