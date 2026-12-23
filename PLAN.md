@@ -145,3 +145,16 @@ Revisar el resultado final del run `51212958219`. Si las pruebas pasan y solo qu
 
 ## Próxima tarea atómica
 Tratar los 11 warnings de Dart por grupos pequeños y pruebas, sin borrar código que pueda tener función indirecta; luego reejecutar análisis. La configuración Firebase Android ya está materializada y su test pasa.
+
+## Corrección de warnings Dart — 2026-12-22
+- [x] Revisados los 11 warnings reportados por CI en pantallas y servicios; se mantuvo la funcionalidad útil en vez de suprimir reglas del analizador.
+- [x] En historial se reutilizaron fecha, hora y fecha de desactivación en la interfaz; el icono calculado por estado ahora se muestra en cada elemento de cronología.
+- [x] Se quitó únicamente la inicialización no utilizada de servicios singleton sin efectos en sus constructores; no se modificó la lógica biométrica ni de almacenamiento.
+- [x] El estado de carga de ubicación ahora distingue la espera de un fallo sin posición disponible.
+- [x] Se eliminó una variable local de dirección que no participaba en el envío; los datos de dirección enriquecidos siguen transmitiéndose por el flujo existente.
+- [x] Se corrigieron las interpolaciones de los mensajes de error de permisos para registrar el detalle real de PlatformException.
+- [ ] CI posterior a los cambios: pendiente comprobar flutter analyze y flutter test; no declarar la tarea validada hasta tener el resultado remoto.
+- [ ] No se ejecutó flutter build apk; APK aún no validado.
+
+## Próxima tarea atómica
+Revisar el resultado del workflow Citizen Flutter validation disparado por los cambios de warnings; corregir cualquier error de análisis o pruebas antes de continuar.
