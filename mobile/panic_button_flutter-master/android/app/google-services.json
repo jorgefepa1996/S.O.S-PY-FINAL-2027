@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "511094344664",
+    "project_id": "sos-py-final-2027",
+    "storage_bucket": "sos-py-final-2027.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:511094344664:android:44302b64640264addac0ad",
+        "android_client_info": {
+          "package_name": "py.sospy.ciudadana"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBEZ2wxOktDKwwJLl-hYm4-KaYbsIxk3AE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
