@@ -112,3 +112,10 @@
 - Segundo run `51212958219` para ese commit estaba en ejecución al registrar esta actualización; consultar resultado final antes de cerrar.
 - No confundir análisis sin errores Firebase con CI completamente verde: las advertencias preexistentes siguen siendo deuda de calidad. No desactivar reglas ni rebajar el control para forzar un verde artificial.
 - No se ejecutó build APK ni se validó en dispositivo.
+
+## Cierre CI Firebase Android — run 51212958219
+- Run del commit `828aab365dff970a21e41ee65663e696906d2df0`: `flutter pub get` success, lockfile publish success y `flutter test` 7/7 success.
+- `flutter analyze` no presenta errores (0 `error`), pero sigue devolviendo exit code 1 por 11 warnings de código preexistente y 301 infos. Los warnings se concentran en campos/variables no usados y dos variables de excepción no usadas; ubicaciones exactas están en el log del run.
+- El enforcement falla únicamente porque exige `ANALYZE_RESULT=success`; no ocultar los warnings ni relajar el workflow para forzar un resultado verde.
+- Los errores de Firebase por archivo ausente/referencias indefinidas quedaron resueltos con `lib/firebase_options.dart` y la prueba de consistencia Android.
+- Pendiente en tarea separada: revisar los 11 warnings de forma segura, validar tests y análisis nuevamente. No ejecutar APK build hasta que se defina/complete esa validación.
