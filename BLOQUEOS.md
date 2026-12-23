@@ -163,3 +163,25 @@
 - Validación local disponible: verificador del scaffold PASS, Bash syntax PASS, comprobaciones estáticas de flujos PASS, ZIP íntegro. No hay Flutter/Dart SDK en este entorno, por lo que no se afirma que los tests Dart hayan corrido.
 - BLOQUEO INSTITUCIONAL PENDIENTE: falta el hostname HTTPS oficial y autorizado. No inventarlo ni probar credenciales reales. La app permanece fail-closed hasta recibirlo y aprobar el pipeline que genera el binario.
 - El paquete no genera plataformas nativas, Firebase institucional ni firma; los identificadores Android/iOS siguen pendientes de aprobación institucional.
+
+
+## Infraestructura propia S.O.S-PY — decisión inicial (2026-12-22)
+- El propietario confirmó que S.O.S-PY tendrá servidor propio; no se solicitará acceso al servidor de la Policía Nacional.
+- El backend fuente se encontró en el ZIP integrado de continuidad, bajo `dashboard/emergency-dashboard-master/`, pero todavía no está importado en `main`.
+- Auditoría preliminar: Node.js >=18.17, Express, Socket.IO, SQLite mediante `sqlite3` y Firebase Admin.
+- `database.js` fija SQLite en `__dirname/emergencies.db`; no se encontró una variable de entorno para cambiar ese path. Los datos de evidencias y respaldos tienen rutas locales por defecto y deben migrarse explícitamente a almacenamiento persistente.
+- El manifiesto heredado de Render utiliza plan gratuito, sin disco persistente. Render documenta que el filesystem por defecto es efímero y que los discos persistentes requieren servicios pagos. La región de Render tampoco incluye Sudamérica. No desplegar con ese manifiesto.
+- Railway no lista regiones de ejecución sudamericanas. Fly.io publica una consolidación: GRU (São Paulo) se migra a SJC a partir de febrero de 2027. No seleccionar esas plataformas para este despliegue inicial.
+- Proveedor elegido para primera etapa: Amazon Lightsail, Linux en São Paulo (`sa-east-1`). Referencia de plan 2 GB: USD 12/mes; la cuenta, la región opt-in, impuestos, tráfico y extras pueden cambiar el costo final. AWS publica disponibilidad de Lightsail en São Paulo y los bundles de instancia.
+- **Bloqueo de cuenta/costo:** no se ha conectado ni autorizado una cuenta AWS, no se creó infraestructura y no se generó ningún cargo. El propietario debe controlar la cuenta y aprobar el presupuesto antes de crear recursos.
+- **Bloqueo de dominio:** no se ha proporcionado ni adquirido un dominio propio. No inventar hostname. HTTPS y allowlist policial se configuran solo después de controlar el dominio y desplegar el backend.
+- **Bloqueo técnico:** antes del despliegue hay que externalizar la ruta SQLite a un directorio persistente, ajustar evidencias/backups, revisar dependencias y crear CI Node.js. No publicar ni usar datos reales hasta validar controles de seguridad, copias y restauración.
+- **Límite operativo:** una única instancia SQLite es una primera etapa de desarrollo/piloto controlado; no proporciona alta disponibilidad ni justifica declarar el sistema apto para emergencias reales.
+
+Referencias oficiales consultadas el 2026-12-22:
+- AWS Lightsail regiones: https://docs.aws.amazon.com/lightsail/latest/userguide/understanding-regions-and-availability-zones-in-amazon-lightsail.html
+- AWS Lightsail precios: https://aws.amazon.com/lightsail/pricing/
+- Render discos persistentes: https://render.com/docs/disks
+- Render regiones: https://render.com/docs/regions
+- Railway regiones: https://docs.railway.com/deployments/regions
+- Fly.io consolidación regional: https://fly.io/changelog/2027-region-consolidation/
