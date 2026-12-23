@@ -214,3 +214,10 @@ Bloqueos técnicos confirmados antes de importar/desplegar:
 Validaciones limitadas aprobadas: sintaxis de 92 archivos JS; 17 tests Node de políticas/servicios; 11 scripts Python SQLite, todos PASS. Esto no equivale a build ni prueba integral.
 
 Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto/lockfile y validar instalación reproducible en GitHub Actions; luego corregir configuración de persistencia, pruebas E2E y entorno antes de importar.
+
+
+## CI de dependencias backend — 2026-12-23
+
+- `package.json` importado con `firebase-admin ^13.0.2`.
+- El workflow inicial falló antes de instalar dependencias porque `actions/setup-node` configuraba caché contra un `package-lock.json` que aún no existía. El workflow se corrigió para generar el lockfile primero y luego ejecutar `npm ci`.
+- El run `51262612603` no alcanzó a ejecutar npm. Aún no hay un nuevo run visible para la versión corregida; el lockfile no se ha generado ni publicado. Mantener este punto abierto hasta comprobar `npm ci` y el lockfile resultante.
