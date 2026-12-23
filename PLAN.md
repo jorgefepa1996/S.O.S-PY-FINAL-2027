@@ -176,3 +176,17 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] No existe aún `package-lock.json` en el repositorio: no afirmar que las versiones están alineadas hasta que el runner genere el archivo, `npm ci` termine correctamente y el commit del lockfile sea visible.
 - [ ] Esta tarea no ejecuta build React, tests Node, Playwright, integración móvil ni despliegue.
 - Próximo paso: conseguir un run del workflow corregido; corregir cualquier fallo de instalación antes de cerrar la tarea.
+
+
+## Dependencias backend — cierre CI (2026-12-23)
+- [x] Lockfile generado desde el manifiesto y publicado por GitHub Actions.
+- [x] Run `51263591920`: `npm ci` success; `npm ls firebase-admin` y verificación de versión success; `firebase-admin@13.10.0`.
+- [x] Lockfile remoto verificado: raíz `firebase-admin ^13.0.2`, paquete resuelto `13.10.0`, lockfileVersion 3. Commit `38dcad40cc03ee945b9e7dec5d735905000b90df`.
+
+## Persistencia SQLite — parche preparado (2026-12-23)
+- [x] Inspeccionado el `database.js` original del ZIP integrado y confirmada la ruta fija `__dirname/emergencies.db`.
+- [x] Preparado parche con `SOSPY_DATABASE_PATH` absoluto, creación/validación de directorio dedicado, permisos `0700` para directorio y `0600` para DB, manteniendo migraciones y backups existentes.
+- [x] Añadida prueba de persistencia real con cierre/reapertura de `EmergencyDatabase` y comprobación de backup previo a migraciones.
+- [x] Sintaxis Node y pruebas locales del helper: PASS.
+- [ ] Integrar los archivos fuente del parche en `main` y ejecutar `node tests/database_path.test.js` en GitHub Actions. El backend fuente todavía no está importado en el repositorio; el ZIP completo preparado está disponible para importación.
+- No desplegar todavía.
