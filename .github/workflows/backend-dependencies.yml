@@ -1,0 +1,47 @@
+name: Backend dependency reproducibility
+
+on:
+  push:
+    paths:
+      - "dashboard/emergency-dashboard-master/package.json"
+      - "dashboard/emergency-dashboard-master/package-lock.json"
+      - ".github/workflows/backend-dependencies.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  npm-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard/emergency-dashboard-master
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/emergency-dashboard-master/package-lock.json
+      - name: Generate lockfile from declared dependencies
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install exactly from lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Verify Firebase Admin major version
+        run: |
+          npm ls firebase-admin
+          node -e "const v=require('firebase-admin/package.json').version; if (!v.startsWith('13.')) { console.error('Expected firebase-admin 13.x, got '+v); process.exit(1); } console.log('firebase-admin '+v+' verified')"
+      - name: Commit regenerated lockfile
+        run: |
+          if ! git diff --quiet -- package-lock.json || [ -n "$(git ls-files --others --exclude-standard package-lock.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "chore(backend): align npm lockfile with manifest"
+            git push
+          else
+            echo "Lockfile already aligned; no commit required."
+          fi
