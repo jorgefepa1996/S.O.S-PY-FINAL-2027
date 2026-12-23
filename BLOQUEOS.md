@@ -96,3 +96,11 @@
 - Gradle: `android/settings.gradle.kts` ya declara `com.google.gms.google-services` versión 4.4.2 y `android/app/build.gradle.kts` ya aplica el plugin. No hace falta añadirlo otra vez.
 - Bloqueo restante confirmado: no existe `lib/firebase_options.dart`, requerido por `main.dart`, `background_service.dart` y `cleanup_service.dart`. El JSON Android no genera ese archivo Dart ni elimina esos errores de análisis.
 - Próximo paso: generar/obtener las opciones Dart oficiales mediante FlutterFire CLI en un entorno con Flutter/Firebase CLI y acceso autorizado al proyecto. El usuario está trabajando desde Android móvil; no pedirle ejecutar comandos locales que no puede correr. No inventar `firebase_options.dart` ni declarar build APK validado.
+
+## Generación de opciones Firebase Android — 2026-12-22
+- Creado `mobile/panic_button_flutter-master/lib/firebase_options.dart` con los valores de configuración leídos del `android/app/google-services.json` oficial, cuyo `project_id` y paquete se verificaron previamente. No se fabricaron valores.
+- La configuración solo habilita Android. En iOS/web/escritorio la propiedad `currentPlatform` falla explícitamente con `UnsupportedError` para evitar inicializar Firebase con datos Android en otra plataforma.
+- Añadido test de consistencia `test/firebase_options_test.dart`.
+- El entorno de ejecución de esta sesión no tiene Flutter ni Dart instalados y no permite ejecutar localmente `flutter analyze`/ `flutter test`. GitHub Actions se disparó automáticamente en el commit `5d0f0f0fb029847effc3f5c87c86a37eb32d7f57`; el resultado está pendiente de revisión.
+- La salida no debe describirse como generación ejecutada por FlutterFire CLI: los campos se derivaron directamente del archivo oficial descargado. Para añadir iOS u otras plataformas sí debe ejecutarse FlutterFire CLI con el proyecto y registros oficiales de cada plataforma.
+- No se ha ejecutado `flutter build apk` ni se ha validado instalación en dispositivo.
