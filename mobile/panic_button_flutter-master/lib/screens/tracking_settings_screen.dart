@@ -181,9 +181,17 @@ class _TrackingSettingsScreenState extends State<TrackingSettingsScreen> {
               ],
             )
           else
-            const CommandCenterBackground(
+            CommandCenterBackground(
               child: Center(
-                child: CircularProgressIndicator(color: AppTheme.cyan400),
+                child: _isLoading
+                    ? const CircularProgressIndicator(color: AppTheme.cyan400)
+                    : const Text(
+                        'UBICACIÓN NO DISPONIBLE',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
               ),
             ),
 
