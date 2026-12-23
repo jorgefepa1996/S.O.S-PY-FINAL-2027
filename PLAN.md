@@ -114,3 +114,13 @@ Integrar las aplicaciones S.O.S.PY de forma segura y construir controles indepen
 
 ## Próxima tarea atómica
 Importar a GitHub el backend fuente auditado desde el ZIP integrado, sin alterar su lógica funcional: preservar inventario, revisar dependencias/módulos requeridos, añadir validación Node.js mínima en GitHub Actions y actualizar este plan con el resultado. No desplegar todavía.
+
+
+## Revisión de importación del backend — 2026-12-23
+- [x] Releído el estado remoto de `main`: no existe aún directorio `backend/` ni dashboard/backend importado; el repositorio conserva la app ciudadana y documentación.
+- [x] Inspeccionados los dos ZIP fuente materializados. El ZIP integrado contiene `dashboard/emergency-dashboard-master/` (198 archivos extraídos, aprox. 9.83 MB); incluye backend Node/Express/Socket.IO, SQLite, Firebase Admin, dashboard React, pruebas y documentación.
+- [x] Comparados `server.js` y `database.js` entre el ZIP integrado y `SOSPY_BACKEND_PATCH_2026-12-21.zip`: `server.js` es idéntico; el `database.js` del parche elimina la cola `evidenceLimitTransactionQueue` que serializa transacciones de límites de evidencias en una conexión SQLite compartida. Decisión: conservar como fuente base el `database.js` integrado; no aplicar el parche sin una prueba de regresión específica.
+- [x] Revisados `package.json`, `package-lock.json`, `.gitignore`, `render.yaml` y ejemplo de entorno. Node requerido >=18.17; los scripts actuales incluyen pruebas Node seleccionadas y frontend React.
+- [ ] Importación detenida antes de escribir código: `npm ci --no-audit --no-fund` no pudo descargar metadatos de `registry.npmjs.org` por error de red/DNS `EAI_AGAIN`; no se instalaron dependencias ni se ejecutaron las pruebas.
+- [ ] No se modificó ni desplegó el backend; no se añadió el manifiesto heredado `render.yaml` porque usa plan gratuito y no resuelve persistencia.
+- [ ] Próxima tarea: reintentar validación de dependencias y pruebas en un runner de GitHub Actions con acceso a npm; después importar el backend desde el ZIP integrado conservando la serialización SQLite y sin copiar secretos/datos operativos.
