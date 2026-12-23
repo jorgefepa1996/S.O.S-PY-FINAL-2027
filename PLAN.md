@@ -193,3 +193,5 @@ Auditar el estado actual del repositorio y los paquetes preparados para la app p
 
 ## Próxima tarea atómica
 Resolver el bloqueo de seguridad del destino institucional: obtener el host HTTPS oficial autorizado y definir su provisión confiable. Hasta contar con ese dato verificable, detener cambios de código que pudieran inventar el endpoint o permitir el envío de tokens a hosts arbitrarios. No solicitar aún la subida del ZIP policial.
+
+- [x] Detalle de logs del run `51214043826`: `flutter analyze` mostró 301 diagnósticos `info` (0 warnings y 0 errors); `flutter test --no-pub` aprobó 7/7 pruebas.
