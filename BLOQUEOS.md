@@ -151,3 +151,5 @@
 - Bloqueo confirmado en código: `PoliceLogin.login()` acepta cualquier URL HTTPS. `PoliceHome` usa esa base para REST y Socket.IO con Firebase ID token; `police_background_tracking.dart` usa el mismo host configurado y transmite el token Bearer. Validar solo esquema HTTPS no valida identidad/autorización del servidor.
 - Dato crítico faltante: host HTTPS institucional oficial/autorizado y mecanismo confiable de provisión. No inventar hostname ni allowlist; no subir/activar la app policial ni probar con cuentas reales hasta resolverlo.
 - También falta aprobación institucional explícita de `py.sospy` y `sospy_police_response` antes de ejecutar bootstrap para plataformas nativas.
+
+- Detalle confirmado en logs del run `51214043826`: 301 `info`, 0 warnings, 0 errors; pruebas Flutter 7/7 aprobadas.
