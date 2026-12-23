@@ -143,3 +143,11 @@
 - [ ] Esta validación no ejecutó `flutter build apk`, no prueba instalación/dispositivo ni integra Firebase institucional real.
 - [ ] Sigue pendiente importar el scaffold policial; no hacerlo hasta resolver el host HTTPS arbitrario que podría recibir el Firebase ID token como Bearer y revisar aislamiento de identidad de la cola.
 - [ ] El ZIP de preparación Firebase no contiene credenciales ni configuración de plataforma; no reemplaza los archivos oficiales ni el proceso de registro iOS.
+
+
+## Reauditoría del paquete policial — 2026-12-23
+- ZIP `SOSPY-police-scaffold-manual-upload.zip`: 21.842 bytes; SHA-256 `82fdd658b517b712d609e162e1abdb18d2daf02a16937257456ceccbee3d0b2c`; integridad ZIP aprobada.
+- Inventario exacto del scaffold: 10 archivos. Los scripts `bootstrap-police-platforms.sh` y `verify-police-scaffold.sh` pasan `bash -n`; el verificador termina con PASS para el inventario y advierte expresamente que no valida build y que el host debe restringirse.
+- Bloqueo confirmado en código: `PoliceLogin.login()` acepta cualquier URL HTTPS. `PoliceHome` usa esa base para REST y Socket.IO con Firebase ID token; `police_background_tracking.dart` usa el mismo host configurado y transmite el token Bearer. Validar solo esquema HTTPS no valida identidad/autorización del servidor.
+- Dato crítico faltante: host HTTPS institucional oficial/autorizado y mecanismo confiable de provisión. No inventar hostname ni allowlist; no subir/activar la app policial ni probar con cuentas reales hasta resolverlo.
+- También falta aprobación institucional explícita de `py.sospy` y `sospy_police_response` antes de ejecutar bootstrap para plataformas nativas.
