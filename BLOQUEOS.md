@@ -87,3 +87,12 @@
 - El workflow termina en failure porque la etapa de validación exige `ANALYZE_RESULT=success`; no se debe interpretar como fallo de las seis pruebas.
 - Bloqueo real: falta generar la configuración oficial para la app Android registrada con package `py.sospy.ciudadana` dentro del proyecto Firebase informado `sos-py-final-2027`. No crear opciones falsas ni subir archivos de configuración/credenciales al repositorio público.
 - La compilación APK todavía no se ha ejecutado por CI. Requiere configuración oficial Firebase antes de afirmar build validado.
+
+
+## Actualización de verificación Firebase Android — 2026-12-22
+- El propietario confirmó que pulsó Confirmar cambios en GitHub.
+- Archivo encontrado y leído en `mobile/panic_button_flutter-master/android/app/google-services.json`.
+- Validación estructural: JSON parseable; `project_info.project_id=sos-py-final-2027`; paquete cliente `py.sospy.ciudadana` coincide con el `applicationId` aprobado.
+- Gradle: `android/settings.gradle.kts` ya declara `com.google.gms.google-services` versión 4.4.2 y `android/app/build.gradle.kts` ya aplica el plugin. No hace falta añadirlo otra vez.
+- Bloqueo restante confirmado: no existe `lib/firebase_options.dart`, requerido por `main.dart`, `background_service.dart` y `cleanup_service.dart`. El JSON Android no genera ese archivo Dart ni elimina esos errores de análisis.
+- Próximo paso: generar/obtener las opciones Dart oficiales mediante FlutterFire CLI en un entorno con Flutter/Firebase CLI y acceso autorizado al proyecto. El usuario está trabajando desde Android móvil; no pedirle ejecutar comandos locales que no puede correr. No inventar `firebase_options.dart` ni declarar build APK validado.
