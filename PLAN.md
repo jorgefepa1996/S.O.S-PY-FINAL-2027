@@ -137,9 +137,24 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Importar el backend y sus módulos completos desde el ZIP auditado a GitHub, con inventario y CI de Node.js.
 - [ ] Revisar y probar restauración de backups, permisos de archivos, límites de subida, secretos, autenticación y health checks antes de exponerlo públicamente.
 
+## Auditoría backend/dashboard completada — 2026-12-23
+
+- [x] Inventariado el subárbol fuente `dashboard/emergency-dashboard-master/` del ZIP integrado: 198 archivos, 9.829.993 bytes; no existe un backend separado en ese ZIP: Express/Socket.IO y React están en la misma aplicación.
+- [x] Documentada la estructura funcional, módulos, rutas, namespaces, componentes UI, documentación, pruebas y configuración en `docs/BACKEND_DASHBOARD_AUDIT.md`.
+- [x] Validación estática: `node --check` en 92 archivos JavaScript, 0 errores; 17 pruebas Node de políticas/servicios PASS; 11 scripts Python SQLite PASS ejecutados individualmente.
+- [x] La prueba `evidence_upload_policy.test.js` pasa al ejecutar desde el árbol ZIP completo, porque requiere el directorio hermano de la app ciudadana como fixture.
+- [ ] No se instalaron dependencias ni se ejecutaron `npm ci`, `npm test`, build React, Playwright ni arranque completo Express/SQLite/Firebase.
+- [ ] Hallazgo bloqueante: `package.json` declara `firebase-admin ^13.0.2`, pero `package-lock.json` fija `^11.11.1` y resuelve 11.11.1.
+- [ ] Hallazgo de persistencia: `database.js` fija SQLite en `__dirname/emergencies.db`; externalizar ruta configurable y validada antes de despliegue.
+- [ ] La plantilla de entorno omite variables obligatorias de sesión/admin/Firebase; completar documentación sin secretos.
+- [ ] E2E Playwright desactualizado: credenciales fijas `admin/admin123` y socket móvil sin Firebase ID token.
+- [ ] `npm test` no orquesta los 17 tests Node y 11 scripts Python; definir suite CI completa. No desplegar el `render.yaml` heredado (plan Free sin disco persistente).
+- [ ] La compatibilidad real de contratos REST/Socket.IO con ambas apps móviles y la recuperación coordinada de SQLite/evidencias siguen sin probar.
+- Decisión: no importar ni desplegar todavía. La siguiente tarea atómica será alinear manifiesto/lockfile y conseguir instalación reproducible con npm en runner. Mantener intacta la lógica funcional en esa tarea.
+
 ## Próxima tarea atómica
 
-**Tarea 1 del orden maestro: auditoría de completitud y plan de importación del backend/dashboard fuente.** Antes de escribir/importar archivos, identificar el árbol real del ZIP integrado, dependencias, scripts, pruebas, archivos sensibles y estructura destino; preparar inventario verificable. No desplegar todavía. La importación y CI se realizarán como la siguiente etapa, después de completar esta auditoría. El bloqueo previo de red npm queda como antecedente, no como una razón para declarar el backend validado.
+**Alinear `package.json` y `package-lock.json` del backend/dashboard y validar instalación reproducible con `npm ci` en un runner con acceso a npm.** Resolver el desfase de Firebase Admin sin actualizar dependencias arbitrariamente; luego ejecutar la suite de validación definida. No desplegar ni importar todavía el árbol de aplicación hasta resolver este bloqueo.
 
 
 ## Revisión de importación del backend — 2026-12-23
