@@ -19,7 +19,6 @@ import '../services/notification_service.dart';
 import 'emergency_active_screen.dart';
 import 'history_screen.dart';
 import '../services/storage_service.dart';
-import '../services/biometric_service.dart';
 import 'dart:ui';
 
 class PanicHomeScreen extends StatefulWidget {
@@ -37,7 +36,6 @@ class _PanicHomeScreenState extends State<PanicHomeScreen>
   final _controllerLogic = HomeController();
   final _locationService = LocationService();
   final _storage = StorageService();
-  final _biometrics = BiometricService();
 
   @override
   void initState() {
