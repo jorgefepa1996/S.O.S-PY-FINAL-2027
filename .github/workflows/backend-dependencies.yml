@@ -31,7 +31,7 @@ jobs:
       - name: Verify Firebase Admin major version
         run: |
           npm ls firebase-admin
-          node -e "const v=require('firebase-admin/package.json').version; if (!v.startsWith('13.')) { console.error('Expected firebase-admin 13.x, got '+v); process.exit(1); } console.log('firebase-admin '+v+' verified')"
+          node -e "const fs=require('fs'),path=require('path'); let d=path.dirname(require.resolve('firebase-admin')); while(d!==path.dirname(d)&&!fs.existsSync(path.join(d,'package.json'))) d=path.dirname(d); const v=JSON.parse(fs.readFileSync(path.join(d,'package.json'),'utf8')).version; if(!v.startsWith('13.')) { console.error('Expected firebase-admin 13.x, got '+v); process.exit(1); } console.log('firebase-admin '+v+' verified');"
       - name: Commit regenerated lockfile
         run: |
           if ! git diff --quiet -- package-lock.json || [ -n "$(git ls-files --others --exclude-standard package-lock.json)" ]; then
