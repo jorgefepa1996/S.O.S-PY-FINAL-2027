@@ -119,3 +119,10 @@
 - El enforcement falla únicamente porque exige `ANALYZE_RESULT=success`; no ocultar los warnings ni relajar el workflow para forzar un resultado verde.
 - Los errores de Firebase por archivo ausente/referencias indefinidas quedaron resueltos con `lib/firebase_options.dart` y la prueba de consistencia Android.
 - Pendiente en tarea separada: revisar los 11 warnings de forma segura, validar tests y análisis nuevamente. No ejecutar APK build hasta que se defina/complete esa validación.
+
+## Corrección de warnings Dart — 2026-12-22
+- Se actualizaron los 11 puntos marcados por el análisis previo. Los cambios están publicados en la rama main.
+- La corrección se hizo preservando comportamiento: fecha/hora y cierre ahora se presentan en historial; iconos de estado se muestran en cronología; el loading de ubicación informa cuando no hay posición; mensajes de PlatformException muestran su detalle.
+- La variable de dirección local no usada fue retirada, pero el mapa de dirección enriquecida continúa incluido en el envío existente.
+- Los campos de servicios biométricos/almacenamiento sin uso fueron retirados junto con sus imports en esas pantallas; los servicios y sus funciones no fueron borrados ni modificados.
+- Pendiente de validación: esperar el workflow posterior a estos cambios y confirmar flutter analyze y flutter test. No se ha ejecutado flutter build apk.
