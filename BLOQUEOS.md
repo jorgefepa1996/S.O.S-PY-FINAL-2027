@@ -104,3 +104,11 @@
 - El entorno de ejecución de esta sesión no tiene Flutter ni Dart instalados y no permite ejecutar localmente `flutter analyze`/ `flutter test`. GitHub Actions se disparó automáticamente en el commit `5d0f0f0fb029847effc3f5c87c86a37eb32d7f57`; el resultado está pendiente de revisión.
 - La salida no debe describirse como generación ejecutada por FlutterFire CLI: los campos se derivaron directamente del archivo oficial descargado. Para añadir iOS u otras plataformas sí debe ejecutarse FlutterFire CLI con el proyecto y registros oficiales de cada plataforma.
 - No se ha ejecutado `flutter build apk` ni se ha validado instalación en dispositivo.
+
+## Resultado CI tras incorporar Firebase Android — 2026-12-22/23
+- Run `51212688817`: dependencias correctas; `flutter test` aprobó 7/7; la nueva prueba `firebase_options_test.dart` pasó.
+- `flutter analyze` ya no reporta errores de configuración Firebase: se verificaron 0 diagnósticos `error`; sí reportó 14 warnings y 302 infos (316 issues) y terminó con exit code de fallo por warnings existentes.
+- Los warnings incluyen campos/variables/imports no usados; se eliminaron los tres imports sin uso de `cleanup_service.dart` en commit `828aab365dff970a21e41ee65663e696906d2df0`.
+- Segundo run `51212958219` para ese commit estaba en ejecución al registrar esta actualización; consultar resultado final antes de cerrar.
+- No confundir análisis sin errores Firebase con CI completamente verde: las advertencias preexistentes siguen siendo deuda de calidad. No desactivar reglas ni rebajar el control para forzar un verde artificial.
+- No se ejecutó build APK ni se validó en dispositivo.
