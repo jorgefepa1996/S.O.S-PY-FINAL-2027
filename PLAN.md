@@ -3,6 +3,31 @@
 ## Objetivo
 Integrar las aplicaciones S.O.S.PY de forma segura y construir controles independientes en GitHub Actions para Dart, Flutter y Android.
 
+## Orden maestro de ejecución vigente — 2026-12-23
+
+Este orden gobierna el trabajo desde esta actualización. Las secciones históricas posteriores se conservan como registro de decisiones y resultados; si una nota histórica contradice este estado vigente, prevalece esta sección y el estado remoto verificado.
+
+1. **Desarrollar y completar componentes:** auditar cada fuente y completar lo que falte sin inventar APIs, credenciales, identificadores ni integraciones. Componentes: app ciudadana, app policial, backend y dashboard.
+2. **Importar al repositorio:** incorporar los componentes auditados con su estructura, dependencias, licencias, documentación y exclusión de secretos. Registrar inventarios y commits.
+3. **Integrar:** conectar contratos y flujos entre app ciudadana, app policial, dashboard y backend (REST/Socket.IO/Firebase), con autenticación, autorización, límites y auditoría. No declarar una conexión operativa hasta demostrarla.
+4. **Validar cada componente y la integración:** ejecutar instalación reproducible de dependencias, análisis estático, pruebas unitarias/integración, compilaciones y verificaciones de seguridad; corregir fallos antes de avanzar.
+5. **Desplegar y probar el conjunto:** desplegar backend y dashboard en infraestructura propia autorizada, generar APKs instalables y realizar pruebas controladas con datos ficticios. Probar alertas, recepción, órdenes permitidas, cancelación, desconexiones, persistencia y auditoría.
+
+### Estado real de los componentes (verificado en GitHub y registros del proyecto)
+- **Ciudadana:** importada en `mobile/panic_button_flutter-master/`. Firebase Android configurado con archivos oficiales recibidos; análisis Dart y pruebas automatizadas aprobados en el workflow `51214043826` (0 warnings, 301 infos; pruebas aprobadas). Aún no se ha ejecutado `flutter build apk` ni se ha validado instalación física.
+- **Policial:** scaffold endurecido preparado en paquete aparte, pero no importado a `main`; faltan plataformas nativas completas, lockfile y validación remota de sus pruebas. No se dispone de hostname propio definitivo ni Firebase policial configurado; la app debe permanecer bloqueada hasta tener configuración real y segura.
+- **Backend/dashboard:** fuente auditada dentro del ZIP integrado, pero no importada a `main`; dependencias/tests no validados porque el intento local de `npm ci` falló por DNS `EAI_AGAIN`. No existe URL desplegada.
+- **Infraestructura:** S.O.S-PY utilizará servidor propio. Lightsail São Paulo fue seleccionado provisionalmente, pero no se creó instancia ni dominio, y no hay autorización de gasto registrada.
+- **Prueba integral:** todavía no realizada. Ningún APK de este proyecto se declara disponible/instalable y no se declara el sistema apto para emergencias reales.
+
+### Reglas de avance y aceptación
+- Trabajar una tarea atómica por iteración y actualizar este plan con evidencia verificable.
+- No desplegar ni conectar componentes que aún no superaron sus validaciones mínimas.
+- No usar datos personales/reales ni credenciales operativas en pruebas; no activar sensores silenciosamente ni eludir permisos del sistema.
+- No solicitar ni asumir acceso al servidor policial: el backend es infraestructura propia de S.O.S-PY.
+- No crear infraestructura de pago ni adquirir dominio sin autorización explícita del propietario.
+- Al cerrar cada bloque, registrar archivos/commits, workflows, pruebas, fallos y la siguiente tarea.
+
 ## Estado verificado
 - [x] Repositorio público y workflow mínimo de runner verificado.
 - [x] ZIP maestro verificado: 8.991.621 bytes, 574 entradas, 481 archivos; SHA-256 `e494314b13767517561d65090e03a114146a8fc09c69e2b0c1243f1cbbb86dfc`.
@@ -113,7 +138,8 @@ Integrar las aplicaciones S.O.S.PY de forma segura y construir controles indepen
 - [ ] Revisar y probar restauración de backups, permisos de archivos, límites de subida, secretos, autenticación y health checks antes de exponerlo públicamente.
 
 ## Próxima tarea atómica
-Importar a GitHub el backend fuente auditado desde el ZIP integrado, sin alterar su lógica funcional: preservar inventario, revisar dependencias/módulos requeridos, añadir validación Node.js mínima en GitHub Actions y actualizar este plan con el resultado. No desplegar todavía.
+
+**Tarea 1 del orden maestro: auditoría de completitud y plan de importación del backend/dashboard fuente.** Antes de escribir/importar archivos, identificar el árbol real del ZIP integrado, dependencias, scripts, pruebas, archivos sensibles y estructura destino; preparar inventario verificable. No desplegar todavía. La importación y CI se realizarán como la siguiente etapa, después de completar esta auditoría. El bloqueo previo de red npm queda como antecedente, no como una razón para declarar el backend validado.
 
 
 ## Revisión de importación del backend — 2026-12-23
