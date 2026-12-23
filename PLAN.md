@@ -111,3 +111,15 @@ Completar la configuración Firebase oficial de Android (sin credenciales en el 
 
 ## Próxima tarea atómica
 Resolver la generación oficial de `lib/firebase_options.dart` para el proyecto confirmado sin inventar opciones ni credenciales; después ejecutar análisis y pruebas.
+
+## Opciones Firebase Android — 2026-12-22
+- [x] Se leyó el `google-services.json` publicado y se comprobó que su proyecto y paquete coinciden con el registro Firebase y `applicationId` Android.
+- [x] Se creó `lib/firebase_options.dart` usando exclusivamente los valores extraídos del archivo oficial descargado; no se inventaron IDs, claves ni endpoints.
+- [x] La configuración habilita únicamente Android; iOS, web, escritorio y otras plataformas lanzan `UnsupportedError` hasta que se registren/configuren oficialmente.
+- [x] Se añadió `test/firebase_options_test.dart` para comprobar project ID, app ID, sender ID y storage bucket contra los valores registrados.
+- [ ] CI de análisis y pruebas disparado por push; pendiente resultado remoto. No se declara validación Dart hasta que termine.
+- [ ] La generación por FlutterFire CLI no se ejecutó: el entorno de trabajo no tiene Flutter/Dart ni acceso interactivo a Firebase CLI. La configuración Android se materializó desde el JSON oficial y se dejó documentada esa procedencia.
+- [ ] No se ha ejecutado `flutter build apk`; no declarar APK compilado.
+
+## Próxima tarea atómica
+Esperar y revisar el workflow Citizen Flutter validation disparado por el commit `5d0f0f0fb029847effc3f5c87c86a37eb32d7f57`; corregir cualquier error antes de continuar. Luego decidir la configuración iOS por separado.
