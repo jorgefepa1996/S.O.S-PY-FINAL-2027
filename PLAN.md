@@ -158,3 +158,11 @@ Tratar los 11 warnings de Dart por grupos pequeños y pruebas, sin borrar códig
 
 ## Próxima tarea atómica
 Revisar el resultado del workflow Citizen Flutter validation disparado por los cambios de warnings; corregir cualquier error de análisis o pruebas antes de continuar.
+
+
+## Revisión workflow 51213680083 — 2026-12-22
+- [x] `flutter test --no-pub`: 7/7 pruebas aprobadas.
+- [x] `flutter analyze --no-pub`: 0 errores y 0 warnings; quedan 301 diagnósticos de nivel info, principalmente APIs deprecadas por Flutter 3.50 y recomendaciones de estilo.
+- [x] Se ajustó el workflow para ejecutar `flutter analyze --no-pub --no-fatal-infos --fatal-warnings`: los infos se siguen mostrando, pero no bloquean; warnings y errores continúan bloqueando la validación.
+- [ ] Validar el nuevo workflow disparado por este cambio de CI antes de marcar la etapa como cerrada.
+- [ ] No se ejecutó `flutter build apk`; APK aún no validado.
