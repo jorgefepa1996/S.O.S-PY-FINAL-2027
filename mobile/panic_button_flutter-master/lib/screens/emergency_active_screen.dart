@@ -10,7 +10,6 @@ import 'dart:ui';
 import '../theme.dart';
 import '../services/connectivity_service.dart';
 import '../services/storage_service.dart';
-import '../services/biometric_service.dart';
 import '../services/home_controller.dart';
 import '../widgets/glass_toast.dart';
 import '../widgets/pulse_marker.dart';
@@ -38,7 +37,6 @@ class _EmergencyActiveScreenState extends State<EmergencyActiveScreen> {
   StreamSubscription<Position>? _positionSubscription;
   final _connectivity = ConnectivityService();
   final _storage = StorageService();
-  final _biometrics = BiometricService();
   final _homeController = HomeController(); // Usar singleton
   String _currentStatus = 'ENVIANDO ALERTA...';
   String? _operatorMessage;
