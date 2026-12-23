@@ -134,3 +134,14 @@ Esperar y revisar el workflow Citizen Flutter validation disparado por el commit
 
 ## Próxima tarea atómica
 Revisar el resultado final del run `51212958219`. Si las pruebas pasan y solo quedan warnings heredados, documentar ese estado sin ocultarlos; no iniciar limpieza masiva de lint dentro de esta tarea Firebase.
+
+## Cierre de revalidación Firebase Android — 2026-12-23
+- [x] Run `51212958219`, commit `828aab365dff970a21e41ee65663e696906d2df0`: `flutter pub get` success y lockfile publish success.
+- [x] `flutter test --no-pub`: 7/7 pruebas aprobadas.
+- [x] `flutter analyze`: 0 errores; 11 warnings heredados y 301 infos (312 issues). El comando devuelve exit code 1 por los warnings, por lo que el workflow global termina en failure en la etapa de enforcement.
+- [x] Se confirma que los errores de configuración Firebase que bloqueaban el análisis desaparecieron.
+- [ ] No se declara CI completamente verde hasta resolver los 11 warnings pendientes en una tarea de calidad separada.
+- [ ] No se ejecutó `flutter build apk`; no hay APK validado.
+
+## Próxima tarea atómica
+Tratar los 11 warnings de Dart por grupos pequeños y pruebas, sin borrar código que pueda tener función indirecta; luego reejecutar análisis. La configuración Firebase Android ya está materializada y su test pasa.
