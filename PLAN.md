@@ -179,3 +179,17 @@ Revisar el resultado del workflow Citizen Flutter validation disparado por los c
 
 ## Próxima tarea atómica
 Auditar el estado actual del repositorio y los paquetes preparados para la app policial/Firebase; resolver/documentar los bloqueos de seguridad y plataforma antes de importar el scaffold policial. No subir ni ejecutar el ZIP policial hasta restringir y verificar el destino institucional que recibiría el Firebase ID token. Mantener una tarea por iteración.
+
+
+## Auditoría del ZIP policial manual — 2026-12-23
+- [x] Revisado `SOSPY-police-scaffold-manual-upload.zip` desde la biblioteca: 21.842 bytes; SHA-256 `82fdd658b517b712d609e162e1abdb18d2daf02a16937257456ceccbee3d0b2c`.
+- [x] Integridad ZIP: `unzip -t` sin errores.
+- [x] Inventario: 10 archivos fuente del scaffold policial, más scripts de verificación/bootstrap, workflow y notas de importación.
+- [x] `bash -n` aprobado para ambos scripts; `verify-police-scaffold.sh` devuelve PASS para inventario, pubspec básico y sintaxis, y emite las advertencias previstas.
+- [x] Confirmado que el scaffold no contiene plataformas nativas, configuración Firebase ni material de firma; no es una app compilable todavía.
+- [x] Reconfirmado el bloqueo de seguridad: la pantalla acepta cualquier host HTTPS y envía el Firebase ID token como Bearer por HTTP a ese host en REST y Socket.IO; el seguimiento de fondo también envía el token al host configurado.
+- [ ] No importar/activar el scaffold policial hasta disponer del host institucional oficial y restringir técnicamente todos los destinos de red a ese host (incluido REST, Socket.IO y seguimiento en segundo plano).
+- [ ] Falta confirmar institucionalmente los identificadores de plataforma usados por el bootstrap (`py.sospy` / `sospy_police_response`) antes de generar Android/iOS.
+
+## Próxima tarea atómica
+Resolver el bloqueo de seguridad del destino institucional: obtener el host HTTPS oficial autorizado y definir su provisión confiable. Hasta contar con ese dato verificable, detener cambios de código que pudieran inventar el endpoint o permitir el envío de tokens a hosts arbitrarios. No solicitar aún la subida del ZIP policial.
