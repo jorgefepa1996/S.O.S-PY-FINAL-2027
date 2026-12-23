@@ -24,8 +24,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: dashboard/emergency-dashboard-master/package-lock.json
       - name: Generate lockfile from declared dependencies
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install exactly from lockfile
