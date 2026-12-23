@@ -42,7 +42,7 @@ class PermissionService {
     try {
       await platform.invokeMethod('openAccessibilitySettings');
     } on PlatformException catch (e) {
-      print("Failed to open accessibility settings: '\${e.message}'.");
+      print("Failed to open accessibility settings: '${e.message}'.");
     }
   }
 
@@ -52,7 +52,7 @@ class PermissionService {
       final bool enabled = await platform.invokeMethod('isAccessibilityServiceEnabled');
       return enabled;
     } on PlatformException catch (e) {
-      print("Failed to check accessibility service: '\${e.message}'.");
+      print("Failed to check accessibility service: '${e.message}'.");
       return false;
     }
   }
