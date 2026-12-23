@@ -133,3 +133,13 @@
 - Se cambió únicamente la invocación del analizador en CI a `--no-fatal-infos --fatal-warnings`. Los infos permanecen visibles en el log; los warnings y errores siguen siendo bloqueantes. No se ocultaron diagnósticos ni se deshabilitaron reglas.
 - Pendiente confirmar el siguiente workflow con este criterio y volver a comprobar las pruebas.
 - No se ha ejecutado build APK.
+
+
+## Validación CI — run 51214043826 (2026-12-23)
+- [x] Workflow completo `51214043826` terminó con conclusión `success`.
+- [x] Análisis Dart/Flutter: success usando `--no-fatal-infos --fatal-warnings`; no se suprimen warnings ni errores.
+- [x] Pruebas Flutter: success.
+- [x] Enforcement: success.
+- [ ] Esta validación no ejecutó `flutter build apk`, no prueba instalación/dispositivo ni integra Firebase institucional real.
+- [ ] Sigue pendiente importar el scaffold policial; no hacerlo hasta resolver el host HTTPS arbitrario que podría recibir el Firebase ID token como Bearer y revisar aislamiento de identidad de la cola.
+- [ ] El ZIP de preparación Firebase no contiene credenciales ni configuración de plataforma; no reemplaza los archivos oficiales ni el proceso de registro iOS.
