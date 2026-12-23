@@ -236,3 +236,10 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - El parche no fue publicado: la vía GitHub disponible acepta contenido UTF-8 de archivos, no la carga directa del ZIP local. No se debe sustituir el archivo grande por una versión truncada/reconstruida.
 - No se ejecutó prueba de persistencia en Actions. El test de integración requiere el `database.js` real, `sqlite3` instalado mediante `npm ci` y su dependencia `police_workflow.js`.
 - **Bloqueo operativo:** transferir los archivos extraídos como contenido de repositorio (incluido el `database.js` completo) mediante una vía de carga de archivos que preserve bytes/texto; luego ejecutar el workflow y corregir cualquier fallo. No desplegar.
+
+
+## Estado tras recibir nuevamente el ZIP SQLite — 2026-12-23
+- El adjunto está disponible en `/mnt/data/files/SOSPY_SQLITE_PERSISTENCE_PATCH.zip`; ZIP íntegro, 7 archivos, SHA-256 `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`.
+- Validación local previa a importación: sintaxis de los cuatro archivos JavaScript PASS y pruebas del helper de rutas PASS. Estas comprobaciones no sustituyen la prueba real con `sqlite3`.
+- Bloqueo restante: transferir el contenido completo del ZIP al árbol `main`. Las acciones GitHub disponibles crean/actualizan archivos de texto pero no aceptan una ruta local ni el archivo adjunto como fuente. No se debe reconstruir ni truncar `database.js`.
+- No se ejecutaron `npm ci` ni el test real de cierre/reapertura. La tarea sigue abierta y no se desplegó.
