@@ -126,3 +126,10 @@
 - La variable de dirección local no usada fue retirada, pero el mapa de dirección enriquecida continúa incluido en el envío existente.
 - Los campos de servicios biométricos/almacenamiento sin uso fueron retirados junto con sus imports en esas pantallas; los servicios y sus funciones no fueron borrados ni modificados.
 - Pendiente de validación: esperar el workflow posterior a estos cambios y confirmar flutter analyze y flutter test. No se ha ejecutado flutter build apk.
+
+
+## Revisión workflow 51213680083 — 2026-12-22
+- Resultado: `flutter test` aprobó 7/7. `flutter analyze` reportó cero errores y cero warnings, pero 301 infos y salió con código 1 porque Flutter 3.50.4 los trata como fatales por defecto.
+- Se cambió únicamente la invocación del analizador en CI a `--no-fatal-infos --fatal-warnings`. Los infos permanecen visibles en el log; los warnings y errores siguen siendo bloqueantes. No se ocultaron diagnósticos ni se deshabilitaron reglas.
+- Pendiente confirmar el siguiente workflow con este criterio y volver a comprobar las pruebas.
+- No se ha ejecutado build APK.
