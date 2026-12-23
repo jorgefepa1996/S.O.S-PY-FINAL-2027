@@ -166,3 +166,16 @@ Revisar el resultado del workflow Citizen Flutter validation disparado por los c
 - [x] Se ajustó el workflow para ejecutar `flutter analyze --no-pub --no-fatal-infos --fatal-warnings`: los infos se siguen mostrando, pero no bloquean; warnings y errores continúan bloqueando la validación.
 - [ ] Validar el nuevo workflow disparado por este cambio de CI antes de marcar la etapa como cerrada.
 - [ ] No se ejecutó `flutter build apk`; APK aún no validado.
+
+
+## Cierre de validación Dart/Flutter — run 51214043826 (2026-12-23)
+- [x] Workflow completo `51214043826`, commit `061c21c1840fe56b00049abd0fc33cb611472011`: conclusión `success`.
+- [x] `flutter analyze --no-pub --no-fatal-infos --fatal-warnings`: success; warnings y errores continúan siendo bloqueantes y los infos permanecen visibles.
+- [x] `flutter test`: success.
+- [x] Enforcement final: success.
+- [x] Preparación Flutter, dependencias y actualización/publicación de lockfile: success.
+- [ ] No se ejecutó `flutter build apk`; no hay APK compilado/validado.
+- [ ] La app policial aún no está importada en `main`; el scaffold continúa sujeto a auditoría de seguridad y validación independiente.
+
+## Próxima tarea atómica
+Auditar el estado actual del repositorio y los paquetes preparados para la app policial/Firebase; resolver/documentar los bloqueos de seguridad y plataforma antes de importar el scaffold policial. No subir ni ejecutar el ZIP policial hasta restringir y verificar el destino institucional que recibiría el Firebase ID token. Mantener una tarea por iteración.
