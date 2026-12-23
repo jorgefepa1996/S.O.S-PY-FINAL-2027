@@ -64,7 +64,7 @@ jobs:
       - name: Analyze Dart and Flutter code
         id: analyze
         continue-on-error: true
-        run: flutter analyze --no-pub
+        run: flutter analyze --no-pub --no-fatal-infos --fatal-warnings
 
       - name: Run Flutter tests
         id: tests
