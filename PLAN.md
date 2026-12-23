@@ -87,7 +87,7 @@ Integrar las aplicaciones S.O.S.PY de forma segura y construir controles indepen
 - [ ] Registrar Android en Firebase con el identificador definitivo y obtener los archivos oficiales antes de ejecutar build Android integral.
 
 ## Endurecimiento fail-closed del servidor policial — 2026-12-23
-- [x] Revisado el código del scaffold policial y localizado el flujo que permitía introducir cualquier host HTTPS y enviarle el Firebase ID token.
+- [x] Revisado el código del scaffold policial y localizado el flujo que permitía introducir cualquier host HTTPS y enviar el Firebase ID token.
 - [x] Preparado paquete endurecido: eliminada la entrada manual de servidor; acceso bloqueado si faltan los defines de build.
 - [x] Añadida validación exacta de host mediante `POLICE_API_BASE_URL` y `POLICE_API_ALLOWED_HOSTS`: solo HTTPS, origen raíz, sin userinfo, puerto alternativo, ruta, query ni fragmento.
 - [x] La validación se aplica antes de Firebase Authentication, y se repite al iniciar seguimiento de fondo y dentro de su isolate.
@@ -97,5 +97,20 @@ Integrar las aplicaciones S.O.S.PY de forma segura y construir controles indepen
 - [ ] Host HTTPS institucional oficial todavía no proporcionado; no se configuró ningún dominio ficticio. Sin ese dato la app permanece bloqueada y no se puede probar con cuentas reales.
 - [ ] El paquete endurecido todavía no está importado en `main`; no se ejecutó bootstrap ni se generaron plataformas nativas o identificadores institucionales.
 
+## Infraestructura propia S.O.S-PY — decisión inicial (2026-12-22)
+- [x] El propietario confirmó que S.O.S-PY utilizará servidor propio, independiente de infraestructura policial.
+- [x] Se localizó el backend fuente en el archivo integrado de continuidad: `dashboard/emergency-dashboard-master/`; aún no está importado en la rama `main` del repositorio.
+- [x] Auditoría preliminar: backend Node.js (Express + Socket.IO), SQLite (`sqlite3`), Firebase Admin; `package.json` exige Node >=18.17.
+- [x] La base SQLite se crea actualmente en `__dirname/emergencies.db`; el path no está externalizado por variable de entorno. Los directorios de evidencias y backups sí usan variables de entorno, con defaults locales.
+- [x] El `render.yaml` heredado configura plan gratuito. No es aceptable para persistencia: Render indica que los sistemas de archivos son efímeros por defecto y que los discos persistentes solo se adjuntan a servicios pagos. Además, Render no ofrece región de ejecución en Sudamérica.
+- [x] Railway no ofrece región de ejecución en Sudamérica; Fly.io anuncia consolidación de regiones y la región GRU se migra a SJC en 2027, por lo que no se selecciona para esta primera etapa.
+- [x] Proveedor seleccionado para la primera etapa de servidor propio: **Amazon Lightsail**, instancia Linux en São Paulo (`sa-east-1`). Motivos: región sudamericana disponible, VPS con disco SSD persistente, IP estática y DNS integrados; plan de 2 GB publicado a USD 12/mes como referencia de cómputo.
+- [x] El despliegue será una instancia única para desarrollo/piloto controlado, no una declaración de alta disponibilidad ni aptitud para emergencias reales. Se requieren copias externas probadas, endurecimiento del sistema y revisión de seguridad antes de producción.
+- [ ] El propietario debe crear/autorizar la cuenta AWS y aprobar cualquier gasto. No se creó ninguna instancia ni se generó gasto.
+- [ ] Falta decidir/adquirir un dominio propio y configurar DNS/TLS; no inventar un hostname. El subdominio HTTPS final se fijará después de controlar el dominio.
+- [ ] Adaptar la ruta SQLite a un volumen/directorio persistente explícito y revisar las rutas de evidencias/backups antes de desplegar.
+- [ ] Importar el backend y sus módulos completos desde el ZIP auditado a GitHub, con inventario y CI de Node.js.
+- [ ] Revisar y probar restauración de backups, permisos de archivos, límites de subida, secretos, autenticación y health checks antes de exponerlo públicamente.
+
 ## Próxima tarea atómica
-Obtener el hostname HTTPS oficial y autorizado de la institución y su mecanismo de provisión para el pipeline de release. Después, incorporar el valor real en la allowlist, ejecutar el workflow de pruebas Dart y continuar la integración. No usar cuentas reales ni desplegar mientras el host siga pendiente.
+Importar a GitHub el backend fuente auditado desde el ZIP integrado, sin alterar su lógica funcional: preservar inventario, revisar dependencias/módulos requeridos, añadir validación Node.js mínima en GitHub Actions y actualizar este plan con el resultado. No desplegar todavía.
