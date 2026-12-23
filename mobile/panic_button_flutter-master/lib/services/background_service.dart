@@ -377,7 +377,6 @@ Future<void> _handleBackgroundPanic(
       }
 
       // 9. Mostrar Notificación Local de Confirmación
-      final String address = "${addressInfo['street'] ?? ''} ${addressInfo['neighborhood'] ?? ''}".trim();
       await notifications.showNotification(
         id: 100,
         title: "¡ALERTA DE PÁNICO ENVIADA!",
