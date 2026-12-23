@@ -185,3 +185,12 @@ Referencias oficiales consultadas el 2026-12-22:
 - Render regiones: https://render.com/docs/regions
 - Railway regiones: https://docs.railway.com/deployments/regions
 - Fly.io consolidación regional: https://fly.io/changelog/2027-region-consolidation/
+
+
+## Importación del backend propio — bloqueo de validación (2026-12-23)
+- Se inspeccionaron el ZIP integrado de continuidad y el ZIP de parche del backend.
+- El ZIP integrado contiene el árbol `dashboard/emergency-dashboard-master/` (198 archivos; aprox. 9.83 MB extraídos), con `server.js`, `database.js`, módulos de autorización/políticas, frontend, pruebas y documentación.
+- El `server.js` del parche es idéntico al integrado. Su `database.js` elimina `evidenceLimitTransactionQueue`, que serializa las transacciones de límites de evidencias sobre una conexión SQLite compartida. No aplicar esa sustitución sin pruebas de concurrencia/regresión; se prioriza el archivo integrado.
+- Se intentó `npm ci --no-audit --no-fund` con Node v22.16.0 y npm 10.9.2. npm no pudo resolver/descargar desde `registry.npmjs.org` (error `EAI_AGAIN`); no se completó la instalación y no se ejecutaron tests.
+- **Bloqueo actual:** falta una ejecución con acceso de red a npm para instalar dependencias y validar scripts/tests antes de importar el backend. No declarar CI verde ni backend probado.
+- No se importó ningún archivo de backend en GitHub ni se desplegó nada. El manifiesto `render.yaml` heredado sigue sin ser apto para persistencia en plan gratuito.
