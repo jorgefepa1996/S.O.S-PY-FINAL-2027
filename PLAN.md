@@ -190,3 +190,11 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Sintaxis Node y pruebas locales del helper: PASS.
 - [ ] Integrar los archivos fuente del parche en `main` y ejecutar `node tests/database_path.test.js` en GitHub Actions. El backend fuente todavía no está importado en el repositorio; el ZIP completo preparado está disponible para importación.
 - No desplegar todavía.
+
+
+## Intento de integración SQLite — 2026-12-23
+- [x] Recuperados desde Library el parche `SOSPY_SQLITE_PERSISTENCE_PATCH.zip` y el ZIP fuente integrado; verificada la integridad del ZIP y comparado el `database.js` parcheado con la fuente integrada. El cambio funcional se limita a resolver la ruta configurable y preparar/permisar el directorio/archivo SQLite; conserva el resto de la clase.
+- [x] Confirmado que `main` ya contiene `package.json`, `package-lock.json` y el workflow de dependencias, pero no contiene `database.js` ni `police_workflow.js`.
+- [ ] No se publicaron todavía los archivos de ejecución del parche. La interfaz GitHub disponible en esta sesión no admite subir directamente el ZIP ni transferir sus archivos binarios locales; para crear el `database.js` completo se requiere el contenido UTF-8 del archivo, no un archivo parcial ni una implementación reconstruida.
+- [ ] No se disparó un workflow SQLite: hacerlo antes de incorporar `database.js` y sus dependencias daría una validación falsa o fallida por archivos ausentes.
+- **Estado:** tarea ABIERTA. No afirmar persistencia configurable integrada ni prueba real aprobada. No desplegar.
