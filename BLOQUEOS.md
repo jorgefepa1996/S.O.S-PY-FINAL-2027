@@ -228,3 +228,11 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - Persistencia SQLite: preparado `SOSPY_SQLITE_PERSISTENCE_PATCH.zip` con la modificación de `database.js`, helper de ruta, prueba integrada y ejemplo de entorno. SHA-256 `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`.
 - Validaciones locales del parche: sintaxis Node y helper de rutas PASS. La prueba con la clase `EmergencyDatabase` no se ejecutó todavía porque el backend fuente no está importado en `main`; el ZIP es el origen auditado. No marcar persistencia como implementada ni probada hasta importar el parche y ejecutar el test en Actions.
 - Bloqueo vigente: importar el parche conservando rutas y ejecutar la prueba SQLite. No desplegar ni crear infraestructura.
+
+
+## Integración de persistencia SQLite — 2026-12-23
+- El ZIP de parche y el ZIP fuente integrado fueron recuperados y comparados. El `database.js` parcheado parte de la clase original y añade resolución configurable de `SOSPY_DATABASE_PATH`, preparación segura del directorio y permisos restrictivos del archivo.
+- En `main` existen `package.json`, `package-lock.json` y el workflow de dependencias, pero siguen ausentes `database.js` y `police_workflow.js`.
+- El parche no fue publicado: la vía GitHub disponible acepta contenido UTF-8 de archivos, no la carga directa del ZIP local. No se debe sustituir el archivo grande por una versión truncada/reconstruida.
+- No se ejecutó prueba de persistencia en Actions. El test de integración requiere el `database.js` real, `sqlite3` instalado mediante `npm ci` y su dependencia `police_workflow.js`.
+- **Bloqueo operativo:** transferir los archivos extraídos como contenido de repositorio (incluido el `database.js` completo) mediante una vía de carga de archivos que preserve bytes/texto; luego ejecutar el workflow y corregir cualquier fallo. No desplegar.
