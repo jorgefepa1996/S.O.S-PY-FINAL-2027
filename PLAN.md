@@ -123,3 +123,14 @@ Resolver la generación oficial de `lib/firebase_options.dart` para el proyecto 
 
 ## Próxima tarea atómica
 Esperar y revisar el workflow Citizen Flutter validation disparado por el commit `5d0f0f0fb029847effc3f5c87c86a37eb32d7f57`; corregir cualquier error antes de continuar. Luego decidir la configuración iOS por separado.
+
+## Resultado de validación Firebase Android — 2026-12-22/23
+- [x] Run `51212688817`, commit `5d0f0f0fb029847effc3f5c87c86a37eb32d7f57`: `flutter pub get` success.
+- [x] `flutter test --no-pub`: 7/7 pruebas aprobadas, incluida la prueba nueva de opciones Firebase.
+- [x] Los cinco errores previos de imports/referencias `firebase_options.dart` / `DefaultFirebaseOptions` desaparecieron; `flutter analyze` reportó 0 errores y terminó con exit code de fallo por advertencias existentes (14 warnings, 302 infos; 316 issues).
+- [x] Se eliminaron tres imports sin uso en `cleanup_service.dart` que quedaron visibles al resolver el import Firebase.
+- [ ] Segundo CI `51212958219`, commit `828aab365dff970a21e41ee65663e696906d2df0`: en ejecución al momento de esta actualización; pendiente confirmar analyze/tests y cierre del workflow.
+- [ ] No se ha ejecutado `flutter build apk`; el APK no está validado.
+
+## Próxima tarea atómica
+Revisar el resultado final del run `51212958219`. Si las pruebas pasan y solo quedan warnings heredados, documentar ese estado sin ocultarlos; no iniciar limpieza masiva de lint dentro de esta tarea Firebase.
