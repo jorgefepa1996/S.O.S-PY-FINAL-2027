@@ -153,3 +153,13 @@
 - También falta aprobación institucional explícita de `py.sospy` y `sospy_police_response` antes de ejecutar bootstrap para plataformas nativas.
 
 - Detalle confirmado en logs del run `51214043826`: 301 `info`, 0 warnings, 0 errors; pruebas Flutter 7/7 aprobadas.
+
+
+## Actualización — servidor policial endurecido (2026-12-23)
+- Se preparó un paquete actualizado que elimina el campo donde el agente podía introducir cualquier servidor.
+- El acceso ahora requiere dos valores de build: `POLICE_API_BASE_URL` y `POLICE_API_ALLOWED_HOSTS`. La coincidencia del hostname es exacta; sin configuración válida no se inicia Firebase Authentication.
+- REST, Socket.IO y seguimiento de fondo usan el origen validado; el isolate de seguimiento repite la validación antes de enviar ubicación.
+- Se añadieron pruebas unitarias para HTTP, host ajeno, userinfo, puertos alternativos, rutas, query y fragmentos.
+- Validación local disponible: verificador del scaffold PASS, Bash syntax PASS, comprobaciones estáticas de flujos PASS, ZIP íntegro. No hay Flutter/Dart SDK en este entorno, por lo que no se afirma que los tests Dart hayan corrido.
+- BLOQUEO INSTITUCIONAL PENDIENTE: falta el hostname HTTPS oficial y autorizado. No inventarlo ni probar credenciales reales. La app permanece fail-closed hasta recibirlo y aprobar el pipeline que genera el binario.
+- El paquete no genera plataformas nativas, Firebase institucional ni firma; los identificadores Android/iOS siguen pendientes de aprobación institucional.
