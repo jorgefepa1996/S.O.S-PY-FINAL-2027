@@ -165,3 +165,14 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Importación detenida antes de escribir código: `npm ci --no-audit --no-fund` no pudo descargar metadatos de `registry.npmjs.org` por error de red/DNS `EAI_AGAIN`; no se instalaron dependencias ni se ejecutaron las pruebas.
 - [ ] No se modificó ni desplegó el backend; no se añadió el manifiesto heredado `render.yaml` porque usa plan gratuito y no resuelve persistencia.
 - [ ] Próxima tarea: reintentar validación de dependencias y pruebas en un runner de GitHub Actions con acceso a npm; después importar el backend desde el ZIP integrado conservando la serialización SQLite y sin copiar secretos/datos operativos.
+
+
+## Dependencias backend — CI de instalación reproducible (2026-12-23)
+
+- [x] Importado `dashboard/emergency-dashboard-master/package.json` desde el ZIP auditado, conservando `firebase-admin ^13.0.2` y las dependencias/scripts fuente.
+- [x] Añadido `.github/workflows/backend-dependencies.yml`: Node.js 22, generación de lockfile desde el manifiesto, `npm ci`, comprobación de `firebase-admin` 13.x y publicación automática del lockfile solo después de una instalación correcta.
+- [x] Primer disparo de CI detectó un defecto del workflow: `actions/setup-node` intentaba configurar caché npm con un `package-lock.json` todavía inexistente. Se eliminó esa caché inicial; la generación del lockfile debe ocurrir antes de cualquier configuración que dependa de él.
+- [ ] Pendiente de validación: el primer run `51262612603` falló en setup-node antes de generar el lockfile; `npm ci` no llegó a ejecutarse. Tras corregir el workflow se publicaron commits `a424d9b` y `3bb70f4`, pero todavía no aparece un nuevo run asociado en Actions.
+- [ ] No existe aún `package-lock.json` en el repositorio: no afirmar que las versiones están alineadas hasta que el runner genere el archivo, `npm ci` termine correctamente y el commit del lockfile sea visible.
+- [ ] Esta tarea no ejecuta build React, tests Node, Playwright, integración móvil ni despliegue.
+- Próximo paso: conseguir un run del workflow corregido; corregir cualquier fallo de instalación antes de cerrar la tarea.
