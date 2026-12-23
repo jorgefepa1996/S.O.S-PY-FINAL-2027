@@ -5,26 +5,28 @@ Este procedimiento prepara la configuración oficial de Firebase para `mobile/pa
 
 ## Estado detectado
 - Dependencias ya declaradas: `firebase_core`, `firebase_auth`, `cloud_firestore`, `cloud_functions` y `firebase_messaging`.
-- El código importa `lib/firebase_options.dart` y usa `DefaultFirebaseOptions.currentPlatform`, pero ese archivo no está publicado.
-- Android aplica el plugin Google Services; falta `android/app/google-services.json`.
-- iOS tiene estructura Flutter, pero falta `ios/Runner/GoogleService-Info.plist`.
-- El Gradle actual declara `applicationId = com.example.panic_button_flutter`. Es un identificador provisional de plantilla; no se debe registrar en Firebase hasta que el propietario confirme el ID institucional definitivo.
+- El archivo `lib/firebase_options.dart` ya está publicado para Android, materializado con los valores extraídos de la configuración oficial descargada; no fue ejecutado FlutterFire CLI en este entorno.
+- `android/app/google-services.json` está publicado y se verificó que `project_id` y `package_name` coinciden con el proyecto y la app registrados.
+- Gradle declara y aplica el plugin Google Services.
+- El `applicationId` Android definitivo es `py.sospy.ciudadana`.
+- iOS sigue pendiente: falta registrar la app iOS, aprobar su Bundle Identifier y obtener `ios/Runner/GoogleService-Info.plist` y sus opciones Dart oficiales.
 
 ## Datos que debe aportar el propietario
-1. ID del proyecto Firebase oficial (no el nombre visible).
-2. Confirmación del identificador Android definitivo.
-3. Confirmación de si iOS forma parte del alcance y, en ese caso, su Bundle ID definitivo.
-4. Acceso autorizado al proyecto Firebase para registrar las aplicaciones y descargar sus archivos oficiales.
+1. Para Android, el proyecto y el package ID ya están confirmados y configurados.
+2. Para iOS, definir/aprobar el Bundle Identifier y registrar la app en el mismo proyecto Firebase.
+3. Acceso autorizado al proyecto Firebase para descargar el archivo iOS oficial y ejecutar FlutterFire CLI al habilitar esa plataforma.
 
 ## Generación local
-Desde la raíz de la app ciudadana:
+Para Android, `lib/firebase_options.dart` ya contiene los valores copiados del `google-services.json` oficial. El archivo limita explícitamente la inicialización a Android; no usarlo como configuración iOS.
+
+Cuando iOS esté aprobado y registrado, desde la raíz de la app ciudadana ejecutar:
 
 ```bash
 dart pub global activate flutterfire_cli
-flutterfire configure --project=ID_REAL_DEL_PROYECTO --platforms=android,ios
+flutterfire configure --project=sos-py-final-2027 --platforms=ios
 ```
 
-Reemplazar `ID_REAL_DEL_PROYECTO` por el ID confirmado. Si iOS no está aprobado/en alcance, omitir esa plataforma. El comando debe generar `lib/firebase_options.dart`; descargar además el archivo Android `google-services.json` y colocarlo en `android/app/`. Para iOS, descargar `GoogleService-Info.plist` y colocarlo en `ios/Runner/`.
+Usar la CLI oficial para generar/actualizar las opciones multiplataforma y descargar `GoogleService-Info.plist` a `ios/Runner/`.
 
 No enviar archivos de configuración por chats públicos ni subirlos al repositorio público. Aunque algunos campos de configuración Firebase identifican la app y no son contraseñas por sí solos, estos archivos deben manejarse según la política de seguridad del proyecto. Nunca incluir claves privadas de cuentas de servicio, JSON de service accounts, keystores ni contraseñas.
 
@@ -40,4 +42,4 @@ flutter test
 La configuración no se considera terminada hasta que el análisis deje de reportar los imports/referencias Firebase ausentes y las pruebas pasen. El resultado anterior de 6/6 pruebas no validaba Firebase real.
 
 ## Bloqueo actual
-No se puede generar una configuración funcional sin el ID del proyecto Firebase oficial y los identificadores de aplicación aprobados. No inventar valores ni reutilizar el ID provisional `com.example.panic_button_flutter`.
+Android tiene configuración cliente derivada del archivo oficial y una prueba de consistencia añadida; el workflow remoto de análisis y tests está en ejecución/pendiente. No se ha validado aún un APK. iOS permanece bloqueado hasta aprobar Bundle Identifier, registrar la app y obtener su configuración oficial. No inventar valores.
