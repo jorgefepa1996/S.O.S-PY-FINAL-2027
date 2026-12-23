@@ -4,7 +4,6 @@ import '../services/permission_service.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:ui';
 import '../services/config_service.dart';
-import '../services/storage_service.dart';
 
 class PermissionSettingsScreen extends StatefulWidget {
   const PermissionSettingsScreen({super.key});
@@ -17,7 +16,6 @@ class _PermissionSettingsScreenState extends State<PermissionSettingsScreen>
     with WidgetsBindingObserver {
   final _permissionService = PermissionService();
   final _config = ConfigService();
-  final _storage = StorageService();
   
   Map<String, PermissionStatus> _statuses = {};
   bool _batteryOk = false;
