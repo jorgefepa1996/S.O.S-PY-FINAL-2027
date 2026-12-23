@@ -194,3 +194,23 @@ Referencias oficiales consultadas el 2026-12-22:
 - Se intentó `npm ci --no-audit --no-fund` con Node v22.16.0 y npm 10.9.2. npm no pudo resolver/descargar desde `registry.npmjs.org` (error `EAI_AGAIN`); no se completó la instalación y no se ejecutaron tests.
 - **Bloqueo actual:** falta una ejecución con acceso de red a npm para instalar dependencias y validar scripts/tests antes de importar el backend. No declarar CI verde ni backend probado.
 - No se importó ningún archivo de backend en GitHub ni se desplegó nada. El manifiesto `render.yaml` heredado sigue sin ser apto para persistencia en plan gratuito.
+
+
+## Auditoría backend/dashboard del ZIP integrado — 2026-12-23
+
+Fuente auditada: `SOS.PY_FINAL_INTEGRADO/dashboard/emergency-dashboard-master/`, 198 archivos / 9.829.993 bytes. Inventario y resultados completos en `docs/BACKEND_DASHBOARD_AUDIT.md`.
+
+Bloqueos técnicos confirmados antes de importar/desplegar:
+- `package.json` requiere `firebase-admin ^13.0.2`, mientras `package-lock.json` declara `^11.11.1` y resuelve 11.11.1. Alinear ambos y validar `npm ci` con runner que tenga acceso a npm.
+- `database.js` guarda SQLite en `__dirname/emergencies.db`; falta variable de ruta configurable para volumen persistente.
+- `server/ENVIRONMENT.example` no documenta variables obligatorias `SOSPY_JWT_SECRET`, `SOSPY_ADMIN_USERNAME`, `SOSPY_ADMIN_PASSWORD`, `FIREBASE_PROJECT_ID` y `FIREBASE_SERVICE_ACCOUNT_JSON`/ADC. No agregar secretos al repositorio.
+- Playwright contiene credenciales fijas `admin/admin123` y abre el namespace móvil sin Firebase ID token; no es una prueba E2E válida en el estado actual.
+- `npm test` no ejecuta toda la suite de políticas Node ni los scripts SQLite Python. Se requiere un pipeline reproducible que incluya los tests aplicables.
+- La prueba `evidence_upload_policy.test.js` depende del directorio hermano de la app ciudadana del ZIP completo; el workflow debe preservar ese fixture o aislarlo.
+- No hay validación de `npm ci`, build React, Playwright, arranque completo Node/SQLite/Firebase ni despliegue.
+- `render.yaml` heredado utiliza plan Free sin disco persistente; no desplegarlo para datos que deban conservarse.
+- Falta probar compatibilidad real REST/Socket.IO con las apps ciudadana/policial y restauración coordinada de base SQLite + evidencias.
+
+Validaciones limitadas aprobadas: sintaxis de 92 archivos JS; 17 tests Node de políticas/servicios; 11 scripts Python SQLite, todos PASS. Esto no equivale a build ni prueba integral.
+
+Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto/lockfile y validar instalación reproducible en GitHub Actions; luego corregir configuración de persistencia, pruebas E2E y entorno antes de importar.
