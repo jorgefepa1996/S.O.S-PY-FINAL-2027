@@ -100,3 +100,14 @@ Aplicar integralmente `py.sospy.ciudadana` en la configuración Android y refere
 
 ## Próxima tarea atómica
 Completar la configuración Firebase oficial de Android (sin credenciales en el repositorio público); luego volver a ejecutar análisis y build Android. El propietario no necesita hacer otra cosa hasta que se le indique cómo obtener/entregar esos archivos de forma segura.
+
+
+## Actualización Firebase Android — 2026-12-22
+- [x] El propietario confirmó la carga y confirmó los cambios en GitHub.
+- [x] Verificado en la ruta `mobile/panic_button_flutter-master/android/app/google-services.json`: JSON parseable, `project_id=sos-py-final-2027` y paquete Android `py.sospy.ciudadana`.
+- [x] Verificado que `android/settings.gradle.kts` declara Google Services Gradle plugin 4.4.2 y que `android/app/build.gradle.kts` lo aplica.
+- [ ] Sigue faltando `lib/firebase_options.dart`; el archivo Android por sí solo no resuelve los imports ni `DefaultFirebaseOptions` usados por Dart.
+- [ ] Reejecutar CI después de obtener/generar las opciones Dart oficiales; luego validar build Android. No declarar APK compilado todavía.
+
+## Próxima tarea atómica
+Resolver la generación oficial de `lib/firebase_options.dart` para el proyecto confirmado sin inventar opciones ni credenciales; después ejecutar análisis y pruebas.
