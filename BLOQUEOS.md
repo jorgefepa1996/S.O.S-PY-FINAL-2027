@@ -291,3 +291,9 @@ Además, hay una divergencia real que debe reconciliarse:
 Por tanto, no se sobrescribieron los tres archivos ni se fusionó automáticamente el cambio SQLite6. La app policial permanece como scaffold no importado; sus 10 archivos se verificaron localmente y no incluyen secretos de Firebase/firmado.
 
 La rama integration/product-unification-2026-12-24 permanece separada de main. No hubo merge ni deploy.
+
+
+## Bloqueo de transferencia — diagnóstico actualizado (2026-12-24)
+Las acciones GitHub sí incluyen `create_blob`, `create_tree` y `create_commit`, por lo que se puede construir un commit por Git Data API. Sin embargo, `create_blob` solo acepta el contenido completo como string/Base64 y el entorno de orquestación no puede leer `/mnt/data`; el contenedor local no tiene credenciales Git/GitHub disponibles. No hay una acción de carga binaria/directorio ni un puente de datos entre ambos entornos. El ZIP unificado está presente y verificado (8.944.558 bytes; SHA-256 `3c3ac962b036869a6bc995a7008f15eba939dfe03a12e97ab3ffcd0d526f0169`).
+
+**Bloqueo accionable:** habilitar un mecanismo de transferencia con acceso al ZIP local (sesión Git autenticada en el entorno de trabajo o carga de archivo/binario al repositorio). Hasta entonces no es posible publicar los 200 archivos del dashboard ni los 10 del scaffold policial sin arriesgar truncamiento o corrupción. No se tocó código de aplicación, no se ejecutó CI de importación, no se modificó `main`, no se fusionó PR #1 ni se desplegó.
