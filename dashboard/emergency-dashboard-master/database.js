@@ -12,10 +12,8 @@ class EmergencyDatabase {
     this.integrityCheckOk = false;
     this.foreignKeyViolations = 0;
     this.db = null;
-    // SQLite uses one connection per EmergencyDatabase instance. Serialize the
-    // complete evidence-limit transaction so concurrent uploads cannot overlap
-    // BEGIN/COMMIT on that shared connection.
-    this.evidenceLimitTransactionQueue = Promise.resolve();
+    // Every BEGIN/COMMIT/ROLLBACK transaction on this connection shares one FIFO queue.
+    this.transactionQueue = Promise.resolve();
     this.authReady = new Promise((resolve, reject) => { this.resolveAuthReady = resolve; this.rejectAuthReady = reject; });
     this.schemaReady = new Promise((resolve, reject) => { this.resolveSchemaReady = resolve; this.rejectSchemaReady = reject; });
     this.init();
@@ -580,8 +578,16 @@ class EmergencyDatabase {
     }));
   }
 
+  // Ejecutar una transacción completa sin solaparla con otra en esta conexión.
+  _runSerializedTransaction(execute) {
+    const operation = this.transactionQueue.then(execute, execute);
+    // Un fallo no envenena la cola; la promesa original conserva el error para el llamador.
+    this.transactionQueue = operation.then(() => undefined, () => undefined);
+    return operation;
+  }
+
   assignPoliceUnit(emergencyId, unitId, actorId) {
-    return this.ensurePoliceTables().then(() => this.ensureEmergencyEventsTable()).then(() => new Promise((resolve, reject) => {
+    return this.ensurePoliceTables().then(() => this.ensureEmergencyEventsTable()).then(() => this._runSerializedTransaction(() => new Promise((resolve, reject) => {
       const self = this;
       const now = new Date().toISOString();
       const rollbackResult = (result) => self.db.run('ROLLBACK', () => resolve(result));
@@ -617,13 +623,13 @@ class EmergencyDatabase {
           });
         });
       });
-    }));
+    })));
   }
 
   transitionPoliceAssignment(assignmentId, unitId, status, actorId, clientEventId) {
     const eventTypes = { en_route: 'police_unit_en_route', on_scene: 'police_unit_on_scene' };
     if (!eventTypes[status]) return Promise.reject(new Error('Estado policial inválido'));
-    return this.ensurePoliceTables().then(() => this.ensureEmergencyEventsTable()).then(() => new Promise((resolve, reject) => {
+    return this.ensurePoliceTables().then(() => this.ensureEmergencyEventsTable()).then(() => this._runSerializedTransaction(() => new Promise((resolve, reject) => {
       const self = this;
       const now = new Date().toISOString();
       const rollbackResult = (result) => self.db.run('ROLLBACK', () => resolve(result));
@@ -653,7 +659,7 @@ class EmergencyDatabase {
           });
         });
       });
-    }));
+    })));
   }
 
   updatePoliceUnitStatus(unitId, status, actorId) {
@@ -1099,12 +1105,7 @@ class EmergencyDatabase {
   }
 
   createEmergencyEvidenceRecordWithinLimits(record, limits = {}) {
-    const execute = () => this._createEmergencyEvidenceRecordWithinLimits(record, limits);
-    const operation = this.evidenceLimitTransactionQueue.then(execute, execute);
-    // Keep the queue usable after a failed transaction while returning the
-    // original rejection to the caller.
-    this.evidenceLimitTransactionQueue = operation.then(() => undefined, () => undefined);
-    return operation;
+    return this._runSerializedTransaction(() => this._createEmergencyEvidenceRecordWithinLimits(record, limits));
   }
 
   _createEmergencyEvidenceRecordWithinLimits(record, limits = {}) {
