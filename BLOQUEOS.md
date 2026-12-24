@@ -270,3 +270,9 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - Lectura remota posterior confirmó los 625 bytes y blob SHA `ad3cb5bb0bc80bd0c25aba6c9618d585872dad3c`; contenido coincide con el archivo original del ZIP. No se añadieron secretos.
 - El bloqueo de validación permanece: aún no se ejecutaron `npm ci`, `node --check` sobre el árbol integrado ni la prueba real `node tests/database_path.test.js` con `sqlite3`.
 - El workflow requiere fusión cuidadosa: conservar generación/publicación del lockfile y verificación Firebase Admin 13.x, agregando solo los filtros/pasos de validación que correspondan. No lanzar Actions hasta revisar la configuración final.
+
+
+## Estado CI SQLite — 2026-12-24
+- Workflow actualizado en `integration/sqlite-persistence` (commit `1bfa6f17bbe0c549480a90cef77845e726c4faba`). Se preservan `npm install --package-lock-only`, `npm ci`, Firebase Admin 13.x y commit automático del lockfile; se agregan `node --check` y prueba de cierre/reapertura SQLite.
+- Todavía no se ejecutó el workflow. No afirmar instalación, sintaxis o persistencia probadas hasta que exista un run completado.
+- Antes de consumir créditos, queda revisar que los archivos publicados correspondan exactamente al ZIP original y resolver el duplicado `02_database.js` sin borrar nada a ciegas.
