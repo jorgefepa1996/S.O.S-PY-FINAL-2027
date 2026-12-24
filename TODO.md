@@ -160,3 +160,10 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Base limpia: ambas readiness resuelven; base con FK huérfana: ambas rechazan con SQLITE_FOREIGN_KEY_CHECK_FAILED.
 - [x] CI run #20 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662226856.
 - [ ] Próxima tarea: permisos mínimos del workflow; luego npm audit.
+
+
+## Endurecimiento de permisos CI — 2026-12-24
+- [x] Workflow backend limitado a contents: read.
+- [x] Retirados los pasos que regeneraban y publicaban package-lock.json mediante git push; npm ci ahora comprueba la reproducibilidad sin mutar el repositorio.
+- [ ] Run #21 pendiente de completar y revisar.
+- [ ] Después: npm audit.
