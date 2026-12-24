@@ -228,3 +228,17 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Integración de los 7 archivos no realizada. Aunque el ZIP está disponible en el entorno de contenedor, las herramientas GitHub expuestas no admiten una ruta local/archivo como fuente: `create_blob` requiere el contenido completo como string y no puede leer el sistema de archivos del contenedor. No reconstruir ni truncar el `database.js` de 70.462 bytes.
 - **Bloqueo operativo vigente:** falta un puente de transferencia de archivo desde el adjunto montado a GitHub (por ejemplo, una acción de carga de archivo binario o una sesión de repositorio con acceso al archivo). No declarar integración ni prueba real aprobadas. No desplegar.
 - **Próximo paso:** transferir los archivos originales completos; incorporar los paths del parche al workflow existente sin eliminar la generación/publicación del lockfile; ejecutar `npm ci`, `node --check` y `node tests/database_path.test.js` en Actions; corregir fallos antes de cerrar.
+
+
+## Evaluación externa JCode — 2026-12-24
+- [x] Identificar el repositorio oficial `1jehuang/jcode` y revisar documentación de instalación, telemetría y código relevante.
+- [x] Revisar el hallazgo de seguridad upstream #568: puerta de permisos en ejecución interactiva, resolución de rutas fuera del directorio, contenido MCP no confiable, lanzamiento de subprocesos MCP y privilegios de subagentes. El issue figura abierto y etiquetado como prioridad alta / decisión de mantenedor al momento de la revisión.
+- [x] Confirmar que el entorno de ejecución disponible no tiene `cargo` ni `rustc`; el intento de clonado aislado falló por resolución DNS de `github.com`.
+- [x] Crear rama documental aislada `audit/jcode-isolated-evaluation`; no se modificó `main`, no se instalaron binarios y no se concedió acceso al repositorio de producción.
+- [ ] Ejecutar la evaluación funcional y de seguridad en un runner Linux descartable con Rust instalado y acceso de red controlado.
+- [ ] Verificar checksum de release, modo de permisos, confinamiento de rutas, telemetría/transcripciones desactivadas, ausencia de MCP y comportamiento de subagentes.
+- [ ] Ejecutar pruebas negativas de path traversal, ejecución de comandos destructivos y prompt injection desde contenido externo.
+- [ ] Decidir incorporación solo después de evidencia reproducible y revisión de los resultados.
+
+### Criterio provisional
+JCode queda **no aprobado para uso sobre S.O.S-PY**. Solo se autoriza evaluación aislada, sin secretos, sin credenciales institucionales, sin MCP y sin acceso al repositorio productivo. No se considera agente incorporado.
