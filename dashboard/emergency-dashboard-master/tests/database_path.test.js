@@ -22,6 +22,52 @@ function close(database) {
   return new Promise((resolve, reject) => database.close(error => error ? reject(error) : resolve()));
 }
 
+function serializedTransaction(database, id, delayMs = 10, shouldFail = false) {
+  return database._runSerializedTransaction(() => new Promise((resolve, reject) => {
+    database.db.run('BEGIN IMMEDIATE', (beginError) => {
+      if (beginError) return reject(beginError);
+      setTimeout(() => {
+        if (shouldFail) {
+          return database.db.run('ROLLBACK', (rollbackError) => {
+            reject(rollbackError || new Error('fallo de transacción simulado'));
+          });
+        }
+        database.db.run('INSERT INTO transaction_queue_probe (id) VALUES (?)', [id], (insertError) => {
+          if (insertError) {
+            return database.db.run('ROLLBACK', () => reject(insertError));
+          }
+          database.db.run('COMMIT', (commitError) => commitError ? reject(commitError) : resolve(id));
+        });
+      }, delayMs);
+    });
+  }));
+}
+
+async function testSharedTransactionQueue(database) {
+  await run(database.db, 'CREATE TABLE transaction_queue_probe (id TEXT PRIMARY KEY)');
+  const concurrent = await Promise.all([
+    serializedTransaction(database, 'police-assignment'),
+    serializedTransaction(database, 'police-transition'),
+    serializedTransaction(database, 'evidence-upload')
+  ]);
+  assert.deepStrictEqual(concurrent, ['police-assignment', 'police-transition', 'evidence-upload']);
+
+  const failureAndRecovery = await Promise.allSettled([
+    serializedTransaction(database, 'simulated-failure', 5, true),
+    serializedTransaction(database, 'after-failure')
+  ]);
+  assert.strictEqual(failureAndRecovery[0].status, 'rejected');
+  assert.strictEqual(failureAndRecovery[1].status, 'fulfilled');
+  const rows = await new Promise((resolve, reject) => database.db.all(
+    'SELECT id FROM transaction_queue_probe ORDER BY rowid',
+    [],
+    (error, result) => error ? reject(error) : resolve(result)
+  ));
+  assert.deepStrictEqual(rows.map(row => row.id), [
+    'police-assignment', 'police-transition', 'evidence-upload', 'after-failure'
+  ]);
+}
+
 async function main() {
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'sospy-sqlite-path-'));
   const previousDatabasePath = process.env.SOSPY_DATABASE_PATH;
@@ -46,6 +92,7 @@ async function main() {
     first = new EmergencyDatabase();
     await first.schemaReady;
     assert.strictEqual(first.dbPath, configuredPath);
+    await testSharedTransactionQueue(first);
     await run(first.db, 'CREATE TABLE IF NOT EXISTS persistence_probe (id TEXT PRIMARY KEY, value TEXT NOT NULL)');
     await run(first.db, 'INSERT INTO persistence_probe (id, value) VALUES (?, ?)', ['probe-1', 'survives restart']);
     await close(first.db);
