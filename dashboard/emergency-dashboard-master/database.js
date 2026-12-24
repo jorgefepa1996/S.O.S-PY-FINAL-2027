@@ -226,30 +226,48 @@ class EmergencyDatabase {
       last_login TEXT,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
-    )`);
-    this.db.run(`CREATE TABLE IF NOT EXISTS auth_audit_logs (
-      id TEXT PRIMARY KEY,
-      user_id TEXT,
-      username TEXT NOT NULL,
-      action TEXT NOT NULL,
-      resource TEXT NOT NULL,
-      details TEXT NOT NULL,
-      success INTEGER NOT NULL DEFAULT 1,
-      ip_address TEXT,
-      created_at TEXT NOT NULL
-    )`);
-    this.db.run('CREATE INDEX IF NOT EXISTS idx_auth_users_active ON auth_users(is_active)');
-    this.db.run('CREATE INDEX IF NOT EXISTS idx_auth_audit_created ON auth_audit_logs(created_at)', (err) => {
-      if (err) {
-        if (this.rejectAuthReady) this.rejectAuthReady(err);
-        if (this.rejectSchemaReady) this.rejectSchemaReady(err);
-      } else {
-        if (this.resolveAuthReady) this.resolveAuthReady();
-        this.runStartupMigrations()
-          .then(() => { if (this.resolveSchemaReady) this.resolveSchemaReady(true); })
-          .catch(migrationError => { console.error('Error ejecutando migraciones de inicio:', migrationError.message); if (this.rejectSchemaReady) this.rejectSchemaReady(migrationError); });
+    )`, (usersTableError) => {
+      if (usersTableError) {
+        if (this.rejectAuthReady) this.rejectAuthReady(usersTableError);
+        if (this.rejectSchemaReady) this.rejectSchemaReady(usersTableError);
+        return;
       }
-    });
+      this.db.run(`CREATE TABLE IF NOT EXISTS auth_audit_logs (
+        id TEXT PRIMARY KEY,
+        user_id TEXT,
+        username TEXT NOT NULL,
+        action TEXT NOT NULL,
+        resource TEXT NOT NULL,
+        details TEXT NOT NULL,
+        success INTEGER NOT NULL DEFAULT 1,
+        ip_address TEXT,
+        created_at TEXT NOT NULL
+      )`, (auditTableError) => {
+        if (auditTableError) {
+          if (this.rejectAuthReady) this.rejectAuthReady(auditTableError);
+          if (this.rejectSchemaReady) this.rejectSchemaReady(auditTableError);
+          return;
+        }
+        this.db.run('CREATE INDEX IF NOT EXISTS idx_auth_users_active ON auth_users(is_active)', (usersIndexError) => {
+          if (usersIndexError) {
+            if (this.rejectAuthReady) this.rejectAuthReady(usersIndexError);
+            if (this.rejectSchemaReady) this.rejectSchemaReady(usersIndexError);
+            return;
+          }
+          this.db.run('CREATE INDEX IF NOT EXISTS idx_auth_audit_created ON auth_audit_logs(created_at)', (err) => {
+            if (err) {
+              if (this.rejectAuthReady) this.rejectAuthReady(err);
+              if (this.rejectSchemaReady) this.rejectSchemaReady(err);
+            } else {
+              if (this.resolveAuthReady) this.resolveAuthReady();
+              this.runStartupMigrations()
+                .then(() => { if (this.resolveSchemaReady) this.resolveSchemaReady(true); })
+                .catch(migrationError => { console.error('Error ejecutando migraciones de inicio:', migrationError.message); if (this.rejectSchemaReady) this.rejectSchemaReady(migrationError); });
+            }
+          });
+        });
+      });
+    });;
   }
 
   ensureSchemaMigrationsTable() {
