@@ -251,3 +251,12 @@ JCode queda **no aprobado para uso sobre S.O.S-PY**. Solo se autoriza evaluació
 - [ ] Esperar y revisar el resultado del primer run; validar que Rust/Cargo se instalen y que `cargo build --locked --bin jcode` termine correctamente.
 - [ ] La compilación no equivale a ejecutar JCode ni a aprobar su seguridad. Mantener pendiente la batería aislada de permisos, confinamiento, telemetría y prompt injection.
 - Restricción: no modificar `main`, no conceder acceso de JCode al repositorio S.O.S-PY y no desplegar.
+
+## Evaluación aislada de JCode — resultado de compilación y siguiente control (2026-12-24)
+- [x] GitHub Actions run `51517575186` terminó con conclusión `success`; job `159213439889` y todos sus pasos completados correctamente.
+- [x] `cargo build --locked --bin jcode` compiló el código fijado en commit upstream `236aa648b79f69a70f4a73b18bb413849eec268e`.
+- [x] Se confirmó que el runner no hace checkout de S.O.S-PY y no recibe secretos, credenciales ni MCP.
+- La compilación demuestra que el código fuente compila; **no demuestra que el agente sea seguro ni autoriza su uso**.
+- Siguiente control atómico: smoke test de CLI limitado a `--version` y `--help`, sin iniciar una sesión de agente, sin credenciales de proveedor y con HOME/XDG temporales. Esta comprobación verifica el arranque básico, no sustituye pruebas de aislamiento o seguridad.
+- No se inicia todavía una sesión autónoma de JCode: primero se debe revisar el comportamiento del CLI y definir controles verificables para la ejecución de herramientas en un sandbox descartable.
+- Mantener prohibido el acceso a `main`, Firebase, secretos, servicios institucionales, MCP y datos reales. No desplegar ni incorporar JCode a S.O.S-PY.
