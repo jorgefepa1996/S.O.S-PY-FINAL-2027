@@ -463,3 +463,39 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - Avisos no bloqueantes: deprecación de `punycode` en la cadena transitiva y aviso del runner sobre acciones `checkout@v4` / `setup-node@v4` que todavía apuntan a Node 20.
 - Decisión: candidato APROBADO únicamente para avanzar a pruebas de integración de contrato en una rama aislada. No se autoriza todavía migración del driver, modificación del PR #1 ni cambio de dependencias de la aplicación. La sonda no valida los call sites reales ni la suite backend existente.
 - Auditoría global de la aplicación: sigue pendiente; el resultado cero corresponde solo al árbol temporal de `libsql@0.5.29`.
+
+
+## Auditoría de avance real por componente — 2026-12-24
+
+**Base examinada:** árbol remoto `main` SHA `1df8e14fe84f63092dd26e230efa36758833a5f1`; comparación con `integration/sqlite-persistence` y `test/libsql-node18-node22`. No se cuentan documentos de requisitos como implementación ni workflows de runner como pruebas de la aplicación.
+
+### Escala de madurez
+- 0%: componente no incorporado al repositorio.
+- 5–25%: configuración o código parcial, sin validación funcional suficiente.
+- 50%: compila y supera pruebas propias representativas.
+- 75%: integración extremo a extremo demostrada.
+- 100%: validación operativa, seguridad y pruebas de campo aprobadas.
+
+Los porcentajes estiman madurez de entrega con evidencia; no representan líneas de código ni aptitud para emergencias reales.
+
+### Resultado
+| Componente | Avance | Evidencia / faltante principal |
+|---|---:|---|
+| App ciudadana Flutter | 25% | Código, pantallas, servicios, Firebase Android y pruebas unitarias en `main`. Workflow ciudadano #6 terminó FAILURE en enforcement; no hay APK instalado ni prueba de campo. |
+| App policial | 0% | No existe `mobile/police_response_app/` en `main`; el scaffold documentado no equivale a app incorporada/compilable. |
+| Backend institucional | 5% | En `main` hay manifiesto/configuración, pero no `server.js` ni fuentes backend. La rama SQLite contiene persistencia, no el backend institucional completo. |
+| Dashboard web | 0% | En `main` solo están el directorio, `package.json` y `package-lock.json`; faltan `src/`, `public/` y la app React. |
+| Persistencia SQLite | 25% | Implementación y suite de persistencia pasan CI en `integration/sqlite-persistence`; no están en `main`, no conectadas a backend completo y npm audit no está limpia. |
+| Autenticación / identidad | 15% | Firebase Auth y configuración Android ciudadana; no se demostró flujo ciudadano-operador-policial ni autorización institucional E2E. |
+| Notificaciones / FCM | 15% | Servicios y dependencias en app ciudadana; falta probar entrega, recepción, reintentos y cancelación integrados. |
+| Biometría facial y de voz | 5% | Existe autenticación biométrica local del dispositivo; no la captura/verificación facial y de voz integrada al registro. |
+| Despacho coordinado multiagencia | 0% | No hay backend/dashboard/app policial integrados para probar asignación y confirmación de múltiples recursos. |
+| IA operativa institucional | 0% | Requisitos documentados, sin módulo operativo integrado y validado en `main`. |
+| Infraestructura / despliegue | 0% | Sin servidor institucional, endpoint desplegado ni entorno piloto verificado. |
+| Prueba integral / campo | 0% | Sin evidencia de recorrido completo ni prueba de campo con los componentes integrados. |
+
+### Porcentaje global del núcleo
+Promedio de los cuatro componentes principales con igual peso provisional (ciudadana, policial, backend y dashboard): `(25 + 0 + 5 + 0) / 4 = 7,5%`. **Avance global de referencia: 7,5%**. Es una línea base provisional; se recalculará cuando se acuerden pesos funcionales y se incorporen los componentes ausentes. No debe confundirse con el avance de CI/infraestructura.
+
+### Calendario
+Los hitos de app ciudadana, backend/dashboard y flujo policial no pueden declararse cumplidos. El piloto del 15/01/2027 está en riesgo alto y no debe prometerse hasta tener builds, integración y prueba de campo aprobados. `main` no fue modificado; PR #1 continúa abierto en borrador.
