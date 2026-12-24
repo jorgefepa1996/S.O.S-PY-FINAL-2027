@@ -192,3 +192,10 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] No forzar `tar@7` fuera de los rangos `^6` sin prueba de API y de compatibilidad de instalación.
 - [ ] Bloqueo: decidir si se eleva la versión mínima de Node o se adopta/migra a un driver mantenido compatible; después ejecutar pruebas completas de persistencia SQLite y `npm audit`.
 - [ ] La vulnerabilidad crítica `tar` sigue pendiente; auditoría no limpia.
+
+
+## Validación aislada tar 7.x / SQLite — 2026-12-24
+- [x] Workflow aislado creado en `test/tar7-sqlite-node18-node22` con matriz Node 18/22.
+- [x] El override `tar@7.5.24` se aplica solo al workspace temporal; el lockfile del PR no se toca.
+- [ ] Esperar resultado de Actions run `51665508998`: build desde fuente de sqlite3, smoke test SQL y suite de persistencia en ambos Node.
+- [ ] No promover tar 7.x al PR: una prueba de compatibilidad no despeja todos los advisories de 7.x. Mantener la vulnerabilidad crítica `tar` abierta hasta que la auditoría de la solución candidata reporte cero hallazgos aplicables.
