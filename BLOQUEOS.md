@@ -384,3 +384,11 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - **CI final run #20 SUCCESS:** https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662226856 (commit 6f9bc6f928f7904b4ffc0913ab35bcc8cc44971e).
 - Política fail-closed confirmada: toda violación FK bloquea readiness; no hay reparación automática.
 - Próximos: workflow permissions y npm audit. main intacta; PR #1 abierto en borrador, sin merge ni despliegue.
+
+
+## Permisos backend workflow — 2026-12-24
+- Se identificó que contents: write era requerido solo por el paso automatizado que hacía commit y push del lockfile regenerado.
+- Se retiró ese mecanismo de mutación. El workflow conserva instalación reproducible por npm ci, verificación Firebase Admin 13.x, sintaxis y pruebas SQLite.
+- Permisos explícitos del job: contents: read. No requiere escritura de contenido ni push.
+- **Validación pendiente:** run #21 está en cola. Si falla, corregir antes de avanzar a npm audit.
+- Próxima tarea: npm audit una vez que la validación read-only pase.
