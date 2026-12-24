@@ -461,3 +461,12 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - Advertencias no bloqueantes observadas: módulo transitivo `punycode` deprecado y acciones de CI actuales que emiten aviso por runtime Node 20.
 - Bloqueo funcional aún abierto: no se ha comprobado la compatibilidad de libsql con el contrato real del backend ni se ha ejecutado `tests/database_path.test.js` contra un adaptador. No aprobar migración ni cambios al PR hasta completar pruebas de integración.
 - La auditoría global de la aplicación continúa pendiente y no se considera resuelta por este resultado aislado.
+
+
+## Bloqueo de alcance y fecha — auditoría 2026-12-24
+- El árbol de `main` no contiene la app policial ni el código fuente del backend/dashboard; son bloqueos estructurales para el flujo integral.
+- Workflow ciudadano #6 (run `51181659954`) terminó FAILURE en `Enforce validation results`; no debe citarse como CI verde.
+- La implementación SQLite validada está en rama separada/PR borrador, no integrada en `main`; el workflow libsql aislado valida la librería, no el contrato del backend.
+- No existe despliegue institucional ni prueba integral de campo verificada.
+- El piloto 15/01/2027 queda en riesgo alto; no declarar GO sin builds instalables, backend/dashboard y app policial integrados, pruebas E2E y ensayo de campo.
+- Esta auditoría no modifica `main`, no fusiona PR ni despliega.
