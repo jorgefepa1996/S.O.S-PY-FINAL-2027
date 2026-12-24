@@ -458,3 +458,13 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - CI principal validó lockfile, npm ci y pruebas SQLite (run 51682764939, job principal). Se eliminó del workflow el job exploratorio que documentaba la combinación incompatible; nueva ejecución limpia pendiente.
 - Quedan 45 vulnerabilidades del dashboard: 0 críticas, 19 altas, 17 moderadas y 9 bajas. La cadena SQLite/tar ya no figura como vulnerable en el subárbol aislado. No declarar el dashboard seguro.
 - Advertencia pendiente: npm ci en Node 22.16.0 muestra EBADENGINE para la dependencia anidada `@firebase/util@1.15.4`, que declara Node >=24.12.0. Debe verificarse si la ruta se ejecuta en runtime y definir la versión de Node de despliegue antes de publicar.
+
+
+## Triaje inicial CRA / Webpack / PostCSS — 2026-12-24
+- [x] Leído el lockfile vigente de la rama de mantenimiento: `react-scripts@5.0.1` es dependencia directa y arrastra `webpack-dev-server@4.15.2`, `webpack-dev-middleware@5.3.4`, `workbox-build@6.6.0`, `svgo@1.3.2`, `serialize-javascript@6.0.2` y el toolchain PostCSS.
+- [x] La auditoría CI #51682930502 informa 45 vulnerabilidades: 19 altas, 17 moderadas y 9 bajas. Los hallazgos altos incluyen react-scripts, webpack-dev-middleware, webpack-dev-server, postcss, serialize-javascript, svgo, workbox-build, css-select, htmlparser2, entre otros.
+- [x] La salida de npm audit indica que la corrección automatizada para la mayoría de las rutas CRA exige reemplazar/actualizar `react-scripts` mediante un cambio major; no se ejecuta `npm audit fix --force` ni se aplican overrides a ciegas.
+- [x] Añadido al workflow un paso diagnóstico `npm explain` / `npm ls` para imprimir rutas reales de CRA y paquetes vulnerables en el runner.
+- [!] El commit del diagnóstico es `427c897de9c900f7e5ab6d911fd0326767c04209`. No aparece todavía un workflow run ni status check asociado en la consulta de GitHub; por tanto, la salida real de `npm explain` aún no está validada.
+- [ ] Siguiente acción de esta tarea: obtener la ejecución del workflow y revisar las rutas completas antes de elegir entre migración de CRA o actualización acotada de dependencias transitivas.
+- No se modificaron `package.json` ni `package-lock.json`; no se cambió código de aplicación, no se fusionó PR ni se desplegó.
