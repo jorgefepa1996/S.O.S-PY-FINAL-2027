@@ -235,3 +235,17 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Candidato autorizado para la siguiente fase: pruebas de integración de contrato aisladas.
 - [ ] Antes de migrar: validar equivalencia de API usada por `database.js`, transacciones FIFO/rollback, busy timeout, `VACUUM INTO`, cierre, readiness, integridad y pruebas de persistencia. No cambiar el PR principal hasta aprobar esa fase.
 - [ ] Resolver separadamente las vulnerabilidades de la aplicación; el audit limpio del probe no equivale al audit del proyecto.
+
+
+## Línea base de avance por componentes — 2026-12-24
+- [x] Inspeccionar árbol remoto de `main` y ramas de integración/prueba.
+- [x] Separar código importado, código validado, integración y despliegue.
+- [x] Registrar porcentajes con escala explícita; promedio núcleo 7,5% (cuatro componentes principales con igual peso provisional).
+- [ ] Incorporar app policial completa y validar su build.
+- [ ] Incorporar backend institucional completo y sus pruebas.
+- [ ] Incorporar dashboard web completo y validar build/tests.
+- [ ] Cerrar validación ciudadana: corregir enforcement del workflow, analizar Dart, compilar APK e instalarlo en dispositivo de prueba.
+- [ ] Integrar autenticación, FCM, persistencia y contratos entre apps/backend/dashboard.
+- [ ] Ejecutar pruebas E2E, seguridad y campo antes de declarar piloto listo.
+
+**Criterio:** no aumentar porcentajes por documentación, scaffolds no importados, workflows de runner ni código sin pruebas. Recalcular solo al cerrar evidencia verificable de cada nivel.
