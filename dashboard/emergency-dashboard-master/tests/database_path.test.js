@@ -143,8 +143,8 @@ async function main() {
     const publicClose = publicClosePromise.then(() => { publicCloseSettled = true; });
     await new Promise(resolve => setImmediate(resolve));
     assert.strictEqual(publicCloseSettled, false, 'close must wait for queued transactions');
-    assert.throws(
-      () => first._runSerializedTransaction(() => Promise.resolve()),
+    await assert.rejects(
+      first._runSerializedTransaction(() => Promise.resolve()),
       /se está cerrando|ya fue cerrada/
     );
     releaseQueuedTransaction();
