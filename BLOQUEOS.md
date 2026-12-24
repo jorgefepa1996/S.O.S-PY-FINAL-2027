@@ -290,3 +290,11 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - [x] En `database.js` se serializó la creación de `auth_users`, `auth_audit_logs` y sus índices; los errores ahora rechazan `authReady` y `schemaReady` en lugar de quedar como errores asíncronos no gestionados.
 - [x] Ejecución #5 de GitHub Actions aprobada (run ID `51650054016`, commit `7504da5ea563553a425c54c85f00eb6560c1b106`). `npm ci`, comprobación Firebase Admin 13.x, los cuatro `node --check` y la prueba SQLite de cierre/reapertura pasaron.
 - No hay bloqueo activo para la validación SQLite en esta rama. No se realizó despliegue ni modificación de `main`.
+
+
+## Revisión previa a integración SQLite — 2026-12-24
+- Comparación de refs informa `diverged`: rama integration 24 commits ahead y 2 behind main; merge-base `1b9b17c47faea96bfe4a06dc06ffef9d5a592767`.
+- El árbol de main tiene el archivo adicional `ENVIRONMENT.example` en raíz (SHA `ad3cb5bb0bc80bd0c25aba6c9618d585872dad3c`); la rama no lo contiene. Debe preservarse al integrar. No confundirlo con `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example`, que main tiene vacío y la rama completa con la plantilla del ZIP.
+- `package.json` y `package-lock.json` coinciden exactamente entre refs; no hace falta modificar dependencias.
+- No se detectaron colisiones de blobs en rutas de archivos compartidas en la comparación de árboles. Aún debe confirmarse el resultado de mergeabilidad del PR de borrador.
+- No se ha fusionado ni modificado main. Mantener esta condición hasta revisión/aprobación explícita.
