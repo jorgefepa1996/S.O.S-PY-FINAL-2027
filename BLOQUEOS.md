@@ -275,3 +275,19 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 6. **Runtime Firebase:** @firebase/util@1.15.4 declara Node >=24.12.0 y el CI principal ejecutó Node 22.16.0 con advertencia EBADENGINE. Falta determinar ruta efectiva y runtime compatible.
 
 No se modifica main, no se fusiona PR #1 ni se despliega. La rama de unificación existe para recibir la importación controlada.
+
+
+## Bloqueo de transferencia de fuentes — actualización 2026-12-24
+
+La inspección está completada, pero la importación física no pudo ejecutarse desde esta sesión. Los ZIP están materializados localmente y verificados, pero el conector GitHub no proporciona acceso a esos bytes locales ni una operación de push de directorio/ZIP. La API GitData disponible requiere crear blobs por contenido; transferir aquí el paquete completo (casi 10 MB de dashboard más binarios) no es viable en una sola operación del conector.
+
+No es un bloqueo de código ni una decisión de arquitectura: es una limitación del canal de publicación. No se debe simular la importación ni marcarla como completada.
+
+Además, hay una divergencia real que debe reconciliarse:
+- dashboard/emergency-dashboard-master/package.json: Git blob del ZIP 275e7b788e953011422a2b9a0dffa1ccd76ffa6e, distinto del archivo actual de GitHub.
+- dashboard/emergency-dashboard-master/package-lock.json: Git blob del ZIP 4718a86bc7f38c8aa4e58ac528adaeed591c41a1, distinto del lockfile actual de GitHub.
+- dashboard/emergency-dashboard-master/server/ENVIRONMENT.example: Git blob del ZIP 4913a27193348664199bcc40ec4a8d0b0f639cc6, distinto del archivo actual de GitHub.
+
+Por tanto, no se sobrescribieron los tres archivos ni se fusionó automáticamente el cambio SQLite6. La app policial permanece como scaffold no importado; sus 10 archivos se verificaron localmente y no incluyen secretos de Firebase/firmado.
+
+La rama integration/product-unification-2026-12-24 permanece separada de main. No hubo merge ni deploy.
