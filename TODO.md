@@ -96,3 +96,12 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Pruebas para el método público close(), concurrencia, backup/migraciones fallidas e integridad referencial.
 - [ ] Evaluar npm audit y permisos contents:write del workflow.
 - No pedir aprobación ni fusionar hasta resolver estos puntos.
+
+
+## SQLite — serialización compartida y concurrencia — 2026-12-24
+- [x] Añadido `_runSerializedTransaction` con una cola FIFO compartida por toda la conexión.
+- [x] Enrutadas por la cola las transacciones de asignación policial, transición de asignación y alta de evidencia con límites.
+- [x] Añadido test concurrente que comprueba orden, ausencia de solapamiento de `BEGIN IMMEDIATE` y continuidad de la cola después de rollback/error.
+- [ ] Prueba aún no ejecutada; no marcar PASS hasta ejecutarla con `sqlite3` real.
+- [ ] Siguiente: revisar/validar esta corrección; luego endurecer `database_path.js` contra symlinks en componentes ancestrales.
+- CI completo queda para después de la corrección de rutas, como se acordó. No fusionar ni desplegar.
