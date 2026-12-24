@@ -48,15 +48,33 @@
     "test:location-quality": "node tests/location_quality.test.js"
   },
   "eslintConfig": {
-    "extends": ["react-app", "react-app/jest"]
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ]
   },
   "browserslist": {
-    "production": [">0.2%", "not dead", "not op_mini all"],
-    "development": ["last 1 chrome version", "last 1 firefox version", "last 1 safari version"]
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",
     "concurrently": "^8.2.2"
   },
-  "engines": {"node": ">=18.17"}
+  "engines": {
+    "node": ">=18.17"
+  },
+  "overrides": {
+    "sockjs": {
+      "websocket-driver": "0.8.3"
+    }
+  }
 }

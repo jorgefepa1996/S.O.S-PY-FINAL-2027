@@ -29,3 +29,190 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] No desplegar ni declarar persistencia validada hasta que la prueba de cierre/reapertura pase con el driver `sqlite3` real.
 
 **Bloqueo actualizado:** el ZIP sí está recuperado y verificado. El límite actual es el puente de transferencia: las acciones GitHub disponibles aceptan contenido textual/Base64 como argumento, pero no pueden leer directamente el archivo del contenedor; no se dispone de una acción de carga de archivo local. El archivo `database.js` debe publicarse íntegro, sin truncarlo ni reconstruirlo.
+
+
+## SQLite — actualización 2026-12-24
+- [x] Crear `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example` en `integration/sqlite-persistence` desde el ZIP original; commit `d7f94ee8d829179c4f688cbd0176c5ffcca80436`.
+- [x] Leer de vuelta el archivo desde GitHub y confirmar su contenido y SHA `ad3cb5bb0bc80bd0c25aba6c9618d585872dad3c`.
+- [ ] Fusionar validaciones en workflow existente sin reemplazar sus pasos de lockfile.
+- [ ] Ejecutar `npm ci`, comprobación de sintaxis y prueba real SQLite de cierre/reapertura.
+
+
+## CI SQLite — 2026-12-24
+- [x] Fusionados los filtros de paths y pasos de sintaxis/SQLite en el workflow existente, sin perder generación/publicación del lockfile, `npm ci` ni comprobación Firebase Admin 13.x. Commit `1bfa6f17bbe0c549480a90cef77845e726c4faba`.
+- [ ] No se ha lanzado GitHub Actions; evitar gasto hasta cerrar auditoría de archivos.
+- [ ] Revisar identidad SHA del `database.js`, `database_path.js`, `police_workflow.js`, test, README, plantilla y el archivo duplicado `02_database.js`.
+- [ ] Después ejecutar el workflow y corregir fallos antes de continuar.
+
+
+## Auditoría de archivos SQLite — 2026-12-24
+- [x] Comparados los seis archivos no-workflow del ZIP contra SHA de GitHub: coincidencia exacta en README (`01_README_SQLITE_PERSISTENCE.md`), `database.js`, `database_path.js`, `police_workflow.js`, `server/ENVIRONMENT.example` y `tests/database_path.test.js`.
+- [x] Confirmado que `02_database.js` era byte-a-byte idéntico a `database.js` por SHA de blob compartido; eliminado el duplicado en `integration/sqlite-persistence`, conservando `database.js`.
+- [x] Verificada la presencia de `package.json` y `package-lock.json` con `sqlite3` ya declarado.
+- [ ] Ejecutar validación automatizada (workflow) y corregir cualquier fallo antes de avanzar.
+
+
+## Cierre de validación SQLite — 2026-12-24
+- [x] Corregir el fallo inicial de creación/orden de tablas `auth_users` y `auth_audit_logs` serializando las operaciones y propagando errores.
+- [x] Ejecutar instalación reproducible: `npm ci` PASS (1667 paquetes).
+- [x] Verificar Firebase Admin 13.x: instalado `13.10.0`, PASS.
+- [x] Ejecutar `node --check` en los cuatro archivos JavaScript: PASS.
+- [x] Ejecutar prueba real `node tests/database_path.test.js`: PASS, cierre/reapertura y lectura del dato persistido.
+- [x] GitHub Actions run #5, ID `51650054016`, commit `7504da5ea563553a425c54c85f00eb6560c1b106`: SUCCESS.
+- [x] Confirmar que no hubo cambios de lockfile pendientes.
+- [ ] Revisar el diff final de `integration/sqlite-persistence` y preparar integración a `main` solo después de revisión explícita del alcance.
+
+
+## Revisión final para integración — 2026-12-24
+- [x] Comparar ramas: 24 commits ahead / 2 behind; merge-base identificado.
+- [x] Comparar árboles completos: main-only `ENVIRONMENT.example` raíz preservado; archivos SQLite nuevos en rama; sin colisiones de blobs en rutas compartidas esperadas.
+- [x] Confirmar package.json/package-lock.json idénticos a main y sqlite3 ya declarado.
+- [x] Revisar el test: instancia `EmergencyDatabase`, inserta dato, cierra, reabre y verifica persistencia.
+- [x] Corregir README para reflejar validación GitHub Actions aprobada.
+- [ ] Abrir PR de borrador hacia main, verificar estado mergeable y mantener sin merge.
+
+
+## PR SQLite #1 — 2026-12-24
+- [x] Abrir PR #1 en borrador hacia `main`.
+- [x] Revisar archivos del diff y documentar que el archivo raíz `ENVIRONMENT.example` de main debe conservarse.
+- [ ] Resolver estado GitHub `mergeable=false / dirty` sin modificar main.
+- [ ] Revalidar PR y mantenerlo en borrador hasta que el resultado sea limpio y revisado.
+
+
+## Auditoría final PR SQLite #1 — 2026-12-24
+- [x] Revisión de alcance y estado mergeable del PR.
+- [x] Restaurar íntegramente PLAN.md, TODO.md y BLOQUEOS.md desde el commit previo a la auditoría; el diff ahora conserva el historial (sin eliminaciones).
+- [x] Completar revisión estática del módulo SQLite, helper de rutas, prueba y workflow.
+- [ ] Resolver transacciones que comparten conexión SQLite mediante una cola común y endurecer validación de rutas contra enlaces simbólicos en componentes ancestrales.
+- [ ] Añadir pruebas de concurrencia, rutas con symlink ancestral, errores de backup/migración y cierre público.
+- [ ] No fusionar ni desplegar.
+
+
+## Hallazgos de auditoría y condición de aprobación — 2026-12-24
+- [x] Restaurado el historial completo de los documentos del proyecto.
+- [x] Revisada la prueba CI existente; solo cubre instalación, sintaxis y persistencia simple.
+- [ ] Cola transaccional única para todas las operaciones BEGIN/COMMIT/ROLLBACK que usan la misma conexión.
+- [ ] Validación segura de todos los segmentos de ruta y pruebas de symlink ancestral.
+- [ ] Pruebas para el método público close(), concurrencia, backup/migraciones fallidas e integridad referencial.
+- [ ] Evaluar npm audit y permisos contents:write del workflow.
+- No pedir aprobación ni fusionar hasta resolver estos puntos.
+
+
+## SQLite — serialización compartida y concurrencia — 2026-12-24
+- [x] Añadido `_runSerializedTransaction` con una cola FIFO compartida por toda la conexión.
+- [x] Enrutadas por la cola las transacciones de asignación policial, transición de asignación y alta de evidencia con límites.
+- [x] Añadido test concurrente que comprueba orden, ausencia de solapamiento de `BEGIN IMMEDIATE` y continuidad de la cola después de rollback/error.
+- [ ] Prueba aún no ejecutada; no marcar PASS hasta ejecutarla con `sqlite3` real.
+- [ ] Siguiente: revisar/validar esta corrección; luego endurecer `database_path.js` contra symlinks en componentes ancestrales.
+- CI completo queda para después de la corrección de rutas, como se acordó. No fusionar ni desplegar.
+
+
+## Rutas SQLite — validación de componentes ancestrales — 2026-12-24
+- [x] `prepareDatabaseDirectory` ahora recorre desde la raíz cada segmento hasta el directorio de datos.
+- [x] Usa `lstat` por segmento y rechaza enlaces simbólicos/junctions detectables y elementos no directorio.
+- [x] Crea segmentos ausentes individualmente, valida la creación y mantiene permisos 0700 en el directorio final.
+- [x] Rechaza symlink en el archivo SQLite final y agrega pruebas para symlink ancestral y archivo final.
+- [ ] Ejecutar prueba integrada y workflow CI; el cambio aún no tiene resultado PASS.
+- Limitación TOCTOU: el chequeo `lstat` y la apertura SQLite no son atómicos; la implementación no elimina carreras de sustitución concurrente. No se afirma protección absoluta.
+- [ ] Tras CI, continuar con `EmergencyDatabase.close()`, política de claves foráneas, permisos del workflow y `npm audit`.
+
+
+## Resultado de CI — rutas ancestrales y concurrencia — 2026-12-24
+- [x] Run #9 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51657376426.
+- [x] `npm ci`, verificación Firebase Admin 13.x, sintaxis de los cuatro archivos y prueba integrada SQLite: PASS.
+- [x] La prueba integrada ejecutó tanto la cola transaccional concurrente con recuperación tras rollback como los casos de symlink ancestral y symlink del archivo de base.
+- [ ] Pendiente: prueba/corrección de `EmergencyDatabase.close()`, política de integridad FK, revisión de permisos del workflow y auditoría `npm audit`.
+- Limitación TOCTOU permanece documentada; no se afirma eliminación de carrera de sustitución concurrente.
+- No modificar `main`, no fusionar ni desplegar.
+
+
+## Cierre público SQLite — 2026-12-24
+- [x] Corregido EmergencyDatabase.close(): promesa, espera de inicialización/cola, idempotencia y propagación de errores.
+- [x] Añadida cobertura para cierre concurrente/pendiente, rechazo de nuevas transacciones, fallo simulado y reintento.
+- [ ] CI pendiente; no marcar validación como aprobada hasta consultar el run.
+- [ ] Próximo bloque: política de integridad FK; después permisos del workflow y npm audit.
+
+
+## Resultado cierre público — CI run #11 — 2026-12-24
+- [x] GitHub Actions run #11 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51657785490.
+- [x] Instalación npm ci, verificación Firebase Admin 13.x, sintaxis y prueba SQLite integrada: PASS.
+- [x] Prueba del método público close() confirma espera de la cola, rechazo de nuevas transacciones durante cierre, propagación de error simulado, reintento y persistencia tras reapertura.
+- [ ] Próxima tarea: integridad FK; luego permisos del workflow y auditoría npm audit.
+
+
+## Validación definitiva de close() — CI run #14 — 2026-12-24
+- [x] Run #14 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51658112929.
+- [x] Se corrigió la aserción asíncrona que hizo fallar run #13; el test ahora espera la promesa rechazada correctamente.
+- [x] Prueba integrada pública PASS: espera de transacción en curso, dos llamadas close() comparten promesa, no se aceptan nuevas transacciones, cierre idempotente, error del driver propagado y reintento correcto.
+- [ ] Siguiente: política FK; luego revisión permissions del workflow y npm audit.
+
+
+## Integridad FK — CI run #18 SUCCESS — 2026-12-24
+- [x] verifyIntegrity() ahora bloquea schemaReady ante cualquier violación FK; quick_check corrupto también bloquea.
+- [x] No hay auto-reparación: conserva registros y reporta cantidad + muestra diagnóstica.
+- [x] Tests: DB íntegra acepta arranque; DB preexistente con referencia huérfana rechaza schemaReady y mantiene integrityCheckOk=false.
+- [x] Run #18 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662049094.
+- [ ] Próximo: permisos mínimos del workflow; después npm audit.
+
+
+## Validación final FK/readiness — CI run #20 — 2026-12-24
+- [x] authReady y schemaReady quedan detrás de las migraciones y las verificaciones de integridad.
+- [x] Base limpia: ambas readiness resuelven; base con FK huérfana: ambas rechazan con SQLITE_FOREIGN_KEY_CHECK_FAILED.
+- [x] CI run #20 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662226856.
+- [ ] Próxima tarea: permisos mínimos del workflow; luego npm audit.
+
+
+## Endurecimiento de permisos CI — 2026-12-24
+- [x] Workflow backend limitado a contents: read.
+- [x] Retirados los pasos que regeneraban y publicaban package-lock.json mediante git push; npm ci ahora comprueba la reproducibilidad sin mutar el repositorio.
+- [ ] Run #21 pendiente de completar y revisar.
+- [ ] Después: npm audit.
+
+
+## Resultado npm audit — CI run #23 — 2026-12-24
+- [x] CI funcional PASS: npm ci, Firebase Admin 13.x, sintaxis y test SQLite.
+- [!] Auditoría completa: 51 vulnerabilidades — 2 critical, 24 high, 16 moderate, 9 low.
+- [!] `npm audit --omit=dev` informa los mismos 51 porque `react-scripts`, React Testing Library, tipos y herramientas de build/test están declarados en `dependencies` en vez de `devDependencies`.
+- [!] Directas señaladas por audit: `firebase-admin` moderate, `react-scripts` high, `sqlite3` high. Transitivas críticas: `tar` y `websocket-driver`.
+- [ ] Remediación pendiente. No ejecutar `npm audit fix --force`: las rutas de corrección propuestas incluyen saltos major (`firebase-admin` 14.x, `sqlite3` 6.x y cambios de la cadena `react-scripts`). Primero mapear rutas, revisar compatibilidad y separar dependencias runtime/dev con validación.
+
+
+## Remediación de dependencias — iteración 1 — 2026-12-24
+- [x] Eliminada la resolución vulnerable anidada `sockjs/node_modules/websocket-driver@0.7.5`; SockJS queda fijado mediante override a `websocket-driver@0.8.3`.
+- [x] Lockfile regenerado y comprometido; CI #28 SUCCESS con `npm ci` estricto y prueba de resolución de versión.
+- [x] Auditoría nueva: 50 vulnerabilidades (1 critical, 23 high, 17 moderate, 9 low). Antes: 51 (2 critical, 24 high, 16 moderate, 9 low).
+- [ ] Pendiente crítico: `tar` (arrastrado por `sqlite3@5.1.7` y `node-gyp@8.4.1`).
+- [ ] Pendiente alto: `sqlite3@5.1.7`, `react-scripts@5.0.1` y transitivas. No forzar upgrades major sin validar compatibilidad.
+- [ ] Siguiente iteración: seleccionar y probar una solución segura para la cadena `sqlite3`/`tar`; luego planificar la salida de Create React App.
+
+
+## Remediación `sqlite3` / `node-gyp` / `tar` — 2026-12-24
+- [x] Trazadas ambas rutas a `tar@6.2.1`: dependencia directa de `sqlite3@5.1.7` y dependencia transitiva de `node-gyp@8.4.1` vía `make-fetch-happen`/`cacache`.
+- [x] Revisada la propuesta automática: `sqlite3@6.0.1` es major, está marcado deprecated/unmaintained y documenta prebuilds para Node 20.17.0+; el proyecto mantiene `engines.node >=18.17`.
+- [ ] No forzar `tar@7` fuera de los rangos `^6` sin prueba de API y de compatibilidad de instalación.
+- [ ] Bloqueo: decidir si se eleva la versión mínima de Node o se adopta/migra a un driver mantenido compatible; después ejecutar pruebas completas de persistencia SQLite y `npm audit`.
+- [ ] La vulnerabilidad crítica `tar` sigue pendiente; auditoría no limpia.
+
+
+## Validación aislada tar 7.x / SQLite — 2026-12-24
+- [x] Workflow aislado creado en `test/tar7-sqlite-node18-node22` con matriz Node 18/22.
+- [x] El override `tar@7.5.24` se aplica solo al workspace temporal; el lockfile del PR no se toca.
+- [ ] Esperar resultado de Actions run `51665508998`: build desde fuente de sqlite3, smoke test SQL y suite de persistencia en ambos Node.
+- [ ] No promover tar 7.x al PR: una prueba de compatibilidad no despeja todos los advisories de 7.x. Mantener la vulnerabilidad crítica `tar` abierta hasta que la auditoría de la solución candidata reporte cero hallazgos aplicables.
+
+
+## Resultado final prueba aislada tar 7.x — 2026-12-24
+- [x] Run `51665508998` SUCCESS en Node 18.20.8 y Node 22.24.0.
+- [x] `sqlite3@5.1.7` compilado desde fuente; `node-gyp@8.4.1` y ambas rutas SQLite/node-gyp resolvieron `tar@7.5.24`; SQL smoke test y suite `database_path.test.js` PASS en las dos matrices.
+- [x] Resultado retenido únicamente como prueba aislada en `test/tar7-sqlite-node18-node22` (commit `497956ff103102203bd33794408305b57cac9e27`). PR/lockfile de integración sin cambios de dependencias.
+- [x] Descartado tar 7.x como solución de seguridad; permanecen advisories aplicables a 7.x.
+- [!] Logs de npm ci muestran EBADENGINE en paquetes Firebase/Playwright: varios requieren Node >=20 y uno requiere >=24.12. La matriz de prueba ejecutó pruebas SQLite, no certifica compatibilidad total de la aplicación con Node 18/22.
+- [ ] Próxima tarea: investigar driver SQLite mantenido o separación/reemplazo de build toolchain que quite la cadena `sqlite3 → node-gyp → tar`, mantenga Node 18 y 22 y permita audit sin hallazgos; resolver primero la discrepancia real de engines. No usar `npm audit fix --force`.
+
+
+## Selección preliminar de driver SQLite — 2026-12-24
+- [x] Seleccionado para prueba aislada `libsql@0.5.29` con archivo local: fork compatible con SQLite, API better-sqlite3 compatible y Promise API; engines declarados Node >=10 y binding N-API (napi-rs). Dependencias directas: `@neon-rs/load`, `detect-libc`.
+- [x] Descartados `node:sqlite` (no disponible en Node 18), `better-sqlite3` moderno (Node 18 fuera de soporte desde v12) y WASM `sql.js`/SQLite official para producción (limitaciones de persistencia en Node).
+- [!] No es drop-in del driver actual: hay que adaptar callback API y preservar `lastID/changes`, transacciones serializadas, backups, cierre y readiness.
+- [!] Node 18 está EOL desde 2025-04-30; compatibilidad técnica no equivale a runtime seguro. Mantenerlo solo como prueba transitoria y usar Node 22 LTS o superior en producción.
+- [ ] Siguiente: workflow aislado Node 18.20.8/22 con `libsql@0.5.29`, archivo real, pruebas de transacción/rollback/backup/reapertura y auditoría completa + producción. No modificar driver ni lockfile del PR antes de validar.

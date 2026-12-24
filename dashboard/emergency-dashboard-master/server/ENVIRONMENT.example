@@ -1,1 +1,13 @@
-
+# Configuración privada del backend S.O.S.PY (copiar al entorno de despliegue; nunca commitear secretos)
+# Debe apuntar a un archivo dentro del volumen persistente, no al directorio del código.
+SOSPY_DATABASE_PATH=/var/lib/sospy/data/emergencies.sqlite
+OPENAI_API_KEY=
+OPENAI_MODEL=
+OPENAI_TRANSCRIPTION_MODEL=gpt-transcribe
+EVIDENCE_STORAGE_DIR=/var/lib/sospy/private_evidence
+SOSPY_BACKUP_DIR=/var/lib/sospy/backups
+SOSPY_EVIDENCE_BACKUP_DIR=/var/lib/sospy/evidence_backups
+SOSPY_BACKUP_INTERVAL_HOURS=24
+SOSPY_BACKUP_RETENTION_DAYS=30
+SOSPY_TRUST_PROXY_HOPS=1
+SOSPY_MIGRATION_BACKUP_DIR=/var/lib/sospy/migration_backups
