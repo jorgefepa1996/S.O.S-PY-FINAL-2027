@@ -443,3 +443,10 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [!] Node 18 está EOL desde 2025-04-30 y ya no recibe parches de seguridad. Se mantendrá Node 18 solo como objetivo de compatibilidad técnica si se exige; no se debe certificar como runtime seguro de producción. Recomendación operativa: producción en Node 22 LTS o superior, con Node 18 únicamente en pruebas transitorias hasta retirarlo. Fuente: https://nodejs.org/en/about/previous-releases
 - [ ] Próxima tarea atómica: crear una prueba aislada de `libsql@0.5.29` en Node 18/22 y medir la auditoría antes de cualquier cambio de aplicación.
 - No se modificaron `package.json`, `package-lock.json` ni el código del driver. PR #1 sigue abierto en borrador; `main` intacta.
+
+## Reconciliación npm del dashboard — 2026-12-24
+- [x] Se fijó Node 22.16.0 y npm 10.9.2 en el workflow `backend-dependencies.yml`.
+- [x] `npm install --package-lock-only` y `npm ci` pasaron en GitHub Actions run `51676191801` (1.666 paquetes).
+- [x] `react-leaflet-cluster` se ajustó a `3.1.1` por incompatibilidad de la línea 4.x con React 18 / React Leaflet 4.
+- [x] Verificados `firebase-admin@13.10.0`, `websocket-driver@0.8.3`, sintaxis JS y persistencia SQLite nativa tras cierre/reapertura.
+- [ ] La auditoría continúa mostrando 50 vulnerabilidades (1 crítica, 23 altas, 17 moderadas, 9 bajas); remediación pendiente.
