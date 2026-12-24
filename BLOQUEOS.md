@@ -444,3 +444,10 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - **Próxima acción:** prueba aislada en Node 18.20.8 y Node 22 que instale el paquete, confirme binding N-API real, abra archivo en disco y ejecute persistencia, concurrencia, rollback, backup/reapertura, suite existente y `npm audit` completo y de producción. Si falla alguna validación, no migrar.
 - **Advertencia de seguridad runtime:** Node 18 está EOL desde 2025-04-30 y ya no recibe parches. La compatibilidad solicitada puede comprobarse, pero Node 18 no debe considerarse destino de producción seguro; producción debe correr Node 22 LTS o superior.
 - No se modificó el driver, `package.json` ni lockfile. PR #1 sigue draft y sin merge; `main` sigue intacta.
+
+
+## Prueba aislada libsql — estado inicial — 2026-12-24
+- El workflow `.github/workflows/libsql-compatibility.yml` está en la rama independiente `test/libsql-node18-node22`; el resultado de Actions aún debe verificarse.
+- La prueba instala `libsql@0.5.29` en `RUNNER_TEMP`; no altera `package.json` ni `package-lock.json` de la aplicación ni el PR #1.
+- La validación cubre el binding nativo, operaciones SQL locales, rollback, integridad, claves foráneas y persistencia tras reapertura, además de auditoría aislada. No ejecuta `tests/database_path.test.js` porque la suite existente importa `sqlite3` directamente y todavía no existe un adaptador libsql en el proyecto.
+- No se puede declarar compatibilidad de la aplicación, migración aprobada ni auditoría global limpia con este workflow. Node 18 sigue siendo solo objetivo de compatibilidad técnica, no destino recomendado de producción.
