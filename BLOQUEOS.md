@@ -263,3 +263,10 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - **Bloqueo real:** las herramientas GitHub conectadas no ofrecen carga desde una ruta local del contenedor. `create_blob` requiere que el contenido completo se entregue como string/Base64 y no puede leer el archivo materializado. No se transfirió ni modificó ningún archivo del parche.
 - No se ejecutó GitHub Actions ni se gastaron créditos en esta iteración. No se tocó `main` con código de aplicación y no se desplegó.
 - Próximo paso: habilitar un puente de carga de archivos o una sesión Git con acceso al archivo local; después publicar los 7 archivos en rama de integración, fusionar correctamente el workflow y ejecutar las pruebas.
+
+
+## Bloqueo/estado — compilación APK ciudadana — 2026-12-24
+- La validación de análisis y pruebas ya pasó en la ejecución `51214043826`.
+- La compilación Android se está ejecutando de forma aislada en run `51670106471`.
+- Mientras GitHub Actions no confirme `flutter build apk --debug`, existencia del APK y carga del artefacto, no se considera completada la validación de Android.
+- No hay cambios en `main`; no merge ni despliegue.
