@@ -115,3 +115,12 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Ejecutar prueba integrada y workflow CI; el cambio aún no tiene resultado PASS.
 - Limitación TOCTOU: el chequeo `lstat` y la apertura SQLite no son atómicos; la implementación no elimina carreras de sustitución concurrente. No se afirma protección absoluta.
 - [ ] Tras CI, continuar con `EmergencyDatabase.close()`, política de claves foráneas, permisos del workflow y `npm audit`.
+
+
+## Resultado de CI — rutas ancestrales y concurrencia — 2026-12-24
+- [x] Run #9 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51657376426.
+- [x] `npm ci`, verificación Firebase Admin 13.x, sintaxis de los cuatro archivos y prueba integrada SQLite: PASS.
+- [x] La prueba integrada ejecutó tanto la cola transaccional concurrente con recuperación tras rollback como los casos de symlink ancestral y symlink del archivo de base.
+- [ ] Pendiente: prueba/corrección de `EmergencyDatabase.close()`, política de integridad FK, revisión de permisos del workflow y auditoría `npm audit`.
+- Limitación TOCTOU permanece documentada; no se afirma eliminación de carrera de sustitución concurrente.
+- No modificar `main`, no fusionar ni desplegar.
