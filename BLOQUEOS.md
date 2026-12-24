@@ -263,3 +263,12 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - **Bloqueo real:** las herramientas GitHub conectadas no ofrecen carga desde una ruta local del contenedor. `create_blob` requiere que el contenido completo se entregue como string/Base64 y no puede leer el archivo materializado. No se transfirió ni modificó ningún archivo del parche.
 - No se ejecutó GitHub Actions ni se gastaron créditos en esta iteración. No se tocó `main` con código de aplicación y no se desplegó.
 - Próximo paso: habilitar un puente de carga de archivos o una sesión Git con acceso al archivo local; después publicar los 7 archivos en rama de integración, fusionar correctamente el workflow y ejecutar las pruebas.
+
+
+## Bloqueo de publicación masiva de fuente — 2026-12-24
+- Fuente V4 recuperada y validada localmente; ver inventario y hashes en `docs/SOURCE_IMPORT_AUDIT_2026-12-24.md`.
+- El script `scripts/publish-to-github.sh` incluido en V4 está fijado al repositorio antiguo `Ferreira1823/S.O.S.-PY-FINAL` y rama `integration/source-import-2026-12-19`. No ejecutarlo contra ese destino ni reutilizarlo sin adaptación.
+- El repo objetivo actual `jorgefepa1996/S.O.S-PY-FINAL-2027` tiene 221 archivos: 204 ciudadanos, 3 dashboard, 0 policial. La fuente V4 contiene el código de dashboard y scaffold policial, pero no está publicada íntegramente en el objetivo.
+- La conexión GitHub disponible permite operaciones de contenido individual y blobs textuales/Base64; no expone carga masiva desde el archivo ZIP materializado en el entorno de trabajo. Por tanto, no se puede afirmar que la fuente esté integrada ni subir 486 archivos en esta iteración sin un puente de carga fiable.
+- No se sobrescribieron archivos, no se tocó `main`, no se fusionó PR ni se desplegó.
+- Siguiente paso técnico: preparar/usar un puente de publicación seguro dirigido al repo actual, con exclusión de secretos y diff de rutas, y subir el árbol fuente en rama nueva. Requiere ejecución Git local autenticada o un mecanismo de carga de archivos disponible; nunca compartir tokens por chat.
