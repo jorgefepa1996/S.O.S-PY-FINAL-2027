@@ -81,6 +81,18 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 
 ## Auditoría final PR SQLite #1 — 2026-12-24
 - [x] Revisión de alcance y estado mergeable del PR.
-- [ ] Restaurar íntegramente PLAN.md, TODO.md y BLOQUEOS.md desde el commit previo a la auditoría; la última actualización reemplazó el contenido en vez de anexarlo.
-- [ ] Revisar seguridad del código SQLite y workflow antes de pedir autorización.
+- [x] Restaurar íntegramente PLAN.md, TODO.md y BLOQUEOS.md desde el commit previo a la auditoría; el diff ahora conserva el historial (sin eliminaciones).
+- [x] Completar revisión estática del módulo SQLite, helper de rutas, prueba y workflow.
+- [ ] Resolver transacciones que comparten conexión SQLite mediante una cola común y endurecer validación de rutas contra enlaces simbólicos en componentes ancestrales.
+- [ ] Añadir pruebas de concurrencia, rutas con symlink ancestral, errores de backup/migración y cierre público.
 - [ ] No fusionar ni desplegar.
+
+
+## Hallazgos de auditoría y condición de aprobación — 2026-12-24
+- [x] Restaurado el historial completo de los documentos del proyecto.
+- [x] Revisada la prueba CI existente; solo cubre instalación, sintaxis y persistencia simple.
+- [ ] Cola transaccional única para todas las operaciones BEGIN/COMMIT/ROLLBACK que usan la misma conexión.
+- [ ] Validación segura de todos los segmentos de ruta y pruebas de symlink ancestral.
+- [ ] Pruebas para el método público close(), concurrencia, backup/migraciones fallidas e integridad referencial.
+- [ ] Evaluar npm audit y permisos contents:write del workflow.
+- No pedir aprobación ni fusionar hasta resolver estos puntos.
