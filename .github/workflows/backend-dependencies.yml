@@ -13,12 +13,11 @@ on:
       - ".github/workflows/backend-dependencies.yml"
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   npm-ci-and-sqlite:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     defaults:
       run:
         working-directory: dashboard/emergency-dashboard-master
@@ -29,8 +28,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Generate lockfile from declared dependencies
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install exactly from lockfile
         run: npm ci --no-audit --no-fund
       - name: Verify Firebase Admin major version
@@ -45,14 +42,3 @@ jobs:
           node --check tests/database_path.test.js
       - name: Verify SQLite persistence across close and reopen
         run: node tests/database_path.test.js
-      - name: Commit regenerated lockfile
-        run: |
-          if ! git diff --quiet -- package-lock.json || [ -n "$(git ls-files --others --exclude-standard package-lock.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "chore(backend): align npm lockfile with manifest"
-            git push
-          else
-            echo "Lockfile already aligned; no commit required."
-          fi
