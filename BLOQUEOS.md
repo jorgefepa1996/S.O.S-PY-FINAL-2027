@@ -392,3 +392,12 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - Permisos explícitos del job: contents: read. No requiere escritura de contenido ni push.
 - **Validación pendiente:** run #21 está en cola. Si falla, corregir antes de avanzar a npm audit.
 - Próxima tarea: npm audit una vez que la validación read-only pase.
+
+
+## Bloqueo de seguridad de dependencias — 2026-12-24
+- **Auditoría completa y omit-dev ejecutadas en CI run #23:** ambas informan 51 vulnerabilidades (2 críticas, 24 altas, 16 moderadas, 9 bajas). El paso de auditoría usa continue-on-error para que los tests funcionales sigan mostrando su resultado; no interpretar CI SUCCESS como auditoría limpia.
+- Directas identificadas: `firebase-admin` (moderada), `react-scripts` (alta) y `sqlite3` (alta). Transitivas críticas: `tar` y `websocket-driver`.
+- `--omit=dev` no reduce el resultado porque el manifiesto coloca herramientas frontend/build/test en `dependencies`; solo `@playwright/test` y `concurrently` aparecen en `devDependencies`.
+- Las propuestas automáticas de fix incluyen saltos mayores (firebase-admin 14.7.0, sqlite3 6.0.1 y react-scripts); no aplicar `npm audit fix --force` sin migración y pruebas.
+- Run #23: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662773274. GITHUB_TOKEN confirmado read-only en logs del run #22/#23.
+- **Bloqueo vigente:** no aprobar merge ni desplegar hasta triage y remediación de las vulnerabilidades críticas/altas, y verificar clasificación runtime/dev. main permanece intacta; PR #1 sigue draft, sin merge ni despliegue.
