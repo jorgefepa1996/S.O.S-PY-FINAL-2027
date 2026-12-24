@@ -270,3 +270,10 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - La compilación Android se está ejecutando de forma aislada en run `51670106471`.
 - Mientras GitHub Actions no confirme `flutter build apk --debug`, existencia del APK y carga del artefacto, no se considera completada la validación de Android.
 - No hay cambios en `main`; no merge ni despliegue.
+
+
+## Corrección de bloqueo — build Android ciudadana (2026-12-24)
+- Run `51670106471` no falló en Flutter ni en tests: análisis terminó PASS y las 7 pruebas pasaron.
+- El build falló exclusivamente porque el runner usó Java `25.0.5.1`, mientras el proyecto usa Gradle `8.14`, que no soporta esa versión.
+- Se fijó Temurin JDK 17 en `.github/workflows/citizen-android-apk-build.yml` antes de Flutter para usar una versión compatible con Gradle 8.14.
+- **Pendiente de confirmación:** nuevo run y APK generado. Hasta que el artefacto exista y se pueda descargar, no declarar APK compilado.
