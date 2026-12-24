@@ -42,3 +42,9 @@ jobs:
           node --check tests/database_path.test.js
       - name: Verify SQLite persistence across close and reopen
         run: node tests/database_path.test.js
+      - name: Audit dependency vulnerabilities
+        continue-on-error: true
+        run: |
+          npm audit --json > npm-audit.json || audit_status=$?
+          node -e "const fs=require('fs'); const report=JSON.parse(fs.readFileSync('npm-audit.json','utf8')); const counts=report.metadata && report.metadata.vulnerabilities || {}; console.log('npm audit summary:', JSON.stringify(counts)); for (const item of Object.values(report.vulnerabilities || {})) { console.log(JSON.stringify({name:item.name,severity:item.severity,isDirect:item.isDirect,via:item.via,range:item.range,fixAvailable:item.fixAvailable})); } if (report.error) console.log('npm audit error:', JSON.stringify(report.error));"
+          exit ${audit_status:-0}
