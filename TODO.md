@@ -65,3 +65,10 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Verificar nuevo run y leer salidas completas.
 - [ ] Probar config restrictiva en HOME temporal, sin login ni ejecución de agente.
 - [ ] Preparar canarios fuera del workspace y pruebas de escape solo tras disponer de host Docker aislado y controles de red/proceso verificables.
+
+## JCode — estado 2026-12-24
+- [x] Compilación del commit upstream fijado y smoke test CLI: PASS.
+- [x] Captura completa de ayuda CLI (jcode, run, serve, mcp): PASS en run 51583482486.
+- [ ] Validar configuración restrictiva efectiva sin provider/agente/MCP; no asumir que los flags de herramientas aíslan filesystem o red.
+- [ ] Obtener/validar sandbox de sistema operativo antes de pruebas con canarios fuera del workspace.
+- [ ] No autorizar uso de JCode en S.O.S-PY hasta completar evaluación de seguridad independiente.
