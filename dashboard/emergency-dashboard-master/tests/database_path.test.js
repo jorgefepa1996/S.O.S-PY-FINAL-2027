@@ -23,11 +23,9 @@ function close(database) {
 }
 
 async function createDatabaseWithForeignKeyViolation(databasePath) {
-  await new Promise((resolve, reject) => {
-    const database = new sqlite3.Database(databasePath, error => error ? reject(error) : resolve(database));
-  });
   const database = await new Promise((resolve, reject) => {
-    const handle = new sqlite3.Database(databasePath, error => error ? reject(error) : resolve(handle));
+    let handle;
+    handle = new sqlite3.Database(databasePath, error => error ? reject(error) : resolve(handle));
   });
   try {
     await run(database, 'PRAGMA foreign_keys = OFF');
