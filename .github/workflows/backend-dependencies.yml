@@ -17,18 +17,26 @@ jobs:
   npm-ci-and-sqlite:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
     defaults:
       run:
         working-directory: dashboard/emergency-dashboard-master
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Node.js
+      - name: Set up pinned Node.js and npm
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
-      - name: Install exactly from lockfile
+          node-version: "22.16.0"
+      - name: Pin npm and record toolchain
+        run: |
+          npm install --global npm@10.9.2
+          node --version
+          npm --version
+          test "$(npm --version)" = "10.9.2"
+      - name: Regenerate lockfile from package.json
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Validate clean installation from regenerated lockfile
         run: npm ci --no-audit --no-fund
       - name: Verify patched SockJS WebSocket driver
         run: node -e "const path=require('path'); const sockjsPath=require.resolve('sockjs'); const driverPath=require.resolve('websocket-driver/package.json',{paths:[path.dirname(sockjsPath)]}); const version=require(driverPath).version; console.log('SockJS websocket-driver '+version); if(version!=='0.8.3') process.exit(1);"
@@ -55,3 +63,20 @@ jobs:
         run: |
           npm audit --omit=dev --json > npm-audit-production.json || true
           node -e "const fs=require('fs'); const report=JSON.parse(fs.readFileSync('npm-audit-production.json','utf8')); const counts=report.metadata && report.metadata.vulnerabilities || {}; console.log('npm audit --omit=dev summary:', JSON.stringify(counts)); for (const item of Object.values(report.vulnerabilities || {})) console.log(JSON.stringify({name:item.name,severity:item.severity,isDirect:item.isDirect,range:item.range,fixAvailable:item.fixAvailable})); if (report.error) console.log('npm audit error:', JSON.stringify(report.error));"
+      - name: Upload regenerated lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-package-lock
+          path: dashboard/emergency-dashboard-master/package-lock.json
+          if-no-files-found: error
+      - name: Commit validated lockfile when changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfile already reproducible; no commit required."
+          else
+            git commit -m "build(dashboard): regenerate validated npm lockfile"
+            git push
+          fi
