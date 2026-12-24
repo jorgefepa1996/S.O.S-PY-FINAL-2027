@@ -360,3 +360,12 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Run #14 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51658112929 (head 76239022142d423c55c68f5f572ba0511632e5db).
 - [x] Sintaxis, npm ci, Firebase Admin 13.x y test SQLite completo PASS; ahora sí cubre espera de transacción pendiente, cierre concurrente compartiendo promesa, rechazo de nuevas transacciones, idempotencia, propagación de error simulado y reintento.
 - Próxima tarea: política y pruebas de integridad FK; luego permisos del workflow y npm audit.
+
+
+## Integridad de claves foráneas — 2026-12-24
+- [x] verifyIntegrity() mantiene quick_check como bloqueo ante corrupción física.
+- [x] Política definida: cualquier fila devuelta por PRAGMA foreign_key_check bloquea el arranque normal al rechazar la cadena de migraciones/schemaReady. No se aplica reparación ni borrado automático.
+- [x] El diagnóstico conserva el total, la lista de violaciones y una muestra de tabla/rowid/tabla padre; integrityCheckOk solo pasa a true si ambas verificaciones están limpias.
+- [x] Test de base limpia (0 violaciones) y test de base heredada con FK huérfana; verifica rechazo de schemaReady, contador y estado de integridad falso.
+- [x] GitHub Actions run #18 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662049094 (head 8240356adadd9a978ec6b3c52a440903106a4b99). npm ci, Firebase Admin 13.x, sintaxis y test SQLite PASS.
+- [ ] Próxima tarea: revisar y reducir permisos del workflow; luego ejecutar npm audit y evaluar hallazgos.
