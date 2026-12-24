@@ -395,3 +395,13 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [!] `package.json` declara react-scripts y varias herramientas/test/build bajo `dependencies`, no `devDependencies`; por eso `--omit=dev` no reduce el conjunto auditado. No cambiar clasificación sin verificar imports y ejecución del servidor/build.
 - No se ejecutó `npm audit fix` ni se alteraron versiones/lockfile. La remediación requiere una tarea separada por grupos, compatibilidad, pruebas y CI.
 - Run #23: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662773274 (commit `fe1a9f29f990e336b8a73e48ce8be85d135cc15a`).
+
+
+## Triaje y remediación npm — primera corrección crítica — 2026-12-24
+- [x] Trazado el camino de `websocket-driver`: `react-scripts@5.0.1` → `webpack-dev-server@4.15.2` → `sockjs@0.3.24` → `websocket-driver@0.7.5` anidado. La copia raíz `0.8.3` no estaba siendo usada por SockJS.
+- [x] Añadido override acotado `sockjs.websocket-driver = 0.8.3` en `dashboard/emergency-dashboard-master/package.json`; actualizado `package-lock.json` eliminando la copia anidada vulnerable y usando la versión 0.8.3 existente en raíz.
+- [x] CI run #28 SUCCESS con `npm ci` desde lockfile ya publicado, comprobación explícita de que SockJS resuelve `websocket-driver@0.8.3`, sintaxis y test SQLite.
+- [x] Auditoría posterior: 50 vulnerabilidades (1 crítica, 23 altas, 17 moderadas, 9 bajas), frente a 51 (2 críticas, 24 altas, 16 moderadas, 9 bajas). `websocket-driver` deja de aparecer como vulnerable; sigue crítica `tar` por el camino de `sqlite3@5.1.7` / `node-gyp@8.4.1`.
+- [ ] Próxima tarea atómica: resolver `tar` crítico en la cadena de `sqlite3` sin introducir incompatibilidad de `node-gyp`/Node ni cambiar API SQLite a ciegas. Evaluar upgrade `sqlite3@6.0.1` y su estado de mantenimiento antes de adoptarlo.
+- [ ] Después: remediar cadena antigua `react-scripts@5.0.1` (CRA) que concentra la mayoría de vulnerabilidades altas; requiere plan de migración/compatibilidad, no `npm audit fix --force`.
+- CI #28: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51663918952.
