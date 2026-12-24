@@ -305,3 +305,13 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Completar pruebas de cierre público, concurrencia, errores de backup/migración y política de integridad.
 - [ ] Revisar necesidad de contents:write en workflow y auditoría de dependencias.
 - Decisión: no solicitar autorización de merge todavía; PR queda en borrador.
+
+
+## Cola transaccional SQLite compartida — 2026-12-24
+- [x] Reemplazada la cola exclusiva de evidencias por `transactionQueue`, única por instancia/conexión `EmergencyDatabase`.
+- [x] `assignPoliceUnit`, `transitionPoliceAssignment` y `createEmergencyEvidenceRecordWithinLimits` pasan por `_runSerializedTransaction`; las tres transacciones `BEGIN IMMEDIATE` quedan serializadas en FIFO.
+- [x] La cola continúa después de una operación rechazada y conserva el error para el llamador.
+- [x] Añadida prueba concurrente de tres operaciones representativas y recuperación tras rollback fallido simulado.
+- [ ] Ejecutar validación de sintaxis y prueba SQLite real tras completar la revisión del cambio; CI completo se repetirá después de resolver validación de rutas, según el orden acordado.
+- [ ] Próxima tarea: revisar la implementación y cobertura de esta cola; después abordar validación de cada componente ancestral de la ruta SQLite.
+- No se modificó `main`, no se fusionó ni desplegó. PR #1 permanece en borrador.
