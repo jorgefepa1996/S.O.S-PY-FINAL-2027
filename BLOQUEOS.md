@@ -453,3 +453,11 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - No se puede declarar compatibilidad de la aplicación, migración aprobada ni auditoría global limpia con este workflow. Node 18 sigue siendo solo objetivo de compatibilidad técnica, no destino recomendado de producción.
 
 - Actions run `51666372794` (`https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51666372794`) permanece `queued`; hasta que termine, la compatibilidad en Node 18.20.8 y 22 no está validada.
+
+
+## Resultado de compatibilidad aislada libsql — 2026-12-24
+- Sin bloqueos de instalación ni ejecución básica en Node 18.20.8 o Node 22: run #51666372794 SUCCESS en ambas matrices.
+- Sin vulnerabilidades detectadas en el árbol temporal aislado de `libsql@0.5.29` (`npm audit` y `--omit=dev`: 0).
+- Advertencias no bloqueantes observadas: módulo transitivo `punycode` deprecado y acciones de CI actuales que emiten aviso por runtime Node 20.
+- Bloqueo funcional aún abierto: no se ha comprobado la compatibilidad de libsql con el contrato real del backend ni se ha ejecutado `tests/database_path.test.js` contra un adaptador. No aprobar migración ni cambios al PR hasta completar pruebas de integración.
+- La auditoría global de la aplicación continúa pendiente y no se considera resuelta por este resultado aislado.
