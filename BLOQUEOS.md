@@ -306,3 +306,10 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - El workflow se actualizó en commit `f8b3fe5c505353b119da7312c72bee73fca71005` para registrar la salida completa de `jcode --help`, `jcode run --help`, `jcode serve --help` y `jcode mcp --help` en los logs del runner. Resultado de ese run todavía pendiente; la salida del run anterior no quedó preservada porque se redirigió a un archivo temporal sin publicarlo.
 - **Bloqueo vigente:** no se ha probado una configuración efectiva restrictiva en el binario ni existe host Docker dedicado validado. No ejecutar agente ni pruebas de canario fuera del workspace hasta verificar ambos.
 - Prohibido: login, credenciales reales, provider, MCP, swarm, repositorio S.O.S-PY, Firebase, `main`, secretos institucionales y datos reales. No desplegar.
+
+## JCode — actualización tras inspección CLI (2026-12-24)
+- Run 51583482486: completed/success. Compilación y captura de ayuda global, run, serve y mcp aprobadas. No se inició agente, provider ni servidor MCP.
+- La ayuda confirma que --tool-profile none, --disable-base-tools, --disabled-tools y --mcp-tools on-demand regulan exposición de herramientas; --tools/configuración puede volver a habilitar herramientas. No son barreras de filesystem, procesos o red.
+- BLOQUEO VIGENTE: aún no se ha probado el conjunto efectivo de herramientas con configuración restrictiva sin iniciar una sesión de agente. Tampoco existe evidencia de sandbox OS aplicado al proceso JCode.
+- DECISIÓN: la siguiente tarea será validar únicamente la carga/resolución de configuración en HOME/XDG temporal, sin provider, login, MCP ni agente. Si la aplicación no permite inspeccionar el conjunto efectivo sin arrancar agente, no se forzará la prueba: se documentará el bloqueo.
+- No ejecutar pruebas de escape/canarios hasta verificar un sandbox real; no conectar JCode a S.O.S-PY, main, Firebase, secretos ni datos reales. No desplegar.
