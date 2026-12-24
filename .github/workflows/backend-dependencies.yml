@@ -1,10 +1,15 @@
-name: Backend dependency reproducibility
+name: Backend dependency reproducibility and SQLite persistence
 
 on:
   push:
     paths:
       - "dashboard/emergency-dashboard-master/package.json"
       - "dashboard/emergency-dashboard-master/package-lock.json"
+      - "dashboard/emergency-dashboard-master/database.js"
+      - "dashboard/emergency-dashboard-master/database_path.js"
+      - "dashboard/emergency-dashboard-master/police_workflow.js"
+      - "dashboard/emergency-dashboard-master/tests/database_path.test.js"
+      - "dashboard/emergency-dashboard-master/server/ENVIRONMENT.example"
       - ".github/workflows/backend-dependencies.yml"
   workflow_dispatch:
 
@@ -12,7 +17,7 @@ permissions:
   contents: write
 
 jobs:
-  npm-ci:
+  npm-ci-and-sqlite:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -32,6 +37,14 @@ jobs:
         run: |
           npm ls firebase-admin
           node -e "const fs=require('fs'),path=require('path'); let d=path.dirname(require.resolve('firebase-admin')); while(d!==path.dirname(d)&&!fs.existsSync(path.join(d,'package.json'))) d=path.dirname(d); const v=JSON.parse(fs.readFileSync(path.join(d,'package.json'),'utf8')).version; if(!v.startsWith('13.')) { console.error('Expected firebase-admin 13.x, got '+v); process.exit(1); } console.log('firebase-admin '+v+' verified');"
+      - name: Check JavaScript syntax
+        run: |
+          node --check database.js
+          node --check database_path.js
+          node --check police_workflow.js
+          node --check tests/database_path.test.js
+      - name: Verify SQLite persistence across close and reopen
+        run: node tests/database_path.test.js
       - name: Commit regenerated lockfile
         run: |
           if ! git diff --quiet -- package-lock.json || [ -n "$(git ls-files --others --exclude-standard package-lock.json)" ]; then
