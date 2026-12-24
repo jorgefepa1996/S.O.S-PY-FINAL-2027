@@ -1488,6 +1488,7 @@ class EmergencyDatabase {
     });
   }
 
+  // API pública probada en database_path.test.js: cierre ordenado y propagación de errores.
   // Esperar inicialización y transacciones pendientes; conservar el error de SQLite.
   close() {
     if (this.closePromise) return this.closePromise;
