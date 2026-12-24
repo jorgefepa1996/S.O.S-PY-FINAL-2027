@@ -43,3 +43,10 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] No se ha lanzado GitHub Actions; evitar gasto hasta cerrar auditoría de archivos.
 - [ ] Revisar identidad SHA del `database.js`, `database_path.js`, `police_workflow.js`, test, README, plantilla y el archivo duplicado `02_database.js`.
 - [ ] Después ejecutar el workflow y corregir fallos antes de continuar.
+
+
+## Auditoría de archivos SQLite — 2026-12-24
+- [x] Comparados los seis archivos no-workflow del ZIP contra SHA de GitHub: coincidencia exacta en README (`01_README_SQLITE_PERSISTENCE.md`), `database.js`, `database_path.js`, `police_workflow.js`, `server/ENVIRONMENT.example` y `tests/database_path.test.js`.
+- [x] Confirmado que `02_database.js` era byte-a-byte idéntico a `database.js` por SHA de blob compartido; eliminado el duplicado en `integration/sqlite-persistence`, conservando `database.js`.
+- [x] Verificada la presencia de `package.json` y `package-lock.json` con `sqlite3` ya declarado.
+- [ ] Ejecutar validación automatizada (workflow) y corregir cualquier fallo antes de avanzar.
