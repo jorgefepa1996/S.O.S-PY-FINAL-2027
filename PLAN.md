@@ -274,3 +274,16 @@ JCode queda **no aprobado para uso sobre S.O.S-PY**. Solo se autoriza evaluació
 - [ ] Próxima tarea: inspeccionar el help completo del CLI y configuración por defecto para identificar las opciones reales de ejecución y los mecanismos aplicables; no iniciar agente ni inventar flags.
 - [ ] Después, diseñar una prueba negativa en un entorno descartable con canarios fuera del workspace y controles de proceso/red verificables antes de permitir cualquier agente.
 - Mantener JCode no aprobado para S.O.S-PY. No conectar repo, main, Firebase, secretos, servicios institucionales, MCP ni datos reales. No desplegar.
+
+
+## Inspección de CLI y configuración efectiva — 2026-12-24
+- [x] Inspeccionado el código de argumentos CLI en el commit upstream fijado `236aa648b79f69a70f4a73b18bb413849eec268e` (`src/cli/args.rs` y `src/cli/dispatch.rs`).
+- [x] Identificados controles reales expuestos: `--tool-profile` (full/minimal/lite/none), `--tools`, `--disabled-tools`, `--disable-base-tools`, `--mcp-tools` (auto/eager/deferred/on-demand), `--mcp-tools-token-threshold`, `--no-update`, `--no-selfdev`, `--no-serverless`, `--socket`, `--cwd`, `--provider-profile`.
+- [x] Inspeccionada plantilla de configuración `crates/jcode-base/src/config/default_file.rs` y carga `config_file.rs`: ruta por defecto `~/.jcode/config.toml` o `$JCODE_HOME/config.toml`; variables de entorno sobrescriben archivo.
+- [x] Defaults relevantes en la plantilla: `[tools].profile = "full"`, `disable_base_tools = false`, `mcp_tools = "auto"`, `codemode = true`; por tanto el perfil predeterminado expone herramientas amplias y MCP usa modo auto, no están deshabilitados por defecto.
+- [x] Confirmado en `HARNESS_TOOL_POLICY.md` que `read_only`/`tool_allowlist` limitan invocaciones, pero no son sandbox del sistema de archivos.
+- [x] Actualizado el workflow para imprimir en los logs la ayuda completa de `jcode`, `jcode run`, `jcode serve` y `jcode mcp` bajo entorno limpio; ejecución pendiente del nuevo run.
+- [ ] Revisar logs del nuevo run y completar inventario de flags/subcomandos expuestos.
+- [ ] Validar configuración restrictiva efectiva sin iniciar agente y sin proveedores/MCP.
+- [ ] Solo después preparar pruebas negativas con canarios externos dentro de sandbox Docker descartable, sujeto a disponibilidad de host Docker dedicado.
+- No iniciar `jcode run`, `serve`, login, provider setup, MCP server ni swarm. No acceso a S.O.S-PY, `main`, Firebase, secretos o datos reales.
