@@ -269,3 +269,19 @@ Esta sección prevalece sobre notas anteriores que describan el contenido del re
 ### Estado de esta iteración
 - Se creó la rama integration/product-unification-2026-12-24 desde main para consolidar la importación sin modificar main.
 - Esta iteración actualiza documentación e inventario; todavía no afirma que los 493 archivos estén importados en GitHub.
+
+
+## Iteración: importación física dashboard + app policial — 2026-12-24
+
+### Inventario y comparación previa
+- Paquete unificado SOSPY_PRODUCTO_UNICO_2026-12-24.zip: unzip.testzip() = PASS; 493 entradas; SHA-256 3c3ac962b036869a6bc995a7008f15eba939dfe03a12e97ab3ffcd0d526f0169.
+- Contiene 200 archivos del dashboard/backend (9,810,853 bytes) y 10 archivos del scaffold policial (38,997 bytes).
+- En la rama de unificación, el dashboard remoto contiene solo cuatro entradas: package.json, package-lock.json, server/ y server/ENVIRONMENT.example; no existe aún src/, public/, tests ni la mayoría del backend.
+- Los archivos package.json, package-lock.json y server/ENVIRONMENT.example del ZIP tienen Git blob SHA distintos de los archivos ya presentes en la rama. Por tanto, no se deben sobrescribir en bloque. Hay que reconciliar primero el candidato SQLite6/Node>=20.17 y los cambios de lockfile.
+- No existe todavía mobile/police_response_app/ en la rama. El scaffold de 10 archivos se verificó sin archivos de credenciales Firebase, keystores ni .env.
+
+### Resultado de esta iteración
+- Inventario y comparación previa completados.
+- Importación física no ejecutada: la integración GitHub disponible permite escribir archivos/blobs individualmente, pero no transferir desde el contenedor un ZIP local completo ni hacer un git push autenticado desde este entorno. No se declara publicada ninguna app ni archivo del paquete que no esté visible en el árbol remoto.
+- Se mantiene la rama integration/product-unification-2026-12-24; main no fue tocada.
+- Bloqueo operativo documentado en BLOQUEOS.md. Próximo paso al disponer de canal de transferencia: importar primero el dashboard evitando sobrescribir manifests/lockfiles hasta reconciliación; importar después el scaffold policial y ejecutar CI.
