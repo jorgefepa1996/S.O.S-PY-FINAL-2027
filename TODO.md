@@ -29,3 +29,10 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] No desplegar ni declarar persistencia validada hasta que la prueba de cierre/reapertura pase con el driver `sqlite3` real.
 
 **Bloqueo actualizado:** el ZIP sí está recuperado y verificado. El límite actual es el puente de transferencia: las acciones GitHub disponibles aceptan contenido textual/Base64 como argumento, pero no pueden leer directamente el archivo del contenedor; no se dispone de una acción de carga de archivo local. El archivo `database.js` debe publicarse íntegro, sin truncarlo ni reconstruirlo.
+
+
+## Próxima validación app ciudadana — 2026-12-24
+- [x] CI anterior de análisis y seis pruebas confirmado exitoso en `51214043826`.
+- [x] Workflow aislado de compilación Android creado en `test/citizen-android-apk-build`.
+- [ ] Run `51670106471`: en curso; pendiente confirmar APK debug y artefacto descargable.
+- [ ] Tras el resultado, corregir cualquier fallo antes de cerrar esta tarea.
