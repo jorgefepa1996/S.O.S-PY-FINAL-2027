@@ -28,15 +28,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Regenerate lockfile for security override validation
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Upload generated lockfile for review
-        uses: actions/upload-artifact@v4
-        with:
-          name: sqlite-dependency-lockfile
-          path: dashboard/emergency-dashboard-master/package-lock.json
-          if-no-files-found: error
-      - name: Install exactly from generated lockfile
+      - name: Install exactly from lockfile
         run: npm ci --no-audit --no-fund
       - name: Verify patched SockJS WebSocket driver
         run: node -e "const path=require('path'); const sockjsPath=require.resolve('sockjs'); const driverPath=require.resolve('websocket-driver/package.json',{paths:[path.dirname(sockjsPath)]}); const version=require(driverPath).version; console.log('SockJS websocket-driver '+version); if(version!=='0.8.3') process.exit(1);"
