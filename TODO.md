@@ -224,3 +224,5 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Incluye `npm audit` y `npm audit --omit=dev` sobre el árbol aislado; ambos deben informar cero vulnerabilidades para pasar.
 - [x] No se tocaron `package.json`, `package-lock.json`, driver ni pruebas del PR #1.
 - [ ] Pendiente: confirmar estado SUCCESS/FAILURE de las dos matrices y examinar logs. Esta prueba aislada no certifica la aplicación completa ni limpia la auditoría global.
+
+- [ ] Actions run `51666372794` está `queued`; revisar ambos jobs cuando finalice.
