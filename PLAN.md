@@ -377,3 +377,11 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Test actualizado: DB limpia resuelve ambas readiness; DB heredada con FK huérfana rechaza ambas, conserva contador y deja integrityCheckOk=false.
 - [x] CI final run #20 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662226856 (head 6f9bc6f928f7904b4ffc0913ab35bcc8cc44971e). npm ci, Firebase Admin 13.x, sintaxis y test SQLite PASS.
 - [ ] Siguiente: reducir permisos del workflow; después ejecutar npm audit.
+
+
+## Permisos mínimos backend CI — 2026-12-24
+- [x] Revisado .github/workflows/backend-dependencies.yml: el único uso de escritura era el paso que regeneraba, commiteaba y empujaba package-lock.json.
+- [x] Eliminado el commit/push automático y la regeneración de lockfile en CI. npm ci valida el lockfile existente y falla si no satisface package.json; no se silencian desajustes ni se muta el repositorio.
+- [x] Permisos reducidos a contents: read a nivel del job; no hay permissions: write ni token de escritura.
+- [ ] CI run #21, disparado por el cambio del workflow, está en cola; validar instalación, sintaxis y pruebas SQLite antes de marcar PASS.
+- Próxima tarea después del CI: ejecutar npm audit y evaluar cada hallazgo sin actualizar dependencias a ciegas.
