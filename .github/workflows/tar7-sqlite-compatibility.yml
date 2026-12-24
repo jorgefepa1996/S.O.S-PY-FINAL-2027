@@ -1,0 +1,105 @@
+name: Isolated tar 7.x compatibility with SQLite
+
+on:
+  push:
+    branches:
+      - "test/tar7-sqlite-node18-node22"
+    paths:
+      - ".github/workflows/tar7-sqlite-compatibility.yml"
+      - "dashboard/emergency-dashboard-master/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tar7-sqlite-compatibility:
+    name: Node ${{ matrix.node }} / tar 7.5.24 / sqlite3 source build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["18.20.8", "22"]
+    defaults:
+      run:
+        working-directory: dashboard/emergency-dashboard-master
+    steps:
+      - name: Checkout isolated test branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: dashboard/emergency-dashboard-master/package-lock.json
+
+      - name: Record toolchain
+        run: |
+          node --version
+          npm --version
+          python3 --version
+          make --version
+          g++ --version
+
+      - name: Apply tar 7.5.24 override only in the CI workspace
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const file = 'package.json';
+          const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
+          pkg.overrides = { ...(pkg.overrides || {}), tar: '7.5.24' };
+          fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + '\\n');
+          NODE
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Verify isolated dependency resolution
+        run: |
+          npm ls sqlite3 node-gyp tar --all
+          node <<'NODE'
+          const path = require('path');
+          const sqlitePath = require.resolve('sqlite3/package.json');
+          const sqliteDir = path.dirname(sqlitePath);
+          const sqliteTar = require.resolve('tar/package.json', { paths: [sqliteDir] });
+          const sqliteTarVersion = require(sqliteTar).version;
+          const gypPath = require.resolve('node-gyp/package.json', { paths: [sqliteDir] });
+          const gypDir = path.dirname(gypPath);
+          const gypTar = require.resolve('tar/package.json', { paths: [gypDir] });
+          const gypTarVersion = require(gypTar).version;
+          console.log(JSON.stringify({
+            sqlite3: require(sqlitePath).version,
+            nodeGyp: require(gypPath).version,
+            sqliteTar: sqliteTarVersion,
+            nodeGypTar: gypTarVersion
+          }, null, 2));
+          if (sqliteTarVersion !== '7.5.24' || gypTarVersion !== '7.5.24') {
+            throw new Error('Both SQLite and node-gyp must resolve tar 7.5.24');
+          }
+          NODE
+
+      - name: Install SQLite native addon from source
+        run: npm ci --build-from-source=sqlite3 --no-audit --no-fund
+
+      - name: Verify compiled SQLite addon and basic SQL
+        run: |
+          node <<'NODE'
+          const sqlite3 = require('sqlite3');
+          const db = new sqlite3.Database(':memory:');
+          db.serialize(() => {
+            db.run('CREATE TABLE probe (value TEXT NOT NULL)');
+            db.run('INSERT INTO probe(value) VALUES (?)', ['tar7-source-build-ok']);
+            db.get('SELECT value FROM probe', (error, row) => {
+              if (error) throw error;
+              if (!row || row.value !== 'tar7-source-build-ok') {
+                throw new Error('SQLite native addon returned an unexpected row');
+              }
+              console.log('SQLite native addon source build and query: PASS');
+              db.close(closeError => {
+                if (closeError) throw closeError;
+              });
+            });
+          });
+          NODE
+
+      - name: Verify project SQLite persistence tests
+        run: node tests/database_path.test.js
