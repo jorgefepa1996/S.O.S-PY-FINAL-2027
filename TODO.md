@@ -175,3 +175,12 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [!] `npm audit --omit=dev` informa los mismos 51 porque `react-scripts`, React Testing Library, tipos y herramientas de build/test están declarados en `dependencies` en vez de `devDependencies`.
 - [!] Directas señaladas por audit: `firebase-admin` moderate, `react-scripts` high, `sqlite3` high. Transitivas críticas: `tar` y `websocket-driver`.
 - [ ] Remediación pendiente. No ejecutar `npm audit fix --force`: las rutas de corrección propuestas incluyen saltos major (`firebase-admin` 14.x, `sqlite3` 6.x y cambios de la cadena `react-scripts`). Primero mapear rutas, revisar compatibilidad y separar dependencias runtime/dev con validación.
+
+
+## Remediación de dependencias — iteración 1 — 2026-12-24
+- [x] Eliminada la resolución vulnerable anidada `sockjs/node_modules/websocket-driver@0.7.5`; SockJS queda fijado mediante override a `websocket-driver@0.8.3`.
+- [x] Lockfile regenerado y comprometido; CI #28 SUCCESS con `npm ci` estricto y prueba de resolución de versión.
+- [x] Auditoría nueva: 50 vulnerabilidades (1 critical, 23 high, 17 moderate, 9 low). Antes: 51 (2 critical, 24 high, 16 moderate, 9 low).
+- [ ] Pendiente crítico: `tar` (arrastrado por `sqlite3@5.1.7` y `node-gyp@8.4.1`).
+- [ ] Pendiente alto: `sqlite3@5.1.7`, `react-scripts@5.0.1` y transitivas. No forzar upgrades major sin validar compatibilidad.
+- [ ] Siguiente iteración: seleccionar y probar una solución segura para la cadena `sqlite3`/`tar`; luego planificar la salida de Create React App.
