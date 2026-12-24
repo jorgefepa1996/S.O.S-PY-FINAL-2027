@@ -358,3 +358,12 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - La prueba cubrió el método público close(): espera de transacción encolada, rechazo de nueva transacción durante el cierre, cierre repetido, propagación de error simulado, reintento y persistencia tras reabrir.
 - No se ejecutó npm audit ni se cambió la política FK o los permisos del workflow; siguen pendientes.
 - main permanece intacta; PR #1 continúa sin fusionar y no se desplegó.
+
+
+## Validación definitiva close() — 2026-12-24
+- Corrección adicional de prueba: run #13 falló porque assert.throws no captura una Promise rechazada. Se cambió a await assert.rejects; no fue un fallo de la implementación de cierre.
+- **Run #14 SUCCESS:** https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51658112929 (commit 76239022142d423c55c68f5f572ba0511632e5db).
+- Los pasos npm ci, Firebase Admin 13.x, sintaxis JavaScript y node tests/database_path.test.js terminaron correctamente.
+- La prueba pública verificó cierre ordenado, cola pendiente, llamadas concurrentes, rechazo de nuevas transacciones, propagación del error simulado, reintento y persistencia tras reapertura.
+- Nota de precisión: run #11 fue SUCCESS, pero no contenía la cobertura pública añadida después; la validación completa de close() es run #14.
+- Pendientes: política FK, permisos mínimos del workflow y npm audit. main intacta; PR #1 no fusionado; no se desplegó.
