@@ -323,3 +323,12 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - **Estado de validación:** los cambios están publicados en la rama de integración, pero todavía no se ejecutó la prueba ni CI; por tanto no se declara corrección validada.
 - No se modificó `main`, no se fusionó ni desplegó. PR #1 sigue en borrador.
 - Próxima tarea: validar la cola y su prueba; luego corregir inspección de symlinks en todos los segmentos de la ruta. Ejecutar CI completo después de ambas correcciones.
+
+
+## Rutas SQLite — estado de corrección — 2026-12-24
+- Se modificó `database_path.js` para recorrer todos los componentes de la ruta desde la raíz usando `lstat`, en vez de comprobar solo el directorio padre inmediato.
+- Se rechazan componentes ancestrales simbólicos/no-directorio, se crean directorios faltantes uno a uno y se revalidan después de su creación. El archivo de base existente también debe ser regular y no simbólico.
+- Se agregaron pruebas para un enlace simbólico ancestral con dos niveles descendientes y para el archivo final enlazado.
+- **Validación pendiente:** no declarar la prueba ni CI como aprobadas hasta obtener el resultado del workflow.
+- Limitación real: persiste una ventana TOCTOU entre inspección y uso del path. Las APIs Node.js empleadas no proporcionan una cadena portable de operaciones `openat` relativas a descriptor que elimine esa carrera; el control es una defensa adicional, no una garantía contra sustitución concurrente.
+- No se modificó `main`, no se fusionó ni desplegó. PR #1 sigue en borrador.
