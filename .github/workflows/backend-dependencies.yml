@@ -52,6 +52,17 @@ jobs:
           node --check tests/database_path.test.js
       - name: Verify SQLite persistence across close and reopen
         run: node tests/database_path.test.js
+      - name: Trace vulnerable SQLite dependency chain
+        run: |
+          npm explain tar
+          npm ls sqlite3 node-gyp tar --all
+          npm view sqlite3@5.1.7 version engines dependencies --json
+          npm view sqlite3@6.0.1 version engines dependencies --json
+      - name: Test sqlite3 6.0.1 compatibility without changing manifests
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts=false --no-audit --no-fund sqlite3@6.0.1
+          node -e "const sqlite3=require('sqlite3'); console.log('sqlite3 candidate version:',require('sqlite3/package.json').version); if(require('sqlite3/package.json').version!=='6.0.1') process.exit(1); const db=new sqlite3.Database(':memory:',err=>{if(err) throw err; db.get('SELECT sqlite_version() AS version',(queryError,row)=>{if(queryError) throw queryError; console.log('SQLite engine:',row.version); db.close(closeError=>{if(closeError) throw closeError;});});});"
+          node tests/database_path.test.js
       - name: Audit dependency vulnerabilities
         continue-on-error: true
         run: |
