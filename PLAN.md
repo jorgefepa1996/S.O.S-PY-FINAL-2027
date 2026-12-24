@@ -1,9 +1,296 @@
+# PLAN — S.O.S-PY-FINAL-2027
+
+## Objetivo
+Integrar las aplicaciones S.O.S.PY de forma segura y construir controles independientes en GitHub Actions para Dart, Flutter y Android.
+
+## Orden maestro de ejecución vigente — 2026-12-23
+
+Este orden gobierna el trabajo desde esta actualización. Las secciones históricas posteriores se conservan como registro de decisiones y resultados; si una nota histórica contradice este estado vigente, prevalece esta sección y el estado remoto verificado.
+
+1. **Desarrollar y completar componentes:** auditar cada fuente y completar lo que falte sin inventar APIs, credenciales, identificadores ni integraciones. Componentes: app ciudadana, app policial, backend y dashboard.
+2. **Importar al repositorio:** incorporar los componentes auditados con su estructura, dependencias, licencias, documentación y exclusión de secretos. Registrar inventarios y commits.
+3. **Integrar:** conectar contratos y flujos entre app ciudadana, app policial, dashboard y backend (REST/Socket.IO/Firebase), con autenticación, autorización, límites y auditoría. No declarar una conexión operativa hasta demostrarla.
+4. **Validar cada componente y la integración:** ejecutar instalación reproducible de dependencias, análisis estático, pruebas unitarias/integración, compilaciones y verificaciones de seguridad; corregir fallos antes de avanzar.
+5. **Desplegar y probar el conjunto:** desplegar backend y dashboard en infraestructura propia autorizada, generar APKs instalables y realizar pruebas controladas con datos ficticios. Probar alertas, recepción, órdenes permitidas, cancelación, desconexiones, persistencia y auditoría.
+
+### Estado real de los componentes (verificado en GitHub y registros del proyecto)
+- **Ciudadana:** importada en `mobile/panic_button_flutter-master/`. Firebase Android configurado con archivos oficiales recibidos; análisis Dart y pruebas automatizadas aprobados en el workflow `51214043826` (0 warnings, 301 infos; pruebas aprobadas). Aún no se ha ejecutado `flutter build apk` ni se ha validado instalación física.
+- **Policial:** scaffold endurecido preparado en paquete aparte, pero no importado a `main`; faltan plataformas nativas completas, lockfile y validación remota de sus pruebas. No se dispone de hostname propio definitivo ni Firebase policial configurado; la app debe permanecer bloqueada hasta tener configuración real y segura.
+- **Backend/dashboard:** fuente auditada dentro del ZIP integrado, pero no importada a `main`; dependencias/tests no validados porque el intento local de `npm ci` falló por DNS `EAI_AGAIN`. No existe URL desplegada.
+- **Infraestructura:** S.O.S-PY utilizará servidor propio. Lightsail São Paulo fue seleccionado provisionalmente, pero no se creó instancia ni dominio, y no hay autorización de gasto registrada.
+- **Prueba integral:** todavía no realizada. Ningún APK de este proyecto se declara disponible/instalable y no se declara el sistema apto para emergencias reales.
+
+### Reglas de avance y aceptación
+- Trabajar una tarea atómica por iteración y actualizar este plan con evidencia verificable.
+- No desplegar ni conectar componentes que aún no superaron sus validaciones mínimas.
+- No usar datos personales/reales ni credenciales operativas en pruebas; no activar sensores silenciosamente ni eludir permisos del sistema.
+- No solicitar ni asumir acceso al servidor policial: el backend es infraestructura propia de S.O.S-PY.
+- No crear infraestructura de pago ni adquirir dominio sin autorización explícita del propietario.
+- Al cerrar cada bloque, registrar archivos/commits, workflows, pruebas, fallos y la siguiente tarea.
+
+## Estado verificado
+- [x] Repositorio público y workflow mínimo de runner verificado.
+- [x] ZIP maestro verificado: 8.991.621 bytes, 574 entradas, 481 archivos; SHA-256 `e494314b13767517561d65090e03a114146a8fc09c69e2b0c1243f1cbbb86dfc`.
+- [x] Paquete ciudadano preparado y validado: 208 archivos; SHA-256 `3a2c0ca394bdced3dbe90465cba9e79c9cf2ab81032406f2561521bba9927f66`.
+- [x] App ciudadana importada en `mobile/panic_button_flutter-master/`; import workflow run `51169513204` success; commit `d5e58e041dc6eb141c3298d6ac7be06f4c5aede1`.
+- [x] `pubspec.lock` actualizado y publicado correctamente por CI: run `51181659954`, `LOCKFILE_PUBLISH_RESULT=success`.
+- [x] Flutter 3.50.4 / Dart 3.14.4 y `flutter pub get` correctos en run `51181659954`.
+- [x] Se corrigió `AppTheme.orange500` en commit `0defd77a843004dc9f7b972a467f28741a36cc1a`.
+- [x] `flutter test --no-pub`: 6/6 pruebas aprobadas en run `51181659954`.
+- [ ] `flutter analyze` sigue fallando por cinco errores de configuración Firebase ausente.
+- [x] Auditoría inicial del scaffold policial fuente completada desde el ZIP maestro.
+- [ ] Importar el scaffold policial auditado a GitHub en una tarea separada; actualmente `mobile/` en `main` contiene solo la app ciudadana.
+- [ ] Resolver el host HTTPS institucional y su mecanismo seguro de provisión antes de permitir que la app policial envíe tokens Firebase.
+- [ ] Obtener identificadores Android/iOS aprobados por la institución antes de generar plataformas nativas.
+- [ ] Crear ocho controles CI independientes, con alcance y validaciones verificables.
+
+## Hallazgos y decisiones
+- Run `51181659954`: `flutter analyze` reportó 321 issues, incluidos cinco errores por `firebase_options.dart` ausente y referencias `DefaultFirebaseOptions`; el getter `orange500` ya no figura como error. Los restantes son warnings/infos.
+- Para Firebase ciudadano se requieren configuración oficial del proyecto correcto; no fabricar opciones ni credenciales.
+- El ZIP maestro contiene `mobile/police_response_app/` con 10 archivos de scaffold y `scripts/bootstrap-police-platforms.sh`, pero ninguno de ellos está actualmente importado en `main`.
+- El scaffold policial no contiene `android/`, `ios/`, `pubspec.lock` ni pruebas Flutter. README declara expresamente que no es aún un proyecto ejecutable completo.
+- El script de bootstrap fija `--org py.sospy` y el nombre `sospy_police_response`; no ejecutarlo hasta confirmar identificadores institucionales aprobados.
+- El login policial inicializa Firebase sin opciones generadas; no podrá autenticarse hasta configurar Firebase institucional.
+- Hallazgo de seguridad: el formulario policial permite introducir un host HTTPS arbitrario y después envía el Firebase ID token en el header Authorization a ese host. No desplegar ni probar con cuentas reales hasta restringir el destino a un host institucional confiable/provisionado. No inventar el host ni una allowlist.
+- La cola policial usa almacenamiento seguro del dispositivo, pero los elementos no llevan un ámbito explícito de UID/servidor; revisar aislamiento de identidad antes de habilitar uso multiagente en un mismo dispositivo.
+- El código declara seguimiento de fondo solo para Android en UI; la función iOS de background no implementa el ciclo de seguimiento. No prometer equivalencia iOS.
+- No existe `key.properties` ni keystore; no intentar build release firmado.
+- No inventar valores Firebase, endpoints, package IDs ni secretos.
+
+## Requisito funcional documentado — 2026-12-22
+- [x] Se documentó el enrolamiento con cédula frente/dorso, selfie y prueba de vida, muestra/plantilla de voz, búsqueda dirigida desde Dashboard por cédula, fuentes autorizadas, análisis asistido por IA y confirmación humana.
+- [x] Se documentaron límites: no vigilancia continua ni activación remota silenciosa; fuentes sujetas a acceso legítimo; coincidencias no concluyentes ni acciones automáticas.
+- [ ] Implementación, integraciones, autorizaciones, evaluación de precisión, protección, conservación y auditoría permanecen pendientes.
+
+## Decisión funcional añadida — 2026-12-22
+- [x] Los teléfonos registrados y habilitados pueden recibir automáticamente órdenes de búsqueda y ejecutar en segundo plano las tareas permitidas.
+- [x] Se especificaron autenticación del dispositivo, alcance por búsqueda/expediente, vigencia, cancelación y auditoría de emisión/recepción/ejecución/rechazo/expiración.
+- [x] La recepción automática no habilita encender cámara o micrófono en silencio, eludir permisos ni mantener vigilancia continua. La captura nueva requiere controles visibles, permisos y habilitación aplicable.
+- [x] Se documentaron límites de ejecución impuestos por Android/iOS; no se garantiza ejecución inmediata si el sistema operativo la restringe.
+- [ ] Diseñar e implementar el protocolo de órdenes remotas después de análisis de amenazas, autorización y diseño verificable.
+
+## Diagnóstico CI Flutter — run 51181659954
+- [x] `flutter pub get`: success.
+- [x] Publicación de `pubspec.lock`: success.
+- [x] `flutter test --no-pub`: 6/6 success.
+- [x] El arreglo de `AppTheme.orange500` está validado.
+- [ ] `flutter analyze`: failure por configuración Firebase ciudadana ausente (imports de `firebase_options.dart` en main/background_service/cleanup_service y referencias `DefaultFirebaseOptions`).
+- [ ] Warnings e infos de lint: revisar por grupos después de resolver los errores de configuración.
+
+## Configuración Firebase — app ciudadana (2026-12-22)
+- [x] Inspeccionados los archivos reales de `main`: dependencias Firebase declaradas y referencias a `firebase_options.dart` confirmadas.
+- [x] Confirmado que faltan `lib/firebase_options.dart`, `android/app/google-services.json` e `ios/Runner/GoogleService-Info.plist`.
+- [x] Documentado el procedimiento oficial de configuración sin fabricar credenciales ni publicar secretos (`docs/FIREBASE_SETUP.md`).
+- [x] El propietario informó el ID del proyecto Firebase: `sos-py-final-2027` (nombre visible informado: `sospyfinal2027`; dato recibido el 2026-12-22, no verificado directamente en la consola).
+- [x] El propietario aprobó como identificador Android propuesto `py.sospy.ciudadana`.
+- [ ] Aplicar el cambio de forma integral: `applicationId`, `namespace`, paquetes/rutas Kotlin, canales y acciones internas que dependan del identificador; validar build antes de registrar Android en Firebase.
+- [x] El propietario confirmó que iOS forma parte del alcance, además de Android (2026-12-22).
+
+## Paquete de preparación Firebase — 2026-12-22
+- [x] Se inspeccionó el estado remoto de `main` y la guía `docs/FIREBASE_SETUP.md`.
+- [x] Se preparó `SOSPY-Firebase-Setup-Package.zip` con guía, datos pendientes y verificador local; SHA-256 `2e261fe73e2305caa18bfc899ecbba15c3e37d07334b076ab66f0045c3386fea`; 3.893 bytes.
+- [x] Se validó la integridad ZIP (`unzip -t`) y la sintaxis del verificador (`bash -n`).
+- [x] Recibido del propietario el ID Firebase `sos-py-final-2027`; queda registrado como dato proporcionado por el propietario, no como verificación directa de la consola.
+- [x] Identificador Android aprobado por el propietario: `py.sospy.ciudadana`.
+- [ ] Aplicar y validar el cambio integral en el código Android; luego registrar la app Android en Firebase.
+- [x] Decidido: Android e iOS forman parte del alcance; Android mantiene prioridad.
+- [ ] El ZIP es un paquete de preparación local, no contiene credenciales ni configuración Firebase generada y no debe confundirse con el paquete policial.
+
+## Decisión de plataforma — 2026-12-22
+- [x] Alcance confirmado: app ciudadana para Android e iOS.
+- [x] Prioridad de ejecución: completar primero la migración y validación Android.
+- [ ] Definir y aprobar el Bundle Identifier de iOS antes de registrar la app iOS en Firebase.
+- [ ] Revisar capacidades iOS y sus límites reales; no asumir equivalencia de ejecución en segundo plano con Android.
+
+## Migración Android — 2026-12-22
+- [x] Se actualizó `applicationId` y `namespace` a `py.sospy.ciudadana`.
+- [x] Se migraron las declaraciones de paquete Kotlin y las acciones/broadcasts internos de las seis clases Android.
+- [x] Se actualizó el MethodChannel de la app Flutter para usar el identificador nuevo.
+- [x] Se actualizó el action del receiver en AndroidManifest.
+- [ ] Validar compilación Android: el workflow actual ejecuta análisis Dart y pruebas, pero no compila APK; además falta la configuración oficial Firebase requerida por el proyecto.
+- [ ] Revisar la ubicación física de los fuentes Kotlin: las declaraciones ya usan el paquete nuevo, pero los archivos siguen en la ruta histórica `com/example/panic_button_flutter/`; el compilador Kotlin no exige que el path refleje el paquete, pero conviene normalizarlo en una tarea posterior.
+- [ ] Registrar Android en Firebase con el identificador definitivo y obtener los archivos oficiales antes de ejecutar build Android integral.
+
+## Endurecimiento fail-closed del servidor policial — 2026-12-23
+- [x] Revisado el código del scaffold policial y localizado el flujo que permitía introducir cualquier host HTTPS y enviar el Firebase ID token.
+- [x] Preparado paquete endurecido: eliminada la entrada manual de servidor; acceso bloqueado si faltan los defines de build.
+- [x] Añadida validación exacta de host mediante `POLICE_API_BASE_URL` y `POLICE_API_ALLOWED_HOSTS`: solo HTTPS, origen raíz, sin userinfo, puerto alternativo, ruta, query ni fragmento.
+- [x] La validación se aplica antes de Firebase Authentication, y se repite al iniciar seguimiento de fondo y dentro de su isolate.
+- [x] Añadidas pruebas unitarias para host autorizado y entradas maliciosas/no permitidas; workflow actualizado para ejecutar `flutter pub get` y `flutter test`.
+- [x] Verificador estático del paquete: PASS; sintaxis Bash: PASS; comprobación ZIP: PASS.
+- [ ] No se ejecutó Flutter/Dart localmente porque el entorno no dispone de esos SDK; las pruebas Dart quedan pendientes del workflow remoto.
+- [ ] Host HTTPS institucional oficial todavía no proporcionado; no se configuró ningún dominio ficticio. Sin ese dato la app permanece bloqueada y no se puede probar con cuentas reales.
+- [ ] El paquete endurecido todavía no está importado en `main`; no se ejecutó bootstrap ni se generaron plataformas nativas o identificadores institucionales.
+
+## Infraestructura propia S.O.S-PY — decisión inicial (2026-12-22)
+- [x] El propietario confirmó que S.O.S-PY utilizará servidor propio, independiente de infraestructura policial.
+- [x] Se localizó el backend fuente en el archivo integrado de continuidad: `dashboard/emergency-dashboard-master/`; aún no está importado en la rama `main` del repositorio.
+- [x] Auditoría preliminar: backend Node.js (Express + Socket.IO), SQLite (`sqlite3`), Firebase Admin; `package.json` exige Node >=18.17.
+- [x] La base SQLite se crea actualmente en `__dirname/emergencies.db`; el path no está externalizado por variable de entorno. Los directorios de evidencias y backups sí usan variables de entorno, con defaults locales.
+- [x] El `render.yaml` heredado configura plan gratuito. No es aceptable para persistencia: Render indica que los sistemas de archivos son efímeros por defecto y que los discos persistentes solo se adjuntan a servicios pagos. Además, Render no ofrece región de ejecución en Sudamérica.
+- [x] Railway no ofrece región de ejecución en Sudamérica; Fly.io anuncia consolidación de regiones y la región GRU se migra a SJC en 2027, por lo que no se selecciona para esta primera etapa.
+- [x] Proveedor seleccionado para la primera etapa de servidor propio: **Amazon Lightsail**, instancia Linux en São Paulo (`sa-east-1`). Motivos: región sudamericana disponible, VPS con disco SSD persistente, IP estática y DNS integrados; plan de 2 GB publicado a USD 12/mes como referencia de cómputo.
+- [x] El despliegue será una instancia única para desarrollo/piloto controlado, no una declaración de alta disponibilidad ni aptitud para emergencias reales. Se requieren copias externas probadas, endurecimiento del sistema y revisión de seguridad antes de producción.
+- [ ] El propietario debe crear/autorizar la cuenta AWS y aprobar cualquier gasto. No se creó ninguna instancia ni se generó gasto.
+- [ ] Falta decidir/adquirir un dominio propio y configurar DNS/TLS; no inventar un hostname. El subdominio HTTPS final se fijará después de controlar el dominio.
+- [ ] Adaptar la ruta SQLite a un volumen/directorio persistente explícito y revisar las rutas de evidencias/backups antes de desplegar.
+- [ ] Importar el backend y sus módulos completos desde el ZIP auditado a GitHub, con inventario y CI de Node.js.
+- [ ] Revisar y probar restauración de backups, permisos de archivos, límites de subida, secretos, autenticación y health checks antes de exponerlo públicamente.
+
+## Auditoría backend/dashboard completada — 2026-12-23
+
+- [x] Inventariado el subárbol fuente `dashboard/emergency-dashboard-master/` del ZIP integrado: 198 archivos, 9.829.993 bytes; no existe un backend separado en ese ZIP: Express/Socket.IO y React están en la misma aplicación.
+- [x] Documentada la estructura funcional, módulos, rutas, namespaces, componentes UI, documentación, pruebas y configuración en `docs/BACKEND_DASHBOARD_AUDIT.md`.
+- [x] Validación estática: `node --check` en 92 archivos JavaScript, 0 errores; 17 pruebas Node de políticas/servicios PASS; 11 scripts Python SQLite PASS ejecutados individualmente.
+- [x] La prueba `evidence_upload_policy.test.js` pasa al ejecutar desde el árbol ZIP completo, porque requiere el directorio hermano de la app ciudadana como fixture.
+- [ ] No se instalaron dependencias ni se ejecutaron `npm ci`, `npm test`, build React, Playwright ni arranque completo Express/SQLite/Firebase.
+- [ ] Hallazgo bloqueante: `package.json` declara `firebase-admin ^13.0.2`, pero `package-lock.json` fija `^11.11.1` y resuelve 11.11.1.
+- [ ] Hallazgo de persistencia: `database.js` fija SQLite en `__dirname/emergencies.db`; externalizar ruta configurable y validada antes de despliegue.
+- [ ] La plantilla de entorno omite variables obligatorias de sesión/admin/Firebase; completar documentación sin secretos.
+- [ ] E2E Playwright desactualizado: credenciales fijas `admin/admin123` y socket móvil sin Firebase ID token.
+- [ ] `npm test` no orquesta los 17 tests Node y 11 scripts Python; definir suite CI completa. No desplegar el `render.yaml` heredado (plan Free sin disco persistente).
+- [ ] La compatibilidad real de contratos REST/Socket.IO con ambas apps móviles y la recuperación coordinada de SQLite/evidencias siguen sin probar.
+- Decisión: no importar ni desplegar todavía. La siguiente tarea atómica será alinear manifiesto/lockfile y conseguir instalación reproducible con npm en runner. Mantener intacta la lógica funcional en esa tarea.
+
+## Próxima tarea atómica
+
+**Alinear `package.json` y `package-lock.json` del backend/dashboard y validar instalación reproducible con `npm ci` en un runner con acceso a npm.** Resolver el desfase de Firebase Admin sin actualizar dependencias arbitrariamente; luego ejecutar la suite de validación definida. No desplegar ni importar todavía el árbol de aplicación hasta resolver este bloqueo.
 
 
-## Resolución de conflicto de integración — 2026-12-24
-- [x] Identificado el único conflicto de contenido entre los cambios desde el merge-base: `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example`. `main` lo había agregado vacío (blob SHA `8b137891791fe96927ad78e64b0aad7bded08bdc`) y la rama lo agrega con la plantilla de 625 bytes (blob SHA `ad3cb5bb0bc80bd0c25aba6c9618d585872dad3c`).
-- [x] Construida resolución en rama segura `review/sqlite-merge-resolution`: conservar la plantilla completa del backend y añadir también el archivo raíz `ENVIRONMENT.example` de main sin sobrescribirlo.
-- [x] Creado merge commit `6afa2ca12eb1efa7a9cffc10e505bc5df1f181d5` con ambos padres: rama de integración anterior y main. Verificado que el árbol conserva ambos archivos y la plantilla contiene `SOSPY_DATABASE_PATH`.
-- [x] Avanzada `integration/sqlite-persistence` mediante fast-forward controlado al mismo commit. Comparación contra main: 32 commits ahead, 0 behind.
-- [x] GitHub PR #1 actualizado automáticamente: `mergeable=true`, `mergeable_state=clean`, sigue abierto y en borrador, `merged=false`.
-- [ ] No fusionar PR ni desplegar sin aprobación explícita. La validación CI run #5 fue exitosa antes de este merge commit; el árbol de aplicación no cambió durante la resolución, pero repetir CI si se modifica código.
+## Revisión de importación del backend — 2026-12-23
+- [x] Releído el estado remoto de `main`: no existe aún directorio `backend/` ni dashboard/backend importado; el repositorio conserva la app ciudadana y documentación.
+- [x] Inspeccionados los dos ZIP fuente materializados. El ZIP integrado contiene `dashboard/emergency-dashboard-master/` (198 archivos extraídos, aprox. 9.83 MB); incluye backend Node/Express/Socket.IO, SQLite, Firebase Admin, dashboard React, pruebas y documentación.
+- [x] Comparados `server.js` y `database.js` entre el ZIP integrado y `SOSPY_BACKEND_PATCH_2026-12-21.zip`: `server.js` es idéntico; el `database.js` del parche elimina la cola `evidenceLimitTransactionQueue` que serializa transacciones de límites de evidencias en una conexión SQLite compartida. Decisión: conservar como fuente base el `database.js` integrado; no aplicar el parche sin una prueba de regresión específica.
+- [x] Revisados `package.json`, `package-lock.json`, `.gitignore`, `render.yaml` y ejemplo de entorno. Node requerido >=18.17; los scripts actuales incluyen pruebas Node seleccionadas y frontend React.
+- [ ] Importación detenida antes de escribir código: `npm ci --no-audit --no-fund` no pudo descargar metadatos de `registry.npmjs.org` por error de red/DNS `EAI_AGAIN`; no se instalaron dependencias ni se ejecutaron las pruebas.
+- [ ] No se modificó ni desplegó el backend; no se añadió el manifiesto heredado `render.yaml` porque usa plan gratuito y no resuelve persistencia.
+- [ ] Próxima tarea: reintentar validación de dependencias y pruebas en un runner de GitHub Actions con acceso a npm; después importar el backend desde el ZIP integrado conservando la serialización SQLite y sin copiar secretos/datos operativos.
+
+
+## Dependencias backend — CI de instalación reproducible (2026-12-23)
+
+- [x] Importado `dashboard/emergency-dashboard-master/package.json` desde el ZIP auditado, conservando `firebase-admin ^13.0.2` y las dependencias/scripts fuente.
+- [x] Añadido `.github/workflows/backend-dependencies.yml`: Node.js 22, generación de lockfile desde el manifiesto, `npm ci`, comprobación de `firebase-admin` 13.x y publicación automática del lockfile solo después de una instalación correcta.
+- [x] Primer disparo de CI detectó un defecto del workflow: `actions/setup-node` intentaba configurar caché npm con un `package-lock.json` todavía inexistente. Se eliminó esa caché inicial; la generación del lockfile debe ocurrir antes de cualquier configuración que dependa de él.
+- [ ] Pendiente de validación: el primer run `51262612603` falló en setup-node antes de generar el lockfile; `npm ci` no llegó a ejecutarse. Tras corregir el workflow se publicaron commits `a424d9b` y `3bb70f4`, pero todavía no aparece un nuevo run asociado en Actions.
+- [ ] No existe aún `package-lock.json` en el repositorio: no afirmar que las versiones están alineadas hasta que el runner genere el archivo, `npm ci` termine correctamente y el commit del lockfile sea visible.
+- [ ] Esta tarea no ejecuta build React, tests Node, Playwright, integración móvil ni despliegue.
+- Próximo paso: conseguir un run del workflow corregido; corregir cualquier fallo de instalación antes de cerrar la tarea.
+
+
+## Dependencias backend — cierre CI (2026-12-23)
+- [x] Lockfile generado desde el manifiesto y publicado por GitHub Actions.
+- [x] Run `51263591920`: `npm ci` success; `npm ls firebase-admin` y verificación de versión success; `firebase-admin@13.10.0`.
+- [x] Lockfile remoto verificado: raíz `firebase-admin ^13.0.2`, paquete resuelto `13.10.0`, lockfileVersion 3. Commit `38dcad40cc03ee945b9e7dec5d735905000b90df`.
+
+## Persistencia SQLite — parche preparado (2026-12-23)
+- [x] Inspeccionado el `database.js` original del ZIP integrado y confirmada la ruta fija `__dirname/emergencies.db`.
+- [x] Preparado parche con `SOSPY_DATABASE_PATH` absoluto, creación/validación de directorio dedicado, permisos `0700` para directorio y `0600` para DB, manteniendo migraciones y backups existentes.
+- [x] Añadida prueba de persistencia real con cierre/reapertura de `EmergencyDatabase` y comprobación de backup previo a migraciones.
+- [x] Sintaxis Node y pruebas locales del helper: PASS.
+- [ ] Integrar los archivos fuente del parche en `main` y ejecutar `node tests/database_path.test.js` en GitHub Actions. El backend fuente todavía no está importado en el repositorio; el ZIP completo preparado está disponible para importación.
+- No desplegar todavía.
+
+
+## Intento de integración SQLite — 2026-12-23
+- [x] Recuperados desde Library el parche `SOSPY_SQLITE_PERSISTENCE_PATCH.zip` y el ZIP fuente integrado; verificada la integridad del ZIP y comparado el `database.js` parcheado con la fuente integrada. El cambio funcional se limita a resolver la ruta configurable y preparar/permisar el directorio/archivo SQLite; conserva el resto de la clase.
+- [x] Confirmado que `main` ya contiene `package.json`, `package-lock.json` y el workflow de dependencias, pero no contiene `database.js` ni `police_workflow.js`.
+- [ ] No se publicaron todavía los archivos de ejecución del parche. La interfaz GitHub disponible en esta sesión no admite subir directamente el ZIP ni transferir sus archivos binarios locales; para crear el `database.js` completo se requiere el contenido UTF-8 del archivo, no un archivo parcial ni una implementación reconstruida.
+- [ ] No se disparó un workflow SQLite: hacerlo antes de incorporar `database.js` y sus dependencias daría una validación falsa o fallida por archivos ausentes.
+- **Estado:** tarea ABIERTA. No afirmar persistencia configurable integrada ni prueba real aprobada. No desplegar.
+
+
+## Recepción del parche SQLite y validación previa — 2026-12-23
+- [x] Recibido nuevamente el archivo `SOSPY_SQLITE_PERSISTENCE_PATCH.zip` como adjunto accesible en el entorno; integridad ZIP PASS (7 archivos), SHA-256 `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`.
+- [x] `node --check` PASS para `database.js`, `database_path.js`, `police_workflow.js` y `tests/database_path.test.js`; comprobaciones del helper de rutas PASS.
+- [ ] Los archivos aún no están incorporados en `main`. La conexión GitHub disponible no expone una operación de carga desde una ruta local; el contenido binario del ZIP está disponible en el runtime, pero no hay un puente directo de transferencia desde ese archivo al API GitHub en esta sesión.
+- [ ] Por tanto no se ejecutó `npm ci` ni la prueba integrada de cierre/reapertura de `EmergencyDatabase` en Actions. No marcar esta tarea como terminada ni desplegar.
+
+
+## Reanudación y auditoría de transferencia SQLite — 2026-12-24
+- [x] Confirmado el repositorio y la rama: `jorgefepa1996/S.O.S-PY-FINAL-2027`, `main`; HEAD observado antes de esta actualización: `bc3904d5e3bec4898239fd0076878a8a762fe45e`.
+- [x] Confirmado acceso de escritura del perfil propietario y recuperado el ZIP del parche desde Library.
+- [x] Integridad del ZIP verificada: 7 archivos, 21.595 bytes, SHA-256 `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`; `unzip -t` PASS.
+- [x] `node --check` PASS para `database.js`, `database_path.js`, `police_workflow.js` y `tests/database_path.test.js`.
+- [x] Confirmado que `database.js` todavía no existe en `main`; el workflow actual de dependencias sí existe y contiene la generación/validación del lockfile.
+- [x] Decisión de integración: conservar el workflow actual y fusionar sus pasos de sintaxis/prueba SQLite; no reemplazarlo por la variante simplificada del ZIP, que eliminaría la generación/validación vigente del lockfile.
+- [ ] Integración de los 7 archivos y prueba real de cierre/reapertura siguen pendientes. El conector GitHub disponible acepta contenido textual/base64 para crear blobs, pero no ofrece una operación que tome directamente el archivo ZIP materializado en el entorno; no se ha transferido ni reconstruido parcialmente `database.js`.
+- [ ] Bloqueo operativo: falta un canal de transferencia binaria directa desde el ZIP de Library al GitHub API. No publicar un archivo truncado ni declarar integración/CI aprobados. No desplegar.
+- **Próximo paso:** transferir el ZIP íntegro o sus blobs completos mediante un canal compatible; después integrar en `main`, fusionar el workflow existente, ejecutar `npm ci`, `node --check` y `node tests/database_path.test.js` en GitHub Actions, y corregir cualquier fallo antes de cerrar.
+
+
+## Reanudación SQLite — 2026-12-24 (auditoría posterior a recuperar el ZIP)
+- [x] ZIP recuperado desde el adjunto: 7 archivos, 81.281 bytes descomprimidos; SHA-256 del ZIP `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`; `unzip -t` PASS.
+- [x] `node --check` PASS en los cuatro archivos JavaScript del parche.
+- [x] Pruebas aisladas de `database_path.js`: ruta por defecto, ruta absoluta, rechazo de ruta relativa/raíz, creación de directorio y permisos 0700: PASS.
+- [ ] Prueba de integración `tests/database_path.test.js`: no ejecutable en este contenedor porque no está instalada la dependencia `sqlite3` (`MODULE_NOT_FOUND`). Debe ejecutarse en GitHub Actions tras `npm ci`.
+- [x] Confirmado que `main` sigue en `bc3904d5e3bec4898239fd0076878a8a762fe45e` antes de los cambios de documentación; workflow existente conserva generación de lockfile, `npm ci` y verificación de Firebase Admin 13.x.
+- [ ] Integración de los 7 archivos no realizada. Aunque el ZIP está disponible en el entorno de contenedor, las herramientas GitHub expuestas no admiten una ruta local/archivo como fuente: `create_blob` requiere el contenido completo como string y no puede leer el sistema de archivos del contenedor. No reconstruir ni truncar el `database.js` de 70.462 bytes.
+- **Bloqueo operativo vigente:** falta un puente de transferencia de archivo desde el adjunto montado a GitHub (por ejemplo, una acción de carga de archivo binario o una sesión de repositorio con acceso al archivo). No declarar integración ni prueba real aprobadas. No desplegar.
+- **Próximo paso:** transferir los archivos originales completos; incorporar los paths del parche al workflow existente sin eliminar la generación/publicación del lockfile; ejecutar `npm ci`, `node --check` y `node tests/database_path.test.js` en Actions; corregir fallos antes de cerrar.
+
+## Reanudación de transferencia SQLite — 2026-12-24
+- [x] Recuperado el ZIP original de persistencia desde Library; tamaño 21.595 bytes y SHA-256 `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`.
+- [x] Verificados los 7 archivos del paquete y la integridad del ZIP. El archivo principal `database.js` tiene 70.462 bytes.
+- [x] Inspeccionada la prueba `tests/database_path.test.js`: valida ruta absoluta, directorio privado, inserción, cierre, reapertura y lectura del mismo registro, permisos 0600 y backup previo a migración.
+- [ ] Publicar los 7 archivos íntegros en rama de integración. Bloqueo: la API GitHub conectada no acepta una ruta local; su creación de blob exige el contenido completo como string/Base64. No reconstruir ni truncar el archivo grande.
+- [ ] Integrar los pasos de validación en el workflow existente sin perder generación de lockfile, `npm ci` ni comprobación Firebase Admin 13.x. No sustituirlo por la variante simplificada del ZIP.
+- [ ] Ejecutar sintaxis y prueba real Node/SQLite tras la transferencia. No desplegar.
+
+
+## Integración SQLite — corrección de plantilla de entorno (2026-12-24)
+- [x] Publicado directamente por el asistente en `integration/sqlite-persistence` el archivo `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example` (625 bytes), recuperado byte a byte del ZIP original; commit `d7f94ee8d829179c4f688cbd0176c5ffcca80436`, blob `ad3cb5bb0bc80bd0c25aba6c9618d585872dad3c`.
+- [x] Verificado el contenido remoto mediante lectura de GitHub: incluye `SOSPY_DATABASE_PATH` y las rutas de evidencias/backups; no contiene secretos reales.
+- [ ] Pendiente fusionar el workflow de validación sin eliminar generación/publicación del lockfile, `npm ci` ni comprobación Firebase Admin 13.x.
+- [ ] Pendiente ejecutar `npm ci`, `node --check` y `node tests/database_path.test.js` en entorno con dependencias; aún no se declara prueba SQLite real aprobada.
+- Próxima tarea atómica: revisar y fusionar el workflow de la rama con el workflow existente, preservando sus pasos de lockfile y agregando validaciones de sintaxis y persistencia.
+
+
+## CI SQLite configurado en rama de integración — 2026-12-24
+- [x] Actualizado `.github/workflows/backend-dependencies.yml` en `integration/sqlite-persistence`, commit `1bfa6f17bbe0c549480a90cef77845e726c4faba`.
+- [x] Conservados Node 22, generación del lockfile, `npm ci`, comprobación de Firebase Admin 13.x y publicación automática del lockfile cuando cambie.
+- [x] Añadidos filtros de cambios para los archivos SQLite y pasos `node --check` de los cuatro archivos JavaScript, más prueba `node tests/database_path.test.js` que verifica persistencia tras cerrar/reabrir.
+- [ ] Aún no se ejecutó Actions: se evita consumir créditos hasta terminar revisión del árbol completo y la configuración.
+- [ ] Próxima tarea: auditoría final de los archivos de integración y duplicado `02_database.js`; confirmar que el `database.js` principal y las dependencias auxiliares corresponden al ZIP antes de disparar validación.
+
+
+## Auditoría de integridad SQLite — 2026-12-24
+- [x] Comparados los seis archivos no-workflow del ZIP con GitHub mediante SHA de blob: README (`01_README_SQLITE_PERSISTENCE.md`), `database.js`, `database_path.js`, `police_workflow.js`, `server/ENVIRONMENT.example` y `tests/database_path.test.js`; todos coinciden exactamente.
+- [x] Confirmado que el README se publicó con prefijo `01_` (ruta correcta: `01_README_SQLITE_PERSISTENCE.md`).
+- [x] Confirmado que `02_database.js` y `database.js` tenían el mismo blob SHA `bdf48affb102b2dd8f16378b49eed04b94b736a9` y tamaño 70.462 bytes; eliminado únicamente el duplicado `02_database.js` en esta rama. Se conserva `database.js` como archivo canónico.
+- [x] Árbol del paquete revisado: se conserva `package.json`, `package-lock.json`, los módulos auxiliares, plantilla y test en sus rutas.
+- [ ] Workflow fusionado deliberadamente no es idéntico al workflow del ZIP: preserva las tareas preexistentes de lockfile/npm/Firebase y agrega validaciones.
+- [ ] Próxima tarea: ejecutar validaciones de la rama integrada; aún no se han consumido créditos de Actions.
+
+
+## Validación automatizada SQLite — 2026-12-24
+- [x] Corregida la inicialización del esquema institucional en `database.js`: creación de `auth_users`, `auth_audit_logs` e índices ahora se ejecuta secuencialmente, con propagación de errores antes de resolver la inicialización.
+- [x] GitHub Actions PASS en la rama `integration/sqlite-persistence`, ejecución #5, run ID `51650054016`, commit `7504da5ea563553a425c54c85f00eb6560c1b106`.
+- [x] `npm ci`: PASS (1667 paquetes instalados).
+- [x] Firebase Admin: `13.10.0`, comprobación 13.x PASS.
+- [x] `node --check`: PASS en `database.js`, `database_path.js`, `police_workflow.js` y `tests/database_path.test.js`.
+- [x] `node tests/database_path.test.js`: PASS; la prueba confirmó persistencia del registro después de cerrar y reabrir la base SQLite real.
+- [x] Lockfile alineado; no fue necesario crear otro commit.
+- La ejecución anterior #4 detectó `SQLITE_ERROR: no such table: main.auth_users`; se corrigió la inicialización secuencial y el nuevo run completo aprobó.
+- Próxima tarea: revisión de cambios de la rama y decisión de integración; no se desplegó ni se modificó `main`.
+
+
+## Revisión de integración SQLite contra main — 2026-12-24
+- [x] Comparación GitHub `main...integration/sqlite-persistence`: 24 commits exclusivos de la rama; `main` tiene 2 commits adicionales; estado divergido, merge-base `1b9b17c47faea96bfe4a06dc06ffef9d5a592767`.
+- [x] Comparados árboles completos (300 entradas en main, 305 en la rama): no hay rutas de archivo existentes con blobs distintos fuera de los cambios esperados. Main conserva un archivo adicional `ENVIRONMENT.example` en raíz; no se elimina ni se sobrescribe al integrar. La rama aporta los módulos SQLite, test y README.
+- [x] `package.json` y `package-lock.json` son idénticos entre main y la rama (mismos SHA); `sqlite3 ^5.1.7` ya está declarado en main.
+- [x] Revisados workflow, test real de `EmergencyDatabase`, módulo de rutas, dependencia de workflow policial, plantilla y README. README actualizado para reflejar el run exitoso.
+- [ ] Integración no ejecutada. Preparar PR en borrador y comprobar que GitHub lo considera mergeable; mantenerlo sin fusionar hasta aprobación final.
+
+
+## Estado de PR controlado — 2026-12-24
+- [x] Creado PR #1 en borrador hacia `main`: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/pull/1.
+- [x] Revisados 10 archivos del diff (1818 adiciones, 2 eliminaciones) y metadatos del PR.
+- [ ] GitHub informa `mergeable=false`, `mergeable_state=dirty`. No fusionar. Próximo paso: aislar el conflicto que impide mergeabilidad y resolverlo únicamente en rama de integración; volver a comparar y ejecutar validaciones.
+
+
+## Auditoría final PR SQLite #1 — 2026-12-24
+- [x] Revisado el alcance del PR y la resolución de merge: `mergeable_state=clean`.
+- [ ] Corregir la sustitución accidental de los documentos de seguimiento: restaurar el historial completo desde el commit anterior a la auditoría y añadir esta actualización al final.
+- [ ] Completar revisión de seguridad del código SQLite y confirmar hallazgos antes de solicitar autorización de merge.
+- [ ] Mantener PR en borrador; no fusionar ni desplegar.
