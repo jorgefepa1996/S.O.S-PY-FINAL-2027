@@ -244,3 +244,12 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Añadido workflow de validación Android con dependencias, análisis, pruebas y compilación de APK debug; permisos `contents: read`.
 - [ ] Ejecución `51670106471` en curso. No declarar APK generado hasta confirmar compilación, verificación del archivo y carga del artefacto.
 - [ ] No se modificó `main`, no se fusionó PR y no se desplegó.
+
+
+## Reanudación correcta — compilación APK ciudadana (2026-12-24)
+- [x] Se retomó la app ciudadana ya importada y validada; no se reinició ni se sustituyó su código.
+- [x] Run `51670106471`: setup Flutter, `flutter analyze --no-pub --no-fatal-infos --fatal-warnings` y `flutter test --no-pub` PASS (7/7).
+- [x] Causa concreta de fallo APK: runner eligió Java 25.0.5.1, incompatible con Gradle 8.14.
+- [x] Workflow aislado actualizado para fijar Eclipse Temurin JDK 17 antes de ejecutar Flutter/Gradle (commit `1e82d055f7feeea2def3d26a8755329e48983a1b`).
+- [ ] Confirmar nuevo workflow, build APK, verificación de archivo y publicación de artefacto. No declarar APK disponible hasta que pase.
+- [ ] Después continuar con la siguiente tarea del plan maestro; no abrir otra línea de auditoría ni reiniciar inventario.
