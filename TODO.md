@@ -105,3 +105,13 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Prueba aún no ejecutada; no marcar PASS hasta ejecutarla con `sqlite3` real.
 - [ ] Siguiente: revisar/validar esta corrección; luego endurecer `database_path.js` contra symlinks en componentes ancestrales.
 - CI completo queda para después de la corrección de rutas, como se acordó. No fusionar ni desplegar.
+
+
+## Rutas SQLite — validación de componentes ancestrales — 2026-12-24
+- [x] `prepareDatabaseDirectory` ahora recorre desde la raíz cada segmento hasta el directorio de datos.
+- [x] Usa `lstat` por segmento y rechaza enlaces simbólicos/junctions detectables y elementos no directorio.
+- [x] Crea segmentos ausentes individualmente, valida la creación y mantiene permisos 0700 en el directorio final.
+- [x] Rechaza symlink en el archivo SQLite final y agrega pruebas para symlink ancestral y archivo final.
+- [ ] Ejecutar prueba integrada y workflow CI; el cambio aún no tiene resultado PASS.
+- Limitación TOCTOU: el chequeo `lstat` y la apertura SQLite no son atómicos; la implementación no elimina carreras de sustitución concurrente. No se afirma protección absoluta.
+- [ ] Tras CI, continuar con `EmergencyDatabase.close()`, política de claves foráneas, permisos del workflow y `npm audit`.
