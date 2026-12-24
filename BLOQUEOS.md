@@ -271,3 +271,11 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - El workflow fija upstream en commit `236aa648b79f69a70f4a73b18bb413849eec268e`, usa un runner hospedado efímero `ubuntu-latest`, no hace checkout de S.O.S-PY y no expone token, secretos, credenciales ni MCP (`permissions: {}`).
 - **Estado:** runner provisionado en configuración; ejecución y compilación aún no verificadas. El bloqueo solo se cierra cuando el run termine y se revisen sus logs.
 - La compilación no ejecuta la aplicación como agente ni verifica sus controles de seguridad. No se permite acceso a repositorio, Firebase, servicios institucionales o datos reales.
+
+## Evaluación aislada de JCode — estado actualizado (2026-12-24)
+- Cerrado el bloqueo de compilación: run `51517575186` terminó `success`; compiló `jcode` desde el commit upstream fijado.
+- **No es una aprobación de seguridad.** Aún no se ha ejecutado una sesión de agente ni se han validado los límites de filesystem, ejecución de comandos, MCP o subagentes.
+- Se añadió un smoke test restringido a `--version` y `--help`, con HOME/XDG temporales y sin credenciales de proveedor. El resultado queda pendiente del siguiente run.
+- Límite conocido: el runner descarga fuentes e instala Rust con conectividad; el smoke test no demuestra aislamiento de red. No afirmar que el proceso está sin red.
+- No usar claves API, OAuth, MCP, tokens, repositorios S.O.S-PY, Firebase, datos reales ni servicios institucionales durante esta evaluación.
+- No ejecutar JCode como agente hasta definir y verificar un sandbox real con límites de filesystem/procesos; si el runner hospedado no puede demostrar esos límites, detener la prueba y registrar el bloqueo en vez de asumir aislamiento.
