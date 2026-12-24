@@ -143,8 +143,8 @@ async function main() {
 
     console.log('database_path.test.js: PASS');
   } finally {
-    if (first && first.db) await close(first.db).catch(() => {});
-    if (second && second.db) await close(second.db).catch(() => {});
+    if (first && first.db) await first.close().catch(() => {});
+    if (second && second.db) await second.close().catch(() => {});
     if (previousDatabasePath === undefined) delete process.env.SOSPY_DATABASE_PATH;
     else process.env.SOSPY_DATABASE_PATH = previousDatabasePath;
     if (previousMigrationBackupDir === undefined) delete process.env.SOSPY_MIGRATION_BACKUP_DIR;
