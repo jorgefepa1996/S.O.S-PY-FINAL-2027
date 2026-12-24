@@ -345,3 +345,10 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Ampliada la prueba pública: espera de transacción pendiente, rechazo de nuevas transacciones durante el cierre, cierre repetido, propagación de error simulado y reintento.
 - [ ] Ejecutar CI con la prueba integrada antes de declarar PASS.
 - Próxima tarea tras validar: definir y probar la política de aceptación de violaciones de claves foráneas. No modificar main, no fusionar ni desplegar.
+
+
+## Validación del cierre público — GitHub Actions run #11 — 2026-12-24
+- [x] SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51657785490 (commit de código/test f5feea0bb86f5387ed3a2dbcd3cb776879d41267).
+- [x] npm ci, verificación Firebase Admin 13.x y sintaxis JavaScript: PASS.
+- [x] node tests/database_path.test.js: PASS; incluye espera de transacción pendiente, rechazo de nueva transacción durante cierre, cierre idempotente, propagación de error simulado y reintento.
+- [ ] Siguiente tarea: política de integridad de claves foráneas y pruebas correspondientes. Después revisar permisos del workflow y npm audit.
