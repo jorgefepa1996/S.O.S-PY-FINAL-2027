@@ -308,6 +308,10 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 
 
 ## Auditoría final PR SQLite #1 — 2026-12-24
-- **Hallazgo documental:** una actualización reciente reemplazó el contenido histórico de PLAN.md, TODO.md y BLOQUEOS.md. Se restauran desde el commit íntegro anterior a la auditoría y se conserva este registro al final.
-- **Revisión de seguridad pendiente:** no aprobar el merge hasta concluir la inspección del código SQLite, manejo de rutas/backups, inicialización/cierre, workflow y evidencia CI.
-- PR sigue en borrador. No se modifica main ni se despliega.
+- **Hallazgo documental corregido:** los tres documentos fueron restaurados íntegramente desde el commit previo a la auditoría. La comparación actual muestra adiciones, sin eliminaciones de su historial.
+- **Bloqueo alto — transacciones:** assignPoliceUnit, transitionPoliceAssignment y _createEmergencyEvidenceRecordWithinLimits abren transacciones BEGIN IMMEDIATE sobre la misma conexión; solo el flujo de evidencia tiene cola propia. Operaciones concurrentes de tipos distintos pueden solaparse y fallar/interferir. Se requiere una cola transaccional común.
+- **Bloqueo alto — rutas:** prepareDatabaseDirectory comprueba con lstat solo el directorio padre inmediato y el archivo final; no recorre los componentes ancestrales. Un componente superior simbólico puede hacer que la validación aparente sea insuficiente. Se requiere validación por componentes y pruebas específicas.
+- **Cobertura insuficiente:** el test cierra first.db directamente y no valida EmergencyDatabase.close(), que no devuelve una promesa ni propaga errores. No hay pruebas de concurrencia entre tipos de transacción, rutas con symlink ancestral, fallo de backup/migración ni restauración.
+- **Integridad:** verifyIntegrity() bloquea por quick_check, pero las violaciones de claves foráneas solo se registran y el inicio continúa. La política de aceptación debe definirse y probarse antes de producción.
+- **CI/dependencias:** run #5 aprobó instalación, sintaxis y persistencia básica; no ejecutó npm audit y muestra dependencias obsoletas/deprecadas. El workflow conserva contents: write porque publica lockfiles automáticamente; debe revisarse si esa capacidad sigue siendo necesaria y limitarse si no.
+- PR #1 permanece abierto, en borrador y mergeable_state=clean; esto solo acredita ausencia de conflictos Git, no aprobación de seguridad. No se modifica main ni se despliega.
