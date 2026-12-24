@@ -153,3 +153,10 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Tests: DB íntegra acepta arranque; DB preexistente con referencia huérfana rechaza schemaReady y mantiene integrityCheckOk=false.
 - [x] Run #18 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662049094.
 - [ ] Próximo: permisos mínimos del workflow; después npm audit.
+
+
+## Validación final FK/readiness — CI run #20 — 2026-12-24
+- [x] authReady y schemaReady quedan detrás de las migraciones y las verificaciones de integridad.
+- [x] Base limpia: ambas readiness resuelven; base con FK huérfana: ambas rechazan con SQLITE_FOREIGN_KEY_CHECK_FAILED.
+- [x] CI run #20 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662226856.
+- [ ] Próxima tarea: permisos mínimos del workflow; luego npm audit.
