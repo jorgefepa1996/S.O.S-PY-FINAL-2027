@@ -369,3 +369,11 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Test de base limpia (0 violaciones) y test de base heredada con FK huérfana; verifica rechazo de schemaReady, contador y estado de integridad falso.
 - [x] GitHub Actions run #18 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662049094 (head 8240356adadd9a978ec6b3c52a440903106a4b99). npm ci, Firebase Admin 13.x, sintaxis y test SQLite PASS.
 - [ ] Próxima tarea: revisar y reducir permisos del workflow; luego ejecutar npm audit y evaluar hallazgos.
+
+
+## Puertas de readiness y validación final FK — 2026-12-24
+- [x] Ajustado el ciclo de inicio: authReady y schemaReady solo se resuelven después de que las migraciones y verifyIntegrity() finalicen correctamente.
+- [x] Si quick_check o foreign_key_check falla, ambas promesas de readiness se rechazan; ningún consumidor que espere cualquiera de las dos recibe señal de listo.
+- [x] Test actualizado: DB limpia resuelve ambas readiness; DB heredada con FK huérfana rechaza ambas, conserva contador y deja integrityCheckOk=false.
+- [x] CI final run #20 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662226856 (head 6f9bc6f928f7904b4ffc0913ab35bcc8cc44971e). npm ci, Firebase Admin 13.x, sintaxis y test SQLite PASS.
+- [ ] Siguiente: reducir permisos del workflow; después ejecutar npm audit.
