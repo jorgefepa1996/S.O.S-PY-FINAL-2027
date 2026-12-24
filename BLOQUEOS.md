@@ -254,3 +254,12 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - [ ] Integración de los 7 archivos no realizada. Aunque el ZIP está disponible en el entorno de contenedor, las herramientas GitHub expuestas no admiten una ruta local/archivo como fuente: `create_blob` requiere el contenido completo como string y no puede leer el sistema de archivos del contenedor. No reconstruir ni truncar el `database.js` de 70.462 bytes.
 - **Bloqueo operativo vigente:** falta un puente de transferencia de archivo desde el adjunto montado a GitHub (por ejemplo, una acción de carga de archivo binario o una sesión de repositorio con acceso al archivo). No declarar integración ni prueba real aprobadas. No desplegar.
 - **Próximo paso:** transferir los archivos originales completos; incorporar los paths del parche al workflow existente sin eliminar la generación/publicación del lockfile; ejecutar `npm ci`, `node --check` y `node tests/database_path.test.js` en Actions; corregir fallos antes de cerrar.
+
+## Persistencia SQLite — transferencia del parche (2026-12-24)
+- El ZIP original fue recuperado de Library: 21.595 bytes; SHA-256 `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`; `unzip -t` PASS.
+- Inventario verificado: 7 archivos. `database.js` ocupa 70.462 bytes; el paquete también contiene helper de rutas, dependencia `police_workflow.js`, prueba de persistencia, ejemplo de entorno, workflow y README.
+- La prueba incluida crea un registro SQLite, cierra la conexión, instancia de nuevo `EmergencyDatabase` y comprueba que el registro persiste; también comprueba permisos y backup de migración.
+- El workflow vigente de GitHub genera el lockfile, ejecuta `npm ci` y verifica Firebase Admin 13.x. El workflow incluido en el ZIP omite la generación/publicación del lockfile; debe integrarse por fusión de pasos, no reemplazarse directamente.
+- **Bloqueo real:** las herramientas GitHub conectadas no ofrecen carga desde una ruta local del contenedor. `create_blob` requiere que el contenido completo se entregue como string/Base64 y no puede leer el archivo materializado. No se transfirió ni modificó ningún archivo del parche.
+- No se ejecutó GitHub Actions ni se gastaron créditos en esta iteración. No se tocó `main` con código de aplicación y no se desplegó.
+- Próximo paso: habilitar un puente de carga de archivos o una sesión Git con acceso al archivo local; después publicar los 7 archivos en rama de integración, fusionar correctamente el workflow y ejecutar las pruebas.
