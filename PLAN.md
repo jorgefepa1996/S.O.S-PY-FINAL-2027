@@ -236,3 +236,14 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Publicar los 7 archivos íntegros en rama de integración. Bloqueo: la API GitHub conectada no acepta una ruta local; su creación de blob exige el contenido completo como string/Base64. No reconstruir ni truncar el archivo grande.
 - [ ] Integrar los pasos de validación en el workflow existente sin perder generación de lockfile, `npm ci` ni comprobación Firebase Admin 13.x. No sustituirlo por la variante simplificada del ZIP.
 - [ ] Ejecutar sintaxis y prueba real Node/SQLite tras la transferencia. No desplegar.
+
+
+## Recuperación de fuente maestra completa — 2026-12-24
+- [x] Recuperado y verificado `SOSPY_INTEGRADO_CONTINUIDAD_2026-12-21_V4_REAUDITADO.zip` (579 entradas, 486 archivos; SHA-256 registrado en `docs/SOURCE_IMPORT_AUDIT_2026-12-24.md`).
+- [x] Inventario de fuente: dashboard 198 archivos; app ciudadana 208; scaffold policial 10; IA integrada en dashboard (no microservicio separado).
+- [x] Reproducida verificación local: sintaxis Node PASS; 19 scripts Node PASS; 11 scripts SQLite PASS.
+- [ ] Dashboard TypeScript/React build: no ejecutado (dependencias ausentes). Flutter analyze/build: no ejecutado (SDK ausente).
+- [ ] Publicar árbol fuente completo saneado en rama de integración y comparar rutas coincidentes con la app ciudadana actual.
+- [ ] Generar scaffolds Android/iOS completos de la app policial; el ZIP solo contiene fragmentos y código Dart.
+- [ ] Definir y validar integración real del proveedor IA; el ZIP contiene asistente/políticas, no servicio IA autónomo.
+- [ ] No fusionar ni desplegar hasta completar comparación, build y pruebas integrales.
