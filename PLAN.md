@@ -260,3 +260,17 @@ JCode queda **no aprobado para uso sobre S.O.S-PY**. Solo se autoriza evaluació
 - Siguiente control atómico: smoke test de CLI limitado a `--version` y `--help`, sin iniciar una sesión de agente, sin credenciales de proveedor y con HOME/XDG temporales. Esta comprobación verifica el arranque básico, no sustituye pruebas de aislamiento o seguridad.
 - No se inicia todavía una sesión autónoma de JCode: primero se debe revisar el comportamiento del CLI y definir controles verificables para la ejecución de herramientas en un sandbox descartable.
 - Mantener prohibido el acceso a `main`, Firebase, secretos, servicios institucionales, MCP y datos reales. No desplegar ni incorporar JCode a S.O.S-PY.
+
+
+## Revisión de aislamiento real de JCode — 2026-12-24
+- [x] Run 51518383424 completado con conclusión success; job 159216071132 y todos sus pasos en success.
+- [x] Logs confirman cargo build --locked --bin jcode finalizado correctamente y jcode v1.11.8-dev (unknown).
+- [x] Smoke test aprobado: jcode --version y jcode --help, ejecutados con env -i, HOME/XDG temporales y timeout de 10 s. No inició agente, proveedor ni MCP.
+- [x] Revisada documentación upstream fijada al commit 236aa648b79f69a70f4a73b18bb413849eec268e: docs/HARNESS_TOOL_POLICY.md, docs/ONBOARDING_SANDBOX.md y docs/elastic-linux-sandbox.md; inspeccionados además los puntos de ejecución de herramientas Bash y apply_patch.
+- Hallazgo decisivo: read_only/tool_allowlist es un techo de invocación de herramientas, no un sandbox de filesystem. La propia documentación indica que las lecturas alcanzan los archivos visibles al daemon; permitir bash o delegación concede sus capacidades completas. No usar esto como barrera de seguridad del repositorio.
+- JCODE_HOME y JCODE_RUNTIME_DIR aíslan estado/configuración/sockets propios de JCode, no confinan el acceso del proceso al filesystem del host.
+- Existe un backend opcional elastic-linux basado en Docker: documentación describe contenedor no-root, root filesystem de solo lectura, límites CPU/RAM/PIDs, sin red ni tokens de proveedor ni checkout del host y volumen persistente /workspace. Sin embargo, la propia guía lo califica como canary de operador/host de confianza única, no frontera multi-tenant de producción; requiere infraestructura separada y aceptación específica. No está habilitado ni probado en este runner.
+- El runner de compilación fue efímero y sin secretos/permisos de token, pero tuvo conectividad para descargar código e instalar Rust. El smoke test no demuestra aislamiento de red, filesystem ni procesos.
+- [ ] Próxima tarea: inspeccionar el help completo del CLI y configuración por defecto para identificar las opciones reales de ejecución y los mecanismos aplicables; no iniciar agente ni inventar flags.
+- [ ] Después, diseñar una prueba negativa en un entorno descartable con canarios fuera del workspace y controles de proceso/red verificables antes de permitir cualquier agente.
+- Mantener JCode no aprobado para S.O.S-PY. No conectar repo, main, Firebase, secretos, servicios institucionales, MCP ni datos reales. No desplegar.
