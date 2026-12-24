@@ -444,3 +444,9 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - **Próxima acción:** prueba aislada en Node 18.20.8 y Node 22 que instale el paquete, confirme binding N-API real, abra archivo en disco y ejecute persistencia, concurrencia, rollback, backup/reapertura, suite existente y `npm audit` completo y de producción. Si falla alguna validación, no migrar.
 - **Advertencia de seguridad runtime:** Node 18 está EOL desde 2025-04-30 y ya no recibe parches. La compatibilidad solicitada puede comprobarse, pero Node 18 no debe considerarse destino de producción seguro; producción debe correr Node 22 LTS o superior.
 - No se modificó el driver, `package.json` ni lockfile. PR #1 sigue draft y sin merge; `main` sigue intacta.
+
+## Estado lockfile npm — 2026-12-24
+- [x] Bloqueo de acceso local al registro npm evitado usando runner GitHub Actions; el entorno local no resuelve `registry.npmjs.org` por DNS.
+- [x] `package-lock.json` regenerado/verificado en Node 22.16.0 / npm 10.9.2; `npm ci` y prueba SQLite nativa PASS en run `51676191801`.
+- [x] `react-leaflet-cluster@4.x` provocaba `ERESOLVE` al exigir React 19 / React Leaflet 5. Se fijó `3.1.1`, compatible con React 18 / React Leaflet 4.
+- [ ] Sigue abierto el riesgo de dependencias: `npm audit` reporta 50 vulnerabilidades (1 crítica, 23 altas, 17 moderadas, 9 bajas). No se aplicó `--force`; `sqlite3@6.0.1` requiere evaluación de compatibilidad por ser salto mayor.
