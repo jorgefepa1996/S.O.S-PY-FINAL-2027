@@ -226,3 +226,12 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Pendiente: confirmar estado SUCCESS/FAILURE de las dos matrices y examinar logs. Esta prueba aislada no certifica la aplicación completa ni limpia la auditoría global.
 
 - [ ] Actions run `51666372794` está `queued`; revisar ambos jobs cuando finalice.
+
+
+## Resultado libsql aislado — 2026-12-24
+- [x] GitHub Actions #51666372794: SUCCESS en Node 18.20.8 y Node 22.
+- [x] Binding nativo cargado (N-API 9 / 10), archivo SQLite persistente, CRUD básico, rollback, integridad, FK y reopen: PASS.
+- [x] Auditoría completa y producción del workspace temporal: 0 vulnerabilidades en ambos Node.
+- [x] Candidato autorizado para la siguiente fase: pruebas de integración de contrato aisladas.
+- [ ] Antes de migrar: validar equivalencia de API usada por `database.js`, transacciones FIFO/rollback, busy timeout, `VACUUM INTO`, cierre, readiness, integridad y pruebas de persistencia. No cambiar el PR principal hasta aprobar esa fase.
+- [ ] Resolver separadamente las vulnerabilidades de la aplicación; el audit limpio del probe no equivale al audit del proyecto.
