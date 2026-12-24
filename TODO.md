@@ -124,3 +124,10 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Pendiente: prueba/corrección de `EmergencyDatabase.close()`, política de integridad FK, revisión de permisos del workflow y auditoría `npm audit`.
 - Limitación TOCTOU permanece documentada; no se afirma eliminación de carrera de sustitución concurrente.
 - No modificar `main`, no fusionar ni desplegar.
+
+
+## Cierre público SQLite — 2026-12-24
+- [x] Corregido EmergencyDatabase.close(): promesa, espera de inicialización/cola, idempotencia y propagación de errores.
+- [x] Añadida cobertura para cierre concurrente/pendiente, rechazo de nuevas transacciones, fallo simulado y reintento.
+- [ ] CI pendiente; no marcar validación como aprobada hasta consultar el run.
+- [ ] Próximo bloque: política de integridad FK; después permisos del workflow y npm audit.
