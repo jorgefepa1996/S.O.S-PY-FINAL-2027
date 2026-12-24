@@ -242,3 +242,12 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 
 ### Criterio provisional
 JCode queda **no aprobado para uso sobre S.O.S-PY**. Solo se autoriza evaluación aislada, sin secretos, sin credenciales institucionales, sin MCP y sin acceso al repositorio productivo. No se considera agente incorporado.
+
+
+## Runner aislado JCode — 2026-12-24
+- [x] Se confirmó que el repositorio JCode upstream usa la rama `master` y que el commit fijado para evaluación es `236aa648b79f69a70f4a73b18bb413849eec268e` (versión declarada en su `Cargo.toml`: 1.11.8).
+- [x] Se creó `.github/workflows/jcode-isolated-evaluation.yml` en la rama aislada `audit/jcode-isolated-evaluation` (commit de workflow `cdb41ea9596e4fe02db771297eb1612bf55be1db`).
+- [x] El workflow usa `ubuntu-latest` hospedado y efímero, descarga solo el tarball público fijado por commit, no hace checkout de S.O.S-PY y declara `permissions: {}`; no recibe secretos, tokens de repositorio, credenciales ni MCP.
+- [ ] Esperar y revisar el resultado del primer run; validar que Rust/Cargo se instalen y que `cargo build --locked --bin jcode` termine correctamente.
+- [ ] La compilación no equivale a ejecutar JCode ni a aprobar su seguridad. Mantener pendiente la batería aislada de permisos, confinamiento, telemetría y prompt injection.
+- Restricción: no modificar `main`, no conceder acceso de JCode al repositorio S.O.S-PY y no desplegar.
