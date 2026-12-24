@@ -405,3 +405,12 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Próxima tarea atómica: resolver `tar` crítico en la cadena de `sqlite3` sin introducir incompatibilidad de `node-gyp`/Node ni cambiar API SQLite a ciegas. Evaluar upgrade `sqlite3@6.0.1` y su estado de mantenimiento antes de adoptarlo.
 - [ ] Después: remediar cadena antigua `react-scripts@5.0.1` (CRA) que concentra la mayoría de vulnerabilidades altas; requiere plan de migración/compatibilidad, no `npm audit fix --force`.
 - CI #28: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51663918952.
+
+
+## Triaje de `sqlite3` → `node-gyp` → `tar` — 2026-12-24
+- [x] Confirmada la cadena en el lockfile: `sqlite3@5.1.7` declara `tar ^6.1.11` y `node-gyp@8.4.1` declara `tar ^6.1.2`; `node-gyp` también llega por `make-fetch-happen@9.1.0` → `cacache@15.3.0` → `tar`.
+- [x] Confirmado que la resolución actual es `tar@6.2.1`, versión que sigue afectada por advisories críticos reportados por `npm audit`.
+- [!] El fix automático de npm propone `sqlite3@6.0.1` (major). El paquete está marcado como deprecated/unmaintained y sus prebuilds documentados requieren Node 20.17.0+; el proyecto declara `engines.node >=18.17`. No se puede asumir compatibilidad de runtime ni de persistencia.
+- [!] Un override a `tar@7.x` para dependencias que declaran `^6` fuerza una versión fuera del rango publicado por `sqlite3`/`node-gyp`. No se aplicó porque aún no hay validación de compatibilidad del extractor usado por `node-gyp` y de instalación en los runtimes soportados.
+- [ ] Bloqueado hasta definir y probar una ruta que mantenga soporte Node 18.17 o actualizar formalmente la matriz mínima de Node y verificar `npm ci`, build nativo cuando aplique, pruebas SQLite de persistencia/cierre/reapertura y auditoría.
+- No se modificaron `package.json` ni `package-lock.json` en esta iteración; no se declara corregida la vulnerabilidad `tar`.
