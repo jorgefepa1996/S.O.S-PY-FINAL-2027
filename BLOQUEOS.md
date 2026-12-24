@@ -283,3 +283,10 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - `02_database.js` compartía exactamente el mismo blob SHA y tamaño con `database.js`; se retiró solo esa copia redundante en `integration/sqlite-persistence`. Se conserva `database.js` como fuente canónica. El árbol del paquete no muestra otro módulo de base de datos competidor.
 - El workflow de GitHub es una fusión intencional, no una copia byte-a-byte del ZIP, para no perder la generación/publicación de lockfile, `npm ci` y la verificación Firebase Admin.
 - Validación pendiente: aún no se ejecutaron GitHub Actions, `npm ci`, comprobaciones `node --check` ni la prueba SQLite de cierre/reapertura. No declarar pruebas aprobadas hasta completar el run.
+
+
+## Resultado de validación SQLite — 2026-12-24
+- [x] Bloqueo de prueba resuelto: la ejecución inicial #4 falló con `SQLITE_ERROR: no such table: main.auth_users` durante la inicialización del esquema.
+- [x] En `database.js` se serializó la creación de `auth_users`, `auth_audit_logs` y sus índices; los errores ahora rechazan `authReady` y `schemaReady` en lugar de quedar como errores asíncronos no gestionados.
+- [x] Ejecución #5 de GitHub Actions aprobada (run ID `51650054016`, commit `7504da5ea563553a425c54c85f00eb6560c1b106`). `npm ci`, comprobación Firebase Admin 13.x, los cuatro `node --check` y la prueba SQLite de cierre/reapertura pasaron.
+- No hay bloqueo activo para la validación SQLite en esta rama. No se realizó despliegue ni modificación de `main`.
