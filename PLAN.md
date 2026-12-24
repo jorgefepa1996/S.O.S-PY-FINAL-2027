@@ -336,3 +336,12 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Generación/consistencia de lockfile: paso completado sin fallo.
 - [ ] Permanecen pendientes: `EmergencyDatabase.close()` público, política de FK, revisión de `contents: write`, `npm audit` y limitación TOCTOU documentada.
 - PR sigue en borrador; no fusionar ni desplegar.
+
+
+## Ciclo de cierre SQLite — 2026-12-24
+- [x] EmergencyDatabase.close() devuelve una promesa y espera la resolución de schemaReady y de la cola transaccional antes de cerrar el handle.
+- [x] El cierre bloquea nuevas transacciones serializadas mientras está en curso; llamadas simultáneas comparten la misma promesa y el cierre exitoso es idempotente.
+- [x] Los errores de sqlite3.Database.close se propagan al llamador; si falla el cierre, se libera el estado de cierre para permitir reintento.
+- [x] Ampliada la prueba pública: espera de transacción pendiente, rechazo de nuevas transacciones durante el cierre, cierre repetido, propagación de error simulado y reintento.
+- [ ] Ejecutar CI con la prueba integrada antes de declarar PASS.
+- Próxima tarea tras validar: definir y probar la política de aceptación de violaciones de claves foráneas. No modificar main, no fusionar ni desplegar.
