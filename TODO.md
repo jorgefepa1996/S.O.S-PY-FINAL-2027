@@ -35,3 +35,12 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Revisar el run disparado por el push y corregir cualquier fallo de instalación/compilación antes de avanzar.
 - [ ] Después de compilar, ejecutar únicamente pruebas de seguridad aisladas y no destructivas dentro de un workspace descartable.
 - [ ] No autorizar JCode para producción ni para acceder a S.O.S-PY.
+
+## Evaluación aislada de JCode — estado tras compilación
+- [x] Compilación remota del commit fijado: run `51517575186`, job `159213439889`, conclusión `success`.
+- [x] Confirmado que el job completo terminó sin fallos.
+- [x] Añadido al workflow un smoke test de CLI sin credenciales: `jcode --version` y `jcode --help`, HOME/XDG temporales y entorno de variables limpio.
+- [ ] Ejecutar y revisar el smoke test en el siguiente run.
+- [ ] Después, revisar opciones reales de permisos/sandbox del CLI y diseñar pruebas no destructivas de confinamiento de archivos; no inventar flags ni APIs.
+- [ ] No ejecutar una sesión de agente ni habilitar MCP/proveedores hasta que exista un aislamiento verificable.
+- [ ] Emitir decisión de aprobación/rechazo solo después de completar las pruebas y revisar sus evidencias.
