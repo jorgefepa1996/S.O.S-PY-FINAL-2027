@@ -1,79 +1,9 @@
-# TODO — S.O.S-PY-FINAL-2027
-
-## Tarea activa: persistencia configurable SQLite
-- [x] Recuperar y verificar el ZIP original (7 archivos; SHA-256 `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`).
-- [x] Validar sintaxis con `node --check` en los cuatro archivos JavaScript.
-- [x] Validar aisladamente el helper de rutas y permisos de directorio (PASS).
-- [ ] Transferir los siete archivos originales íntegros a `main`.
-- [ ] Actualizar el workflow existente conservando generación de lockfile, `npm ci` y verificación Firebase Admin 13.x.
-- [ ] Ejecutar `npm ci` y `node tests/database_path.test.js` en GitHub Actions.
-- [ ] Corregir cualquier fallo y verificar cierre/reapertura real de SQLite.
-- [ ] Cerrar la tarea solo con workflow exitoso y evidencia de persistencia.
-
-## Bloqueo
-La integración está detenida porque las herramientas GitHub disponibles no aceptan el ZIP ni una ruta local del contenedor como entrada de carga; el contenido de `database.js` debe transferirse completo, sin reconstrucción parcial. La prueba integrada local tampoco puede ejecutarse aquí porque falta `sqlite3`; el workflow debe instalarlo con `npm ci`.
-
-## Restricciones
-- No desplegar.
-- No reemplazar el workflow vigente por la variante simplificada del parche.
-- No marcar SQLite como integrado o probado hasta completar la prueba real en Actions.
-
-## Actualización de transferencia SQLite — 2026-12-24
-- [x] Recuperado desde Library el ZIP original `SOSPY_SQLITE_PERSISTENCE_PATCH.zip` (21.595 bytes).
-- [x] Integridad ZIP PASS; SHA-256 confirmado: `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`.
-- [x] Inventario confirmado: 7 archivos (README, workflow, database.js de 70.462 bytes, database_path.js, police_workflow.js, tests/database_path.test.js y server/ENVIRONMENT.example).
-- [x] Confirmado que el paquete incluye la prueba Node que cierra y reabre `EmergencyDatabase` y verifica que el registro persiste.
-- [ ] Transferir los 7 archivos completos a una rama de integración. No se publicó ningún archivo en esta iteración.
-- [ ] Fusionar en el workflow existente los paths y pasos de sintaxis/prueba; conservar la generación de lockfile, `npm ci` y verificación Firebase Admin 13.x. El workflow incluido en el ZIP omite la generación/publicación del lockfile y no debe reemplazar directamente el vigente.
-- [ ] Ejecutar `npm ci`, `node --check` y `node tests/database_path.test.js` después de integrar.
-- [ ] No desplegar ni declarar persistencia validada hasta que la prueba de cierre/reapertura pase con el driver `sqlite3` real.
-
-**Bloqueo actualizado:** el ZIP sí está recuperado y verificado. El límite actual es el puente de transferencia: las acciones GitHub disponibles aceptan contenido textual/Base64 como argumento, pero no pueden leer directamente el archivo del contenedor; no se dispone de una acción de carga de archivo local. El archivo `database.js` debe publicarse íntegro, sin truncarlo ni reconstruirlo.
 
 
-## SQLite — actualización 2026-12-24
-- [x] Crear `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example` en `integration/sqlite-persistence` desde el ZIP original; commit `d7f94ee8d829179c4f688cbd0176c5ffcca80436`.
-- [x] Leer de vuelta el archivo desde GitHub y confirmar su contenido y SHA `ad3cb5bb0bc80bd0c25aba6c9618d585872dad3c`.
-- [ ] Fusionar validaciones en workflow existente sin reemplazar sus pasos de lockfile.
-- [ ] Ejecutar `npm ci`, comprobación de sintaxis y prueba real SQLite de cierre/reapertura.
-
-
-## CI SQLite — 2026-12-24
-- [x] Fusionados los filtros de paths y pasos de sintaxis/SQLite en el workflow existente, sin perder generación/publicación del lockfile, `npm ci` ni comprobación Firebase Admin 13.x. Commit `1bfa6f17bbe0c549480a90cef77845e726c4faba`.
-- [ ] No se ha lanzado GitHub Actions; evitar gasto hasta cerrar auditoría de archivos.
-- [ ] Revisar identidad SHA del `database.js`, `database_path.js`, `police_workflow.js`, test, README, plantilla y el archivo duplicado `02_database.js`.
-- [ ] Después ejecutar el workflow y corregir fallos antes de continuar.
-
-
-## Auditoría de archivos SQLite — 2026-12-24
-- [x] Comparados los seis archivos no-workflow del ZIP contra SHA de GitHub: coincidencia exacta en README (`01_README_SQLITE_PERSISTENCE.md`), `database.js`, `database_path.js`, `police_workflow.js`, `server/ENVIRONMENT.example` y `tests/database_path.test.js`.
-- [x] Confirmado que `02_database.js` era byte-a-byte idéntico a `database.js` por SHA de blob compartido; eliminado el duplicado en `integration/sqlite-persistence`, conservando `database.js`.
-- [x] Verificada la presencia de `package.json` y `package-lock.json` con `sqlite3` ya declarado.
-- [ ] Ejecutar validación automatizada (workflow) y corregir cualquier fallo antes de avanzar.
-
-
-## Cierre de validación SQLite — 2026-12-24
-- [x] Corregir el fallo inicial de creación/orden de tablas `auth_users` y `auth_audit_logs` serializando las operaciones y propagando errores.
-- [x] Ejecutar instalación reproducible: `npm ci` PASS (1667 paquetes).
-- [x] Verificar Firebase Admin 13.x: instalado `13.10.0`, PASS.
-- [x] Ejecutar `node --check` en los cuatro archivos JavaScript: PASS.
-- [x] Ejecutar prueba real `node tests/database_path.test.js`: PASS, cierre/reapertura y lectura del dato persistido.
-- [x] GitHub Actions run #5, ID `51650054016`, commit `7504da5ea563553a425c54c85f00eb6560c1b106`: SUCCESS.
-- [x] Confirmar que no hubo cambios de lockfile pendientes.
-- [ ] Revisar el diff final de `integration/sqlite-persistence` y preparar integración a `main` solo después de revisión explícita del alcance.
-
-
-## Revisión final para integración — 2026-12-24
-- [x] Comparar ramas: 24 commits ahead / 2 behind; merge-base identificado.
-- [x] Comparar árboles completos: main-only `ENVIRONMENT.example` raíz preservado; archivos SQLite nuevos en rama; sin colisiones de blobs en rutas compartidas esperadas.
-- [x] Confirmar package.json/package-lock.json idénticos a main y sqlite3 ya declarado.
-- [x] Revisar el test: instancia `EmergencyDatabase`, inserta dato, cierra, reabre y verifica persistencia.
-- [x] Corregir README para reflejar validación GitHub Actions aprobada.
-- [ ] Abrir PR de borrador hacia main, verificar estado mergeable y mantener sin merge.
-
-
-## PR SQLite #1 — 2026-12-24
-- [x] Abrir PR #1 en borrador hacia `main`.
-- [x] Revisar archivos del diff y documentar que el archivo raíz `ENVIRONMENT.example` de main debe conservarse.
-- [ ] Resolver estado GitHub `mergeable=false / dirty` sin modificar main.
-- [ ] Revalidar PR y mantenerlo en borrador hasta que el resultado sea limpio y revisado.
+## Conflicto PR #1 resuelto — 2026-12-24
+- [x] Identificar colisión: `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example` vacío en main frente a plantilla completa en integration.
+- [x] Resolver en rama segura, conservando la plantilla completa y el `ENVIRONMENT.example` de raíz de main.
+- [x] Incorporar merge commit `6afa2ca12eb1efa7a9cffc10e505bc5df1f181d5` en `integration/sqlite-persistence`; main no fue modificado.
+- [x] Confirmar comparación `main...integration/sqlite-persistence`: 32 ahead / 0 behind.
+- [x] Confirmar PR #1: `mergeable=true`, `mergeable_state=clean`, abierto, draft y no fusionado.
+- [ ] Mantener PR en borrador hasta aprobación explícita; no desplegar.
