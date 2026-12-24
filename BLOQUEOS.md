@@ -411,3 +411,11 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - `npm audit --omit=dev` sigue devolviendo mismos totales porque muchas herramientas de build/test están declaradas actualmente bajo `dependencies`. No moverlas hasta comprobar usos y dependencias del servidor/build.
 - No se ejecutó `npm audit fix --force`; no se tocó `main`, no se fusionó PR ni se desplegó.
 - Próxima tarea atómica: resolver la cadena `sqlite3` → `node-gyp` → `tar` crítico, documentando compatibilidad Node y API SQLite.
+
+
+## Bloqueo de remediación crítica `tar` — 2026-12-24
+- El lockfile resuelve `tar@6.2.1` en las rutas `sqlite3@5.1.7` → `tar` y `sqlite3` → `node-gyp@8.4.1` → `make-fetch-happen@9.1.0` → `cacache@15.3.0` → `tar`.
+- Las declaraciones upstream limitan ambas rutas a `tar ^6` (`sqlite3`: `^6.1.11`; `node-gyp`: `^6.1.2`). El fix propuesto por npm requiere `sqlite3@6.0.1`, salto major. La ficha npm marca node-sqlite3 como deprecated/unmaintained y advierte que los prebuilds publicados son para Node 20.17.0+; el proyecto declara `engines.node >=18.17`.
+- No se aplicó un override `tar@7` fuera de esos rangos: antes hay que verificar que `node-gyp@8.4.1` y `sqlite3@5.1.7` mantienen compatibilidad real con esa API y probar los entornos Node admitidos. Tampoco se actualizó el driver porque no hay evidencia suficiente de soporte para el mínimo Node 18.17.
+- **Bloqueo activo:** falta una ruta de remediación que elimine el advisory crítico sin degradar la matriz Node ni arriesgar la persistencia. Se requiere decidir entre elevar formalmente Node mínimo y validar sqlite3 6.x, o planificar la migración a un driver mantenido. Hasta entonces, no declarar audit limpia, no fusionar ni desplegar.
+- Estado de esta iteración: solo investigación y documentación; `package.json` y `package-lock.json` permanecen sin cambios. `main` permanece intacta; PR #1 continúa abierto y en borrador.
