@@ -274,10 +274,16 @@ class EmergencyDatabase {
               if (this.rejectAuthReady) this.rejectAuthReady(err);
               if (this.rejectSchemaReady) this.rejectSchemaReady(err);
             } else {
-              if (this.resolveAuthReady) this.resolveAuthReady();
               this.runStartupMigrations()
-                .then(() => { if (this.resolveSchemaReady) this.resolveSchemaReady(true); })
-                .catch(migrationError => { console.error('Error ejecutando migraciones de inicio:', migrationError.message); if (this.rejectSchemaReady) this.rejectSchemaReady(migrationError); });
+                .then(() => {
+                  if (this.resolveAuthReady) this.resolveAuthReady();
+                  if (this.resolveSchemaReady) this.resolveSchemaReady(true);
+                })
+                .catch(migrationError => {
+                  console.error('Error ejecutando migraciones de inicio:', migrationError.message);
+                  if (this.rejectAuthReady) this.rejectAuthReady(migrationError);
+                  if (this.rejectSchemaReady) this.rejectSchemaReady(migrationError);
+                });
             }
           });
         });
