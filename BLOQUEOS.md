@@ -298,3 +298,10 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - `package.json` y `package-lock.json` coinciden exactamente entre refs; no hace falta modificar dependencias.
 - No se detectaron colisiones de blobs en rutas de archivos compartidas en la comparación de árboles. Aún debe confirmarse el resultado de mergeabilidad del PR de borrador.
 - No se ha fusionado ni modificado main. Mantener esta condición hasta revisión/aprobación explícita.
+
+
+## Bloqueo de integración SQLite — PR #1 — 2026-12-24
+- PR #1 creado en borrador: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/pull/1.
+- GitHub devuelve `mergeable=false` y `mergeable_state=dirty`; por tanto no se autoriza la fusión.
+- El endpoint de archivos del PR muestra los 10 archivos del diff, pero no expone directamente el detalle del conflicto. La comprobación de merge devuelve 404 mientras el PR no esté fusionado; no se usó ninguna acción de merge.
+- Próximo paso: identificar con una operación de comparación/merge segura qué archivo(s) provocan el estado dirty. Cualquier resolución debe hacerse en `integration/sqlite-persistence` o una rama temporal derivada de main, nunca directamente en `main`.
