@@ -422,3 +422,12 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Corregidos dos defectos del propio arnés detectados en las primeras ejecuciones: newline JSON literal y comprobación de resolución antes de instalar `node_modules`.
 - [ ] Ejecución vigente: Actions run `51665508998` (`https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51665508998`), aún en curso al actualizar este plan. No se considera validado hasta que ambas matrices finalicen correctamente.
 - [!] La compatibilidad de API/build no equivale a remediación de seguridad: los advisories actuales de `tar` 7.x incluyen problemas cuya corrección requiere 8.0.2+, mientras que `node-gyp@13.2.0` eleva el mínimo de Node y no conserva el soporte Node 18. No aplicar `tar` 7.x al PR aunque la prueba técnica pase; usar el resultado solo para documentar compatibilidad y diseñar la ruta segura.
+
+
+## Resultado de prueba aislada tar 7.x — 2026-12-24
+- [x] Actions run `51665508998` SUCCESS: ambas matrices finalizaron correctamente en Node 18.20.8 y Node 22.24.0.
+- [x] En ambos entornos, `sqlite3@5.1.7` compiló desde código fuente; `node-gyp@8.4.1` y las rutas de SQLite/node-gyp resolvieron `tar@7.5.24`; pasó la consulta SQL real y `node tests/database_path.test.js`.
+- [x] Evidencia conservada en rama aislada `test/tar7-sqlite-node18-node22`, commit `497956ff103102203bd33794408305b57cac9e27`; no se aplicó el override al PR ni se cambió el lockfile de integración.
+- [!] Esto valida compatibilidad técnica acotada, no seguridad: `npm audit` sigue mostrando `tar` crítico y advisories de la rama 7.x que requieren tar 8.0.2+. Se descarta tar 7.x como remediación final.
+- [!] La instalación reportó advertencias EBADENGINE: dependencias Firebase y Playwright del lockfile exigen Node >=20 y una dependencia Firebase exige >=24.12. La prueba de persistencia pasó, pero no acredita que toda la aplicación cumpla el engines declarado `>=18.17` ni que Node 22 sea compatible con cada paquete. Debe resolverse en la siguiente ruta.
+- [ ] Próxima tarea atómica: diseñar y validar una sustitución de la cadena vulnerable de SQLite/build que elimine `tar` sin override fuera de rango, manteniendo Node 18 y 22; incluir revisión de engines reales del lockfile. No modificar dependencias hasta seleccionar una opción mantenida y comprobar compatibilidad.
