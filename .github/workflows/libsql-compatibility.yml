@@ -63,10 +63,13 @@ jobs:
           npm ls libsql
           cat > probe.cjs <<'NODE'
           const assert = require('node:assert/strict');
+          const { execFileSync } = require('node:child_process');
           const fs = require('node:fs');
           const os = require('node:os');
           const path = require('node:path');
 
+          const installedTree = JSON.parse(execFileSync('npm', ['ls', 'libsql', '--json'], { encoding: 'utf8' }));
+          assert.equal(installedTree.dependencies.libsql.version, '0.5.29', 'the probe must use exactly libsql 0.5.29');
           const loaded = require('libsql');
           const Database = loaded.default || loaded;
           assert.equal(typeof Database, 'function', 'libsql must export a Database constructor');
@@ -109,7 +112,7 @@ jobs:
 
             console.log(JSON.stringify({
               result: 'PASS',
-              libsql: require('libsql/package.json').version,
+              libsql: installedTree.dependencies.libsql.version,
               node: process.version,
               napi: process.versions.napi,
               persistentFile: true,
