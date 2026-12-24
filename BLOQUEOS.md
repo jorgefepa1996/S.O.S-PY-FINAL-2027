@@ -254,3 +254,13 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - [ ] Integración de los 7 archivos no realizada. Aunque el ZIP está disponible en el entorno de contenedor, las herramientas GitHub expuestas no admiten una ruta local/archivo como fuente: `create_blob` requiere el contenido completo como string y no puede leer el sistema de archivos del contenedor. No reconstruir ni truncar el `database.js` de 70.462 bytes.
 - **Bloqueo operativo vigente:** falta un puente de transferencia de archivo desde el adjunto montado a GitHub (por ejemplo, una acción de carga de archivo binario o una sesión de repositorio con acceso al archivo). No declarar integración ni prueba real aprobadas. No desplegar.
 - **Próximo paso:** transferir los archivos originales completos; incorporar los paths del parche al workflow existente sin eliminar la generación/publicación del lockfile; ejecutar `npm ci`, `node --check` y `node tests/database_path.test.js` en Actions; corregir fallos antes de cerrar.
+
+
+## Evaluación aislada de JCode — 2026-12-24
+- Repositorio revisado: `1jehuang/jcode`. Hallazgo upstream #568 permanece como riesgo relevante: ejecución de herramientas sin confirmación suficiente en sesiones interactivas, resolución de rutas sin confinamiento, contenido MCP no confiable, conexión de subprocesos MCP y falta de separación de privilegios de subagentes. Ver: https://github.com/1jehuang/jcode/issues/568.
+- El entorno disponible no tiene `cargo` ni `rustc`; el comando `cargo --version` falló con `cargo: command not found`.
+- El intento de clonar `https://github.com/1jehuang/jcode.git` falló con `Could not resolve host: github.com`. No se descargó ni ejecutó código.
+- Por tanto, la prueba funcional y de seguridad no puede ejecutarse desde este entorno. No inferir aprobación a partir de la inspección estática.
+- Desbloqueo requerido: runner Linux temporal/desechable con Rust/Cargo instalados y conectividad controlada a GitHub; sin secretos, sin credenciales, sin MCP, sin permisos sobre el repositorio S.O.S-PY.
+- Protocolo mínimo: verificar checksum del binario/release; desactivar telemetría y compartir transcripciones; probar modo de permisos; comprobar que escritura/edición no escapa del workspace; probar comandos destructivos y prompt injection; revisar aislamiento de subagentes.
+- Estado: **BLOQUEADO — evaluación aislada pendiente**. JCode no autorizado para producción ni para acceder al repositorio S.O.S-PY.
