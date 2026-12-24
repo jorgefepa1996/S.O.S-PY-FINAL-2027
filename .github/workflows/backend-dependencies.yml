@@ -142,3 +142,58 @@ jobs:
           npm audit --json > sqlite-candidate-audit.json || audit_status=$?
           node -e "const fs=require('fs'); const r=JSON.parse(fs.readFileSync('sqlite-candidate-audit.json','utf8')); const v=r.metadata?.vulnerabilities||{}; console.log('isolated sqlite candidate audit:',JSON.stringify(v)); for(const x of Object.values(r.vulnerabilities||{})) console.log(JSON.stringify({name:x.name,severity:x.severity,range:x.range,via:x.via}));"
           exit ${audit_status:-0}
+
+  sqlite5-tar8-node18-candidate:
+    name: Node ${{ matrix.node }} / sqlite3 5.1.7 / tar 8.0.2 compatibility
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["18.20.8", "22.16.0"]
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up candidate Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Set up Python for native SQLite build
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Create isolated Node 18-compatible candidate
+        run: |
+          mkdir -p "$RUNNER_TEMP/sospy-sqlite5-candidate"
+          cd "$RUNNER_TEMP/sospy-sqlite5-candidate"
+          cat > package.json <<'JSON'
+          {
+            "name": "sospy-sqlite5-compatibility-candidate",
+            "version": "1.0.0",
+            "private": true,
+            "engines": { "node": ">=18.17.0" },
+            "dependencies": { "sqlite3": "5.1.7" },
+            "overrides": { "tar": "8.0.2" }
+          }
+          JSON
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm_config_python="$(which python)" npm ci --build-from-source=sqlite3 --no-audit --no-fund
+      - name: Verify dependency graph and patched tar
+        run: |
+          cd "$RUNNER_TEMP/sospy-sqlite5-candidate"
+          npm ls sqlite3 node-gyp tar --all
+          node -e "const path=require('path'); const sqlitePath=require.resolve('sqlite3/package.json'); const tarPath=require.resolve('tar/package.json',{paths:[path.dirname(sqlitePath)]}); const result={node:process.version,sqlite3:require(sqlitePath).version,tar:require(tarPath).version}; console.log(JSON.stringify(result,null,2)); if(result.sqlite3!=='5.1.7'||result.tar!=='8.0.2') process.exit(1);"
+      - name: Run project SQLite persistence suite against Node 18-compatible candidate
+        run: |
+          cd "$RUNNER_TEMP/sospy-sqlite5-candidate"
+          cp "$GITHUB_WORKSPACE/dashboard/emergency-dashboard-master/database.js" .
+          cp "$GITHUB_WORKSPACE/dashboard/emergency-dashboard-master/database_path.js" .
+          cp "$GITHUB_WORKSPACE/dashboard/emergency-dashboard-master/police_workflow.js" .
+          mkdir -p tests
+          cp "$GITHUB_WORKSPACE/dashboard/emergency-dashboard-master/tests/database_path.test.js" tests/
+          node tests/database_path.test.js
+      - name: Audit isolated Node 18-compatible SQLite candidate
+        run: |
+          cd "$RUNNER_TEMP/sospy-sqlite5-candidate"
+          npm audit --json > sqlite-candidate-audit.json || audit_status=$?
+          node -e "const fs=require('fs'); const r=JSON.parse(fs.readFileSync('sqlite-candidate-audit.json','utf8')); const v=r.metadata?.vulnerabilities||{}; console.log('isolated sqlite candidate audit:',JSON.stringify(v)); for(const x of Object.values(r.vulnerabilities||{})) console.log(JSON.stringify({name:x.name,severity:x.severity,range:x.range,via:x.via}));"
+          exit ${audit_status:-0}
