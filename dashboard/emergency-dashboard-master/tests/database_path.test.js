@@ -68,6 +68,38 @@ async function testSharedTransactionQueue(database) {
   ]);
 }
 
+function testRejectSymlinkPathComponents(tempRoot) {
+  const realAncestor = path.join(tempRoot, 'real-ancestor');
+  fs.mkdirSync(realAncestor, { recursive: true });
+  const ancestorLink = path.join(tempRoot, 'ancestor-link');
+  fs.symlinkSync(realAncestor, ancestorLink, 'dir');
+
+  const databaseThroughAncestorLink = path.join(
+    ancestorLink,
+    'level-one',
+    'level-two',
+    'emergencies.sqlite'
+  );
+  assert.throws(
+    () => prepareDatabaseDirectory(databaseThroughAncestorLink),
+    /directorio real|enlace simbólico/
+  );
+  assert.strictEqual(
+    fs.existsSync(path.join(realAncestor, 'level-one')),
+    false,
+    'must reject an ancestral symlink before creating descendants'
+  );
+
+  const realDatabase = path.join(tempRoot, 'real-database.sqlite');
+  fs.writeFileSync(realDatabase, 'not a database');
+  const databaseLink = path.join(tempRoot, 'database-link.sqlite');
+  fs.symlinkSync(realDatabase, databaseLink);
+  assert.throws(
+    () => prepareDatabaseDirectory(databaseLink),
+    /archivo regular|enlace simbólico/
+  );
+}
+
 async function main() {
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'sospy-sqlite-path-'));
   const previousDatabasePath = process.env.SOSPY_DATABASE_PATH;
@@ -85,6 +117,7 @@ async function main() {
 
     assert.strictEqual(prepareDatabaseDirectory(configuredPath), configuredPath);
     assert.strictEqual(fs.statSync(path.dirname(configuredPath)).mode & 0o777, 0o700);
+    testRejectSymlinkPathComponents(tempRoot);
 
     process.env.SOSPY_DATABASE_PATH = configuredPath;
     process.env.SOSPY_MIGRATION_BACKUP_DIR = backupDirectory;
