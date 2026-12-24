@@ -273,3 +273,11 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Lockfile alineado; no fue necesario crear otro commit.
 - La ejecución anterior #4 detectó `SQLITE_ERROR: no such table: main.auth_users`; se corrigió la inicialización secuencial y el nuevo run completo aprobó.
 - Próxima tarea: revisión de cambios de la rama y decisión de integración; no se desplegó ni se modificó `main`.
+
+
+## Revisión de integración SQLite contra main — 2026-12-24
+- [x] Comparación GitHub `main...integration/sqlite-persistence`: 24 commits exclusivos de la rama; `main` tiene 2 commits adicionales; estado divergido, merge-base `1b9b17c47faea96bfe4a06dc06ffef9d5a592767`.
+- [x] Comparados árboles completos (300 entradas en main, 305 en la rama): no hay rutas de archivo existentes con blobs distintos fuera de los cambios esperados. Main conserva un archivo adicional `ENVIRONMENT.example` en raíz; no se elimina ni se sobrescribe al integrar. La rama aporta los módulos SQLite, test y README.
+- [x] `package.json` y `package-lock.json` son idénticos entre main y la rama (mismos SHA); `sqlite3 ^5.1.7` ya está declarado en main.
+- [x] Revisados workflow, test real de `EmergencyDatabase`, módulo de rutas, dependencia de workflow policial, plantilla y README. README actualizado para reflejar el run exitoso.
+- [ ] Integración no ejecutada. Preparar PR en borrador y comprobar que GitHub lo considera mergeable; mantenerlo sin fusionar hasta aprobación final.
