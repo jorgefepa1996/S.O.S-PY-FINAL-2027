@@ -451,3 +451,5 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - La prueba instala `libsql@0.5.29` en `RUNNER_TEMP`; no altera `package.json` ni `package-lock.json` de la aplicación ni el PR #1.
 - La validación cubre el binding nativo, operaciones SQL locales, rollback, integridad, claves foráneas y persistencia tras reapertura, además de auditoría aislada. No ejecuta `tests/database_path.test.js` porque la suite existente importa `sqlite3` directamente y todavía no existe un adaptador libsql en el proyecto.
 - No se puede declarar compatibilidad de la aplicación, migración aprobada ni auditoría global limpia con este workflow. Node 18 sigue siendo solo objetivo de compatibilidad técnica, no destino recomendado de producción.
+
+- Actions run `51666372794` (`https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51666372794`) permanece `queued`; hasta que termine, la compatibilidad en Node 18.20.8 y 22 no está validada.
