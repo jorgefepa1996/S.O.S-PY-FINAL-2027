@@ -261,3 +261,15 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Árbol del paquete revisado: se conserva `package.json`, `package-lock.json`, los módulos auxiliares, plantilla y test en sus rutas.
 - [ ] Workflow fusionado deliberadamente no es idéntico al workflow del ZIP: preserva las tareas preexistentes de lockfile/npm/Firebase y agrega validaciones.
 - [ ] Próxima tarea: ejecutar validaciones de la rama integrada; aún no se han consumido créditos de Actions.
+
+
+## Validación automatizada SQLite — 2026-12-24
+- [x] Corregida la inicialización del esquema institucional en `database.js`: creación de `auth_users`, `auth_audit_logs` e índices ahora se ejecuta secuencialmente, con propagación de errores antes de resolver la inicialización.
+- [x] GitHub Actions PASS en la rama `integration/sqlite-persistence`, ejecución #5, run ID `51650054016`, commit `7504da5ea563553a425c54c85f00eb6560c1b106`.
+- [x] `npm ci`: PASS (1667 paquetes instalados).
+- [x] Firebase Admin: `13.10.0`, comprobación 13.x PASS.
+- [x] `node --check`: PASS en `database.js`, `database_path.js`, `police_workflow.js` y `tests/database_path.test.js`.
+- [x] `node tests/database_path.test.js`: PASS; la prueba confirmó persistencia del registro después de cerrar y reabrir la base SQLite real.
+- [x] Lockfile alineado; no fue necesario crear otro commit.
+- La ejecución anterior #4 detectó `SQLITE_ERROR: no such table: main.auth_users`; se corrigió la inicialización secuencial y el nuevo run completo aprobó.
+- Próxima tarea: revisión de cambios de la rama y decisión de integración; no se desplegó ni se modificó `main`.
