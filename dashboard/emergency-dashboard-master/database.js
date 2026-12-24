@@ -51,6 +51,8 @@ class EmergencyDatabase {
   }
 
   verifyIntegrity() {
+    this.integrityCheckOk = false;
+    this.foreignKeyViolations = 0;
     return new Promise((resolve, reject) => {
       this.db.all('PRAGMA quick_check', [], (quickError, quickRows) => {
         if (quickError) return reject(quickError);
@@ -58,10 +60,23 @@ class EmergencyDatabase {
         if (!quickOk) return reject(new Error('SQLite quick_check detectó una inconsistencia; se bloquea el inicio'));
         this.db.all('PRAGMA foreign_key_check', [], (foreignError, foreignRows) => {
           if (foreignError) return reject(foreignError);
+          const violations = Array.isArray(foreignRows) ? foreignRows : [];
+          this.foreignKeyViolations = violations.length;
+          if (this.foreignKeyViolations > 0) {
+            const sample = violations[0];
+            const location = sample && sample.table
+              ? ` Tabla: ${sample.table}; rowid: ${sample.rowid == null ? 'sin rowid' : sample.rowid}; tabla padre: ${sample.parent || 'desconocida'}.`
+              : '';
+            const integrityError = new Error(
+              `SQLite detectó ${this.foreignKeyViolations} violación(es) de claves foráneas; se bloquea el inicio para evitar operar con datos relacionados inconsistentes.${location} No se modificaron registros automáticamente.`
+            );
+            integrityError.code = 'SQLITE_FOREIGN_KEY_CHECK_FAILED';
+            integrityError.violations = violations;
+            console.error('❌', integrityError.message);
+            return reject(integrityError);
+          }
           this.integrityCheckOk = true;
-          this.foreignKeyViolations = Array.isArray(foreignRows) ? foreignRows.length : 0;
-          if (this.foreignKeyViolations > 0) console.error(`⚠️ SQLite tiene ${this.foreignKeyViolations} violaciones de claves foráneas históricas; requieren revisión antes de producción.`);
-          resolve({ quickCheck:'ok', foreignKeyViolations:this.foreignKeyViolations });
+          resolve({ quickCheck:'ok', foreignKeyViolations:0 });
         });
       });
     });
