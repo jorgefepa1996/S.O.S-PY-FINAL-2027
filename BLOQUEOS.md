@@ -376,3 +376,11 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - **CI run #18 SUCCESS:** https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662049094 (commit 8240356adadd9a978ec6b3c52a440903106a4b99). Sintaxis, npm ci, Firebase Admin 13.x y prueba SQLite integradas PASS.
 - **Consideración operativa:** las bases existentes con violaciones requerirán revisión y remediación controlada antes de reiniciar; no desplegar esta política sobre producción sin revisar primero sus datos y respaldos.
 - Pendientes: revisar permisos mínimos del workflow y ejecutar npm audit. main intacta; PR #1 no fusionado; no se desplegó.
+
+
+## Readiness de autenticación y esquema — validación final FK — 2026-12-24
+- Hallazgo adicional durante la revisión de arranque: authReady se resolvía antes de ejecutar migraciones/verifyIntegrity. Aunque schemaReady fallaba ante FK huérfanas, un consumidor que solo esperara authReady podía interpretar prematuramente que el almacenamiento estaba listo.
+- Corregido: authReady y schemaReady ahora se resuelven únicamente después de migraciones e integridad exitosas; ante error ambas se rechazan. Test cubre ambas promesas.
+- **CI final run #20 SUCCESS:** https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662226856 (commit 6f9bc6f928f7904b4ffc0913ab35bcc8cc44971e).
+- Política fail-closed confirmada: toda violación FK bloquea readiness; no hay reparación automática.
+- Próximos: workflow permissions y npm audit. main intacta; PR #1 abierto en borrador, sin merge ni despliegue.
