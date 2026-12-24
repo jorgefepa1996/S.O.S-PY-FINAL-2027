@@ -70,3 +70,10 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Revisar el test: instancia `EmergencyDatabase`, inserta dato, cierra, reabre y verifica persistencia.
 - [x] Corregir README para reflejar validación GitHub Actions aprobada.
 - [ ] Abrir PR de borrador hacia main, verificar estado mergeable y mantener sin merge.
+
+
+## PR SQLite #1 — 2026-12-24
+- [x] Abrir PR #1 en borrador hacia `main`.
+- [x] Revisar archivos del diff y documentar que el archivo raíz `ENVIRONMENT.example` de main debe conservarse.
+- [ ] Resolver estado GitHub `mergeable=false / dirty` sin modificar main.
+- [ ] Revalidar PR y mantenerlo en borrador hasta que el resultado sea limpio y revisado.
