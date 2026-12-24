@@ -350,3 +350,11 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - Validación pendiente: los cambios aún requieren ejecución CI; no declarar PASS hasta revisar el resultado.
 - Próximo paso: resolver política de claves foráneas; luego revisar permisos mínimos del workflow y ejecutar auditoría de dependencias.
 - main permanece sin cambios; PR #1 sigue sin fusionar y no hay despliegue.
+
+
+## Validación del cierre público — CI run #11 — 2026-12-24
+- **SUCCESS:** https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51657785490.
+- Pasaron npm ci, verificación Firebase Admin 13.x, comprobación de sintaxis y node tests/database_path.test.js.
+- La prueba cubrió el método público close(): espera de transacción encolada, rechazo de nueva transacción durante el cierre, cierre repetido, propagación de error simulado, reintento y persistencia tras reabrir.
+- No se ejecutó npm audit ni se cambió la política FK o los permisos del workflow; siguen pendientes.
+- main permanece intacta; PR #1 continúa sin fusionar y no se desplegó.
