@@ -131,3 +131,10 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Añadida cobertura para cierre concurrente/pendiente, rechazo de nuevas transacciones, fallo simulado y reintento.
 - [ ] CI pendiente; no marcar validación como aprobada hasta consultar el run.
 - [ ] Próximo bloque: política de integridad FK; después permisos del workflow y npm audit.
+
+
+## Resultado cierre público — CI run #11 — 2026-12-24
+- [x] GitHub Actions run #11 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51657785490.
+- [x] Instalación npm ci, verificación Firebase Admin 13.x, sintaxis y prueba SQLite integrada: PASS.
+- [x] Prueba del método público close() confirma espera de la cola, rechazo de nuevas transacciones durante cierre, propagación de error simulado, reintento y persistencia tras reapertura.
+- [ ] Próxima tarea: integridad FK; luego permisos del workflow y auditoría npm audit.
