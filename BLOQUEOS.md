@@ -367,3 +367,12 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - La prueba pública verificó cierre ordenado, cola pendiente, llamadas concurrentes, rechazo de nuevas transacciones, propagación del error simulado, reintento y persistencia tras reapertura.
 - Nota de precisión: run #11 fue SUCCESS, pero no contenía la cobertura pública añadida después; la validación completa de close() es run #14.
 - Pendientes: política FK, permisos mínimos del workflow y npm audit. main intacta; PR #1 no fusionado; no se desplegó.
+
+
+## Política de claves foráneas — 2026-12-24
+- **Decisión:** fail closed. Una o más violaciones devueltas por PRAGMA foreign_key_check bloquean la finalización de migraciones y el arranque de la aplicación mediante rechazo de schemaReady. La corrupción física detectada por quick_check ya tenía la misma política.
+- No se corrigen ni eliminan filas automáticamente. El error incluye cantidad de violaciones y una muestra de tabla/rowid/tabla padre; se conserva foreignKeyViolations para diagnóstico e integrityCheckOk queda false.
+- Test de arranque con DB heredada y FK huérfana aprobado; DB limpia también verificada.
+- **CI run #18 SUCCESS:** https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662049094 (commit 8240356adadd9a978ec6b3c52a440903106a4b99). Sintaxis, npm ci, Firebase Admin 13.x y prueba SQLite integradas PASS.
+- **Consideración operativa:** las bases existentes con violaciones requerirán revisión y remediación controlada antes de reiniciar; no desplegar esta política sobre producción sin revisar primero sus datos y respaldos.
+- Pendientes: revisar permisos mínimos del workflow y ejecutar npm audit. main intacta; PR #1 no fusionado; no se desplegó.
