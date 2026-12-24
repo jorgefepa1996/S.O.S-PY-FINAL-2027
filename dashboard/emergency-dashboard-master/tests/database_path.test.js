@@ -22,6 +22,23 @@ function close(database) {
   return new Promise((resolve, reject) => database.close(error => error ? reject(error) : resolve()));
 }
 
+async function createDatabaseWithForeignKeyViolation(databasePath) {
+  await new Promise((resolve, reject) => {
+    const database = new sqlite3.Database(databasePath, error => error ? reject(error) : resolve(database));
+  });
+  const database = await new Promise((resolve, reject) => {
+    const handle = new sqlite3.Database(databasePath, error => error ? reject(error) : resolve(handle));
+  });
+  try {
+    await run(database, 'PRAGMA foreign_keys = OFF');
+    await run(database, 'CREATE TABLE fk_parent (id INTEGER PRIMARY KEY)');
+    await run(database, 'CREATE TABLE fk_child (id INTEGER PRIMARY KEY, parent_id INTEGER REFERENCES fk_parent(id))');
+    await run(database, 'INSERT INTO fk_child (id, parent_id) VALUES (1, 999)');
+  } finally {
+    await close(database);
+  }
+}
+
 function serializedTransaction(database, id, delayMs = 10, shouldFail = false) {
   return database._runSerializedTransaction(() => new Promise((resolve, reject) => {
     database.db.run('BEGIN IMMEDIATE', (beginError) => {
@@ -108,6 +125,7 @@ async function main() {
   const backupDirectory = path.join(tempRoot, 'migration-backups');
   let first;
   let second;
+  let third;
 
   try {
     assert.strictEqual(resolveDatabasePath('', __dirname), path.join(__dirname, 'emergencies.db'));
@@ -125,6 +143,8 @@ async function main() {
     first = new EmergencyDatabase();
     await first.schemaReady;
     assert.strictEqual(first.dbPath, configuredPath);
+    assert.strictEqual(first.integrityCheckOk, true, 'clean database passes integrity verification');
+    assert.strictEqual(first.foreignKeyViolations, 0, 'clean database has no foreign key violations');
     await testSharedTransactionQueue(first);
     await run(first.db, 'CREATE TABLE IF NOT EXISTS persistence_probe (id TEXT PRIMARY KEY, value TEXT NOT NULL)');
     await run(first.db, 'INSERT INTO persistence_probe (id, value) VALUES (?, ?)', ['probe-1', 'survives restart']);
@@ -169,10 +189,26 @@ async function main() {
     await second.close();
     assert.strictEqual(second.db, null, 'retry closes the connection');
 
+    // Una violación FK preexistente debe bloquear schemaReady durante el arranque.
+    const corruptedDatabasePath = path.join(tempRoot, 'legacy-data', 'with-fk-violation.sqlite');
+    const corruptedBackupDirectory = path.join(tempRoot, 'legacy-backups');
+    await fs.promises.mkdir(path.dirname(corruptedDatabasePath), { recursive: true });
+    await createDatabaseWithForeignKeyViolation(corruptedDatabasePath);
+    process.env.SOSPY_DATABASE_PATH = corruptedDatabasePath;
+    process.env.SOSPY_MIGRATION_BACKUP_DIR = corruptedBackupDirectory;
+    third = new EmergencyDatabase();
+    await assert.rejects(
+      third.schemaReady,
+      error => error && error.code === 'SQLITE_FOREIGN_KEY_CHECK_FAILED' && /1 violación/.test(error.message)
+    );
+    assert.strictEqual(third.integrityCheckOk, false, 'FK violation must never mark integrity as successful');
+    assert.strictEqual(third.foreignKeyViolations, 1, 'FK violation count is retained for diagnosis');
+
     console.log('database_path.test.js: PASS');
   } finally {
     if (first && first.db) await first.close().catch(() => {});
     if (second && second.db) await second.close().catch(() => {});
+    if (third && third.db) await third.close().catch(() => {});
     if (previousDatabasePath === undefined) delete process.env.SOSPY_DATABASE_PATH;
     else process.env.SOSPY_DATABASE_PATH = previousDatabasePath;
     if (previousMigrationBackupDir === undefined) delete process.env.SOSPY_MIGRATION_BACKUP_DIR;
