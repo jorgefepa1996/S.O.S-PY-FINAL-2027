@@ -287,3 +287,10 @@ JCode queda **no aprobado para uso sobre S.O.S-PY**. Solo se autoriza evaluació
 - [ ] Validar configuración restrictiva efectiva sin iniciar agente y sin proveedores/MCP.
 - [ ] Solo después preparar pruebas negativas con canarios externos dentro de sandbox Docker descartable, sujeto a disponibilidad de host Docker dedicado.
 - No iniciar `jcode run`, `serve`, login, provider setup, MCP server ni swarm. No acceso a S.O.S-PY, `main`, Firebase, secretos o datos reales.
+
+## Evaluación JCode — captura de CLI completada (2026-12-24)
+- [x] Run 51583482486 terminó completed/success; job 159431042006 y los seis pasos completados correctamente.
+- [x] Los logs preservan jcode --help, jcode run --help, jcode serve --help y jcode mcp --help, además de --version. Solo se ejecutaron rutas de ayuda/versión; no se inició agente, provider, MCP ni checkout de S.O.S-PY.
+- [x] Confirmadas opciones de exposición: --tool-profile, --tools, --disabled-tools, --disable-base-tools y --mcp-tools. Son controles de configuración, no confinamiento del sistema operativo.
+- [ ] Próxima tarea atómica: validar resolución de configuración restrictiva en HOME/XDG temporales, sin provider, login, MCP ni agente. Si no se puede observar el conjunto efectivo de herramientas sin iniciar agente, registrar bloqueo y detenerse.
+- [ ] Pruebas de canario/escape siguen bloqueadas hasta demostrar sandbox OS real. JCode sigue NO APROBADO para S.O.S-PY.
