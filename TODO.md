@@ -36,3 +36,10 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Leer de vuelta el archivo desde GitHub y confirmar su contenido y SHA `ad3cb5bb0bc80bd0c25aba6c9618d585872dad3c`.
 - [ ] Fusionar validaciones en workflow existente sin reemplazar sus pasos de lockfile.
 - [ ] Ejecutar `npm ci`, comprobación de sintaxis y prueba real SQLite de cierre/reapertura.
+
+
+## CI SQLite — 2026-12-24
+- [x] Fusionados los filtros de paths y pasos de sintaxis/SQLite en el workflow existente, sin perder generación/publicación del lockfile, `npm ci` ni comprobación Firebase Admin 13.x. Commit `1bfa6f17bbe0c549480a90cef77845e726c4faba`.
+- [ ] No se ha lanzado GitHub Actions; evitar gasto hasta cerrar auditoría de archivos.
+- [ ] Revisar identidad SHA del `database.js`, `database_path.js`, `police_workflow.js`, test, README, plantilla y el archivo duplicado `02_database.js`.
+- [ ] Después ejecutar el workflow y corregir fallos antes de continuar.
