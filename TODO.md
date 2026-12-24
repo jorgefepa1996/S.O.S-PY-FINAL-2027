@@ -61,3 +61,12 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] GitHub Actions run #5, ID `51650054016`, commit `7504da5ea563553a425c54c85f00eb6560c1b106`: SUCCESS.
 - [x] Confirmar que no hubo cambios de lockfile pendientes.
 - [ ] Revisar el diff final de `integration/sqlite-persistence` y preparar integración a `main` solo después de revisión explícita del alcance.
+
+
+## Revisión final para integración — 2026-12-24
+- [x] Comparar ramas: 24 commits ahead / 2 behind; merge-base identificado.
+- [x] Comparar árboles completos: main-only `ENVIRONMENT.example` raíz preservado; archivos SQLite nuevos en rama; sin colisiones de blobs en rutas compartidas esperadas.
+- [x] Confirmar package.json/package-lock.json idénticos a main y sqlite3 ya declarado.
+- [x] Revisar el test: instancia `EmergencyDatabase`, inserta dato, cierra, reabre y verifica persistencia.
+- [x] Corregir README para reflejar validación GitHub Actions aprobada.
+- [ ] Abrir PR de borrador hacia main, verificar estado mergeable y mantener sin merge.
