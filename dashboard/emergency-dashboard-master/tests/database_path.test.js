@@ -128,8 +128,29 @@ async function main() {
     await testSharedTransactionQueue(first);
     await run(first.db, 'CREATE TABLE IF NOT EXISTS persistence_probe (id TEXT PRIMARY KEY, value TEXT NOT NULL)');
     await run(first.db, 'INSERT INTO persistence_probe (id, value) VALUES (?, ?)', ['probe-1', 'survives restart']);
-    await close(first.db);
-    first.db = null;
+    // El cierre público espera transacciones pendientes y bloquea nuevas operaciones.
+    let releaseQueuedTransaction;
+    let queuedTransactionStarted;
+    const queuedTransactionReady = new Promise(resolve => { queuedTransactionStarted = resolve; });
+    const queuedTransaction = first._runSerializedTransaction(() => new Promise(resolve => {
+      queuedTransactionStarted();
+      releaseQueuedTransaction = resolve;
+    }));
+    await queuedTransactionReady;
+    let publicCloseSettled = false;
+    const publicClosePromise = first.close();
+    assert.strictEqual(first.close(), publicClosePromise, 'concurrent close calls share one promise');
+    const publicClose = publicClosePromise.then(() => { publicCloseSettled = true; });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.strictEqual(publicCloseSettled, false, 'close must wait for queued transactions');
+    assert.throws(
+      () => first._runSerializedTransaction(() => Promise.resolve()),
+      /se está cerrando|ya fue cerrada/
+    );
+    releaseQueuedTransaction();
+    await Promise.all([queuedTransaction, publicClose]);
+    assert.strictEqual(first.db, null, 'successful public close clears the connection');
+    assert.strictEqual(await first.close(), undefined, 'repeated close after success is harmless');
 
     second = new EmergencyDatabase();
     await second.schemaReady;
@@ -138,8 +159,15 @@ async function main() {
     assert.deepStrictEqual(row, { value: 'survives restart' });
     assert.strictEqual(fs.statSync(configuredPath).mode & 0o777, 0o600);
     assert(fs.readdirSync(backupDirectory).some(name => name.endsWith('.sqlite')), 'reopen must preserve pre-migration backup behavior');
-    await close(second.db);
-    second.db = null;
+    // El error del driver debe propagarse y permitir un reintento explícito.
+    const nativeClose = second.db.close.bind(second.db);
+    const expectedCloseError = new Error('close failure simulated');
+    second.db.close = callback => callback(expectedCloseError);
+    await assert.rejects(second.close(), error => error === expectedCloseError);
+    assert(second.db, 'connection reference remains available after a failed close');
+    second.db.close = nativeClose;
+    await second.close();
+    assert.strictEqual(second.db, null, 'retry closes the connection');
 
     console.log('database_path.test.js: PASS');
   } finally {
