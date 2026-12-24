@@ -236,3 +236,36 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Publicar los 7 archivos íntegros en rama de integración. Bloqueo: la API GitHub conectada no acepta una ruta local; su creación de blob exige el contenido completo como string/Base64. No reconstruir ni truncar el archivo grande.
 - [ ] Integrar los pasos de validación en el workflow existente sin perder generación de lockfile, `npm ci` ni comprobación Firebase Admin 13.x. No sustituirlo por la variante simplificada del ZIP.
 - [ ] Ejecutar sintaxis y prueba real Node/SQLite tras la transferencia. No desplegar.
+
+
+## Estado maestro de unificación — verificación GitHub y fuentes — 2026-12-24
+
+Esta sección prevalece sobre notas anteriores que describan el contenido del repositorio sin contrastarlo con los árboles remotos actuales.
+
+### Fuente única de producto
+- Producto único: S.O.S-PY-FINAL-2027. La estructura objetivo conserva mobile/panic_button_flutter-master/, mobile/police_response_app/, dashboard/emergency-dashboard-master/, backend/SQLite, IA, documentación y automatizaciones bajo un solo repositorio.
+- ZIP fuente original DOC-20261220-WA0021.zip: integridad ZIP PASS; 574 entradas / 481 archivos; SHA-256 e494314b13767517561d65090e03a114146a8fc09c69e2b0c1243f1cbbb86dfc.
+- Paquete unificado SOSPY_PRODUCTO_UNICO_2026-12-24.zip: integridad ZIP PASS; 493 archivos; SHA-256 3c3ac962b036869a6bc995a7008f15eba939dfe03a12e97ab3ffcd0d526f0169. Contiene 208 archivos ciudadanos, 200 dashboard/backend, 10 policiales y documentación/scripts restantes. Está preservado en Library; no equivale a importación completa en GitHub.
+
+### Estado real del repositorio remoto
+- main contiene la app ciudadana en mobile/panic_button_flutter-master/ (árbol recursivo: 275 entradas).
+- main contiene dashboard/emergency-dashboard-master/, pero su árbol recursivo tiene solo 4 entradas: package.json, package-lock.json, server/ y server/ENVIRONMENT.example. No está importado el frontend ni el backend completo del ZIP fuente.
+- main no contiene mobile/police_response_app/; el scaffold policial está disponible en el paquete unificado y en un ZIP separado.
+- PR #1 (integration/sqlite-persistence → main) sigue open, draft, merged=false. Aporta cambios de persistencia SQLite y controles backend, pero no importa por sí solo todo el producto fuente.
+- Rama maintenance/reproducible-dashboard-lockfile-20261224 valida la cadena SQLite y el diagnóstico CRA, pero no debe confundirse con la rama de unificación del producto.
+
+### Orden de ejecución obligatorio
+1. [ ] Importar físicamente el paquete unificado en esta rama, preservando rutas y excluyendo secretos/configuración privada; resolver diferencias contra los archivos existentes antes de sobrescribir.
+2. [ ] Incorporar los cambios de persistencia SQLite del PR #1 al árbol unificado después de revisar conflictos y ejecutar pruebas.
+3. [ ] Ejecutar inventario por componente, builds, tests y contratos de integración; registrar evidencia por commit/workflow.
+4. [ ] Corregir vulnerabilidades restantes y bloqueos de configuración Firebase/Node antes de considerar merge.
+5. [ ] Solo después de revisión completa, solicitar autorización específica para fusionar a main; no desplegar sin autorización separada.
+
+### Evidencia de dependencias
+- CI run 51684066837: jobs principal y candidatos SQLite Node 20.17.0 / 22.16.0 terminaron SUCCESS.
+- npm ci, diagnóstico npm explain/npm ls, sintaxis y pruebas SQLite terminaron correctamente. npm audit continúa reportando 45 vulnerabilidades: 0 críticas, 19 altas, 17 moderadas, 9 bajas. CI SUCCESS no significa auditoría limpia.
+- @firebase/util@1.15.4 declara Node >=24.12.0, mientras el job principal usa Node 22.16.0; requiere trazar uso/runtime antes de elegir el runtime de despliegue.
+
+### Estado de esta iteración
+- Se creó la rama integration/product-unification-2026-12-24 desde main para consolidar la importación sin modificar main.
+- Esta iteración actualiza documentación e inventario; todavía no afirma que los 493 archivos estén importados en GitHub.
