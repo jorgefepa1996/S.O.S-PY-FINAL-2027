@@ -38,6 +38,10 @@ jobs:
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Validate clean installation from regenerated lockfile
         run: npm ci --no-audit --no-fund
+      - name: Trace CRA and high-severity frontend dependency paths
+        run: |
+          npm explain react-scripts webpack-dev-server webpack-dev-middleware postcss serialize-javascript svgo workbox-build css-select htmlparser2
+          npm ls react-scripts webpack-dev-server webpack-dev-middleware postcss serialize-javascript svgo workbox-build css-select htmlparser2 --all
       - name: Verify patched SockJS WebSocket driver
         run: node -e "const path=require('path'); const sockjsPath=require.resolve('sockjs'); const driverPath=require.resolve('websocket-driver/package.json',{paths:[path.dirname(sockjsPath)]}); const version=require(driverPath).version; console.log('SockJS websocket-driver '+version); if(version!=='0.8.3') process.exit(1);"
       - name: Verify Firebase Admin major version
