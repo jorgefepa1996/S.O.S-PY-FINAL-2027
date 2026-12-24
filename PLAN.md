@@ -205,3 +205,15 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] `node --check` PASS para `database.js`, `database_path.js`, `police_workflow.js` y `tests/database_path.test.js`; comprobaciones del helper de rutas PASS.
 - [ ] Los archivos aún no están incorporados en `main`. La conexión GitHub disponible no expone una operación de carga desde una ruta local; el contenido binario del ZIP está disponible en el runtime, pero no hay un puente directo de transferencia desde ese archivo al API GitHub en esta sesión.
 - [ ] Por tanto no se ejecutó `npm ci` ni la prueba integrada de cierre/reapertura de `EmergencyDatabase` en Actions. No marcar esta tarea como terminada ni desplegar.
+
+
+## Reanudación y auditoría de transferencia SQLite — 2026-12-24
+- [x] Confirmado el repositorio y la rama: `jorgefepa1996/S.O.S-PY-FINAL-2027`, `main`; HEAD observado antes de esta actualización: `bc3904d5e3bec4898239fd0076878a8a762fe45e`.
+- [x] Confirmado acceso de escritura del perfil propietario y recuperado el ZIP del parche desde Library.
+- [x] Integridad del ZIP verificada: 7 archivos, 21.595 bytes, SHA-256 `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`; `unzip -t` PASS.
+- [x] `node --check` PASS para `database.js`, `database_path.js`, `police_workflow.js` y `tests/database_path.test.js`.
+- [x] Confirmado que `database.js` todavía no existe en `main`; el workflow actual de dependencias sí existe y contiene la generación/validación del lockfile.
+- [x] Decisión de integración: conservar el workflow actual y fusionar sus pasos de sintaxis/prueba SQLite; no reemplazarlo por la variante simplificada del ZIP, que eliminaría la generación/validación vigente del lockfile.
+- [ ] Integración de los 7 archivos y prueba real de cierre/reapertura siguen pendientes. El conector GitHub disponible acepta contenido textual/base64 para crear blobs, pero no ofrece una operación que tome directamente el archivo ZIP materializado en el entorno; no se ha transferido ni reconstruido parcialmente `database.js`.
+- [ ] Bloqueo operativo: falta un canal de transferencia binaria directa desde el ZIP de Library al GitHub API. No publicar un archivo truncado ni declarar integración/CI aprobados. No desplegar.
+- **Próximo paso:** transferir el ZIP íntegro o sus blobs completos mediante un canal compatible; después integrar en `main`, fusionar el workflow existente, ejecutar `npm ci`, `node --check` y `node tests/database_path.test.js` en GitHub Actions, y corregir cualquier fallo antes de cerrar.
