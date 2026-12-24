@@ -454,3 +454,12 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Próxima tarea: revisar logs y resultados de ambas matrices; corregir solo defectos del arnés y, si pasa, diseñar pruebas de equivalencia del contrato actual antes de cualquier cambio al PR.
 
 - [!] Ejecución automática iniciada: Actions run `51666372794` está `queued` al cierre de esta iteración; aún no hay resultado de compatibilidad.
+
+
+## Resultado de prueba aislada libsql — 2026-12-24
+- <badge> La ejecución GitHub Actions #51666372794 terminó SUCCESS en ambas matrices: Node 18.20.8 (N-API 9) y Node 22 (N-API 10).
+- En ambos entornos: instalación exacta de `libsql@0.5.29`, carga del binding nativo, archivo local SQLite, consultas parametrizadas, rollback, `integrity_check=ok`, cero filas en `foreign_key_check` y persistencia tras cierre/reapertura: PASS.
+- `npm audit` y `npm audit --omit=dev` del workspace temporal de libsql: cero vulnerabilidades en ambas matrices.
+- Avisos no bloqueantes: deprecación de `punycode` en la cadena transitiva y aviso del runner sobre acciones `checkout@v4` / `setup-node@v4` que todavía apuntan a Node 20.
+- Decisión: candidato APROBADO únicamente para avanzar a pruebas de integración de contrato en una rama aislada. No se autoriza todavía migración del driver, modificación del PR #1 ni cambio de dependencias de la aplicación. La sonda no valida los call sites reales ni la suite backend existente.
+- Auditoría global de la aplicación: sigue pendiente; el resultado cero corresponde solo al árbol temporal de `libsql@0.5.29`.
