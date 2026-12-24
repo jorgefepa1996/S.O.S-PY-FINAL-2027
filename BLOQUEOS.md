@@ -276,3 +276,10 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - Workflow actualizado en `integration/sqlite-persistence` (commit `1bfa6f17bbe0c549480a90cef77845e726c4faba`). Se preservan `npm install --package-lock-only`, `npm ci`, Firebase Admin 13.x y commit automático del lockfile; se agregan `node --check` y prueba de cierre/reapertura SQLite.
 - Todavía no se ejecutó el workflow. No afirmar instalación, sintaxis o persistencia probadas hasta que exista un run completado.
 - Antes de consumir créditos, queda revisar que los archivos publicados correspondan exactamente al ZIP original y resolver el duplicado `02_database.js` sin borrar nada a ciegas.
+
+
+## Auditoría de integración SQLite — 2026-12-24
+- Auditoría SHA completada: los seis archivos del ZIP distintos del workflow coinciden exactamente con sus blobs publicados. El README está correctamente ubicado como `01_README_SQLITE_PERSISTENCE.md`.
+- `02_database.js` compartía exactamente el mismo blob SHA y tamaño con `database.js`; se retiró solo esa copia redundante en `integration/sqlite-persistence`. Se conserva `database.js` como fuente canónica. El árbol del paquete no muestra otro módulo de base de datos competidor.
+- El workflow de GitHub es una fusión intencional, no una copia byte-a-byte del ZIP, para no perder la generación/publicación de lockfile, `npm ci` y la verificación Firebase Admin.
+- Validación pendiente: aún no se ejecutaron GitHub Actions, `npm ci`, comprobaciones `node --check` ni la prueba SQLite de cierre/reapertura. No declarar pruebas aprobadas hasta completar el run.
