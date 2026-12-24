@@ -46,3 +46,16 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Revisar Firebase oficial, identificadores de apps y secretos sin introducir credenciales en Git.
 - [ ] Crear pruebas E2E ciudadano → dashboard/backend → despacho → recursos policiales y multiagencia.
 - [ ] No fusionar ni desplegar hasta superar criterios de aceptación y recibir autorización explícita.
+
+
+## Iteración de importación física — 2026-12-24
+- [x] Verificar integridad y hash del ZIP unificado.
+- [x] Contar y revisar archivos objetivo: dashboard/backend 200 archivos / 9,810,853 bytes; app policial 10 archivos / 38,997 bytes.
+- [x] Comparar el árbol remoto: dashboard incompleto (4 entradas); app policial ausente.
+- [x] Detectar divergencias en manifests/lockfile existentes; no sobrescribirlos.
+- [x] Verificar que el scaffold policial no incluye credenciales/keystores/archivos .env.
+- [ ] Transferir dashboard/frontend/backend al árbol GitHub conservando rutas y binarios.
+- [ ] Reconciliar package.json, package-lock.json, servidor y cambios SQLite6 antes de sustituir archivos existentes.
+- [ ] Transferir mobile/police_response_app/ (10 archivos).
+- [ ] Ejecutar tests backend, build/test dashboard y flutter analyze/tests de la app policial.
+- [ ] Actualizar CI y validar en GitHub Actions.
