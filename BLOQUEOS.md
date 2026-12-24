@@ -401,3 +401,13 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - Las propuestas automáticas de fix incluyen saltos mayores (firebase-admin 14.7.0, sqlite3 6.0.1 y react-scripts); no aplicar `npm audit fix --force` sin migración y pruebas.
 - Run #23: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662773274. GITHUB_TOKEN confirmado read-only en logs del run #22/#23.
 - **Bloqueo vigente:** no aprobar merge ni desplegar hasta triage y remediación de las vulnerabilidades críticas/altas, y verificar clasificación runtime/dev. main permanece intacta; PR #1 sigue draft, sin merge ni despliegue.
+
+
+## Triaje de dependencias — avance 2026-12-24
+- **Corregido y validado:** vulnerabilidad crítica asociada a `websocket-driver` en la ruta SockJS. El lockfile anterior mantenía `sockjs/node_modules/websocket-driver@0.7.5` aunque existía `websocket-driver@0.8.3` en la raíz. Se aplicó override acotado y el lockfile ahora resuelve SockJS a 0.8.3.
+- **Validación:** CI #28 SUCCESS con `npm ci` desde el lockfile comprometido, comprobación explícita de `SockJS websocket-driver 0.8.3`, Firebase Admin 13.x, sintaxis y test SQLite. Auditoría nueva: 1 critical, 23 high, 17 moderate, 9 low (50 total).
+- **Bloqueo crítico restante:** `tar` vulnerable, dependiente de `sqlite3@5.1.7` y `node-gyp@8.4.1`. El fix sugerido por npm apunta a `sqlite3@6.0.1` (salto major); la ficha de npm marca node-sqlite3 como deprecated/unmaintained. No aplicar sin evaluar impacto/alternativas y ejecutar pruebas.
+- **Bloqueo alto restante:** `react-scripts@5.0.1` y transitivas del toolchain CRA/webpack. No hay upgrade estable compatible indicado por audit; requiere migración planificada (p. ej. sustituir CRA) y pruebas build/dev.
+- `npm audit --omit=dev` sigue devolviendo mismos totales porque muchas herramientas de build/test están declaradas actualmente bajo `dependencies`. No moverlas hasta comprobar usos y dependencias del servidor/build.
+- No se ejecutó `npm audit fix --force`; no se tocó `main`, no se fusionó PR ni se desplegó.
+- Próxima tarea atómica: resolver la cadena `sqlite3` → `node-gyp` → `tar` crítico, documentando compatibilidad Node y API SQLite.
