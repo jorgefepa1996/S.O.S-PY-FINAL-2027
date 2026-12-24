@@ -44,3 +44,14 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Después, revisar opciones reales de permisos/sandbox del CLI y diseñar pruebas no destructivas de confinamiento de archivos; no inventar flags ni APIs.
 - [ ] No ejecutar una sesión de agente ni habilitar MCP/proveedores hasta que exista un aislamiento verificable.
 - [ ] Emitir decisión de aprobación/rechazo solo después de completar las pruebas y revisar sus evidencias.
+
+
+## Evaluación JCode — revisión de aislamiento
+- [x] Confirmar run 51518383424: build y smoke test terminados en success.
+- [x] Revisar la política de herramientas y documentación de sandbox en el commit upstream fijado.
+- [x] Registrar que read_only/tool_allowlist restringen herramientas, pero no confinan filesystem ni procesos; JCODE_HOME/JCODE_RUNTIME_DIR solo separan estado propio.
+- [x] Registrar que el backend Docker elastic-linux es opcional y requiere infraestructura dedicada; la guía lo define como canary single-trust, no aislamiento multi-tenant de producción.
+- [ ] Inspeccionar jcode --help completo y configuración efectiva por defecto para listar controles reales sin asumir flags.
+- [ ] Diseñar y ejecutar pruebas negativas de filesystem/procesos/red en sandbox descartable con archivos canario externos.
+- [ ] Revisar riesgos de MCP, subagentes y aprobación de comandos antes de habilitar cualquier agente.
+- [ ] Emitir decisión formal de aptitud. Hasta entonces, JCode no tiene autorización para acceder a S.O.S-PY.
