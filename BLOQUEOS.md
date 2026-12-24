@@ -264,3 +264,10 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - Desbloqueo requerido: runner Linux temporal/desechable con Rust/Cargo instalados y conectividad controlada a GitHub; sin secretos, sin credenciales, sin MCP, sin permisos sobre el repositorio S.O.S-PY.
 - Protocolo mínimo: verificar checksum del binario/release; desactivar telemetría y compartir transcripciones; probar modo de permisos; comprobar que escritura/edición no escapa del workspace; probar comandos destructivos y prompt injection; revisar aislamiento de subagentes.
 - Estado: **BLOQUEADO — evaluación aislada pendiente**. JCode no autorizado para producción ni para acceder al repositorio S.O.S-PY.
+
+
+## Evaluación aislada de JCode — runner preparado (2026-12-24)
+- Se creó el workflow `.github/workflows/jcode-isolated-evaluation.yml` en `audit/jcode-isolated-evaluation`, commit `cdb41ea9596e4fe02db771297eb1612bf55be1db`.
+- El workflow fija upstream en commit `236aa648b79f69a70f4a73b18bb413849eec268e`, usa un runner hospedado efímero `ubuntu-latest`, no hace checkout de S.O.S-PY y no expone token, secretos, credenciales ni MCP (`permissions: {}`).
+- **Estado:** runner provisionado en configuración; ejecución y compilación aún no verificadas. El bloqueo solo se cierra cuando el run termine y se revisen sus logs.
+- La compilación no ejecuta la aplicación como agente ni verifica sus controles de seguridad. No se permite acceso a repositorio, Firebase, servicios institucionales o datos reales.
