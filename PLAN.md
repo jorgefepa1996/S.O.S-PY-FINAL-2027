@@ -217,3 +217,14 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Integración de los 7 archivos y prueba real de cierre/reapertura siguen pendientes. El conector GitHub disponible acepta contenido textual/base64 para crear blobs, pero no ofrece una operación que tome directamente el archivo ZIP materializado en el entorno; no se ha transferido ni reconstruido parcialmente `database.js`.
 - [ ] Bloqueo operativo: falta un canal de transferencia binaria directa desde el ZIP de Library al GitHub API. No publicar un archivo truncado ni declarar integración/CI aprobados. No desplegar.
 - **Próximo paso:** transferir el ZIP íntegro o sus blobs completos mediante un canal compatible; después integrar en `main`, fusionar el workflow existente, ejecutar `npm ci`, `node --check` y `node tests/database_path.test.js` en GitHub Actions, y corregir cualquier fallo antes de cerrar.
+
+
+## Reanudación SQLite — 2026-12-24 (auditoría posterior a recuperar el ZIP)
+- [x] ZIP recuperado desde el adjunto: 7 archivos, 81.281 bytes descomprimidos; SHA-256 del ZIP `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`; `unzip -t` PASS.
+- [x] `node --check` PASS en los cuatro archivos JavaScript del parche.
+- [x] Pruebas aisladas de `database_path.js`: ruta por defecto, ruta absoluta, rechazo de ruta relativa/raíz, creación de directorio y permisos 0700: PASS.
+- [ ] Prueba de integración `tests/database_path.test.js`: no ejecutable en este contenedor porque no está instalada la dependencia `sqlite3` (`MODULE_NOT_FOUND`). Debe ejecutarse en GitHub Actions tras `npm ci`.
+- [x] Confirmado que `main` sigue en `bc3904d5e3bec4898239fd0076878a8a762fe45e` antes de los cambios de documentación; workflow existente conserva generación de lockfile, `npm ci` y verificación de Firebase Admin 13.x.
+- [ ] Integración de los 7 archivos no realizada. Aunque el ZIP está disponible en el entorno de contenedor, las herramientas GitHub expuestas no admiten una ruta local/archivo como fuente: `create_blob` requiere el contenido completo como string y no puede leer el sistema de archivos del contenedor. No reconstruir ni truncar el `database.js` de 70.462 bytes.
+- **Bloqueo operativo vigente:** falta un puente de transferencia de archivo desde el adjunto montado a GitHub (por ejemplo, una acción de carga de archivo binario o una sesión de repositorio con acceso al archivo). No declarar integración ni prueba real aprobadas. No desplegar.
+- **Próximo paso:** transferir los archivos originales completos; incorporar los paths del parche al workflow existente sin eliminar la generación/publicación del lockfile; ejecutar `npm ci`, `node --check` y `node tests/database_path.test.js` en Actions; corregir fallos antes de cerrar.
