@@ -63,6 +63,9 @@ jobs:
           NODE
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
+      - name: Install SQLite native addon from source
+        run: npm ci --build-from-source=sqlite3 --no-audit --no-fund
+
       - name: Verify isolated dependency resolution
         run: |
           npm ls sqlite3 node-gyp tar --all
@@ -86,9 +89,6 @@ jobs:
             throw new Error('Both SQLite and node-gyp must resolve tar 7.5.24');
           }
           NODE
-
-      - name: Install SQLite native addon from source
-        run: npm ci --build-from-source=sqlite3 --no-audit --no-fund
 
       - name: Verify compiled SQLite addon and basic SQL
         run: |
