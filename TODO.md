@@ -145,3 +145,11 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Se corrigió la aserción asíncrona que hizo fallar run #13; el test ahora espera la promesa rechazada correctamente.
 - [x] Prueba integrada pública PASS: espera de transacción en curso, dos llamadas close() comparten promesa, no se aceptan nuevas transacciones, cierre idempotente, error del driver propagado y reintento correcto.
 - [ ] Siguiente: política FK; luego revisión permissions del workflow y npm audit.
+
+
+## Integridad FK — CI run #18 SUCCESS — 2026-12-24
+- [x] verifyIntegrity() ahora bloquea schemaReady ante cualquier violación FK; quick_check corrupto también bloquea.
+- [x] No hay auto-reparación: conserva registros y reporta cantidad + muestra diagnóstica.
+- [x] Tests: DB íntegra acepta arranque; DB preexistente con referencia huérfana rechaza schemaReady y mantiene integrityCheckOk=false.
+- [x] Run #18 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662049094.
+- [ ] Próximo: permisos mínimos del workflow; después npm audit.
