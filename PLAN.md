@@ -352,3 +352,11 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] npm ci, verificación Firebase Admin 13.x y sintaxis JavaScript: PASS.
 - [x] node tests/database_path.test.js: PASS; incluye espera de transacción pendiente, rechazo de nueva transacción durante cierre, cierre idempotente, propagación de error simulado y reintento.
 - [ ] Siguiente tarea: política de integridad de claves foráneas y pruebas correspondientes. Después revisar permisos del workflow y npm audit.
+
+
+## Corrección de aserción y validación definitiva close() — 2026-12-24
+- Run #11 aprobó la versión de código pero precedió a la incorporación efectiva de la cobertura pública de close(); no usarlo como evidencia de esas pruebas.
+- Run #13 detectó que el test esperaba una excepción síncrona cuando el método devuelve una promesa rechazada. Se corrigió la prueba con await assert.rejects.
+- [x] Run #14 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51658112929 (head 76239022142d423c55c68f5f572ba0511632e5db).
+- [x] Sintaxis, npm ci, Firebase Admin 13.x y test SQLite completo PASS; ahora sí cubre espera de transacción pendiente, cierre concurrente compartiendo promesa, rechazo de nuevas transacciones, idempotencia, propagación de error simulado y reintento.
+- Próxima tarea: política y pruebas de integridad FK; luego permisos del workflow y npm audit.
