@@ -138,3 +138,10 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Instalación npm ci, verificación Firebase Admin 13.x, sintaxis y prueba SQLite integrada: PASS.
 - [x] Prueba del método público close() confirma espera de la cola, rechazo de nuevas transacciones durante cierre, propagación de error simulado, reintento y persistencia tras reapertura.
 - [ ] Próxima tarea: integridad FK; luego permisos del workflow y auditoría npm audit.
+
+
+## Validación definitiva de close() — CI run #14 — 2026-12-24
+- [x] Run #14 SUCCESS: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51658112929.
+- [x] Se corrigió la aserción asíncrona que hizo fallar run #13; el test ahora espera la promesa rechazada correctamente.
+- [x] Prueba integrada pública PASS: espera de transacción en curso, dos llamadas close() comparten promesa, no se aceptan nuevas transacciones, cierre idempotente, error del driver propagado y reintento correcto.
+- [ ] Siguiente: política FK; luego revisión permissions del workflow y npm audit.
