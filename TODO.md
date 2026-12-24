@@ -208,3 +208,11 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Descartado tar 7.x como solución de seguridad; permanecen advisories aplicables a 7.x.
 - [!] Logs de npm ci muestran EBADENGINE en paquetes Firebase/Playwright: varios requieren Node >=20 y uno requiere >=24.12. La matriz de prueba ejecutó pruebas SQLite, no certifica compatibilidad total de la aplicación con Node 18/22.
 - [ ] Próxima tarea: investigar driver SQLite mantenido o separación/reemplazo de build toolchain que quite la cadena `sqlite3 → node-gyp → tar`, mantenga Node 18 y 22 y permita audit sin hallazgos; resolver primero la discrepancia real de engines. No usar `npm audit fix --force`.
+
+
+## Selección preliminar de driver SQLite — 2026-12-24
+- [x] Seleccionado para prueba aislada `libsql@0.5.29` con archivo local: fork compatible con SQLite, API better-sqlite3 compatible y Promise API; engines declarados Node >=10 y binding N-API (napi-rs). Dependencias directas: `@neon-rs/load`, `detect-libc`.
+- [x] Descartados `node:sqlite` (no disponible en Node 18), `better-sqlite3` moderno (Node 18 fuera de soporte desde v12) y WASM `sql.js`/SQLite official para producción (limitaciones de persistencia en Node).
+- [!] No es drop-in del driver actual: hay que adaptar callback API y preservar `lastID/changes`, transacciones serializadas, backups, cierre y readiness.
+- [!] Node 18 está EOL desde 2025-04-30; compatibilidad técnica no equivale a runtime seguro. Mantenerlo solo como prueba transitoria y usar Node 22 LTS o superior en producción.
+- [ ] Siguiente: workflow aislado Node 18.20.8/22 con `libsql@0.5.29`, archivo real, pruebas de transacción/rollback/backup/reapertura y auditoría completa + producción. No modificar driver ni lockfile del PR antes de validar.
