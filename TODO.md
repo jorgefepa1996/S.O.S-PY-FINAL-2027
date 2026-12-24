@@ -17,3 +17,12 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - No desplegar.
 - No reemplazar el workflow vigente por la variante simplificada del parche.
 - No marcar SQLite como integrado o probado hasta completar la prueba real en Actions.
+
+
+## Evaluación aislada de JCode
+- [x] Localizar repositorio oficial y revisar arquitectura, telemetría y riesgos de seguridad.
+- [x] Confirmar que el entorno actual carece de Rust/Cargo y no resuelve DNS para GitHub; no se pudo clonar ni ejecutar JCode.
+- [x] Registrar el bloqueo y el protocolo de evaluación en `PLAN.md` y `BLOQUEOS.md` en la rama `audit/jcode-isolated-evaluation`.
+- [ ] Reanudar en runner Linux desechable con Rust/Cargo y red controlada.
+- [ ] Ejecutar pruebas de instalación, checksum, permisos, aislamiento de rutas, telemetría y prompt injection.
+- [ ] Emitir decisión documentada de aprobación/rechazo. No instalar en producción ni conceder acceso a S.O.S-PY mientras esté pendiente.
