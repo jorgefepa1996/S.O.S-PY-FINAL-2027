@@ -315,3 +315,14 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Ejecutar validación de sintaxis y prueba SQLite real tras completar la revisión del cambio; CI completo se repetirá después de resolver validación de rutas, según el orden acordado.
 - [ ] Próxima tarea: revisar la implementación y cobertura de esta cola; después abordar validación de cada componente ancestral de la ruta SQLite.
 - No se modificó `main`, no se fusionó ni desplegó. PR #1 permanece en borrador.
+
+
+## Validación de ancestros de ruta SQLite — 2026-12-24
+- [x] Sustituida la creación recursiva ciega por recorrido componente a componente desde la raíz del sistema de archivos.
+- [x] Cada componente existente se inspecciona con `lstat`; se rechazan symlinks, junctions detectables y componentes que no sean directorios.
+- [x] Los directorios faltantes se crean uno por uno y se vuelven a inspeccionar tras creación; se mantiene modo 0700 en el directorio de datos final.
+- [x] El archivo SQLite final se valida como archivo regular y se rechazan enlaces simbólicos.
+- [x] Añadidas pruebas para symlink ancestral (con dos niveles descendientes) y symlink del archivo final.
+- [ ] Ejecutar la prueba SQLite integrada y CI en GitHub Actions; no marcar PASS hasta obtener resultados.
+- Limitación documentada: lstat y la apertura posterior de SQLite no son una operación atómica; existe una ventana TOCTOU ante cambios concurrentes maliciosos. Node.js no ofrece aquí un recorrido seguro basado en `openat`/descriptor relativo portable. La validación reduce el riesgo, no promete eliminar esa carrera.
+- [ ] Después de CI: revisar cierre público, política FK, workflow permissions y auditoría de dependencias.
