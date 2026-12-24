@@ -450,3 +450,11 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - [x] `package-lock.json` regenerado/verificado en Node 22.16.0 / npm 10.9.2; `npm ci` y prueba SQLite nativa PASS en run `51676191801`.
 - [x] `react-leaflet-cluster@4.x` provocaba `ERESOLVE` al exigir React 19 / React Leaflet 5. Se fijó `3.1.1`, compatible con React 18 / React Leaflet 4.
 - [ ] Sigue abierto el riesgo de dependencias: `npm audit` reporta 50 vulnerabilidades (1 crítica, 23 altas, 17 moderadas, 9 bajas). No se aplicó `--force`; `sqlite3@6.0.1` requiere evaluación de compatibilidad por ser salto mayor.
+
+## Dependencias SQLite y runtime — actualización 2026-12-24
+- El dashboard ahora requiere Node >=20.17.0 por adopción de sqlite3 6.0.1. Node 18 no es compatible con esta versión.
+- Se descartó sqlite3 5.1.7 + tar 8.0.2: node-gyp 8.4.1 falla durante la extracción de headers con `TypeError: extract needs input or file` en Node 18.20.8 y 22.16.0.
+- La combinación sqlite3 6.0.1 + tar 8.0.2 pasó en Node 20.17.0 y 22.16.0; el subárbol aislado de SQLite dio 0 vulnerabilidades y las pruebas de persistencia pasaron.
+- CI principal validó lockfile, npm ci y pruebas SQLite (run 51682764939, job principal). Se eliminó del workflow el job exploratorio que documentaba la combinación incompatible; nueva ejecución limpia pendiente.
+- Quedan 45 vulnerabilidades del dashboard: 0 críticas, 19 altas, 17 moderadas y 9 bajas. La cadena SQLite/tar ya no figura como vulnerable en el subárbol aislado. No declarar el dashboard seguro.
+- Advertencia pendiente: npm ci en Node 22.16.0 muestra EBADENGINE para la dependencia anidada `@firebase/util@1.15.4`, que declara Node >=24.12.0. Debe verificarse si la ruta se ejecuta en runtime y definir la versión de Node de despliegue antes de publicar.
