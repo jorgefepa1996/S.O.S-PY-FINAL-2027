@@ -236,3 +236,11 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Publicar los 7 archivos íntegros en rama de integración. Bloqueo: la API GitHub conectada no acepta una ruta local; su creación de blob exige el contenido completo como string/Base64. No reconstruir ni truncar el archivo grande.
 - [ ] Integrar los pasos de validación en el workflow existente sin perder generación de lockfile, `npm ci` ni comprobación Firebase Admin 13.x. No sustituirlo por la variante simplificada del ZIP.
 - [ ] Ejecutar sintaxis y prueba real Node/SQLite tras la transferencia. No desplegar.
+
+
+## Integración SQLite — corrección de plantilla de entorno (2026-12-24)
+- [x] Publicado directamente por el asistente en `integration/sqlite-persistence` el archivo `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example` (625 bytes), recuperado byte a byte del ZIP original; commit `d7f94ee8d829179c4f688cbd0176c5ffcca80436`, blob `ad3cb5bb0bc80bd0c25aba6c9618d585872dad3c`.
+- [x] Verificado el contenido remoto mediante lectura de GitHub: incluye `SOSPY_DATABASE_PATH` y las rutas de evidencias/backups; no contiene secretos reales.
+- [ ] Pendiente fusionar el workflow de validación sin eliminar generación/publicación del lockfile, `npm ci` ni comprobación Firebase Admin 13.x.
+- [ ] Pendiente ejecutar `npm ci`, `node --check` y `node tests/database_path.test.js` en entorno con dependencias; aún no se declara prueba SQLite real aprobada.
+- Próxima tarea atómica: revisar y fusionar el workflow de la rama con el workflow existente, preservando sus pasos de lockfile y agregando validaciones de sintaxis y persistencia.
