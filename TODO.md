@@ -55,3 +55,13 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Diseñar y ejecutar pruebas negativas de filesystem/procesos/red en sandbox descartable con archivos canario externos.
 - [ ] Revisar riesgos de MCP, subagentes y aprobación de comandos antes de habilitar cualquier agente.
 - [ ] Emitir decisión formal de aptitud. Hasta entonces, JCode no tiene autorización para acceder a S.O.S-PY.
+
+
+## Inspección CLI/config JCode
+- [x] Revisar argumentos globales y subcomandos en el código fuente fijado.
+- [x] Revisar defaults de configuración y precedencia de variables de entorno.
+- [x] Detectar defaults no seguros para nuestra evaluación: perfil de herramientas `full`, built-in tools habilitadas, MCP `auto`, Codemode habilitado.
+- [x] Modificar workflow para capturar ayuda completa de CLI raíz, `run`, `serve` y `mcp` sin ejecutar agente; commit `f8b3fe5c505353b119da7312c72bee73fca71005`.
+- [ ] Verificar nuevo run y leer salidas completas.
+- [ ] Probar config restrictiva en HOME temporal, sin login ni ejecución de agente.
+- [ ] Preparar canarios fuera del workspace y pruebas de escape solo tras disponer de host Docker aislado y controles de red/proceso verificables.
