@@ -184,3 +184,11 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Pendiente crítico: `tar` (arrastrado por `sqlite3@5.1.7` y `node-gyp@8.4.1`).
 - [ ] Pendiente alto: `sqlite3@5.1.7`, `react-scripts@5.0.1` y transitivas. No forzar upgrades major sin validar compatibilidad.
 - [ ] Siguiente iteración: seleccionar y probar una solución segura para la cadena `sqlite3`/`tar`; luego planificar la salida de Create React App.
+
+
+## Remediación `sqlite3` / `node-gyp` / `tar` — 2026-12-24
+- [x] Trazadas ambas rutas a `tar@6.2.1`: dependencia directa de `sqlite3@5.1.7` y dependencia transitiva de `node-gyp@8.4.1` vía `make-fetch-happen`/`cacache`.
+- [x] Revisada la propuesta automática: `sqlite3@6.0.1` es major, está marcado deprecated/unmaintained y documenta prebuilds para Node 20.17.0+; el proyecto mantiene `engines.node >=18.17`.
+- [ ] No forzar `tar@7` fuera de los rangos `^6` sin prueba de API y de compatibilidad de instalación.
+- [ ] Bloqueo: decidir si se eleva la versión mínima de Node o se adopta/migra a un driver mantenido compatible; después ejecutar pruebas completas de persistencia SQLite y `npm audit`.
+- [ ] La vulnerabilidad crítica `tar` sigue pendiente; auditoría no limpia.
