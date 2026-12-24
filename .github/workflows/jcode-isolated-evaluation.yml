@@ -1,0 +1,55 @@
+name: JCode isolated build evaluation
+
+on:
+  push:
+    branches:
+      - audit/jcode-isolated-evaluation
+    paths:
+      - ".github/workflows/jcode-isolated-evaluation.yml"
+
+permissions: {}
+
+jobs:
+  isolated-build:
+    name: Build pinned JCode source on ephemeral runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Prepare isolated workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/jcode-src"
+          echo "JCODE_COMMIT=236aa648b79f69a70f4a73b18bb413849eec268e"
+          echo "No checkout of S.O.S-PY; no repository token, secrets, MCP, or credentials are provided."
+
+      - name: Download pinned public source
+        shell: bash
+        env:
+          JCODE_COMMIT: 236aa648b79f69a70f4a73b18bb413849eec268e
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            "https://codeload.github.com/1jehuang/jcode/tar.gz/${JCODE_COMMIT}" \
+            --output "${RUNNER_TEMP}/jcode.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/jcode.tar.gz" \
+            --strip-components=1 -C "${RUNNER_TEMP}/jcode-src"
+          test -s "${RUNNER_TEMP}/jcode-src/Cargo.toml"
+          test -s "${RUNNER_TEMP}/jcode-src/Cargo.lock"
+
+      - name: Install Rust toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error https://sh.rustup.rs \
+            | sh -s -- -y --profile minimal --default-toolchain stable
+          echo "${HOME}/.cargo/bin" >> "${GITHUB_PATH}"
+
+      - name: Verify toolchain and compile only
+        shell: bash
+        working-directory: ${{ runner.temp }}/jcode-src
+        run: |
+          set -euo pipefail
+          rustc --version
+          cargo --version
+          cargo build --locked --bin jcode
