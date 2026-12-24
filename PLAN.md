@@ -281,3 +281,9 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] `package.json` y `package-lock.json` son idénticos entre main y la rama (mismos SHA); `sqlite3 ^5.1.7` ya está declarado en main.
 - [x] Revisados workflow, test real de `EmergencyDatabase`, módulo de rutas, dependencia de workflow policial, plantilla y README. README actualizado para reflejar el run exitoso.
 - [ ] Integración no ejecutada. Preparar PR en borrador y comprobar que GitHub lo considera mergeable; mantenerlo sin fusionar hasta aprobación final.
+
+
+## Estado de PR controlado — 2026-12-24
+- [x] Creado PR #1 en borrador hacia `main`: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/pull/1.
+- [x] Revisados 10 archivos del diff (1818 adiciones, 2 eliminaciones) y metadatos del PR.
+- [ ] GitHub informa `mergeable=false`, `mergeable_state=dirty`. No fusionar. Próximo paso: aislar el conflicto que impide mergeabilidad y resolverlo únicamente en rama de integración; volver a comparar y ejecutar validaciones.
