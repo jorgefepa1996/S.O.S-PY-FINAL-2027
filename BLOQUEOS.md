@@ -419,3 +419,10 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - No se aplicó un override `tar@7` fuera de esos rangos: antes hay que verificar que `node-gyp@8.4.1` y `sqlite3@5.1.7` mantienen compatibilidad real con esa API y probar los entornos Node admitidos. Tampoco se actualizó el driver porque no hay evidencia suficiente de soporte para el mínimo Node 18.17.
 - **Bloqueo activo:** falta una ruta de remediación que elimine el advisory crítico sin degradar la matriz Node ni arriesgar la persistencia. Se requiere decidir entre elevar formalmente Node mínimo y validar sqlite3 6.x, o planificar la migración a un driver mantenido. Hasta entonces, no declarar audit limpia, no fusionar ni desplegar.
 - Estado de esta iteración: solo investigación y documentación; `package.json` y `package-lock.json` permanecen sin cambios. `main` permanece intacta; PR #1 continúa abierto y en borrador.
+
+
+## Estado de prueba aislada tar 7.x — 2026-12-24
+- La prueba está aislada en `test/tar7-sqlite-node18-node22`; no hay cambios de dependencias en el PR.
+- Actions run `51665508998` está en curso; no se han confirmado todavía los resultados de Node 18 y 22.
+- Dos intentos previos fallaron por defectos del workflow de prueba (JSON temporal con escape incorrecto y validación de módulos antes de `npm ci`); ambos se corrigieron en commits posteriores de la rama de prueba. Esos fallos no prueban incompatibilidad de tar ni de SQLite.
+- **Bloqueo de seguridad independiente:** `tar` 7.x no es candidato de remediación final porque la cadena de advisories vigente incluye correcciones disponibles solo en `tar` 8.0.2+. El salto a `node-gyp@13.2.0` requiere revisar el mínimo Node; el changelog indica una nueva matriz de engines que excluye Node 18. No promover ningún override hasta tener ruta que preserve los runtimes soportados y deje `npm audit` en cero.
