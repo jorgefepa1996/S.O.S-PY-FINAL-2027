@@ -29,3 +29,20 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] No desplegar ni declarar persistencia validada hasta que la prueba de cierre/reapertura pase con el driver `sqlite3` real.
 
 **Bloqueo actualizado:** el ZIP sí está recuperado y verificado. El límite actual es el puente de transferencia: las acciones GitHub disponibles aceptan contenido textual/Base64 como argumento, pero no pueden leer directamente el archivo del contenedor; no se dispone de una acción de carga de archivo local. El archivo `database.js` debe publicarse íntegro, sin truncarlo ni reconstruirlo.
+
+
+## Unificación física del producto — estado verificado 2026-12-24
+- [x] Recuperar de Library el ZIP fuente original y el paquete unificado existente; comprobar integridad ZIP y SHA-256.
+- [x] Confirmar por árbol GitHub que main tiene la app ciudadana.
+- [x] Confirmar que main solo tiene 4 entradas bajo dashboard y no contiene la app policial.
+- [x] Crear rama de trabajo integration/product-unification-2026-12-24 desde main; main queda intacta.
+- [ ] Importar en esa rama los 200 archivos del dashboard/backend del paquete unificado, revisando solapamientos.
+- [ ] Importar los 10 archivos del scaffold policial endurecido y conservar el scaffold sin declarar APK/funcionalidad completa.
+- [ ] Comparar los 208 archivos ciudadanos del paquete con los ya presentes en main; no sobrescribir sin revisar divergencias.
+- [ ] Integrar los cambios validados del PR #1 SQLite y resolver diferencias de package/lockfile/workflow.
+- [ ] Añadir CI por componente y ejecutar build/test frontend, backend, Flutter ciudadano y Flutter policial.
+- [ ] Remediar las 45 vulnerabilidades reportadas por npm audit, empezando por las 19 altas, con pruebas de compatibilidad.
+- [ ] Resolver la advertencia de engine @firebase/util@1.15.4 (Node >=24.12.0) antes de fijar runtime de producción.
+- [ ] Revisar Firebase oficial, identificadores de apps y secretos sin introducir credenciales en Git.
+- [ ] Crear pruebas E2E ciudadano → dashboard/backend → despacho → recursos policiales y multiagencia.
+- [ ] No fusionar ni desplegar hasta superar criterios de aceptación y recibir autorización explícita.
