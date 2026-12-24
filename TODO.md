@@ -17,3 +17,15 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - No desplegar.
 - No reemplazar el workflow vigente por la variante simplificada del parche.
 - No marcar SQLite como integrado o probado hasta completar la prueba real en Actions.
+
+## Actualización de transferencia SQLite — 2026-12-24
+- [x] Recuperado desde Library el ZIP original `SOSPY_SQLITE_PERSISTENCE_PATCH.zip` (21.595 bytes).
+- [x] Integridad ZIP PASS; SHA-256 confirmado: `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`.
+- [x] Inventario confirmado: 7 archivos (README, workflow, database.js de 70.462 bytes, database_path.js, police_workflow.js, tests/database_path.test.js y server/ENVIRONMENT.example).
+- [x] Confirmado que el paquete incluye la prueba Node que cierra y reabre `EmergencyDatabase` y verifica que el registro persiste.
+- [ ] Transferir los 7 archivos completos a una rama de integración. No se publicó ningún archivo en esta iteración.
+- [ ] Fusionar en el workflow existente los paths y pasos de sintaxis/prueba; conservar la generación de lockfile, `npm ci` y verificación Firebase Admin 13.x. El workflow incluido en el ZIP omite la generación/publicación del lockfile y no debe reemplazar directamente el vigente.
+- [ ] Ejecutar `npm ci`, `node --check` y `node tests/database_path.test.js` después de integrar.
+- [ ] No desplegar ni declarar persistencia validada hasta que la prueba de cierre/reapertura pase con el driver `sqlite3` real.
+
+**Bloqueo actualizado:** el ZIP sí está recuperado y verificado. El límite actual es el puente de transferencia: las acciones GitHub disponibles aceptan contenido textual/Base64 como argumento, pero no pueden leer directamente el archivo del contenedor; no se dispone de una acción de carga de archivo local. El archivo `database.js` debe publicarse íntegro, sin truncarlo ni reconstruirlo.
