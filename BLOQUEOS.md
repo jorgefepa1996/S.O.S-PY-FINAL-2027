@@ -263,3 +263,10 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - **Bloqueo real:** las herramientas GitHub conectadas no ofrecen carga desde una ruta local del contenedor. `create_blob` requiere que el contenido completo se entregue como string/Base64 y no puede leer el archivo materializado. No se transfirió ni modificó ningún archivo del parche.
 - No se ejecutó GitHub Actions ni se gastaron créditos en esta iteración. No se tocó `main` con código de aplicación y no se desplegó.
 - Próximo paso: habilitar un puente de carga de archivos o una sesión Git con acceso al archivo local; después publicar los 7 archivos en rama de integración, fusionar correctamente el workflow y ejecutar las pruebas.
+
+
+## SQLite — actualización de bloqueo (2026-12-24)
+- Resuelto el bloqueo de ubicación de `server/ENVIRONMENT.example`: el archivo fue creado directamente por GitHub API en `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example`, rama `integration/sqlite-persistence`, commit `d7f94ee8d829179c4f688cbd0176c5ffcca80436`.
+- Lectura remota posterior confirmó los 625 bytes y blob SHA `ad3cb5bb0bc80bd0c25aba6c9618d585872dad3c`; contenido coincide con el archivo original del ZIP. No se añadieron secretos.
+- El bloqueo de validación permanece: aún no se ejecutaron `npm ci`, `node --check` sobre el árbol integrado ni la prueba real `node tests/database_path.test.js` con `sqlite3`.
+- El workflow requiere fusión cuidadosa: conservar generación/publicación del lockfile y verificación Firebase Admin 13.x, agregando solo los filtros/pasos de validación que correspondan. No lanzar Actions hasta revisar la configuración final.
