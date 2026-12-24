@@ -216,3 +216,11 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [!] No es drop-in del driver actual: hay que adaptar callback API y preservar `lastID/changes`, transacciones serializadas, backups, cierre y readiness.
 - [!] Node 18 está EOL desde 2025-04-30; compatibilidad técnica no equivale a runtime seguro. Mantenerlo solo como prueba transitoria y usar Node 22 LTS o superior en producción.
 - [ ] Siguiente: workflow aislado Node 18.20.8/22 con `libsql@0.5.29`, archivo real, pruebas de transacción/rollback/backup/reapertura y auditoría completa + producción. No modificar driver ni lockfile del PR antes de validar.
+
+
+## Workflow de prueba aislada libsql — 2026-12-24
+- [x] Rama independiente `test/libsql-node18-node22` creada desde la rama de integración.
+- [x] Workflow `.github/workflows/libsql-compatibility.yml` añadido: Node 18.20.8 y 22, instalación temporal exacta de `libsql@0.5.29`, `npm ci`, prueba de archivo SQLite, rollback, integridad, claves foráneas y cierre/reapertura.
+- [x] Incluye `npm audit` y `npm audit --omit=dev` sobre el árbol aislado; ambos deben informar cero vulnerabilidades para pasar.
+- [x] No se tocaron `package.json`, `package-lock.json`, driver ni pruebas del PR #1.
+- [ ] Pendiente: confirmar estado SUCCESS/FAILURE de las dos matrices y examinar logs. Esta prueba aislada no certifica la aplicación completa ni limpia la auditoría global.
