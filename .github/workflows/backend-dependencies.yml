@@ -91,3 +91,54 @@ jobs:
             git commit -m "build(dashboard): regenerate validated npm lockfile"
             git push
           fi
+
+  sqlite6-tar8-candidate:
+    name: Node ${{ matrix.node }} / sqlite3 6.0.1 / tar 8.0.2 candidate
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["20.17.0", "22.16.0"]
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up candidate Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Create isolated candidate manifest and lockfile
+        run: |
+          mkdir -p "$RUNNER_TEMP/sospy-sqlite-candidate"
+          cd "$RUNNER_TEMP/sospy-sqlite-candidate"
+          cat > package.json <<'JSON'
+          {
+            "name": "sospy-sqlite-compatibility-candidate",
+            "version": "1.0.0",
+            "private": true,
+            "engines": { "node": ">=20.17.0" },
+            "dependencies": { "sqlite3": "6.0.1" },
+            "overrides": { "tar": "8.0.2" }
+          }
+          JSON
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --no-audit --no-fund
+      - name: Verify dependency graph and patched tar
+        run: |
+          cd "$RUNNER_TEMP/sospy-sqlite-candidate"
+          npm ls sqlite3 tar --all
+          node -e "const path=require('path'); const sqlitePath=require.resolve('sqlite3/package.json'); const tarPath=require.resolve('tar/package.json',{paths:[path.dirname(sqlitePath)]}); const result={sqlite3:require(sqlitePath).version,tar:require(tarPath).version,node:process.version}; console.log(JSON.stringify(result,null,2)); if(result.sqlite3!=='6.0.1'||result.tar!=='8.0.2') process.exit(1);"
+      - name: Run project SQLite persistence suite against candidate
+        run: |
+          cd "$RUNNER_TEMP/sospy-sqlite-candidate"
+          cp "$GITHUB_WORKSPACE/dashboard/emergency-dashboard-master/database.js" .
+          cp "$GITHUB_WORKSPACE/dashboard/emergency-dashboard-master/database_path.js" .
+          cp "$GITHUB_WORKSPACE/dashboard/emergency-dashboard-master/police_workflow.js" .
+          mkdir -p tests
+          cp "$GITHUB_WORKSPACE/dashboard/emergency-dashboard-master/tests/database_path.test.js" tests/
+          node tests/database_path.test.js
+      - name: Audit isolated SQLite candidate
+        run: |
+          cd "$RUNNER_TEMP/sospy-sqlite-candidate"
+          npm audit --json > sqlite-candidate-audit.json || audit_status=$?
+          node -e "const fs=require('fs'); const r=JSON.parse(fs.readFileSync('sqlite-candidate-audit.json','utf8')); const v=r.metadata?.vulnerabilities||{}; console.log('isolated sqlite candidate audit:',JSON.stringify(v)); for(const x of Object.values(r.vulnerabilities||{})) console.log(JSON.stringify({name:x.name,severity:x.severity,range:x.range,via:x.via}));"
+          exit ${audit_status:-0}
