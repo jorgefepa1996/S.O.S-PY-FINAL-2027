@@ -223,3 +223,12 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Prueba SQLite nativa de cierre/reapertura: PASS.
 - [x] Workflow `51676191801`: SUCCESS.
 - [ ] Remediar 50 vulnerabilidades npm; no se mezcló esa tarea con la reconciliación del lockfile.
+
+## Estado de triaje SQLite/tar — 2026-12-24
+- [x] Identificar ruta vulnerable de tar desde sqlite3 5.1.7 y node-gyp 8.4.1.
+- [x] Probar sqlite3 6.0.1 + tar 8.0.2 en Node 20.17.0 y 22.16.0; persistencia PASS; audit aislado 0.
+- [x] Confirmar que sqlite3 5.1.7 + tar 8.0.2 falla por incompatibilidad node-gyp 8.4.1; no usar esa combinación.
+- [x] Actualizar package.json y lockfile a sqlite3 6.0.1 / tar 8.0.2; engine mínimo Node 20.17.0.
+- [x] CI principal: regeneración reproducible, npm ci, verificación SQLite nativa y persistencia PASS (run 51682764939, job principal).
+- [ ] Corregir 45 vulnerabilidades restantes (0 críticas, 19 altas, 17 moderadas, 9 bajas), priorizando altas y compatibilidad de react-scripts / firebase-admin.
+- [ ] Resolver EBADENGINE de @firebase/util 1.15.4 (Node >=24.12.0) mediante inspección de ruta/uso real.
