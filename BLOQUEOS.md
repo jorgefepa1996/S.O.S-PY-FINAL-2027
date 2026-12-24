@@ -332,3 +332,12 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - **Validación pendiente:** no declarar la prueba ni CI como aprobadas hasta obtener el resultado del workflow.
 - Limitación real: persiste una ventana TOCTOU entre inspección y uso del path. Las APIs Node.js empleadas no proporcionan una cadena portable de operaciones `openat` relativas a descriptor que elimine esa carrera; el control es una defensa adicional, no una garantía contra sustitución concurrente.
 - No se modificó `main`, no se fusionó ni desplegó. PR #1 sigue en borrador.
+
+
+## Validación confirmada — GitHub Actions run #9 — 2026-12-24
+- **SUCCESS:** https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51657376426 (head `01d32145483f194508d8554a1cefc07d1cf70905`).
+- Pasaron instalación `npm ci`, comprobación de Firebase Admin 13.x, sintaxis JavaScript de los cuatro archivos y `node tests/database_path.test.js`.
+- La prueba integrada incluye serialización de transacciones concurrentes, recuperación tras rollback, rechazo de symlink en un ancestro con descendientes y rechazo de symlink en el archivo SQLite final.
+- No cubrió `npm audit`, la política de claves foráneas ni el método público `EmergencyDatabase.close()`; esos puntos siguen abiertos.
+- Se mantiene la limitación TOCTOU entre `lstat` y uso del path. No es una protección atómica contra sustitución concurrente.
+- PR #1 continúa abierto y en borrador. `main` no se modificó, no se fusionó ni se desplegó.
