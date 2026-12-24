@@ -29,3 +29,13 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] No desplegar ni declarar persistencia validada hasta que la prueba de cierre/reapertura pase con el driver `sqlite3` real.
 
 **Bloqueo actualizado:** el ZIP sí está recuperado y verificado. El límite actual es el puente de transferencia: las acciones GitHub disponibles aceptan contenido textual/Base64 como argumento, pero no pueden leer directamente el archivo del contenedor; no se dispone de una acción de carga de archivo local. El archivo `database.js` debe publicarse íntegro, sin truncarlo ni reconstruirlo.
+
+
+## Recuperación de fuente maestra — 2026-12-24
+- [x] ZIP V4 re-auditado recuperado, hash e integridad comprobados.
+- [x] Verificación local reproducida: 19 pruebas Node y 11 SQLite PASS.
+- [x] Confirmado desarrollo existente del dashboard (198 archivos) y app ciudadana (208 archivos); app policial es scaffold de 10 archivos; IA está integrada parcialmente en el dashboard.
+- [ ] Importar fuentes faltantes en rama aislada, preservando los 204 archivos ciudadanos actuales y los manifests existentes hasta resolver diffs.
+- [ ] Ejecutar build React/TypeScript y Flutter analyze/build con SDK/dependencias.
+- [ ] Completar plataformas nativas policiales y pruebas de integración.
+- [ ] Corregir script de publicación: actualmente apunta al repositorio antiguo `Ferreira1823/S.O.S.-PY-FINAL`, no al repo objetivo `jorgefepa1996/S.O.S-PY-FINAL-2027`.
