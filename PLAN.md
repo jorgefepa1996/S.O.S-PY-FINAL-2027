@@ -452,3 +452,5 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] La sonda verifica la carga del módulo nativo, archivo local, consultas parametrizadas, rollback, integridad, claves foráneas y persistencia tras cerrar/reabrir. Audita el árbol aislado completo y de producción exigiendo cero vulnerabilidades.
 - [!] Pendiente: resultado de GitHub Actions en ambas matrices. La sonda no ejecuta todavía la suite del backend, porque esta importa directamente `sqlite3`; la compatibilidad del adaptador y la migración siguen sin probar.
 - [ ] Próxima tarea: revisar logs y resultados de ambas matrices; corregir solo defectos del arnés y, si pasa, diseñar pruebas de equivalencia del contrato actual antes de cualquier cambio al PR.
+
+- [!] Ejecución automática iniciada: Actions run `51666372794` está `queued` al cierre de esta iteración; aún no hay resultado de compatibilidad.
