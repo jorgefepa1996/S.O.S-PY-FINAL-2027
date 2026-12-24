@@ -25,21 +25,58 @@ function resolveDatabasePath(configuredPath, baseDirectory) {
   return resolvedPath;
 }
 
+function assertRealDirectory(directoryPath) {
+  const stat = fs.lstatSync(directoryPath);
+  if (stat.isSymbolicLink() || !stat.isDirectory()) {
+    throw new Error('Cada componente de la ruta SQLite debe ser un directorio real, no un enlace simbólico');
+  }
+}
+
+function ensureDirectoryChain(directoryPath) {
+  const resolvedDirectory = path.resolve(directoryPath);
+  const root = path.parse(resolvedDirectory).root;
+  let current = root;
+
+  // Walk from the filesystem root: recursive mkdir alone may follow an
+  // existing symlink in any ancestor before the final directory is checked.
+  assertRealDirectory(root);
+  const segments = path.relative(root, resolvedDirectory).split(path.sep).filter(Boolean);
+
+  for (const segment of segments) {
+    current = path.join(current, segment);
+    try {
+      assertRealDirectory(current);
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      try {
+        fs.mkdirSync(current, { mode: 0o700 });
+      } catch (mkdirError) {
+        // Another process may have created the directory; validate its type
+        // below rather than assuming the concurrent creation was safe.
+        if (mkdirError.code !== 'EEXIST') throw mkdirError;
+      }
+      assertRealDirectory(current);
+    }
+  }
+
+  return resolvedDirectory;
+}
+
 function prepareDatabaseDirectory(databasePath) {
   if (typeof databasePath !== 'string' || !path.isAbsolute(databasePath)) {
     throw new TypeError('La ruta de SQLite debe ser absoluta');
   }
 
-  const directory = path.dirname(databasePath);
-  fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
-  const directoryStat = fs.lstatSync(directory);
-  if (!directoryStat.isDirectory() || directoryStat.isSymbolicLink()) {
-    throw new Error('El directorio de SQLite debe ser un directorio real, no un enlace simbólico');
+  const resolvedDatabasePath = path.resolve(databasePath);
+  if (resolvedDatabasePath === path.parse(resolvedDatabasePath).root) {
+    throw new Error('La ruta de SQLite debe identificar un archivo, no la raíz del sistema');
   }
+
+  const directory = ensureDirectoryChain(path.dirname(resolvedDatabasePath));
   fs.chmodSync(directory, 0o700);
 
   try {
-    const databaseStat = fs.lstatSync(databasePath);
+    const databaseStat = fs.lstatSync(resolvedDatabasePath);
     if (!databaseStat.isFile() || databaseStat.isSymbolicLink()) {
       throw new Error('El archivo SQLite existente debe ser un archivo regular, no un enlace simbólico');
     }
@@ -47,7 +84,7 @@ function prepareDatabaseDirectory(databasePath) {
     if (error.code !== 'ENOENT') throw error;
   }
 
-  return databasePath;
+  return resolvedDatabasePath;
 }
 
 module.exports = { resolveDatabasePath, prepareDatabaseDirectory };
