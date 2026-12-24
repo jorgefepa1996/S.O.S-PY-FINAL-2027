@@ -1,0 +1,145 @@
+name: libsql isolated compatibility
+
+on:
+  push:
+    branches:
+      - test/libsql-node18-node22
+    paths:
+      - .github/workflows/libsql-compatibility.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: libsql-compatibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  libsql-compatibility:
+    name: libsql 0.5.29 / Node ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version:
+          - 18.20.8
+          - 22
+    steps:
+      - name: Checkout isolated branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Create temporary probe workspace and lockfile
+        shell: bash
+        run: |
+          mkdir -p "${RUNNER_TEMP}/libsql-probe"
+          cd "${RUNNER_TEMP}/libsql-probe"
+          cat > package.json <<'JSON'
+          {
+            "name": "sospy-libsql-compatibility-probe",
+            "version": "1.0.0",
+            "private": true,
+            "description": "Temporary compatibility probe; not application dependencies",
+            "dependencies": {
+              "libsql": "0.5.29"
+            }
+          }
+          JSON
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Install isolated dependency tree
+        working-directory: ${{ runner.temp }}/libsql-probe
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify exact package and native binding with persistent SQLite file
+        working-directory: ${{ runner.temp }}/libsql-probe
+        shell: bash
+        run: |
+          npm ls libsql
+          cat > probe.cjs <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const os = require('node:os');
+          const path = require('node:path');
+
+          const loaded = require('libsql');
+          const Database = loaded.default || loaded;
+          assert.equal(typeof Database, 'function', 'libsql must export a Database constructor');
+
+          const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'sospy-libsql-'));
+          const databasePath = path.join(directory, 'compatibility.db');
+          let db;
+
+          try {
+            db = new Database(databasePath);
+            assert.ok(fs.existsSync(databasePath), 'opening the local database must create a file');
+
+            db.exec('PRAGMA foreign_keys = ON');
+            db.exec('CREATE TABLE parent (id INTEGER PRIMARY KEY, label TEXT NOT NULL)');
+            db.exec('CREATE TABLE child (id INTEGER PRIMARY KEY, parent_id INTEGER NOT NULL REFERENCES parent(id))');
+            db.prepare('INSERT INTO parent (id, label) VALUES (?, ?)').run(1, 'persisted');
+            db.prepare('INSERT INTO child (id, parent_id) VALUES (?, ?)').run(10, 1);
+
+            const inserted = db.prepare('SELECT label FROM parent WHERE id = ?').get(1);
+            assert.equal(inserted.label, 'persisted');
+
+            db.exec('BEGIN IMMEDIATE');
+            db.prepare('INSERT INTO parent (id, label) VALUES (?, ?)').run(2, 'must-rollback');
+            db.exec('ROLLBACK');
+            assert.equal(db.prepare('SELECT COUNT(*) AS count FROM parent WHERE id = ?').get(2).count, 0,
+              'rollback must discard the uncommitted row');
+
+            const integrity = db.prepare('PRAGMA integrity_check').get();
+            assert.equal(Object.values(integrity)[0], 'ok', 'SQLite integrity_check must pass');
+            assert.equal(db.prepare('PRAGMA foreign_key_check').all().length, 0,
+              'foreign_key_check must report no violations');
+
+            db.close();
+            db = new Database(databasePath);
+            assert.equal(db.prepare('SELECT label FROM parent WHERE id = ?').get(1).label, 'persisted',
+              'data must survive close and reopen');
+            assert.equal(db.prepare('SELECT COUNT(*) AS count FROM child').get().count, 1);
+            db.close();
+            db = undefined;
+
+            console.log(JSON.stringify({
+              result: 'PASS',
+              libsql: require('libsql/package.json').version,
+              node: process.version,
+              napi: process.versions.napi,
+              persistentFile: true,
+              rollback: true,
+              integrityCheck: 'ok',
+              foreignKeyViolations: 0,
+              closeAndReopen: true
+            }, null, 2));
+          } finally {
+            if (db) db.close();
+            fs.rmSync(directory, { recursive: true, force: true });
+          }
+          NODE
+          node probe.cjs
+
+      - name: Audit isolated dependency tree (full and production)
+        working-directory: ${{ runner.temp }}/libsql-probe
+        shell: bash
+        run: |
+          npm audit --json > audit-full.json || true
+          npm audit --omit=dev --json > audit-production.json || true
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          for (const file of ['audit-full.json', 'audit-production.json']) {
+            const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+            assert.ok(report.metadata && report.metadata.vulnerabilities,
+              file + ' must contain a valid npm audit report');
+            const totals = report.metadata.vulnerabilities;
+            console.log(file, JSON.stringify(totals));
+            assert.equal(totals.total, 0, file + ' must report zero vulnerabilities');
+          }
+          NODE
