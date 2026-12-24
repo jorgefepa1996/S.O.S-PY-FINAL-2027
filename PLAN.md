@@ -326,3 +326,13 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Ejecutar la prueba SQLite integrada y CI en GitHub Actions; no marcar PASS hasta obtener resultados.
 - Limitación documentada: lstat y la apertura posterior de SQLite no son una operación atómica; existe una ventana TOCTOU ante cambios concurrentes maliciosos. Node.js no ofrece aquí un recorrido seguro basado en `openat`/descriptor relativo portable. La validación reduce el riesgo, no promete eliminar esa carrera.
 - [ ] Después de CI: revisar cierre público, política FK, workflow permissions y auditoría de dependencias.
+
+
+## Resultado CI rutas y concurrencia — 2026-12-24
+- [x] GitHub Actions run #9: SUCCESS — https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51657376426.
+- [x] `npm ci` y verificación Firebase Admin 13.x: PASS.
+- [x] `node --check` para `database.js`, `database_path.js`, `police_workflow.js` y `tests/database_path.test.js`: PASS.
+- [x] `node tests/database_path.test.js`: PASS, incluye transacciones concurrentes/recuperación y rechazo de symlink ancestral/archivo final.
+- [x] Generación/consistencia de lockfile: paso completado sin fallo.
+- [ ] Permanecen pendientes: `EmergencyDatabase.close()` público, política de FK, revisión de `contents: write`, `npm audit` y limitación TOCTOU documentada.
+- PR sigue en borrador; no fusionar ni desplegar.
