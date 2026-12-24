@@ -263,3 +263,15 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - **Bloqueo real:** las herramientas GitHub conectadas no ofrecen carga desde una ruta local del contenedor. `create_blob` requiere que el contenido completo se entregue como string/Base64 y no puede leer el archivo materializado. No se transfirió ni modificó ningún archivo del parche.
 - No se ejecutó GitHub Actions ni se gastaron créditos en esta iteración. No se tocó `main` con código de aplicación y no se desplegó.
 - Próximo paso: habilitar un puente de carga de archivos o una sesión Git con acceso al archivo local; después publicar los 7 archivos en rama de integración, fusionar correctamente el workflow y ejecutar las pruebas.
+
+
+## Bloqueos de unificación física — verificados 2026-12-24
+
+1. **Dashboard/backend incompleto en GitHub main:** el árbol remoto dashboard/emergency-dashboard-master contiene solo 4 entradas (package.json, package-lock.json, server/ y server/ENVIRONMENT.example). El frontend y backend completos sí están en el paquete unificado de Library, pero todavía no están importados al repositorio.
+2. **App policial ausente de main:** no existe mobile/police_response_app/ en el árbol remoto. El scaffold endurecido de 10 archivos forma parte del paquete unificado/ZIP policial, pero requiere importación y luego validación Flutter; no es una app lista para producción.
+3. **Transferencia masiva al repositorio:** los ZIP están disponibles y verificados en Library y en el entorno de trabajo de esta sesión. La conexión GitHub disponible permite crear blobs/árboles/commits y archivos individuales, pero no ofrece una operación de carga directa de un ZIP local completo; no se debe fingir que la importación ocurrió. La transferencia requiere un mecanismo de publicación de archivos que conserve binarios y rutas (por ejemplo, Git local autenticado o una acción de carga equivalente).
+4. **PR #1 SQLite:** sigue abierta y en borrador, sin fusionar. Sus cambios no deben perderse al importar la fuente completa; se necesita reconciliación explícita antes de integrar.
+5. **Dependencias frontend:** CI run 51684066837 terminó SUCCESS, pero npm audit sigue en 45 hallazgos (0 críticas, 19 altas, 17 moderadas, 9 bajas). No fusionar ni desplegar como si la auditoría estuviera limpia.
+6. **Runtime Firebase:** @firebase/util@1.15.4 declara Node >=24.12.0 y el CI principal ejecutó Node 22.16.0 con advertencia EBADENGINE. Falta determinar ruta efectiva y runtime compatible.
+
+No se modifica main, no se fusiona PR #1 ni se despliega. La rama de unificación existe para recibir la importación controlada.
