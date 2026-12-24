@@ -25,7 +25,7 @@ Si la variable no se define, se conserva el comportamiento anterior (`emergencie
 
 - `node --check` de `database.js`, `database_path.js`, `police_workflow.js` y la prueba: PASS.
 - Pruebas locales del helper de rutas: PASS.
-- La prueba de persistencia integrada requiere `npm ci` (sqlite3) y debe ejecutarse en GitHub Actions; no se declara aprobada hasta que el archivo fuente esté importado y el workflow la ejecute.
+- Validación automatizada en GitHub Actions: PASS (run #5, ID `51650054016`). `npm ci`, Firebase Admin 13.x, los cuatro `node --check` y `node tests/database_path.test.js` pasaron. La prueba instancia `EmergencyDatabase`, inserta un registro, cierra la conexión, vuelve a abrir la base y comprueba que el dato persiste.
 
 ## Aplicación
 
