@@ -236,3 +236,11 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Publicar los 7 archivos íntegros en rama de integración. Bloqueo: la API GitHub conectada no acepta una ruta local; su creación de blob exige el contenido completo como string/Base64. No reconstruir ni truncar el archivo grande.
 - [ ] Integrar los pasos de validación en el workflow existente sin perder generación de lockfile, `npm ci` ni comprobación Firebase Admin 13.x. No sustituirlo por la variante simplificada del ZIP.
 - [ ] Ejecutar sintaxis y prueba real Node/SQLite tras la transferencia. No desplegar.
+
+
+## Validación Android ciudadana — 2026-12-24
+- [x] Confirmado que la ejecución anterior del 2026-12-23 (`51214043826`) pasó análisis Dart, seis pruebas y validación final.
+- [x] Creada rama aislada `test/citizen-android-apk-build` desde `main`.
+- [x] Añadido workflow de validación Android con dependencias, análisis, pruebas y compilación de APK debug; permisos `contents: read`.
+- [ ] Ejecución `51670106471` en curso. No declarar APK generado hasta confirmar compilación, verificación del archivo y carga del artefacto.
+- [ ] No se modificó `main`, no se fusionó PR y no se desplegó.
