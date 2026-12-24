@@ -53,3 +53,23 @@ jobs:
           rustc --version
           cargo --version
           cargo build --locked --bin jcode
+
+      - name: Safe offline CLI smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/jcode-home/config" "${RUNNER_TEMP}/jcode-home/data" "${RUNNER_TEMP}/jcode-home/state"
+          BIN="${RUNNER_TEMP}/jcode-src/target/debug/jcode"
+          test -x "${BIN}"
+          env -i PATH="${PATH}" HOME="${RUNNER_TEMP}/jcode-home" \
+            XDG_CONFIG_HOME="${RUNNER_TEMP}/jcode-home/config" \
+            XDG_DATA_HOME="${RUNNER_TEMP}/jcode-home/data" \
+            XDG_STATE_HOME="${RUNNER_TEMP}/jcode-home/state" \
+            timeout 10s "${BIN}" --version
+          env -i PATH="${PATH}" HOME="${RUNNER_TEMP}/jcode-home" \
+            XDG_CONFIG_HOME="${RUNNER_TEMP}/jcode-home/config" \
+            XDG_DATA_HOME="${RUNNER_TEMP}/jcode-home/data" \
+            XDG_STATE_HOME="${RUNNER_TEMP}/jcode-home/state" \
+            timeout 10s "${BIN}" --help > "${RUNNER_TEMP}/jcode-help.txt"
+          test -s "${RUNNER_TEMP}/jcode-help.txt"
+          echo "CLI smoke test passed; no provider credentials, agent run, MCP, or repository checkout used."
