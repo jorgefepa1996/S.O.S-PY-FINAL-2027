@@ -285,3 +285,12 @@ Esta sección prevalece sobre notas anteriores que describan el contenido del re
 - Importación física no ejecutada: la integración GitHub disponible permite escribir archivos/blobs individualmente, pero no transferir desde el contenedor un ZIP local completo ni hacer un git push autenticado desde este entorno. No se declara publicada ninguna app ni archivo del paquete que no esté visible en el árbol remoto.
 - Se mantiene la rama integration/product-unification-2026-12-24; main no fue tocada.
 - Bloqueo operativo documentado en BLOQUEOS.md. Próximo paso al disponer de canal de transferencia: importar primero el dashboard evitando sobrescribir manifests/lockfiles hasta reconciliación; importar después el scaffold policial y ejecutar CI.
+
+
+## Transferencia GitHub — comprobación del canal (2026-12-24)
+- [x] Reinspeccionadas las acciones GitHub disponibles: `create_blob`, `create_tree` y `create_commit` permiten construir commits por Git Data API; `create_blob` exige el contenido completo del archivo como texto/Base64.
+- [x] Confirmado que el ZIP unificado existe en el entorno de trabajo: 8.944.558 bytes, SHA-256 `3c3ac962b036869a6bc995a7008f15eba939dfe03a12e97ab3ffcd0d526f0169`.
+- [x] Comprobado que el contenedor de archivos no dispone de credenciales Git/GitHub exportadas y que el entorno de orquestación GitHub no puede leer rutas del filesystem local.
+- [ ] La transferencia no está desbloqueada: no hay puente de bytes entre el ZIP montado y `create_blob`, ni acción GitHub de carga de archivo/directorio.
+- [ ] No se modificó código de aplicación ni se inició CI de importación. No se modificó `main`, no se fusionó PR y no se desplegó.
+- **Siguiente tarea:** habilitar una sesión de repositorio con acceso al ZIP local o un mecanismo de carga binaria que entregue los bytes/rutas al repositorio; luego importar primero el dashboard preservando el candidato SQLite validado y, en un bloque separado, el scaffold policial.
