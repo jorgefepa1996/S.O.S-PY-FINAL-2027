@@ -59,3 +59,11 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Transferir mobile/police_response_app/ (10 archivos).
 - [ ] Ejecutar tests backend, build/test dashboard y flutter analyze/tests de la app policial.
 - [ ] Actualizar CI y validar en GitHub Actions.
+
+
+## Transferencia a GitHub — estado (2026-12-24)
+- [x] Se identificaron las acciones Git Data `create_blob` / `create_tree` / `create_commit`; la limitación no es la ausencia de operaciones Git, sino la falta de acceso de esas acciones a los bytes del ZIP local.
+- [ ] No existe aún un puente verificable entre `/mnt/data/sospy_sources/SOSPY_PRODUCTO_UNICO_2026-12-24.zip` y el conector GitHub. No afirmar importación.
+- [ ] No importar dashboard, app policial ni lanzar CI de importación hasta transferir y verificar los archivos completos.
+- [ ] Mantener la reconciliación SQLite: no reemplazar `package.json` ni `package-lock.json` del candidato `sqlite3@6.0.1` / `tar@8.0.2` / Node `>=20.17.0` sin comparación y validación.
+- [ ] `main` y PR #1 permanecen intactos; no merge/deploy.
