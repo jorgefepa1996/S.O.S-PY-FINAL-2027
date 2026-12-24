@@ -36,3 +36,11 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Workflow aislado de compilación Android creado en `test/citizen-android-apk-build`.
 - [ ] Run `51670106471`: en curso; pendiente confirmar APK debug y artefacto descargable.
 - [ ] Tras el resultado, corregir cualquier fallo antes de cerrar esta tarea.
+
+
+## Tarea activa reanudada — APK ciudadana
+- [x] Confirmado run `51670106471`: análisis Dart PASS y Flutter tests 7/7 PASS.
+- [x] Diagnóstico del fallo de build: Java 25.0.5.1 incompatible con Gradle 8.14.
+- [x] Workflow corregido en rama `test/citizen-android-apk-build` para usar Temurin JDK 17.
+- [ ] Verificar ejecución posterior: `flutter build apk --debug`, existencia del APK y artifact subido.
+- [ ] No modificar `main`, no merge y no deploy.
