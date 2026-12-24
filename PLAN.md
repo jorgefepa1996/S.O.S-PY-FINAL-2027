@@ -443,3 +443,12 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [!] Node 18 está EOL desde 2025-04-30 y ya no recibe parches de seguridad. Se mantendrá Node 18 solo como objetivo de compatibilidad técnica si se exige; no se debe certificar como runtime seguro de producción. Recomendación operativa: producción en Node 22 LTS o superior, con Node 18 únicamente en pruebas transitorias hasta retirarlo. Fuente: https://nodejs.org/en/about/previous-releases
 - [ ] Próxima tarea atómica: crear una prueba aislada de `libsql@0.5.29` en Node 18/22 y medir la auditoría antes de cualquier cambio de aplicación.
 - No se modificaron `package.json`, `package-lock.json` ni el código del driver. PR #1 sigue abierto en borrador; `main` intacta.
+
+
+## Workflow aislado libsql Node 18/22 — 2026-12-24
+- [x] Creada la rama independiente `test/libsql-node18-node22` desde `integration/sqlite-persistence`.
+- [x] Añadido `.github/workflows/libsql-compatibility.yml` con matriz Node 18.20.8 y Node 22, permisos mínimos `contents: read`, ejecución manual y trigger restringido a cambios del propio workflow en la rama aislada.
+- [x] La instalación usa un `package.json` y lockfile temporales bajo `RUNNER_TEMP`, fija exactamente `libsql@0.5.29` y ejecuta `npm ci`; no modifica dependencias ni lockfile del proyecto.
+- [x] La sonda verifica la carga del módulo nativo, archivo local, consultas parametrizadas, rollback, integridad, claves foráneas y persistencia tras cerrar/reabrir. Audita el árbol aislado completo y de producción exigiendo cero vulnerabilidades.
+- [!] Pendiente: resultado de GitHub Actions en ambas matrices. La sonda no ejecuta todavía la suite del backend, porque esta importa directamente `sqlite3`; la compatibilidad del adaptador y la migración siguen sin probar.
+- [ ] Próxima tarea: revisar logs y resultados de ambas matrices; corregir solo defectos del arnés y, si pasa, diseñar pruebas de equivalencia del contrato actual antes de cualquier cambio al PR.
