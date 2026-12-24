@@ -315,3 +315,11 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - **Integridad:** verifyIntegrity() bloquea por quick_check, pero las violaciones de claves foráneas solo se registran y el inicio continúa. La política de aceptación debe definirse y probarse antes de producción.
 - **CI/dependencias:** run #5 aprobó instalación, sintaxis y persistencia básica; no ejecutó npm audit y muestra dependencias obsoletas/deprecadas. El workflow conserva contents: write porque publica lockfiles automáticamente; debe revisarse si esa capacidad sigue siendo necesaria y limitarse si no.
 - PR #1 permanece abierto, en borrador y mergeable_state=clean; esto solo acredita ausencia de conflictos Git, no aprobación de seguridad. No se modifica main ni se despliega.
+
+
+## Transacciones SQLite compartidas — actualización 2026-12-24
+- Se publicó una cola FIFO común `_runSerializedTransaction` en `database.js` y se conectaron a ella las tres rutas transaccionales que usan `BEGIN IMMEDIATE` sobre la misma conexión: asignación policial, transición policial y evidencia con límites.
+- Se agregó prueba de concurrencia en `tests/database_path.test.js`, con tres transacciones simultáneas y escenario de rollback/error seguido por una operación válida.
+- **Estado de validación:** los cambios están publicados en la rama de integración, pero todavía no se ejecutó la prueba ni CI; por tanto no se declara corrección validada.
+- No se modificó `main`, no se fusionó ni desplegó. PR #1 sigue en borrador.
+- Próxima tarea: validar la cola y su prueba; luego corregir inspección de symlinks en todos los segmentos de la ruta. Ejecutar CI completo después de ambas correcciones.
