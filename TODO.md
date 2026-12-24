@@ -199,3 +199,12 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] El override `tar@7.5.24` se aplica solo al workspace temporal; el lockfile del PR no se toca.
 - [ ] Esperar resultado de Actions run `51665508998`: build desde fuente de sqlite3, smoke test SQL y suite de persistencia en ambos Node.
 - [ ] No promover tar 7.x al PR: una prueba de compatibilidad no despeja todos los advisories de 7.x. Mantener la vulnerabilidad crítica `tar` abierta hasta que la auditoría de la solución candidata reporte cero hallazgos aplicables.
+
+
+## Resultado final prueba aislada tar 7.x — 2026-12-24
+- [x] Run `51665508998` SUCCESS en Node 18.20.8 y Node 22.24.0.
+- [x] `sqlite3@5.1.7` compilado desde fuente; `node-gyp@8.4.1` y ambas rutas SQLite/node-gyp resolvieron `tar@7.5.24`; SQL smoke test y suite `database_path.test.js` PASS en las dos matrices.
+- [x] Resultado retenido únicamente como prueba aislada en `test/tar7-sqlite-node18-node22` (commit `497956ff103102203bd33794408305b57cac9e27`). PR/lockfile de integración sin cambios de dependencias.
+- [x] Descartado tar 7.x como solución de seguridad; permanecen advisories aplicables a 7.x.
+- [!] Logs de npm ci muestran EBADENGINE en paquetes Firebase/Playwright: varios requieren Node >=20 y uno requiere >=24.12. La matriz de prueba ejecutó pruebas SQLite, no certifica compatibilidad total de la aplicación con Node 18/22.
+- [ ] Próxima tarea: investigar driver SQLite mantenido o separación/reemplazo de build toolchain que quite la cadena `sqlite3 → node-gyp → tar`, mantenga Node 18 y 22 y permita audit sin hallazgos; resolver primero la discrepancia real de engines. No usar `npm audit fix --force`.
