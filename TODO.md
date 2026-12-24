@@ -26,3 +26,12 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Reanudar en runner Linux desechable con Rust/Cargo y red controlada.
 - [ ] Ejecutar pruebas de instalación, checksum, permisos, aislamiento de rutas, telemetría y prompt injection.
 - [ ] Emitir decisión documentada de aprobación/rechazo. No instalar en producción ni conceder acceso a S.O.S-PY mientras esté pendiente.
+
+
+## Evaluación aislada de JCode — preparación del runner
+- [x] Fijar el código fuente upstream a commit `236aa648b79f69a70f4a73b18bb413849eec268e`.
+- [x] Crear workflow aislado en `.github/workflows/jcode-isolated-evaluation.yml`, rama `audit/jcode-isolated-evaluation`, commit `cdb41ea9596e4fe02db771297eb1612bf55be1db`.
+- [x] Configurar runner GitHub-hosted efímero, sin checkout del repositorio S.O.S-PY, sin secretos/credenciales/MCP y con permisos de token vacíos.
+- [ ] Revisar el run disparado por el push y corregir cualquier fallo de instalación/compilación antes de avanzar.
+- [ ] Después de compilar, ejecutar únicamente pruebas de seguridad aisladas y no destructivas dentro de un workspace descartable.
+- [ ] No autorizar JCode para producción ni para acceder a S.O.S-PY.
