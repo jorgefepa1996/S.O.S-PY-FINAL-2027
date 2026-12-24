@@ -341,3 +341,12 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - No cubrió `npm audit`, la política de claves foráneas ni el método público `EmergencyDatabase.close()`; esos puntos siguen abiertos.
 - Se mantiene la limitación TOCTOU entre `lstat` y uso del path. No es una protección atómica contra sustitución concurrente.
 - PR #1 continúa abierto y en borrador. `main` no se modificó, no se fusionó ni se desplegó.
+
+
+## Cierre público SQLite — 2026-12-24
+- La implementación de EmergencyDatabase.close() y su prueba pública se actualizaron en integration/sqlite-persistence.
+- El cierre ahora espera schemaReady y la cola de transacciones, evita aceptar nuevas transacciones serializadas durante el cierre y propaga el error de SQLite. Si el cierre falla, permite reintentar.
+- La prueba incluye una transacción pendiente, cierre repetido, error de cierre simulado y reintento.
+- Validación pendiente: los cambios aún requieren ejecución CI; no declarar PASS hasta revisar el resultado.
+- Próximo paso: resolver política de claves foráneas; luego revisar permisos mínimos del workflow y ejecutar auditoría de dependencias.
+- main permanece sin cambios; PR #1 sigue sin fusionar y no hay despliegue.
