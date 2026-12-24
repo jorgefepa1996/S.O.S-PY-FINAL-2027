@@ -34,6 +34,16 @@ jobs:
           cache: npm
           cache-dependency-path: dashboard/emergency-dashboard-master/package-lock.json
 
+      - name: Set up Python supported by node-gyp 8
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Configure Python for node-gyp
+        run: |
+          echo "npm_config_python=$(which python)" >> "$GITHUB_ENV"
+          python --version
+
       - name: Record toolchain
         run: |
           node --version
