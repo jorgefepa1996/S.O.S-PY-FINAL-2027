@@ -414,3 +414,11 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [!] Un override a `tar@7.x` para dependencias que declaran `^6` fuerza una versión fuera del rango publicado por `sqlite3`/`node-gyp`. No se aplicó porque aún no hay validación de compatibilidad del extractor usado por `node-gyp` y de instalación en los runtimes soportados.
 - [ ] Bloqueado hasta definir y probar una ruta que mantenga soporte Node 18.17 o actualizar formalmente la matriz mínima de Node y verificar `npm ci`, build nativo cuando aplique, pruebas SQLite de persistencia/cierre/reapertura y auditoría.
 - No se modificaron `package.json` ni `package-lock.json` en esta iteración; no se declara corregida la vulnerabilidad `tar`.
+
+
+## Prueba aislada de compatibilidad tar 7.x — 2026-12-24
+- [x] Creada la rama independiente `test/tar7-sqlite-node18-node22`; no modifica `package.json` ni `package-lock.json` del PR.
+- [x] Añadido `.github/workflows/tar7-sqlite-compatibility.yml`: matriz Node 18.20.8 y 22, `tar@7.5.24` solo en el workspace de CI, Python 3.11, instalación de `sqlite3` desde código fuente, consulta SQL real y suite `tests/database_path.test.js`.
+- [x] Corregidos dos defectos del propio arnés detectados en las primeras ejecuciones: newline JSON literal y comprobación de resolución antes de instalar `node_modules`.
+- [ ] Ejecución vigente: Actions run `51665508998` (`https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51665508998`), aún en curso al actualizar este plan. No se considera validado hasta que ambas matrices finalicen correctamente.
+- [!] La compatibilidad de API/build no equivale a remediación de seguridad: los advisories actuales de `tar` 7.x incluyen problemas cuya corrección requiere 8.0.2+, mientras que `node-gyp@13.2.0` eleva el mínimo de Node y no conserva el soporte Node 18. No aplicar `tar` 7.x al PR aunque la prueba técnica pase; usar el resultado solo para documentar compatibilidad y diseñar la ruta segura.
