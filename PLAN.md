@@ -385,3 +385,13 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Permisos reducidos a contents: read a nivel del job; no hay permissions: write ni token de escritura.
 - [ ] CI run #21, disparado por el cambio del workflow, está en cola; validar instalación, sintaxis y pruebas SQLite antes de marcar PASS.
 - Próxima tarea después del CI: ejecutar npm audit y evaluar cada hallazgo sin actualizar dependencias a ciegas.
+
+
+## Auditoría de dependencias npm — 2026-12-24
+- [x] Workflow read-only validado: CI run #21 SUCCESS; el log confirma GITHUB_TOKEN Contents: read y Metadata: read, sin permisos de escritura. npm ci, Firebase Admin, sintaxis y SQLite PASS.
+- [x] Añadida auditoría completa y de dependencias no-dev al workflow; run #23 SUCCESS como ejecución de CI, con hallazgos audit registrados en el paso tolerante a errores.
+- [!] npm audit: 51 vulnerabilidades (2 críticas, 24 altas, 16 moderadas, 9 bajas). `npm audit --omit=dev` devuelve exactamente los mismos totales.
+- [!] Hay dependencias directas vulnerables: firebase-admin (moderada; fix reportado requiere 14.7.0 major), react-scripts (alta; npm sugiere un salto mayor no utilizable como actualización automática) y sqlite3 (alta; fix reportado 6.0.1 major). Entre las transitivas figuran tar y websocket-driver con advisories críticos.
+- [!] `package.json` declara react-scripts y varias herramientas/test/build bajo `dependencies`, no `devDependencies`; por eso `--omit=dev` no reduce el conjunto auditado. No cambiar clasificación sin verificar imports y ejecución del servidor/build.
+- No se ejecutó `npm audit fix` ni se alteraron versiones/lockfile. La remediación requiere una tarea separada por grupos, compatibilidad, pruebas y CI.
+- Run #23: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51662773274 (commit `fe1a9f29f990e336b8a73e48ce8be85d135cc15a`).
