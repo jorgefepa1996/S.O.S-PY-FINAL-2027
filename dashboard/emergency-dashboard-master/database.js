@@ -14,6 +14,8 @@ class EmergencyDatabase {
     this.db = null;
     // Every BEGIN/COMMIT/ROLLBACK transaction on this connection shares one FIFO queue.
     this.transactionQueue = Promise.resolve();
+    this.closing = false;
+    this.closePromise = null;
     this.authReady = new Promise((resolve, reject) => { this.resolveAuthReady = resolve; this.rejectAuthReady = reject; });
     this.schemaReady = new Promise((resolve, reject) => { this.resolveSchemaReady = resolve; this.rejectSchemaReady = reject; });
     this.init();
@@ -580,6 +582,7 @@ class EmergencyDatabase {
 
   // Ejecutar una transacción completa sin solaparla con otra en esta conexión.
   _runSerializedTransaction(execute) {
+    if (this.closing) return Promise.reject(new Error('La conexión SQLite se está cerrando o ya fue cerrada'));
     const operation = this.transactionQueue.then(execute, execute);
     // Un fallo no envenena la cola; la promesa original conserva el error para el llamador.
     this.transactionQueue = operation.then(() => undefined, () => undefined);
@@ -1485,17 +1488,30 @@ class EmergencyDatabase {
     });
   }
 
-  // Cerrar conexión
+  // Esperar inicialización y transacciones pendientes; conservar el error de SQLite.
   close() {
-    if (this.db) {
-      this.db.close((err) => {
-        if (err) {
-          console.error('❌ Error cerrando base de datos:', err.message);
-        } else {
-          console.log('✅ Base de datos cerrada');
-        }
+    if (this.closePromise) return this.closePromise;
+    if (!this.db) return Promise.resolve();
+
+    this.closing = true;
+    const connection = this.db;
+    this.closePromise = (async () => {
+      // Una inicialización fallida también debe permitir cerrar el handle abierto.
+      await this.schemaReady.catch(() => undefined);
+      await this.transactionQueue;
+      await new Promise((resolve, reject) => {
+        connection.close((error) => error ? reject(error) : resolve());
       });
-    }
+      if (this.db === connection) this.db = null;
+      console.log('✅ Base de datos cerrada');
+    })().catch((error) => {
+      // Si SQLite rechaza el cierre, se permite reintentar y se propaga el error original.
+      this.closePromise = null;
+      this.closing = false;
+      console.error('❌ Error cerrando base de datos:', error.message);
+      throw error;
+    });
+    return this.closePromise;
   }
 }
 
