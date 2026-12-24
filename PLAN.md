@@ -450,3 +450,12 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] `react-leaflet-cluster` se ajustó a `3.1.1` por incompatibilidad de la línea 4.x con React 18 / React Leaflet 4.
 - [x] Verificados `firebase-admin@13.10.0`, `websocket-driver@0.8.3`, sintaxis JS y persistencia SQLite nativa tras cierre/reapertura.
 - [ ] La auditoría continúa mostrando 50 vulnerabilidades (1 crítica, 23 altas, 17 moderadas, 9 bajas); remediación pendiente.
+
+## Triaje y remediación SQLite/tar — 2026-12-24 (estado vigente)
+- [x] Ruta confirmada en el lock anterior: `sqlite3@5.1.7 -> tar@6.2.1`; además `sqlite3 -> node-gyp@8.4.1 -> make-fetch-happen@9.1.0 -> cacache@15.3.0 -> tar@6.2.1`.
+- [x] Candidato `sqlite3@6.0.1 + tar@8.0.2` probado aisladamente en Node 20.17.0 y 22.16.0: addon nativo, suite `database_path.test.js` y audit del subárbol (0 vulnerabilidades) PASS.
+- [x] Se probó conservar `sqlite3@5.1.7` con `tar@8.0.2` en Node 18.20.8 y 22.16.0; ambos fallaron en la compilación nativa porque `node-gyp@8.4.1` no es compatible con tar 8 (`TypeError: extract needs input or file`). Por eso no se retuvo esa combinación.
+- [x] Manifiesto actualizado: `sqlite3@6.0.1`, `tar@8.0.2` override y `engines.node >=20.17.0`.
+- [x] Lockfile regenerado por CI; `npm ci`, comprobación del grafo SQLite, API nativa y persistencia PASS en el job principal del run `51682764939`.
+- [ ] Auditoría total restante: 45 vulnerabilidades (0 críticas, 19 altas, 17 moderadas, 9 bajas). El subárbol SQLite aislado ya registra 0; las restantes corresponden a otras dependencias del dashboard, especialmente `react-scripts` y `firebase-admin`.
+- [ ] Resolver advertencia EBADENGINE: el lock contiene `@firebase/util@1.15.4` con requisito Node `>=24.12.0`, aunque el job Node 22 termina y pasa. Determinar si esa copia se ejecuta en runtime o es una dependencia secundaria no usada antes de fijar el runtime de producción.
