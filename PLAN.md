@@ -244,3 +244,11 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Pendiente fusionar el workflow de validación sin eliminar generación/publicación del lockfile, `npm ci` ni comprobación Firebase Admin 13.x.
 - [ ] Pendiente ejecutar `npm ci`, `node --check` y `node tests/database_path.test.js` en entorno con dependencias; aún no se declara prueba SQLite real aprobada.
 - Próxima tarea atómica: revisar y fusionar el workflow de la rama con el workflow existente, preservando sus pasos de lockfile y agregando validaciones de sintaxis y persistencia.
+
+
+## CI SQLite configurado en rama de integración — 2026-12-24
+- [x] Actualizado `.github/workflows/backend-dependencies.yml` en `integration/sqlite-persistence`, commit `1bfa6f17bbe0c549480a90cef77845e726c4faba`.
+- [x] Conservados Node 22, generación del lockfile, `npm ci`, comprobación de Firebase Admin 13.x y publicación automática del lockfile cuando cambie.
+- [x] Añadidos filtros de cambios para los archivos SQLite y pasos `node --check` de los cuatro archivos JavaScript, más prueba `node tests/database_path.test.js` que verifica persistencia tras cerrar/reabrir.
+- [ ] Aún no se ejecutó Actions: se evita consumir créditos hasta terminar revisión del árbol completo y la configuración.
+- [ ] Próxima tarea: auditoría final de los archivos de integración y duplicado `02_database.js`; confirmar que el `database.js` principal y las dependencias auxiliares corresponden al ZIP antes de disparar validación.
