@@ -216,3 +216,10 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [!] No es drop-in del driver actual: hay que adaptar callback API y preservar `lastID/changes`, transacciones serializadas, backups, cierre y readiness.
 - [!] Node 18 está EOL desde 2025-04-30; compatibilidad técnica no equivale a runtime seguro. Mantenerlo solo como prueba transitoria y usar Node 22 LTS o superior en producción.
 - [ ] Siguiente: workflow aislado Node 18.20.8/22 con `libsql@0.5.29`, archivo real, pruebas de transacción/rollback/backup/reapertura y auditoría completa + producción. No modificar driver ni lockfile del PR antes de validar.
+
+## Reconciliación reproducible del dashboard — 2026-12-24
+- [x] Regenerar lockfile con Node 22.16.0 / npm 10.9.2 en GitHub Actions.
+- [x] `npm ci`: PASS, 1.666 paquetes.
+- [x] Prueba SQLite nativa de cierre/reapertura: PASS.
+- [x] Workflow `51676191801`: SUCCESS.
+- [ ] Remediar 50 vulnerabilidades npm; no se mezcló esa tarea con la reconciliación del lockfile.
