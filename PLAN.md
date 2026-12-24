@@ -252,3 +252,12 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Añadidos filtros de cambios para los archivos SQLite y pasos `node --check` de los cuatro archivos JavaScript, más prueba `node tests/database_path.test.js` que verifica persistencia tras cerrar/reabrir.
 - [ ] Aún no se ejecutó Actions: se evita consumir créditos hasta terminar revisión del árbol completo y la configuración.
 - [ ] Próxima tarea: auditoría final de los archivos de integración y duplicado `02_database.js`; confirmar que el `database.js` principal y las dependencias auxiliares corresponden al ZIP antes de disparar validación.
+
+
+## Auditoría de integridad SQLite — 2026-12-24
+- [x] Comparados los seis archivos no-workflow del ZIP con GitHub mediante SHA de blob: README (`01_README_SQLITE_PERSISTENCE.md`), `database.js`, `database_path.js`, `police_workflow.js`, `server/ENVIRONMENT.example` y `tests/database_path.test.js`; todos coinciden exactamente.
+- [x] Confirmado que el README se publicó con prefijo `01_` (ruta correcta: `01_README_SQLITE_PERSISTENCE.md`).
+- [x] Confirmado que `02_database.js` y `database.js` tenían el mismo blob SHA `bdf48affb102b2dd8f16378b49eed04b94b736a9` y tamaño 70.462 bytes; eliminado únicamente el duplicado `02_database.js` en esta rama. Se conserva `database.js` como archivo canónico.
+- [x] Árbol del paquete revisado: se conserva `package.json`, `package-lock.json`, los módulos auxiliares, plantilla y test en sus rutas.
+- [ ] Workflow fusionado deliberadamente no es idéntico al workflow del ZIP: preserva las tareas preexistentes de lockfile/npm/Firebase y agrega validaciones.
+- [ ] Próxima tarea: ejecutar validaciones de la rama integrada; aún no se han consumido créditos de Actions.
