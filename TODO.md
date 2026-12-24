@@ -50,3 +50,14 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Confirmado que `02_database.js` era byte-a-byte idéntico a `database.js` por SHA de blob compartido; eliminado el duplicado en `integration/sqlite-persistence`, conservando `database.js`.
 - [x] Verificada la presencia de `package.json` y `package-lock.json` con `sqlite3` ya declarado.
 - [ ] Ejecutar validación automatizada (workflow) y corregir cualquier fallo antes de avanzar.
+
+
+## Cierre de validación SQLite — 2026-12-24
+- [x] Corregir el fallo inicial de creación/orden de tablas `auth_users` y `auth_audit_logs` serializando las operaciones y propagando errores.
+- [x] Ejecutar instalación reproducible: `npm ci` PASS (1667 paquetes).
+- [x] Verificar Firebase Admin 13.x: instalado `13.10.0`, PASS.
+- [x] Ejecutar `node --check` en los cuatro archivos JavaScript: PASS.
+- [x] Ejecutar prueba real `node tests/database_path.test.js`: PASS, cierre/reapertura y lectura del dato persistido.
+- [x] GitHub Actions run #5, ID `51650054016`, commit `7504da5ea563553a425c54c85f00eb6560c1b106`: SUCCESS.
+- [x] Confirmar que no hubo cambios de lockfile pendientes.
+- [ ] Revisar el diff final de `integration/sqlite-persistence` y preparar integración a `main` solo después de revisión explícita del alcance.
