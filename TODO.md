@@ -167,3 +167,11 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Retirados los pasos que regeneraban y publicaban package-lock.json mediante git push; npm ci ahora comprueba la reproducibilidad sin mutar el repositorio.
 - [ ] Run #21 pendiente de completar y revisar.
 - [ ] Después: npm audit.
+
+
+## Resultado npm audit — CI run #23 — 2026-12-24
+- [x] CI funcional PASS: npm ci, Firebase Admin 13.x, sintaxis y test SQLite.
+- [!] Auditoría completa: 51 vulnerabilidades — 2 critical, 24 high, 16 moderate, 9 low.
+- [!] `npm audit --omit=dev` informa los mismos 51 porque `react-scripts`, React Testing Library, tipos y herramientas de build/test están declarados en `dependencies` en vez de `devDependencies`.
+- [!] Directas señaladas por audit: `firebase-admin` moderate, `react-scripts` high, `sqlite3` high. Transitivas críticas: `tar` y `websocket-driver`.
+- [ ] Remediación pendiente. No ejecutar `npm audit fix --force`: las rutas de corrección propuestas incluyen saltos major (`firebase-admin` 14.x, `sqlite3` 6.x y cambios de la cadena `react-scripts`). Primero mapear rutas, revisar compatibilidad y separar dependencias runtime/dev con validación.
