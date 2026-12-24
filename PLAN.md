@@ -291,6 +291,17 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 
 ## Auditoría final PR SQLite #1 — 2026-12-24
 - [x] Revisado el alcance del PR y la resolución de merge: `mergeable_state=clean`.
-- [ ] Corregir la sustitución accidental de los documentos de seguimiento: restaurar el historial completo desde el commit anterior a la auditoría y añadir esta actualización al final.
-- [ ] Completar revisión de seguridad del código SQLite y confirmar hallazgos antes de solicitar autorización de merge.
+- [x] Restaurar el historial íntegro de los tres documentos desde el commit previo a la auditoría; verificar encabezados, contenido histórico y ausencia de eliminaciones en el diff.
+- [x] Completar revisión estática del código SQLite, helper de rutas, prueba y workflow; registrar los hallazgos de seguridad pendientes.
+- [ ] Corregir los bloqueos técnicos (transacciones compartidas y validación de rutas/ancestros) y ampliar pruebas antes de solicitar autorización de merge.
 - [ ] Mantener PR en borrador; no fusionar ni desplegar.
+
+
+## Hallazgos de auditoría y condición de aprobación — 2026-12-24
+- [x] Recuperado el contenido histórico completo de PLAN.md, TODO.md y BLOQUEOS.md; la comparación con main no muestra eliminaciones en esos documentos.
+- [x] Confirmado que CI run #5 aprobó npm ci, sintaxis y persistencia básica; no equivale a auditoría de seguridad ni ejecutó npm audit.
+- [ ] Resolver la concurrencia de transacciones sobre la conexión SQLite compartida.
+- [ ] Endurecer validación de todos los componentes de ruta frente a symlinks y agregar pruebas.
+- [ ] Completar pruebas de cierre público, concurrencia, errores de backup/migración y política de integridad.
+- [ ] Revisar necesidad de contents:write en workflow y auditoría de dependencias.
+- Decisión: no solicitar autorización de merge todavía; PR queda en borrador.
