@@ -141,6 +141,7 @@ async function main() {
 
     first = new EmergencyDatabase();
     await first.schemaReady;
+    await first.authReady;
     assert.strictEqual(first.dbPath, configuredPath);
     assert.strictEqual(first.integrityCheckOk, true, 'clean database passes integrity verification');
     assert.strictEqual(first.foreignKeyViolations, 0, 'clean database has no foreign key violations');
@@ -196,10 +197,15 @@ async function main() {
     process.env.SOSPY_DATABASE_PATH = corruptedDatabasePath;
     process.env.SOSPY_MIGRATION_BACKUP_DIR = corruptedBackupDirectory;
     third = new EmergencyDatabase();
+    const authReadyRejection = assert.rejects(
+      third.authReady,
+      error => error && error.code === 'SQLITE_FOREIGN_KEY_CHECK_FAILED' && /1 violación/.test(error.message)
+    );
     await assert.rejects(
       third.schemaReady,
       error => error && error.code === 'SQLITE_FOREIGN_KEY_CHECK_FAILED' && /1 violación/.test(error.message)
     );
+    await authReadyRejection;
     assert.strictEqual(third.integrityCheckOk, false, 'FK violation must never mark integrity as successful');
     assert.strictEqual(third.foreignKeyViolations, 1, 'FK violation count is retained for diagnosis');
 
