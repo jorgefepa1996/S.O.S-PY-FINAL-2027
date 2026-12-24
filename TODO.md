@@ -29,3 +29,10 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] No desplegar ni declarar persistencia validada hasta que la prueba de cierre/reapertura pase con el driver `sqlite3` real.
 
 **Bloqueo actualizado:** el ZIP sí está recuperado y verificado. El límite actual es el puente de transferencia: las acciones GitHub disponibles aceptan contenido textual/Base64 como argumento, pero no pueden leer directamente el archivo del contenedor; no se dispone de una acción de carga de archivo local. El archivo `database.js` debe publicarse íntegro, sin truncarlo ni reconstruirlo.
+
+
+## SQLite — actualización 2026-12-24
+- [x] Crear `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example` en `integration/sqlite-persistence` desde el ZIP original; commit `d7f94ee8d829179c4f688cbd0176c5ffcca80436`.
+- [x] Leer de vuelta el archivo desde GitHub y confirmar su contenido y SHA `ad3cb5bb0bc80bd0c25aba6c9618d585872dad3c`.
+- [ ] Fusionar validaciones en workflow existente sin reemplazar sus pasos de lockfile.
+- [ ] Ejecutar `npm ci`, comprobación de sintaxis y prueba real SQLite de cierre/reapertura.
