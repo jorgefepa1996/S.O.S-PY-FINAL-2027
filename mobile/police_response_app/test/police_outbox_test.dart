@@ -176,6 +176,62 @@ void main() {
     expect(store.values[agent.storageKey], contains('resolved'));
   });
 
+  test('solo encola ubicaciones con el esquema y rangos aceptados por el backend', () async {
+    final agent = scope('agent-A');
+    final valid = <String, dynamic>{
+      'location': {
+        'latitude': -25.3,
+        'longitude': -57.6,
+        'accuracy': 12.5,
+        'source': 'gps',
+        'capturedAt': '2026-12-26T18:00:00.000Z',
+      },
+    };
+
+    await outbox.enqueueLatestLocation(agent, valid);
+    expect(await outbox.pendingCount(agent), 1);
+
+    final invalid = <Map<String, dynamic>>[
+      {'location': {'latitude': 91, 'longitude': 0, 'source': 'gps', 'capturedAt': '2026-12-26T18:00:00Z'}},
+      {'location': {'latitude': 0, 'longitude': 181, 'source': 'gps', 'capturedAt': '2026-12-26T18:00:00Z'}},
+      {'location': {'latitude': '0', 'longitude': 0, 'source': 'gps', 'capturedAt': '2026-12-26T18:00:00Z'}},
+      {'location': {'latitude': 0, 'longitude': 0, 'accuracy': -1, 'source': 'gps', 'capturedAt': '2026-12-26T18:00:00Z'}},
+      {'location': {'latitude': 0, 'longitude': 0, 'source': 'satellite', 'capturedAt': '2026-12-26T18:00:00Z'}},
+      {'location': {'latitude': 0, 'longitude': 0, 'source': 'gps', 'capturedAt': 'invalid'}},
+      {'location': {'latitude': 0, 'longitude': 0, 'source': 'gps', 'capturedAt': '2026-12-26T18:00:00Z', 'admin': true}},
+      {'latitude': 0, 'longitude': 0},
+    ];
+
+    for (final body in invalid) {
+      await expectLater(
+        outbox.enqueueLatestLocation(agent, body),
+        throwsArgumentError,
+      );
+    }
+    expect(await outbox.pendingCount(agent), 1);
+  });
+
+  test('bloquea ubicación persistida fuera del contrato sin borrarla', () async {
+    final agent = scope('agent-A');
+    store.values[agent.storageKey] = jsonEncode([
+      {
+        'id': 'invalid-location',
+        'kind': 'location',
+        'scopeUid': agent.uid,
+        'scopeServer': agent.serverOrigin,
+        'method': 'POST',
+        'path': '/api/police/mobile/location',
+        'body': {'location': {'latitude': 120, 'longitude': 0}},
+      }
+    ]);
+
+    await expectLater(
+      outbox.flush(agent, (_) async => true),
+      throwsStateError,
+    );
+    expect(store.values[agent.storageKey], contains('120'));
+  });
+
   test('rechaza UID vacío y servidores que no sean origen HTTPS', () {
     expect(
       () => PoliceOutboxScope(uid: ' ', serverOrigin: serverA),
