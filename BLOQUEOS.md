@@ -641,3 +641,7 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - El botón de logout ya no borra la cola offline ni repite limpieza/navegación por fuera del ciclo central de sesión.
 - El contador de pendientes contempla el estado sin sesión para evitar llamar a `requireUid` durante logout.
 - Pendiente comprobar la navegación y persistencia en dispositivo real; no se ejecutaron pruebas en esta iteración.
+
+## Identidad visible ORIÓN PY — 2026-12-26
+- La app policial y los títulos de notificación Android muestran ORIÓN PY y su identificación institucional 911 · Policía Nacional del Paraguay.
+- Esto es una actualización textual de marca, no un logotipo oficial aprobado ni un paquete visual institucional definitivo. La identidad gráfica completa y su validación quedan pendientes.
