@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -8,8 +7,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
 import 'police_outbox.dart';
+import 'police_api_client.dart';
 import 'police_background_tracking.dart';
 import 'police_server_config.dart';
 
@@ -51,11 +50,10 @@ class _PoliceLoginState extends State<PoliceLogin> {
   @override Widget build(BuildContext context){final hasSession=FirebaseAuth.instance.currentUser!=null;return Scaffold(appBar:AppBar(title:const Text('S.O.S.PY · Acceso policial')),body:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:440),child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.local_police,size:64),const SizedBox(height:18),if(PoliceServerConfig.configuredUri==null)const Text('Servidor institucional no configurado. Esta versión no permite introducir servidores manualmente.'),if(!hasSession)...[TextField(controller:email,decoration:const InputDecoration(labelText:'Correo institucional')),TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'Contraseña'))]else const Text('Sesión institucional conservada.'),if(error!=null) Padding(padding:const EdgeInsets.all(8),child:Text(error!,style:const TextStyle(color:Colors.redAccent))),const SizedBox(height:16),FilledButton(onPressed:busy||PoliceServerConfig.configuredUri==null?null:login,child:Text(busy?'Conectando…':hasSession?'Continuar con sesión':'Ingresar'))])))));}
 }
 
-class PoliceApiException implements Exception { final int status; final String message; PoliceApiException(this.status,this.message); @override String toString()=>message; }
-
 class PoliceHome extends StatefulWidget { final String baseUrl; const PoliceHome({super.key,required this.baseUrl}); @override State<PoliceHome> createState()=>_PoliceHomeState(); }
 class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
   final outbox = PoliceOutbox();
+  late PoliceApiClient api;
   PoliceOutboxScope get _outboxScope {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw StateError('No hay agente autenticado para acceder a la cola.');
@@ -63,7 +61,7 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
   }
   bool _flushing=false;
   String base=''; String? _pushToken; bool _pushTokenRegistered=false; StreamSubscription<String>? _pushTokenSubscription; StreamSubscription<RemoteMessage>? _foregroundPushSubscription; StreamSubscription<RemoteMessage>? _openedPushSubscription; Map<String,dynamic>? unit; List<dynamic> assignments=[]; String? error; bool loading=false; Timer? timer; bool tracking=false; IO.Socket? _socket; Timer? _socketRefreshTimer; Timer? _socketReconnectTimer; bool realtimeConnected=false; bool _connectingRealtime=false; DateTime? _lastRealtimeSignal;
-  @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);base=widget.baseUrl; _load(); _flushOutbox(); _syncTrackingState(); _initPushNotifications(); _connectRealtime(); _socketRefreshTimer=Timer.periodic(const Duration(minutes:50),(_)=>_connectRealtime()); _socketReconnectTimer=Timer.periodic(const Duration(seconds:30),(_){if(!realtimeConnected&&_socket==null)_connectRealtime();}); timer=Timer.periodic(const Duration(seconds:20),(_){_load(silent:true);_flushOutbox();_syncTrackingState();if(_pushToken!=null&&!_pushTokenRegistered)_registerPushToken(_pushToken!);});}
+  @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);base=widget.baseUrl; api=PoliceApiClient(baseUrl:base); _load(); _flushOutbox(); _syncTrackingState(); _initPushNotifications(); _connectRealtime(); _socketRefreshTimer=Timer.periodic(const Duration(minutes:50),(_)=>_connectRealtime()); _socketReconnectTimer=Timer.periodic(const Duration(seconds:30),(_){if(!realtimeConnected&&_socket==null)_connectRealtime();}); timer=Timer.periodic(const Duration(seconds:20),(_){_load(silent:true);_flushOutbox();_syncTrackingState();if(_pushToken!=null&&!_pushTokenRegistered)_registerPushToken(_pushToken!);});}
   @override void dispose(){timer?.cancel();_socketRefreshTimer?.cancel();_socketReconnectTimer?.cancel();_socket?.disconnect();_socket?.dispose();_pushTokenSubscription?.cancel();_foregroundPushSubscription?.cancel();_openedPushSubscription?.cancel();WidgetsBinding.instance.removeObserver(this);super.dispose();}
   @override void didChangeAppLifecycleState(AppLifecycleState state){if(state==AppLifecycleState.resumed){_syncTrackingState();_load(silent:true);_connectRealtime();}}
   Future<void> _syncTrackingState() async {final running=await PoliceBackgroundTracking.isRunning();if(mounted&&tracking!=running)setState(()=>tracking=running);}
@@ -114,28 +112,19 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
   Future<void> _registerPushToken(String token) async {
     try {
       final platform = defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
-      await _request('POST','/api/police/mobile/device-token',body:{'fcmToken':token,'platform':platform});
+      await api.request('POST','/api/police/mobile/device-token',body:{'fcmToken':token,'platform':platform});
       _pushTokenRegistered=true;
     } catch (e) { _pushTokenRegistered=false; debugPrint('Registro de token FCM pendiente: $e'); }
-  }
-  Future<Map<String,String>> _headers() async { final token=await FirebaseAuth.instance.currentUser!.getIdToken(true); return {'Authorization':'Bearer $token','Content-Type':'application/json'}; }
-  Uri _uri(String path)=>Uri.parse('${base.replaceAll(RegExp(r'/$'), '')}$path');
-  Future<dynamic> _request(String method,String path,{Map<String,dynamic>? body}) async {
-    final h=await _headers(); late http.Response r;
-    if(method=='POST') r=await http.post(_uri(path),headers:h,body:jsonEncode(body??{})).timeout(const Duration(seconds:15));
-    else if(method=='PATCH') r=await http.patch(_uri(path),headers:h,body:jsonEncode(body??{})).timeout(const Duration(seconds:15));
-    else r=await http.get(_uri(path),headers:h).timeout(const Duration(seconds:15));
-    final data=r.body.isEmpty?{}:jsonDecode(r.body); if(r.statusCode<200||r.statusCode>=300) throw PoliceApiException(r.statusCode,(data is Map ? data['error'] : null)?.toString()??'Error HTTP ${r.statusCode}'); return data;
   }
   Future<void> _load({bool silent=false}) async {
     if(base.isEmpty){if(mounted)setState(()=>error='Configure la URL HTTPS del servidor en el acceso.');return;}
     if(!silent&&mounted)setState(()=>loading=true);
-    try { final me=await _request('GET','/api/police/mobile/me'); final list=await _request('GET','/api/police/mobile/assignments'); if(!mounted)return; setState((){unit=Map<String,dynamic>.from(me['unit']);assignments=List<dynamic>.from(list['assignments']??[]);error=null;}); }
+    try { final me=await api.request('GET','/api/police/mobile/me'); final list=await api.request('GET','/api/police/mobile/assignments'); if(!mounted)return; setState((){unit=Map<String,dynamic>.from(me['unit']);assignments=List<dynamic>.from(list['assignments']??[]);error=null;}); }
     catch(e){if(mounted)setState(()=>error=e.toString());}
     finally{if(mounted)setState(()=>loading=false);}
   }
   Future<bool> _sendOutboxItem(Map<String,dynamic> item) async {
-    try { await _request(item['method'].toString(),item['path'].toString(),body:Map<String,dynamic>.from(item['body'] as Map)); return true; }
+    try { await api.request(item['method'].toString(),item['path'].toString(),body:Map<String,dynamic>.from(item['body'] as Map)); return true; }
     on PoliceApiException catch(e) { if(e.status==400||e.status==404||e.status==409) return false; rethrow; }
   }
   Future<void> _flushOutbox() async {
