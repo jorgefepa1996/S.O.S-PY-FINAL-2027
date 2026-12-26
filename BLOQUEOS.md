@@ -603,3 +603,8 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - El registro FCM, las cargas REST, la captura/cola GPS y el inicio del seguimiento Android ahora conservan y comprueban el UID de la operación para evitar aplicar respuestas tardías a otro agente.
 - La ubicación se encola bajo el UID/servidor capturado al comenzar la captura; si cambia la sesión durante permisos o GPS, la operación se descarta.
 - **Validación pendiente:** estos cambios no se han compilado ni ejecutado en CI en esta iteración. Deben cubrirse en la validación integral final.
+
+## Callbacks Socket.IO y estado de seguimiento — 2026-12-26
+- Los callbacks de Socket.IO ahora ignoran eventos de sockets sustituidos o cuyo UID ya no coincide con la sesión autenticada.
+- La lectura asíncrona del estado del servicio de seguimiento no puede actualizar la pantalla después de un cambio de identidad.
+- No se ejecutó compilación ni CI en esta iteración; la validación integral sigue pendiente.
