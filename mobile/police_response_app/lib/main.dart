@@ -264,22 +264,40 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(pending>0?'Acción guardada; pendiente de sincronización ($pending).':'Acción confirmada por el servidor.')));
   }
   Future<void> _toggleTracking() async {
-    if(tracking){await PoliceBackgroundTracking.stop();if(mounted)setState(()=>tracking=false);return;}
-    if(defaultTargetPlatform!=TargetPlatform.android){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('El seguimiento en segundo plano está habilitado solo para Android en esta versión.')));return;}
+    final trackingUid = session.currentUser?.uid;
+    if (_invalidatingSession || trackingUid == null) return;
+    if(tracking){
+      await PoliceBackgroundTracking.stop();
+      if(mounted && session.currentUser?.uid==trackingUid)setState(()=>tracking=false);
+      return;
+    }
+    if(defaultTargetPlatform!=TargetPlatform.android){
+      if(mounted && session.currentUser?.uid==trackingUid)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('El seguimiento en segundo plano está habilitado solo para Android en esta versión.')));
+      return;
+    }
     try {
       if(!await Geolocator.isLocationServiceEnabled())throw Exception('Active el GPS del dispositivo');
+      if (_invalidatingSession || session.currentUser?.uid != trackingUid) return;
       var permission=await Geolocator.checkPermission();
       if(permission==LocationPermission.denied)permission=await Geolocator.requestPermission();
+      if (_invalidatingSession || session.currentUser?.uid != trackingUid) return;
       if(permission==LocationPermission.denied||permission==LocationPermission.deniedForever)throw Exception('Permiso de ubicación no concedido');
       if(permission!=LocationPermission.always){
-        if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Para patrullaje en segundo plano debe autorizar ubicación «Permitir siempre» en Ajustes.')));
+        if(mounted && session.currentUser?.uid==trackingUid)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Para patrullaje en segundo plano debe autorizar ubicación «Permitir siempre» en Ajustes.')));
         await Geolocator.openAppSettings();
         return;
       }
-      final started=await PoliceBackgroundTracking.start(base, uid: session.requireUid());
+      if (_invalidatingSession || session.currentUser?.uid != trackingUid) return;
+      final started=await PoliceBackgroundTracking.start(base, uid: trackingUid);
+      if (_invalidatingSession || session.currentUser?.uid != trackingUid) {
+        await PoliceBackgroundTracking.stop();
+        return;
+      }
       if(!started)throw Exception('No se pudo iniciar el servicio visible de patrullaje');
       if(mounted)setState(()=>tracking=true);
-    } catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo activar seguimiento: $e')));}
+    } catch(e){
+      if(mounted && session.currentUser?.uid==trackingUid)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo activar seguimiento: $e')));
+    }
   }
   Future<void> _openEmergencyLocation(double latitude, double longitude) async {
     if (!latitude.isFinite || !longitude.isFinite ||
