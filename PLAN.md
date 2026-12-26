@@ -514,3 +514,15 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Pendiente ejecutar CI remoto sobre los cambios; no declarar TypeScript/build corregidos hasta obtener PASS.
 - [ ] Después de PASS del backend y build, validar `flutter pub get` y `flutter test --no-pub` en `mobile/police_response_app`, y recién entonces permitir el commit de importación integral en esta rama.
 - `main` permanece fuera de esta iteración.
+
+
+## Cierre de importación unificada — 2026-12-26
+- [x] Corregida la compatibilidad TypeScript del dashboard: `date-fns` fijado a `2.30.0` y label de Recharts basado en índice tipado.
+- [x] Reconciliado el lockfile durante CI y ejecutado `npm ci` correctamente.
+- [x] Backend: sintaxis, suite Node y pruebas SQLite PASS en CI.
+- [x] Dashboard: TypeScript PASS (`verify-sospy.sh`) y build de producción PASS. El build usa `CI=false` para no convertir advertencias ESLint heredadas en error fatal; las advertencias permanecen visibles.
+- [x] App policial: `flutter pub get` y `flutter test --no-pub` PASS.
+- [x] Importación remota completada: 201 archivos nuevos en `integration/orionpy-unified-import`; 1 colisión preservada sin sobrescritura; 0 entradas rechazadas. Ver `IMPORTACION_INTEGRAL_RESULTADO.md`.
+- [x] Workflow de validación policial creado vía API; `backend-dependencies.yml` ya estaba presente.
+- [ ] Comparar y reconciliar la colisión `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example` sin reemplazar valores locales.
+- `main` permanece intacta. CI principal: run `51897187303` SUCCESS.
