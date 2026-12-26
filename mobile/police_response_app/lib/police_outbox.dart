@@ -84,19 +84,34 @@ class PoliceOutbox {
   Future<List<Map<String, dynamic>>> _read(PoliceOutboxScope scope) async {
     final raw = await _store.read(scope.storageKey);
     if (raw == null || raw.isEmpty) return [];
+    dynamic decoded;
     try {
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) return [];
-      return decoded
-          .whereType<Map>()
-          .map((item) => Map<String, dynamic>.from(item))
-          .where((item) =>
-              item['scopeUid'] == scope.uid &&
-              item['scopeServer'] == scope.serverOrigin)
-          .toList();
-    } catch (_) {
-      return [];
+      decoded = jsonDecode(raw);
+    } on FormatException {
+      throw StateError('La cola offline policial está dañada; se conserva sin sobrescribir para evitar perder acciones pendientes.');
     }
+    if (decoded is! List) {
+      throw StateError('El formato de la cola offline policial no es válido; se conserva sin sobrescribir.');
+    }
+    final items = <Map<String, dynamic>>[];
+    for (final value in decoded) {
+      if (value is! Map) {
+        throw StateError('La cola offline contiene un registro inválido; se conserva sin sobrescribir.');
+      }
+      final item = Map<String, dynamic>.from(value);
+      if (item['scopeUid'] != scope.uid ||
+          item['scopeServer'] != scope.serverOrigin) {
+        throw StateError('La cola offline no coincide con el agente y servidor actuales; se bloquea su uso.');
+      }
+      if (item['id'] is! String ||
+          item['method'] is! String ||
+          item['path'] is! String ||
+          item['body'] is! Map) {
+        throw StateError('La cola offline contiene una acción incompleta; se conserva sin sobrescribir.');
+      }
+      items.add(item);
+    }
+    return items;
   }
 
   Future<void> _write(
