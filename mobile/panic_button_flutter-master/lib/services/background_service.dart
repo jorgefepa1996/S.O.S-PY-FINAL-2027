@@ -19,6 +19,8 @@ import '../firebase_options.dart';
 // Evita que dos eventos físicos casi simultáneos creen dos emergencias
 // mientras el primer SOS todavía está persistiendo su identificador local.
 bool _panicActivationInProgress = false;
+Timer? _physicalTriggerPollingTimer;
+bool _physicalTriggerProcessing = false;
 
 class BackgroundService {
   static const String notificationChannelId = 'emergency_monitoring_v2';
@@ -79,6 +81,8 @@ void onStart(ServiceInstance service) async {
   _initializeAsyncWork(service);
 
   service.on('stopService').listen((event) {
+    _physicalTriggerPollingTimer?.cancel();
+    _physicalTriggerPollingTimer = null;
     service.stopSelf();
   });
 }
@@ -189,43 +193,56 @@ Future<void> _initializeAsyncWork(ServiceInstance service) async {
         );
       }
 
-      // 6. Escuchar gatillo físico interno
-      service.on('internal_physical_trigger').listen((data) async {
-        final trigger = data?['trigger'] ?? 'physical_button';
-        await storage.reload();
-        
-        if (storage.isSimulationMode) {
-          print('🧪 [BG] Gatillo de SIMULACIÓN detectado ($trigger)');
-          await notifications.showNotification(
-            id: 777,
-            title: "Simulación exitosa",
-            body: "Prueba de conexión correcta",
-          );
-          return;
-        }
+      // 6. Consumir el gatillo físico persistido por PanicTriggerReceiver.
+      // El plugin flutter_background_service no reenvía extras arbitrarios de
+      // onStartCommand al isolate; por eso se usa la outbox temporal nativa.
+      _physicalTriggerPollingTimer?.cancel();
+      _physicalTriggerPollingTimer = Timer.periodic(
+        const Duration(seconds: 1),
+        (_) async {
+          if (_physicalTriggerProcessing) return;
+          _physicalTriggerProcessing = true;
+          try {
+            final trigger = await storage.consumePendingPhysicalTrigger();
+            if (trigger == null) return;
 
-        final emergencyId = storage.activeEmergencyId;
-        
-        if (emergencyId == null) {
-          print('🚨 [BG-FÍSICO] Iniciando pánico por: $trigger');
-          await _handleBackgroundPanic(
-            service,
-            storage,
-            connectivity,
-            notifications,
-            emergencyRepository,
-            triggerType: trigger,
-          );
-        } else {
-          print('🤝 [BG-FÍSICO] Refuerzos solicitados por: $trigger');
-          connectivity.emit('mobile_reinforcements_request', {
-            'emergencyId': emergencyId,
-            'message': 'REFUERZO SOLICITADO POR BOTÓN FÍSICO ($trigger)',
-            'trigger': trigger,
-            'timestamp': DateTime.now().toIso8601String(),
-          });
-        }
-      });
+            if (storage.isSimulationMode) {
+              print('🧪 [BG] Gatillo de SIMULACIÓN detectado ($trigger)');
+              await notifications.showNotification(
+                id: 777,
+                title: 'Simulación exitosa',
+                body: 'Prueba de conexión correcta',
+              );
+              return;
+            }
+
+            final emergencyId = storage.activeEmergencyId;
+            if (emergencyId == null) {
+              print('🚨 [BG-FÍSICO] Iniciando pánico por: $trigger');
+              await _handleBackgroundPanic(
+                service,
+                storage,
+                connectivity,
+                notifications,
+                emergencyRepository,
+                triggerType: trigger,
+              );
+            } else {
+              print('🤝 [BG-FÍSICO] Gatillo recibido con emergencia activa: $trigger');
+              connectivity.emit('mobile_reinforcements_request', {
+                'emergencyId': emergencyId,
+                'message': 'REFUERZO SOLICITADO POR BOTÓN FÍSICO ($trigger)',
+                'trigger': trigger,
+                'timestamp': DateTime.now().toIso8601String(),
+              });
+            }
+          } catch (error) {
+            print('⚠️ [BG] No se pudo procesar el gatillo físico: $error');
+          } finally {
+            _physicalTriggerProcessing = false;
+          }
+        },
+      );
     } catch (e) {
       print("❌ [BG] Error en inicialización asíncrona: $e");
     }
