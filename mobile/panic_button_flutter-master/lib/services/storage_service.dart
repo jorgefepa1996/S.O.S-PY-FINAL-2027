@@ -188,6 +188,65 @@ class StorageService {
     return operation;
   }
 
+  /// Migra solo mensajes legacy cuyo UID puede demostrarse desde el payload
+  /// original. Los mensajes sin propietario verificable quedan aislados y nunca
+  /// se transmiten con la sesión de otra persona.
+  Future<void> migrateLegacyCriticalMessagesForUid(String ownerUid) {
+    if (ownerUid.trim().isEmpty) return Future<void>.value();
+    return _serializePendingMessageMutation(() async {
+      final legacy = await getPendingCriticalMessages();
+      if (legacy.isEmpty) return;
+
+      final ownedEmergencyIds = <String>{};
+      for (final item in legacy) {
+        final data = item['data'];
+        if (data is! Map) continue;
+        final profile = data['userProfile'];
+        final payloadUid = data['ownerUid']?.toString() ??
+            (profile is Map ? profile['uid']?.toString() : null);
+        final emergencyId = data['emergencyId']?.toString();
+        if (payloadUid == ownerUid && emergencyId != null && emergencyId.isNotEmpty) {
+          ownedEmergencyIds.add(emergencyId);
+        }
+      }
+
+      final migratable = <Map<String, dynamic>>[];
+      final retained = <Map<String, dynamic>>[];
+      for (final item in legacy) {
+        final data = item['data'];
+        final profile = data is Map ? data['userProfile'] : null;
+        final payloadUid = data is Map
+            ? (data['ownerUid']?.toString() ??
+                (profile is Map ? profile['uid']?.toString() : null))
+            : null;
+        final emergencyId = data is Map ? data['emergencyId']?.toString() : null;
+        final provenOwner = payloadUid == ownerUid ||
+            (payloadUid == null &&
+                emergencyId != null &&
+                ownedEmergencyIds.contains(emergencyId));
+        if (provenOwner) {
+          migratable.add({...item, 'ownerUid': ownerUid});
+        } else {
+          retained.add(item);
+        }
+      }
+
+      if (migratable.isEmpty) return;
+      final scoped = await getPendingCriticalMessages(ownerUid: ownerUid);
+      for (final item in migratable) {
+        final id = item['messageId'];
+        final existingIndex = scoped.indexWhere((entry) => entry['messageId'] == id);
+        if (existingIndex < 0) {
+          scoped.add(item);
+        } else if (item['type'] == 'location_update') {
+          scoped[existingIndex] = item;
+        }
+      }
+      await savePendingCriticalMessages(scoped, ownerUid: ownerUid);
+      await savePendingCriticalMessages(retained);
+    });
+  }
+
   Future<void> enqueueCriticalMessage(Map<String, dynamic> message) {
     return _serializePendingMessageMutation(() async {
       final ownerUid = message['ownerUid']?.toString();
