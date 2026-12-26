@@ -91,11 +91,11 @@ class AuthService {
           .get();
 
       if (dniQuery.docs.isNotEmpty) {
-        log("DNI ya registrado: $ci");
+        log("DNI ya registrado.");
         throw 'dni-already-in-use';
       }
 
-      log("DNI no registrado, procediendo a crear cuenta en Auth...");
+      log("CI no encontrada en el índice; procediendo con registro.");
       // 1. Crear usuario en Firebase Auth
       UserCredential userCredential = await _auth
           .createUserWithEmailAndPassword(email: email, password: password);
@@ -158,7 +158,7 @@ class AuthService {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return;
     try {
-      log("Sincronizando perfil para UID: $uid");
+      log("Sincronizando perfil de usuario.");
       final doc = await FirebaseFirestore.instance
           .collection('users')
           .doc(uid)
@@ -166,7 +166,7 @@ class AuthService {
       if (doc.exists) {
         final data = doc.data();
         if (data != null) {
-          log("Perfil encontrado en Firestore para $uid: ${data['dni']} | ${data['email']}");
+          log("Perfil de usuario encontrado en Firestore.");
           data['uid'] = uid; 
           final sanitizedData = _sanitizeForLocal(data);
           await _storage.saveUserProfile(jsonEncode(sanitizedData));
@@ -176,10 +176,10 @@ class AuthService {
           }
         }
       } else {
-        log("¡ADVERTENCIA! El documento de perfil para el UID $uid no existe en Firestore.");
+        log("¡ADVERTENCIA! El documento de perfil del usuario no existe en Firestore.");
       }
     } catch (e) {
-      log("Error syncing profile: $e");
+      log("No se pudo sincronizar el perfil de usuario.");
     }
   }
 
@@ -317,7 +317,7 @@ class AuthService {
         throw Exception(result.data['message'] ?? 'Error desconocido enviando el email.');
       }
     } catch (e) {
-      log("Error enviando correo de recuperación: $e");
+      log("No se pudo enviar el correo de recuperación.");
       rethrow;
     }
   }
