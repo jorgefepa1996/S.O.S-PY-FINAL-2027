@@ -645,3 +645,12 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 ## Identidad visible ORIÓN PY — 2026-12-26
 - La app policial y los títulos de notificación Android muestran ORIÓN PY y su identificación institucional 911 · Policía Nacional del Paraguay.
 - Esto es una actualización textual de marca, no un logotipo oficial aprobado ni un paquete visual institucional definitivo. La identidad gráfica completa y su validación quedan pendientes.
+
+
+## ORIÓN PY — límites actuales de búsquedas de identidad e IA (2026-12-26)
+- La política nueva de búsqueda autorizada está publicada en la rama de integración, pero su prueba aún no se ejecutó.
+- No existe evidencia de una ruta de API que consuma todavía esta política; el módulo no realiza consultas biométricas ni obtiene ubicaciones.
+- La institución debe proporcionar los permisos efectivos, el mecanismo verificable de referencia de autorización, los contratos de integración y las fuentes concretas. La referencia de autorización que entrega una solicitud no debe considerarse válida por sí sola: el backend deberá verificarla contra el sistema institucional competente.
+- Los conectores de cámaras, audio y telecomunicaciones no están conectados. No activar remotamente cámaras/micrófonos ni realizar escucha continua; el módulo actual rechaza la activación de sensores como efecto de una autorización de búsqueda.
+- El enrolamiento facial con prueba de vida y la plantilla vocal siguen siendo requisitos del producto, pero no se consideran implementados por esta política.
+- La búsqueda debe ser dirigida a un expediente/sujeto concreto, con permisos, finalidad, vigencia, fuentes autorizadas, auditoría y revisión humana. No habilitar identificación masiva o vigilancia indiscriminada.
