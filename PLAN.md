@@ -982,3 +982,10 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Añadida suite `test/police_api_client_test.dart` para GET autenticado, POST/PATCH JSON, métodos y rutas no permitidos, errores HTTP, JSON inválido, cambio de UID durante la solicitud y validación del origen HTTPS.
 - [ ] CI `Police scaffold validation` del commit de esta iteración debe ejecutar el verificador actualizado y todas las pruebas Flutter; no declarar la suite verificada hasta resultado SUCCESS.
 - [ ] La prueba usa Firebase Auth simulado y HTTP simulado; la integración real con Firebase/backend continúa pendiente de configuración institucional y host HTTPS aprobado.
+
+
+## Identidad de marca en notificaciones policiales — 2026-12-26
+
+- [x] Sustituir las etiquetas heredadas `ORIÓN PY` por `S.O.S-PY` en todas las notificaciones del servicio de patrullaje Android (inicio, seguimiento activo, detenido y reintento).
+- [x] Ampliar el verificador para buscar regresiones de marca en todo `mobile/police_response_app`, no solo en `main.dart` y `README.md`.
+- [ ] Validar CI Flutter completo del commit; el cambio se considera verificado únicamente con inventario, dependencias y pruebas exitosas.
