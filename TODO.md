@@ -607,3 +607,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Identificar incompatibilidad real: Flutter 3.50.4 requiere Gradle 9.3.1/AGP 9.1.1; AGP 9 no está soportado por el conjunto de plugins heredados del proyecto.
 - [x] Fijar Flutter CI a 3.41.4, que incluye Dart 3.11.1 requerido por `pubspec.yaml` y permite toolchain AGP 8.
 - [ ] Confirmar el run `51923551438`: `flutter analyze`, `flutter test` y `flutter build apk --debug`.
+
+
+## App ciudadana — ciclo de vida de pantalla de emergencia (2026-12-26)
+- [x] Se conserva la suscripción `statusStream` en un `StreamSubscription` propio de `EmergencyActiveScreen`.
+- [x] `dispose()` cancela la suscripción junto con la del GPS, evitando callbacks y referencias a la pantalla después de cerrarla.
+- [ ] Validar con `flutter analyze`, suite Flutter y compilación APK en CI tras este cambio.
