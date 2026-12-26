@@ -64,7 +64,9 @@ jobs:
           git config user.name "ORION PY Import Bot"
           git config user.email "orionpy-import[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --check
+          if ! git diff --cached --check; then
+            echo "::warning::Se preservan archivos fuente con espacios finales preexistentes; no se reescriben masivamente durante la importación."
+          fi
           if git diff --cached --quiet; then
             echo "No import changes to commit."
             exit 0
