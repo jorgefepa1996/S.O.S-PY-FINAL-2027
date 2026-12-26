@@ -826,3 +826,9 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Run `51923174201`: Dart analyze y Flutter tests PASS; build Android FAIL por Flutter 3.50.4 exigiendo Gradle 9.3.1 mientras AGP 9 no era compatible con la DSL/plugins Android heredados del proyecto.
 - [x] Fijado CI en Flutter 3.41.4 (Dart 3.11.1), compatible con la línea AGP 8; se conserva AGP 8.13.2, Gradle 8.14.3, Kotlin 2.2.21 y JDK 17.
 - [ ] Run `51923551438` debe validar analyze, tests y APK antes de declarar resuelto el toolchain.
+
+
+## App ciudadana — ciclo de vida de pantalla de emergencia (2026-12-26)
+- [x] Se conserva la suscripción `statusStream` en un `StreamSubscription` propio de `EmergencyActiveScreen`.
+- [x] `dispose()` cancela la suscripción junto con la del GPS, evitando callbacks y referencias a la pantalla después de cerrarla.
+- [ ] Validar con `flutter analyze`, suite Flutter y compilación APK en CI tras este cambio.
