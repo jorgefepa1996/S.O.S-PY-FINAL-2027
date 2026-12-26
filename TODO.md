@@ -317,3 +317,13 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Ejecutar workflow manualmente desde Actions en `integration/orionpy-unified-import`; los commits realizados por la integración no iniciaron un nuevo run automáticamente.
 - [ ] Resolver cualquier error nuevo antes de habilitar Flutter.
 - [ ] Confirmar Flutter tests y commit de importación solamente después de backend + build PASS.
+
+
+## Estado actualizado — 2026-12-26
+- [x] Corrección de TypeScript dashboard y lockfile.
+- [x] Pruebas backend/SQLite PASS.
+- [x] Build de producción dashboard PASS (con advertencias ESLint heredadas reportadas).
+- [x] Validación Flutter app policial PASS (`flutter pub get`, `flutter test --no-pub`).
+- [x] Importación integral guardada en `integration/orionpy-unified-import`: 201 archivos nuevos; 1 colisión preservada; no se sobrescribió `server/ENVIRONMENT.example`.
+- [ ] Próxima tarea atómica: comparar `server/ENVIRONMENT.example` del paquete fuente con el existente en la rama y reconciliar únicamente variables/documentación faltantes, preservando valores locales y secretos.
+- [ ] Pendiente separado de seguridad: remediar las 50 vulnerabilidades npm antes de considerar producción.
