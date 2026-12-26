@@ -241,7 +241,7 @@ class _PanicHomeScreenState extends State<PanicHomeScreen>
   void _showFeedback(bool activated) {
     GlassToast.show(
       context,
-      activated ? '¡MODO DE PÁNICO ACTIVADO!' : 'Emergencia desactivada',
+      activated ? '¡EL 911 CONFIRMÓ LA RECEPCIÓN DEL SOS!' : 'Emergencia desactivada',
       color: activated ? AppTheme.red600 : AppTheme.slate700,
       icon: activated
           ? Icons.emergency_share_rounded
