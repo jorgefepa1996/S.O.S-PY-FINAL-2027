@@ -811,3 +811,12 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [ ] Run `51918744616`: pendiente; debe repetir analyze, tests y compilar APK debug con JDK 17.
 - [ ] Prueba física de la secuencia Vol+ / Vol− con pantalla bloqueada y proceso cerrado: requiere dispositivo Android real; no se considera demostrada por CI.
 - [ ] La app ciudadana sigue abierta: faltan contrato de refuerzo, cierre/resolución, validación de ubicación/permisos y verificación integral de Android/iOS.
+
+
+## Corrección de compatibilidad Android — 2026-12-26
+
+- [x] CI `51922547392` confirmó `flutter analyze` PASS y `flutter test` PASS; el APK falló por tres errores de compilación DSL introducidos por AGP 9.1.1 (`android {}`, `kotlinOptions {}` y `jvmTarget` deprecados).
+- [x] Se cambió el toolchain Android a AGP 8.13.2 + Gradle 8.14.3 + Kotlin 2.2.21 para conservar la DSL que usa el proyecto y sus plugins Flutter; Google Services se mantiene en 4.6.0.
+- [ ] Run `51923174201` valida analyze, tests y APK con el toolchain corregido. No declarar build aprobado hasta que el workflow termine en SUCCESS.
+- [ ] Prueba física del atajo con pantalla bloqueada/proceso terminado y confirmación de permisos sigue requiriendo dispositivo Android real.
+- [ ] iOS sigue bloqueado por Bundle Identifier y configuración Firebase iOS oficiales no proporcionados.
