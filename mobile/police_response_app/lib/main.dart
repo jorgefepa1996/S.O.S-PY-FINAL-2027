@@ -72,8 +72,12 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
     return PoliceOutboxScope(uid: session.requireUid(), serverOrigin: base);
   }
   bool _flushing=false;
+  StreamSubscription<User?>? _sessionSubscription;
+  String? _sessionUid;
+  bool _invalidatingSession=false;
+  Future<void> _sessionInvalidationQueue=Future<void>.value();
   String base=''; String? _pushToken; bool _pushTokenRegistered=false; StreamSubscription<String>? _pushTokenSubscription; StreamSubscription<RemoteMessage>? _foregroundPushSubscription; StreamSubscription<RemoteMessage>? _openedPushSubscription; Map<String,dynamic>? unit; List<dynamic> assignments=[]; String? error; bool loading=false; Timer? timer; bool tracking=false; IO.Socket? _socket; Timer? _socketRefreshTimer; Timer? _socketReconnectTimer; bool realtimeConnected=false; bool _connectingRealtime=false; DateTime? _lastRealtimeSignal;
-  @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);base=widget.baseUrl; api=PoliceApiClient(baseUrl:base, session:session); _load(); _flushOutbox(); _syncTrackingState(); _initPushNotifications(); _connectRealtime(); _socketRefreshTimer=Timer.periodic(const Duration(minutes:50),(_)=>_connectRealtime()); _socketReconnectTimer=Timer.periodic(const Duration(seconds:30),(_){if(!realtimeConnected&&_socket==null)_connectRealtime();}); timer=Timer.periodic(const Duration(seconds:20),(_){_load(silent:true);_flushOutbox();_syncTrackingState();if(_pushToken!=null&&!_pushTokenRegistered)_registerPushToken(_pushToken!);});}
+  @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);base=widget.baseUrl; api=PoliceApiClient(baseUrl:base, session:session); _sessionUid=session.currentUser?.uid; _sessionSubscription=session.changes.listen(_onSessionChanged); _load(); _flushOutbox(); _syncTrackingState(); _initPushNotifications(); _connectRealtime(); _socketRefreshTimer=Timer.periodic(const Duration(minutes:50),(_)=>_connectRealtime()); _socketReconnectTimer=Timer.periodic(const Duration(seconds:30),(_){if(!realtimeConnected&&_socket==null)_connectRealtime();}); timer=Timer.periodic(const Duration(seconds:20),(_){_load(silent:true);_flushOutbox();_syncTrackingState();if(_pushToken!=null&&!_pushTokenRegistered)_registerPushToken(_pushToken!);});}
   @override void dispose(){_sessionSubscription?.cancel();timer?.cancel();_socketRefreshTimer?.cancel();_socketReconnectTimer?.cancel();_socket?.disconnect();_socket?.dispose();_pushTokenSubscription?.cancel();_foregroundPushSubscription?.cancel();_openedPushSubscription?.cancel();api.close();WidgetsBinding.instance.removeObserver(this);super.dispose();}
   @override void didChangeAppLifecycleState(AppLifecycleState state){if(state==AppLifecycleState.resumed){_syncTrackingState();_load(silent:true);_connectRealtime();}}
   void _onSessionChanged(User? user) {
@@ -88,11 +92,12 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
       }
       return;
     }
-    _invalidateSession(previousUid, nextUid);
+    _sessionInvalidationQueue = _sessionInvalidationQueue.then(
+      (_) => _invalidateSession(previousUid, nextUid),
+    );
   }
 
   Future<void> _invalidateSession(String previousUid, String? nextUid) async {
-    if (_invalidatingSession) return;
     _invalidatingSession = true;
     _flushing = true;
     timer?.cancel();
@@ -125,7 +130,7 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
       _flushing = false;
       _invalidatingSession = false;
     }
-    if (!mounted) return;
+    if (!mounted || session.currentUser?.uid != nextUid) return;
     if (nextUid == null) {
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const PoliceLogin()),
