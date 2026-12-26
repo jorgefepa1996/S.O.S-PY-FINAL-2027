@@ -584,3 +584,17 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Restringidas las solicitudes a rutas internas del origen HTTPS institucional; el cliente rechaza métodos HTTP no admitidos y rutas que intenten cambiar de servidor.
 - [x] Integrado el cliente en la carga de perfil/asignaciones, registro FCM y envío de acciones pendientes.
 - [ ] Continuar con la extracción del canal Socket.IO autenticado y su ciclo de reconexión, manteniendo el mismo origen institucional.
+
+
+## Método vigente de ejecución — 2026-12-26
+- Prioridad: desarrollo funcional continuo e integración de componentes de ORIÓN PY. No interrumpir cada bloque con auditorías o ejecuciones parciales repetitivas.
+- Los defectos encontrados durante la implementación se corrigen en el mismo flujo de desarrollo; la auditoría y validación integral del producto se reservan para cuando estén desarrollados e integrados todos los componentes.
+- Los bloqueos externos reales (credenciales institucionales, identificadores, hostname, autorizaciones) se documentan sin fabricar datos ni detener el desarrollo de lógica independiente.
+- Protección: todos los cambios de esta etapa permanecen en `integration/orionpy-unified-import`; `main` no se modifica.
+
+## Desarrollo app policial — ciclo de sincronización y recursos — 2026-12-26
+- [x] Corregido `_flushOutbox`: una llamada sin agente autenticado ya no deja el bloqueo `_flushing` activado permanentemente; el indicador se libera desde `finally` tras cualquier resultado o excepción.
+- [x] Cerrado el cliente HTTP de la app al destruir la pantalla operativa (`api.close()`), evitando mantener abierto el `http.Client` después de salir de la sesión.
+- [x] Se mantiene el cliente REST autenticado separado en `police_api_client.dart`; la pantalla consume ese servicio y no duplica construcción de URLs ni encabezados Firebase.
+- Commit de implementación: `648bf54b9d16302113136d39a401e5ba1d6632d3`.
+- Siguiente desarrollo: centralizar el ciclo de sesión policial (login, expiración/cambio de UID, cierre de sesión y limpieza de recursos) sin depender de valores institucionales ficticios.
