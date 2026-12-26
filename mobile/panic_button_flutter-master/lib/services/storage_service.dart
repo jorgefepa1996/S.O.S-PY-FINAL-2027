@@ -392,6 +392,8 @@ class StorageService {
     await _prefs.remove(_keyActiveEmergencyId);
     await _prefs.remove(_keyConfirmedEmergencyId);
     await _prefs.remove(_keyEmergencyStartTime);
+    await _prefs.remove(_keyPendingPhysicalTrigger);
+    await _prefs.remove(_keyPendingPhysicalTriggerAt);
     // La outbox crítica no se borra: está aislada por UID y se reanudará
     // únicamente cuando vuelva a autenticarse el mismo propietario.
     // La configuración biométrica permanece; no contiene contraseñas ni CI.
