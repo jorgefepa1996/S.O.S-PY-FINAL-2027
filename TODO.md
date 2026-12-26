@@ -410,3 +410,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Validación integral de ciclo de sesión, cambio de agente, carrera de solicitudes y proceso Android en dispositivo/CI.
 
 - [x] El cliente REST captura el UID que inicia cada solicitud, comprueba identidad antes de enviar y descarta la respuesta si el agente cambió durante la operación.
+
+## Desarrollo app policial — continuidad de identidad (2026-12-26)
+- [x] Conectar la pantalla operativa a `PoliceSession.changes` y mantener la suscripción bajo ciclo de vida de widget.
+- [x] Serializar invalidaciones para que cambios rápidos de UID no se pierdan mientras se detienen recursos asíncronos.
+- [x] Impedir que una transición antigua reactive timers, Socket.IO o sincronización si ya existe otra identidad autenticada.
+- [x] Cerrar la suscripción de autenticación del servicio Android en todas las rutas de parada controladas.
+- [ ] Validación integral Flutter/Android y pruebas de cambio de agente, cierre durante petición y parada del servicio: reservada para la etapa final de validación.
