@@ -1,5 +1,24 @@
 # TODO — S.O.S-PY-FINAL-2027
 
+## Estado operativo vigente — 2026-12-26
+
+**Componente único en desarrollo: aplicación ciudadana ORIÓN PY.**
+
+- [x] Confirmación de recepción SOS por ACK correlacionado; timeout/rechazo mantiene la alerta en outbox.
+- [x] Vibración breve y mensaje de éxito solo después de ACK; UI distingue SOS pendiente y confirmación tardía.
+- [x] Confirmación de recepción persistida para recuperar estado al reabrir la app.
+- [x] Canal nativo de accesibilidad Android corregido; iOS informa que no ofrece el atajo de volumen.
+- [x] Gatillo físico Android puenteado con persistencia nativa y polling del isolate de fondo (TTL 30 s).
+- [x] Pruebas Dart: 19 pasaron en run `51918588441`; análisis también pasó.
+- [x] Causa de fallo APK identificada: runner JDK 25 incompatible con Kotlin; workflow fijado a JDK 17.
+- [ ] Run `51918744616`: validar APK debug con JDK 17.
+- [ ] Probar volumen +/− con pantalla bloqueada y proceso cerrado en Android físico.
+- [ ] Implementar contrato de refuerzo y corregir resolución/cancelación móvil.
+- [ ] Completar el resto de flujos y validación Android/iOS antes de cerrar el componente.
+
+> No comenzar otro componente hasta cerrar la aplicación ciudadana. El historial SQLite que aparece debajo es anterior y no es el foco actual.
+
+
 ## Foco único vigente: completar la aplicación ciudadana ORIÓN PY (2026-12-26)
 
 - [x] Inspeccionar el contrato de ACK entre app ciudadana y backend.
