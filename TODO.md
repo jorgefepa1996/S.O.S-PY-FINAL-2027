@@ -601,3 +601,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Alineado el toolchain a AGP 8.13.2, Gradle 8.14.3 y Kotlin 2.2.21 sin modificar lógica funcional ni credenciales.
 - [ ] Confirmar run `51923174201` completo (analyze + tests + APK + enforce).
 - [ ] Tras build: seguir cerrando funciones ciudadanas independientes y sus pruebas; la prueba física Android/iOS y los datos institucionales se registran como validaciones externas, no se simulan.
+
+
+## CI Android app ciudadana — 2026-12-26
+- [x] Identificar incompatibilidad real: Flutter 3.50.4 requiere Gradle 9.3.1/AGP 9.1.1; AGP 9 no está soportado por el conjunto de plugins heredados del proyecto.
+- [x] Fijar Flutter CI a 3.41.4, que incluye Dart 3.11.1 requerido por `pubspec.yaml` y permite toolchain AGP 8.
+- [ ] Confirmar el run `51923551438`: `flutter analyze`, `flutter test` y `flutter build apk --debug`.
