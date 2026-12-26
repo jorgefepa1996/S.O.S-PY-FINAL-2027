@@ -415,6 +415,16 @@ class EmergencyDatabase {
     });
   }
 
+  hasEmergencyEvent(eventId) {
+    if (typeof eventId !== 'string' || !eventId.trim()) return Promise.resolve(false);
+    return this.ensureEmergencyEventsTable().then(() => new Promise((resolve, reject) => {
+      this.db.get('SELECT 1 AS found FROM emergency_events WHERE id = ? LIMIT 1', [eventId], (error, row) => {
+        if (error) return reject(error);
+        resolve(!!row);
+      });
+    }));
+  }
+
   recordEmergencyEvent(event) {
     return this.ensureEmergencyEventsTable().then(() => new Promise((resolve, reject) => {
       const safeDetails = event.details && typeof event.details === 'object' ? event.details : {};
