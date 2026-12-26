@@ -944,3 +944,11 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Añadida una guarda en `scripts/verify-police-scaffold.sh` que exige el título S.O.S-PY y rechaza “ORIÓN PY” en la app y su README.
 - [ ] Validar la guarda de scaffold y las pruebas Flutter en GitHub Actions tras el commit `5618fd0763296191ecc55fd28fba5a4212405b9e`. Hasta obtener resultado terminal, el cambio está publicado pero NO validado por CI.
 - [!] No se modificó la lógica operativa, credenciales, Firebase, identificadores de paquete ni endpoints institucionales. La app policial sigue sin scaffold nativo instalable ni host HTTPS/Firebase institucionales provisionados.
+
+
+## App policial — inventario del scaffold alineado (2026-12-26)
+- [x] Diagnóstico del CI `51996317204`: fallaba antes de Flutter porque el verificador exigía 13 archivos, aunque el árbol versionado contiene 16.
+- [x] Confirmado que los tres archivos omitidos por el inventario son `lib/police_api_client.dart`, `lib/police_session.dart` y `pubspec.lock`; son parte del estado real del scaffold y no deben eliminarse.
+- [x] Actualizado `scripts/verify-police-scaffold.sh` para exigir los 16 archivos y mantener la comprobación de inventario exacto.
+- [ ] Ejecutar y confirmar el CI nuevo; no declarar verificado hasta que termine correctamente.
+- [!] No se eliminó ni sobrescribió código funcional; no se modificaron credenciales, endpoints ni configuración institucional.
