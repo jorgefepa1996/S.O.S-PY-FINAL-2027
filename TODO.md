@@ -483,3 +483,11 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Después implementar conectores por fuente con contratos reales; sin fingir disponibilidad de cámaras, audio o telecomunicaciones.
 - [ ] Implementar enrolamiento biométrico facial con prueba de vida (parpadeo, apertura de boca y giro de cabeza), plantilla facial y huella vocal vinculadas al mismo expediente, con protección, consentimiento/base jurídica aplicable, retención y revocación.
 - [ ] Implementar voz bidireccional y razonamiento contextual de ORIÓN IA en el Dashboard, con respuesta basada en fuentes y supervisión humana.
+
+
+## ORIÓN PY — componente 1: aplicación ciudadana (2026-12-26)
+- [x] Revisado árbol y fuentes actuales en `mobile/panic_button_flutter-master/`; no se reinicia ni sustituye la app original.
+- [x] Identificado PIN por defecto `1234` y controles de cuatro dígitos en almacenamiento/pantallas.
+- [ ] Tarea atómica activa: migrar el PIN local a seis dígitos y bloquear valores por defecto/heredados débiles.
+- [ ] Después: continuar con la activación SOS y el feedback de confirmación, luego persistencia/offline, perfil/contactos, permisos y compatibilidad de plataformas.
+- [ ] Validación integral de la app ciudadana queda para la fase final, según la secuencia de desarrollo acordada.
