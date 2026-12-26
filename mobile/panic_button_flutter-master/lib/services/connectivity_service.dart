@@ -235,13 +235,12 @@ class ConnectivityService {
         // Los rechazos permanentes no deben quedar en un bucle infinito.
         // Los errores de persistencia/transporte conservan el mensaje para retry.
         if (permanentRejections.contains(reason)) {
-          if (ownerUid == _socketOwnerUid) {
-            await _storage.acknowledgeCriticalMessage(
-              messageId,
-              emergencyId: emergencyId,
-              ownerUid: ownerUid,
-            );
-          }
+          // La identidad ya fue validada en la condición exterior de este bloque.
+          await _storage.acknowledgeCriticalMessage(
+            messageId,
+            emergencyId: emergencyId,
+            ownerUid: ownerUid,
+          );
         }
       }
       _statusController.add(data);
