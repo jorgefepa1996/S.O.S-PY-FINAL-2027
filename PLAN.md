@@ -507,3 +507,5 @@ Los hitos de app ciudadana, backend/dashboard y flujo policial no pueden declara
 - [x] La sonda cubre carga del módulo, apertura de archivo local, operaciones SQL parametrizadas, rollback, integridad, FK y persistencia tras cierre/reapertura. `npm audit` completo y `--omit=dev` deben dar cero para el workspace aislado.
 - [!] La validación remota de Node 22/24 está pendiente hasta que termine GitHub Actions. Un PASS solo certificará el binding/archivo local en Linux del runner; no certifica el backend ni la migración.
 - [ ] Después del resultado: si ambas matrices pasan, diseñar una prueba de contrato aislada contra los patrones reales de `database.js`; no migrar el driver aún.
+
+- **GitHub Actions run `51891814602`**: `in_progress`; los jobs Node 22.24.0 y Node 24.12.0 ya fueron creados y descargaron la rama. Instalación, binding y persistencia todavía están pendientes. No declarar PASS.
