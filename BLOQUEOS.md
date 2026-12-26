@@ -1,3 +1,11 @@
+## Estado GPS y atajo físico — 2026-12-26
+
+- El GPS del servicio de fondo ahora se activa solo cuando hay una emergencia local activa y se cancela al cerrarla o detener el servicio.
+- Android muestra un permiso independiente de ubicación en segundo plano (`locationAlways`); debe concederse para que el seguimiento durante pantalla bloqueada funcione según límites del sistema.
+- El atajo de volumen preserva los controles normales; el sistema puede mostrar overlay/sonido. La app ya lo aclara en la pantalla de permisos. La ausencia de overlay no está garantizada.
+- CI Flutter `51922182670` pendiente sobre el código actual.
+
+
 ## Geocodificación — 2026-12-26
 
 - La app ya no envía directamente coordenadas a Nominatim.
