@@ -676,3 +676,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Crear `test/police_api_client_test.dart` con cobertura de autenticación, serialización, validación de método/ruta, errores y aislamiento de identidad.
 - [x] Ampliar el inventario del scaffold de 16 a 17 archivos sin retirar archivos fuente.
 - [ ] Confirmar CI completo del commit y corregir cualquier error de compilación/test antes de la siguiente tarea.
+
+
+## Marca institucional en notificaciones policiales — 2026-12-26
+
+- [x] Corregir títulos de notificación del servicio Android para mostrar `S.O.S-PY` en todos los estados.
+- [x] Hacer recursiva la comprobación anti-regresión `ORIÓN PY` en el scaffold policial.
+- [ ] Confirmar CI de inventario y pruebas Flutter antes de continuar.
