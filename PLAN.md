@@ -2,7 +2,7 @@
 
 - Nombre vigente del producto: **S.O.S-PY**. No renombrar el producto, repositorio ni documentación de identidad hasta que el 100 % del alcance esté implementado y verificado con evidencia.
 - Repositorio: `jorgefepa1996/S.O.S-PY-FINAL-2027`.
-- Rama de trabajo: `integration/orionpy-unified-import`; `main` permanece intacta.
+- Rama de trabajo: `integration/sospy-unified-import`; `main` permanece intacta.
 - Último CI ciudadano consultado: run `51924042283`; `flutter analyze` y `flutter test` aprobados; build Android debug APK en ejecución. No declarar compilación completa hasta resultado terminal.
 - La aplicación ciudadana continúa siendo el componente activo; no iniciar el componente policial antes de cerrar sus pendientes verificables.
 
@@ -75,7 +75,7 @@
 
 ## Estado operativo vigente — 2026-12-26
 
-- **Componente activo:** aplicación ciudadana `mobile/panic_button_flutter-master/`, rama `integration/orionpy-unified-import`. No iniciar app policial hasta cerrar este componente.
+- **Componente activo:** aplicación ciudadana `mobile/panic_button_flutter-master/`, rama `integration/sospy-unified-import`. No iniciar app policial hasta cerrar este componente.
 - **SOS:** ACK del backend verificado por `messageId + emergencyId`; outbox se conserva ante timeout/rechazo, la UI no afirma recepción sin ACK, y el ID confirmado queda persistido.
 - **Atajo físico Android:** canal MethodChannel corregido; gatillo nativo se guarda en FlutterSharedPreferences y lo consume el isolate de fondo. iOS no ofrece atajo de volumen en esta implementación.
 - **Validación:** run `51918588441` pasó `flutter analyze` y `flutter test` (19 pruebas). El APK no se pudo compilar porque el runner usó JDK 25.0.5.1, incompatible con el parser Kotlin; workflow fijado a JDK 17 y run `51918744616` está pendiente.
@@ -578,12 +578,12 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 
 
 ## Paquete y automatización de importación preparados — 2026-12-26
-- [x] Preparado `ORION_PY_IMPORT_PACKAGE_2026-12-26.zip`: 204 archivos de dashboard/backend y scaffold policial endurecido; 7.220.691 bytes; SHA-256 `3ee16f9f770ca376eb4bf2b997dea4e1e263e82ded62dc809b480c2b338caf0c`.
+- [x] Preparado `SOSPY_IMPORT_PACKAGE_2026-12-26.zip`: 204 archivos de dashboard/backend y scaffold policial endurecido; 7.220.691 bytes; SHA-256 `3ee16f9f770ca376eb4bf2b997dea4e1e263e82ded62dc809b480c2b338caf0c`.
 - [x] El paquete conserva los archivos actuales de SQLite, manifests, lockfile, test de rutas y app ciudadana; excluye base de datos, secretos, reportes generados, plantillas Render antiguas y script de publicación obsoleto.
 - [x] Incluye el servidor endurecido del paquete unificado y módulos de Firebase token verification, RBAC, CORS allowlist, rate limiting, evidencia y asignación policial.
-- [x] Creado workflow `.github/workflows/import-orionpy-source.yml` y script `scripts/import-orionpy-source.py` en `integration/orionpy-unified-import`. El importador valida SHA-256, restringe rutas, no sobrescribe ningún archivo existente, genera un informe de colisiones y elimina el ZIP tras procesarlo.
+- [x] Creado workflow `.github/workflows/import-sospy-source.yml` y script `scripts/import-sospy-source.py` en `integration/sospy-unified-import`. El importador valida SHA-256, restringe rutas, no sobrescribe ningún archivo existente, genera un informe de colisiones y elimina el ZIP tras procesarlo.
 - [x] Smoke test local del importador: 204 archivos importados en árbol temporal; server, app policial y manifiesto presentes; archivo protegido preexistente conservado; ZIP eliminado.
-- [ ] Pendiente acción del propietario: cargar el ZIP exacto en `imports/ORION_PY_IMPORT_PACKAGE_2026-12-26.zip` dentro de la rama `integration/orionpy-unified-import`. El push dispara automáticamente el workflow de importación y validación.
+- [ ] Pendiente acción del propietario: cargar el ZIP exacto en `imports/SOSPY_IMPORT_PACKAGE_2026-12-26.zip` dentro de la rama `integration/sospy-unified-import`. El push dispara automáticamente el workflow de importación y validación.
 - [ ] Después del workflow: resolver colisiones reportadas, corregir fallos de build/tests y verificar el árbol remoto antes de crear/actualizar PR. No tocar `main`.
 
 
@@ -606,7 +606,7 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Backend: sintaxis, suite Node y pruebas SQLite PASS en CI.
 - [x] Dashboard: TypeScript PASS (`verify-sospy.sh`) y build de producción PASS. El build usa `CI=false` para no convertir advertencias ESLint heredadas en error fatal; las advertencias permanecen visibles.
 - [x] App policial: `flutter pub get` y `flutter test --no-pub` PASS.
-- [x] Importación remota completada: 201 archivos nuevos en `integration/orionpy-unified-import`; 1 colisión preservada sin sobrescritura; 0 entradas rechazadas. Ver `IMPORTACION_INTEGRAL_RESULTADO.md`.
+- [x] Importación remota completada: 201 archivos nuevos en `integration/sospy-unified-import`; 1 colisión preservada sin sobrescritura; 0 entradas rechazadas. Ver `IMPORTACION_INTEGRAL_RESULTADO.md`.
 - [x] Workflow de validación policial creado vía API; `backend-dependencies.yml` ya estaba presente.
 - [ ] Comparar y reconciliar la colisión `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example` sin reemplazar valores locales.
 - `main` permanece intacta. CI principal: run `51897187303` SUCCESS.
@@ -616,7 +616,7 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Comparada `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example` de esta rama contra la misma ruta dentro de `SOSPY_PRODUCTO_UNICO_2026-12-24(2).zip`.
 - [x] Las 11 variables y sus valores coinciden; `SOSPY_DATABASE_PATH` aparece al inicio en la rama y al final en el ZIP. La rama conserva además un comentario operativo sobre volumen persistente. No hay claves fuente ausentes ni discrepancias de valores.
 - [x] La colisión queda reconciliada sin sobrescritura: se conserva la versión de la rama; no se imprimieron ni modificaron secretos.
-- [x] Estado remoto de importación más reciente: branch `integration/orionpy-unified-import`; CI principal `51897187303` SUCCESS. Dashboard build SUCCESS con warnings ESLint; Flutter policial `pub get` y 4 tests PASS.
+- [x] Estado remoto de importación más reciente: branch `integration/sospy-unified-import`; CI principal `51897187303` SUCCESS. Dashboard build SUCCESS con warnings ESLint; Flutter policial `pub get` y 4 tests PASS.
 - [ ] Siguen pendientes: remediación audit (50 vulnerabilidades reportadas en la auditoría anterior), warnings ESLint, validación APK/dispositivo, configuración Firebase y host institucional policial, integración funcional extremo a extremo y despliegue/prueba controlada.
 - [ ] `main` permanece sin cambios en SHA `a909ee94ab455fcb1c875d2be401595cfb347868` según última verificación disponible.
 
@@ -674,7 +674,7 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - Prioridad: desarrollo funcional continuo e integración de componentes de S.O.S-PY. No interrumpir cada bloque con auditorías o ejecuciones parciales repetitivas.
 - Los defectos encontrados durante la implementación se corrigen en el mismo flujo de desarrollo; la auditoría y validación integral del producto se reservan para cuando estén desarrollados e integrados todos los componentes.
 - Los bloqueos externos reales (credenciales institucionales, identificadores, hostname, autorizaciones) se documentan sin fabricar datos ni detener el desarrollo de lógica independiente.
-- Protección: todos los cambios de esta etapa permanecen en `integration/orionpy-unified-import`; `main` no se modifica.
+- Protección: todos los cambios de esta etapa permanecen en `integration/sospy-unified-import`; `main` no se modifica.
 
 ## Desarrollo app policial — ciclo de sincronización y recursos — 2026-12-26
 - [x] Corregido `_flushOutbox`: una llamada sin agente autenticado ya no deja el bloqueo `_flushing` activado permanentemente; el indicador se libera desde `finally` tras cualquier resultado o excepción.
@@ -689,7 +689,7 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Conectado el login y la pantalla operativa al servicio de sesión; UID y token se obtienen desde la misma identidad autenticada.
 - [x] Añadida la acción explícita «Cerrar sesión y cambiar de agente» cuando existe una sesión conservada.
 - [x] Conservada la validación del origen HTTPS institucional antes de permitir el login.
-- Cambios publicados en `integration/orionpy-unified-import`: `cbfb8e22`, `4252e3cd`, `9f9f2557`.
+- Cambios publicados en `integration/sospy-unified-import`: `cbfb8e22`, `4252e3cd`, `9f9f2557`.
 
 
 ## Desarrollo continuo — cliente REST ligado a sesión policial (2026-12-26)
@@ -773,7 +773,7 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 
 
 ## S.O.S-PY — desarrollo de búsquedas de identidad autorizadas (2026-12-26)
-- [x] Revisado el árbol remoto de la rama `integration/orionpy-unified-import`: app ciudadana, app policial y dashboard/backend están presentes; existen políticas iniciales de IA, audio, contexto y frescura de fuentes.
+- [x] Revisado el árbol remoto de la rama `integration/sospy-unified-import`: app ciudadana, app policial y dashboard/backend están presentes; existen políticas iniciales de IA, audio, contexto y frescura de fuentes.
 - [x] Añadido `dashboard/emergency-dashboard-master/ai_authorized_identity_search.js`: validación estructurada por operador autenticado, expediente/caso, sujeto registrado, finalidad, referencia de autorización, permisos explícitos, fuentes permitidas y vencimiento.
 - [x] La política exige permisos `identity.search` y `identity.search.audit`, limita la vigencia de la autorización a 24 horas como máximo, deduplica fuentes y falla cerrada ante datos incompletos.
 - [x] La política devuelve revisión humana y auditoría obligatorias y prohíbe activar sensores desde esta autorización.
@@ -784,7 +784,7 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 
 
 ## S.O.S-PY — avance app ciudadana (2026-12-26)
-- [x] Revisado el estado remoto de la rama `integration/orionpy-unified-import`: app ciudadana en `mobile/panic_button_flutter-master/`, con fuentes Flutter, Android/iOS y configuración Firebase Android presente.
+- [x] Revisado el estado remoto de la rama `integration/sospy-unified-import`: app ciudadana en `mobile/panic_button_flutter-master/`, con fuentes Flutter, Android/iOS y configuración Firebase Android presente.
 - [x] Detectado PIN local inseguro por defecto `1234` y límite de cuatro dígitos.
 - [x] Implementada migración de PIN de seis dígitos: sin fallback 1234, PIN heredado de cuatro dígitos rechazado, validación de seis dígitos en almacenamiento/configuración/modal y prueba unitaria añadida (pendiente de ejecución).
 - [ ] Continuar el cierre funcional Android de la app ciudadana; iOS requiere configuración Firebase/identificador de plataforma y validación propia.
@@ -806,7 +806,7 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [ ] Validar entrega real en entorno de integración y en dispositivos físicos; CI unitario no demuestra recepción real por un servidor desplegado.
 - [ ] Completar el inventario funcional de la app ciudadana (activación física/lockscreen, permisos, ubicación, sesión, offline, evidencia, contactos, historial, Android/iOS) y cerrar cada pendiente antes de declarar el componente completo.
 
-**Estado de aceptación de este bloque:** implementación publicada en `integration/orionpy-unified-import`; validación Flutter pendiente. La app ciudadana completa NO se declara terminada.
+**Estado de aceptación de este bloque:** implementación publicada en `integration/sospy-unified-import`; validación Flutter pendiente. La app ciudadana completa NO se declara terminada.
 
 
 ## Actualización de validación — app ciudadana (2026-12-26, continuación)
