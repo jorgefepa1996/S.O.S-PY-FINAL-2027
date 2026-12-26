@@ -491,3 +491,13 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Siguiente bloque: importar dashboard/backend y app policial del paquete unificado, comparando cada colisión con la rama actual; preservar `database.js`, `database_path.js`, `police_workflow.js`, tests y lockfile reconciliados. Excluir bases de datos, secretos, reportes Playwright y resultados generados.
 - [!] Bloqueo de transferencia: el entorno de esta sesión permite actualizar archivos de texto por GitHub, pero no ofrece un canal de carga directa de los ZIP montados ni acceso Git autenticado desde el contenedor. No afirmar importación remota ni subir datos binarios inventando una ruta. Preparar el paquete de importación verificable y continuar por la vía de transferencia habilitada.
 - Fecha objetivo de piloto: 15-01-2027. Se mantiene como objetivo, no garantía; priorizar el núcleo integrado y seguro.
+
+
+## Paquete y automatización de importación preparados — 2026-12-26
+- [x] Preparado `ORION_PY_IMPORT_PACKAGE_2026-12-26.zip`: 204 archivos de dashboard/backend y scaffold policial endurecido; 7.220.691 bytes; SHA-256 `3ee16f9f770ca376eb4bf2b997dea4e1e263e82ded62dc809b480c2b338caf0c`.
+- [x] El paquete conserva los archivos actuales de SQLite, manifests, lockfile, test de rutas y app ciudadana; excluye base de datos, secretos, reportes generados, plantillas Render antiguas y script de publicación obsoleto.
+- [x] Incluye el servidor endurecido del paquete unificado y módulos de Firebase token verification, RBAC, CORS allowlist, rate limiting, evidencia y asignación policial.
+- [x] Creado workflow `.github/workflows/import-orionpy-source.yml` y script `scripts/import-orionpy-source.py` en `integration/orionpy-unified-import`. El importador valida SHA-256, restringe rutas, no sobrescribe ningún archivo existente, genera un informe de colisiones y elimina el ZIP tras procesarlo.
+- [x] Smoke test local del importador: 204 archivos importados en árbol temporal; server, app policial y manifiesto presentes; archivo protegido preexistente conservado; ZIP eliminado.
+- [ ] Pendiente acción del propietario: cargar el ZIP exacto en `imports/ORION_PY_IMPORT_PACKAGE_2026-12-26.zip` dentro de la rama `integration/orionpy-unified-import`. El push dispara automáticamente el workflow de importación y validación.
+- [ ] Después del workflow: resolver colisiones reportadas, corregir fallos de build/tests y verificar el árbol remoto antes de crear/actualizar PR. No tocar `main`.
