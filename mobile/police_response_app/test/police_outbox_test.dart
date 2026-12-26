@@ -211,6 +211,27 @@ void main() {
     expect(await outbox.pendingCount(agent), 1);
   });
 
+  test('rechaza timestamps GPS más de cinco minutos en el futuro', () async {
+    final agent = scope('agent-A');
+    final futureTooFar = DateTime.now().toUtc().add(const Duration(minutes: 6));
+    final futureWithinLimit = DateTime.now().toUtc().add(const Duration(minutes: 4));
+    Map<String, dynamic> bodyFor(DateTime capturedAt) => {
+      'location': {
+        'latitude': -25.3,
+        'longitude': -57.6,
+        'source': 'gps',
+        'capturedAt': capturedAt.toIso8601String(),
+      },
+    };
+
+    await expectLater(
+      outbox.enqueueLatestLocation(agent, bodyFor(futureTooFar)),
+      throwsArgumentError,
+    );
+    await outbox.enqueueLatestLocation(agent, bodyFor(futureWithinLimit));
+    expect(await outbox.pendingCount(agent), 1);
+  });
+
   test('bloquea ubicación persistida fuera del contrato sin borrarla', () async {
     final agent = scope('agent-A');
     store.values[agent.storageKey] = jsonEncode([
