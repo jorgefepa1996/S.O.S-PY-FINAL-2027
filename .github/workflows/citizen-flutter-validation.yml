@@ -77,6 +77,12 @@ jobs:
         continue-on-error: true
         run: flutter test --no-pub
 
+      - name: Build Android debug APK
+        id: android_build
+        if: always() && steps.pub_get.outcome == 'success' && steps.analyze.outcome == 'success' && steps.tests.outcome == 'success'
+        continue-on-error: true
+        run: flutter build apk --debug
+
       - name: Enforce validation results
         if: always()
         env:
@@ -84,14 +90,17 @@ jobs:
           LOCKFILE_PUBLISH_RESULT: ${{ steps.publish_lockfile.outcome }}
           ANALYZE_RESULT: ${{ steps.analyze.outcome }}
           TEST_RESULT: ${{ steps.tests.outcome }}
+          ANDROID_BUILD_RESULT: ${{ steps.android_build.outcome }}
         run: |
           echo "pub_get=${PUB_GET_RESULT}"
           echo "lockfile_publish=${LOCKFILE_PUBLISH_RESULT}"
           echo "analyze=${ANALYZE_RESULT}"
           echo "test=${TEST_RESULT}"
+          echo "android_build=${ANDROID_BUILD_RESULT}"
           test "${PUB_GET_RESULT}" = "success"
           if [ "${GITHUB_EVENT_NAME}" = "push" ] && [ "${GITHUB_REF}" = "refs/heads/main" ]; then
             test "${LOCKFILE_PUBLISH_RESULT}" = "success"
           fi
           test "${ANALYZE_RESULT}" = "success"
           test "${TEST_RESULT}" = "success"
+          test "${ANDROID_BUILD_RESULT}" = "success"
