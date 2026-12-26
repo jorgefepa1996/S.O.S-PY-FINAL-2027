@@ -1,5 +1,11 @@
 # PLAN — S.O.S-PY-FINAL-2027
 
+## Toolchain Android — corrección de compatibilidad (2026-12-26)
+
+- El run `51918744616` confirmó que Flutter 3.50.4 exige Gradle 9.3.1 y AGP 9.1.1; el proyecto seguía con Gradle 8.14 / AGP 8.11.1 / Kotlin 2.2.20.
+- Actualizados: Gradle Wrapper 9.3.1, AGP 9.1.1, Kotlin Gradle Plugin 2.4.20, Google Services 4.6.0 y flags de compatibilidad AGP 9. JDK 17 queda fijado en CI.
+- [ ] Run `51919093262` debe confirmar analyze, tests y build APK debug.
+
 ## Estado operativo vigente — 2026-12-26
 
 - **Componente activo:** aplicación ciudadana `mobile/panic_button_flutter-master/`, rama `integration/orionpy-unified-import`. No iniciar app policial hasta cerrar este componente.
