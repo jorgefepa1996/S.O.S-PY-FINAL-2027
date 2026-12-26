@@ -1,3 +1,14 @@
+## Bloqueo de endpoint institucional y plataforma física — 2026-12-26
+
+- El endpoint heredado `https://emergency-dashboard-utyi.onrender.com` fue retirado como default. La app ya no conecta a ese servidor ni permite enviar Firebase ID token a cualquier URL introducida.
+- `DashboardEndpointPolicy` exige coincidencia exacta con `SOSPY_API_BASE_URL` de compilación para el servidor primario HTTPS; el fallback también debe estar aprobado o ser loopback/emulador en debug.
+- No se ha suministrado hostname HTTPS definitivo del servidor propio. Hasta incorporarlo en un build autorizado, la app permanece desconectada y conserva mensajes críticos en outbox. Esto evita fuga de tokens y evita enviar SOS al servidor antiguo.
+- La pantalla de configuración ya no pide una API key manual no utilizada. Autenticación Socket.IO continúa basada en Firebase ID token.
+- Atajo físico: `EmergencyAccessibilityService.onKeyEvent` devuelve false para preservar el volumen normal; por eso Android puede mostrar el overlay/sonido del sistema. Suprimirlo consumiendo teclas afectaría el control normal de volumen. Requiere decisión de UX y prueba física; no declarar modo completamente silencioso.
+- iOS no tiene Bundle Identifier aprobado ni `GoogleService-Info.plist`; `firebase_options.dart` solo configura Android. No fabricar estos valores.
+- CI Flutter run `51920830880` pendiente sobre el código actual de endpoints, evidencia y ACK. Backend run `51920268183` SUCCESS.
+
+
 ## Estado actualizado — 2026-12-26 (contratos móviles)
 
 - El cliente y backend ya comparten los eventos de refuerzo y finalización:
