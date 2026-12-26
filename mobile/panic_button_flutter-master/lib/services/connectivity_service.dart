@@ -235,7 +235,7 @@ class ConnectivityService {
         // Los rechazos permanentes no deben quedar en un bucle infinito.
         // Los errores de persistencia/transporte conservan el mensaje para retry.
         if (permanentRejections.contains(reason)) {
-          if (ownerUid != null && ownerUid == _socketOwnerUid) {
+          if (ownerUid == _socketOwnerUid) {
             await _storage.acknowledgeCriticalMessage(
               messageId,
               emergencyId: emergencyId,
