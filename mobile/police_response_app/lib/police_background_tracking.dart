@@ -107,11 +107,19 @@ void policeTrackingServiceOnStart(ServiceInstance service) async {
   String? expectedUid;
   bool sending = false;
   StreamSubscription<User?>? authSubscription;
+
+  Future<void> stopForIdentityChange() async {
+    timer?.cancel();
+    timer = null;
+    final subscription = authSubscription;
+    authSubscription = null;
+    await subscription?.cancel();
+    service.stopSelf();
+  }
+
   authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
     if (expectedUid != null && user?.uid != expectedUid) {
-      timer?.cancel();
-      timer = null;
-      service.stopSelf();
+      stopForIdentityChange();
     }
   });
 
@@ -133,8 +141,7 @@ void policeTrackingServiceOnStart(ServiceInstance service) async {
       );
       final token = await user.getIdToken(true);
       if (FirebaseAuth.instance.currentUser?.uid != expectedUid) {
-        timer?.cancel();
-        service.stopSelf();
+        await stopForIdentityChange();
         return;
       }
       if (token == null) throw Exception('No se pudo renovar la sesión institucional');
@@ -151,8 +158,7 @@ void policeTrackingServiceOnStart(ServiceInstance service) async {
       ).timeout(const Duration(seconds: 15));
       if (response.statusCode == 401 || response.statusCode == 403) {
         if (service is AndroidServiceInstance) await service.setForegroundNotificationInfo(title: 'S.O.S.PY · Seguimiento detenido', content: 'La sesión o vinculación institucional ya no está autorizada.');
-        timer?.cancel();
-        service.stopSelf();
+        await stopForIdentityChange();
         return;
       }
       if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -196,9 +202,6 @@ void policeTrackingServiceOnStart(ServiceInstance service) async {
   });
 
   service.on('stopPoliceTracking').listen((_) {
-    authSubscription?.cancel();
-    timer?.cancel();
-    timer = null;
-    service.stopSelf();
+    stopForIdentityChange();
   });
 }
