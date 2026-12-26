@@ -669,7 +669,11 @@ class HomeController {
       print('⚠️ No se pudo finalizar la captura de evidencia: $error');
     }
     if (onEvidenceStopped != null) {
-      await onEvidenceStopped(stoppedEvidence);
+      try {
+        await onEvidenceStopped(stoppedEvidence);
+      } catch (error) {
+        print('⚠️ No se pudo ofrecer la carga de evidencia; el cierre confirmado continúa: $error');
+      }
     }
 
     // Cleanup
