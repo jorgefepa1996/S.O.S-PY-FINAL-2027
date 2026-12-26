@@ -1,16 +1,22 @@
+## Corrección de CI Flutter — 2026-12-26
+
+- El run anterior detectó una llave de cierre faltante en `AuthService` y una comprobación null redundante en `ConnectivityService`; ambos defectos fueron corregidos.
+- El build APK del run anterior quedó omitido porque la ejecución fue cancelada al entrar nuevos commits; no se toma como validación de APK.
+- Run actual `51922392956` en curso sobre el commit `345a098882f2b60a3fb44ed0618372e6a86f22a3`.
+
 ## Estado GPS y atajo físico — 2026-12-26
 
 - El GPS del servicio de fondo ahora se activa solo cuando hay una emergencia local activa y se cancela al cerrarla o detener el servicio.
 - Android muestra un permiso independiente de ubicación en segundo plano (`locationAlways`); debe concederse para que el seguimiento durante pantalla bloqueada funcione según límites del sistema.
 - El atajo de volumen preserva los controles normales; el sistema puede mostrar overlay/sonido. La app ya lo aclara en la pantalla de permisos. La ausencia de overlay no está garantizada.
-- CI Flutter `51922182670` pendiente sobre el código actual.
+- CI Flutter `51922392956` pendiente sobre el código actual.
 
 
 ## Geocodificación — 2026-12-26
 
 - La app ya no envía directamente coordenadas a Nominatim.
 - `geocoding` continúa usando el geocodificador nativo del sistema operativo para convertir coordenadas en dirección; el proveedor depende de la plataforma y debe declararse en la política de privacidad antes del piloto.
-- CI Flutter `51921917159` pendiente.
+- CI Flutter `51922392956` pendiente.
 
 
 ## Protección de identidad y cuenta — 2026-12-26
