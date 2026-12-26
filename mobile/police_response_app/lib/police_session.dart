@@ -40,7 +40,11 @@ class PoliceSession {
     if (user == null) {
       throw StateError('No hay un agente autenticado para solicitar el token.');
     }
+    final requestedUid = user.uid;
     final token = await user.getIdToken(forceRefresh);
+    if (_auth.currentUser?.uid != requestedUid) {
+      throw StateError('La identidad del agente cambió mientras se renovaba el token.');
+    }
     if (token == null || token.isEmpty) {
       throw StateError('Firebase no entregó un token de identidad válido.');
     }
