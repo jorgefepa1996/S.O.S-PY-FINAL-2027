@@ -24,6 +24,7 @@ bool _physicalTriggerProcessing = false;
 Timer? _locationMonitorTimer;
 StreamSubscription<Position>? _locationSubscription;
 bool _locationMonitorBusy = false;
+bool _locationMonitoringEnabled = false;
 
 class BackgroundService {
   static const String notificationChannelId = 'emergency_monitoring_v2';
@@ -86,6 +87,7 @@ void onStart(ServiceInstance service) async {
   service.on('stopService').listen((event) async {
     _physicalTriggerPollingTimer?.cancel();
     _physicalTriggerPollingTimer = null;
+    _locationMonitoringEnabled = false;
     _locationMonitorTimer?.cancel();
     _locationMonitorTimer = null;
     await _locationSubscription?.cancel();
@@ -290,15 +292,17 @@ void _setupLocationStream(
     intervalDuration: const Duration(seconds: 3),
   );
 
+  _locationMonitoringEnabled = true;
   _locationMonitorTimer?.cancel();
   _locationMonitorTimer = Timer.periodic(
     const Duration(seconds: 1),
     (_) async {
-      if (_locationMonitorBusy) return;
+      if (!_locationMonitoringEnabled || _locationMonitorBusy) return;
       _locationMonitorBusy = true;
       try {
         // Leer estado compartido: GPS solo funciona mientras exista un SOS activo.
         await storage.reload();
+        if (!_locationMonitoringEnabled) return;
         final emergencyId = storage.activeEmergencyId;
         if (emergencyId == null) {
           await _locationSubscription?.cancel();
