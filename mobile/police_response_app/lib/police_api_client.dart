@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:firebase_auth/firebase_auth.dart';
+import 'police_session.dart';
 import 'package:http/http.dart' as http;
 
 /// Cliente REST autenticado de la aplicación policial.
@@ -20,15 +20,15 @@ class PoliceApiException implements Exception {
 class PoliceApiClient {
   PoliceApiClient({
     required String baseUrl,
-    FirebaseAuth? auth,
+    required PoliceSession session,
     http.Client? client,
     this.timeout = const Duration(seconds: 15),
   })  : _baseUri = _normalizeOrigin(baseUrl),
-        _auth = auth ?? FirebaseAuth.instance,
+        _session = session,
         _client = client ?? http.Client();
 
   final Uri _baseUri;
-  final FirebaseAuth _auth;
+  final PoliceSession _session;
   final http.Client _client;
   final Duration timeout;
 
@@ -59,14 +59,7 @@ class PoliceApiClient {
   }
 
   Future<Map<String, String>> _headers() async {
-    final user = _auth.currentUser;
-    if (user == null) {
-      throw StateError('No hay un agente autenticado para realizar la solicitud.');
-    }
-    final token = await user.getIdToken(true);
-    if (token == null || token.isEmpty) {
-      throw StateError('Firebase no entregó un token de identidad válido.');
-    }
+    final token = await _session.requireIdToken(forceRefresh: true);
     return {
       'Authorization': 'Bearer $token',
       'Content-Type': 'application/json',
