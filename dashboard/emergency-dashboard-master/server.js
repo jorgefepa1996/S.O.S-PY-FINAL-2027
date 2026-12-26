@@ -720,10 +720,14 @@ async function handleMobileMessage(data, socket) {
       // El UID confiable siempre procede del token; no del perfil enviado por el cliente.
       data.userProfile = { ...data.userProfile, uid: ownerUid };
     }
-  } else if (['emergency_resolved', 'emergency_cancelled', 'location_update'].includes(data.type)) {
+  } else if (['emergency_resolved', 'emergency_cancelled', 'location_update', 'mobile_reinforcements_request'].includes(data.type)) {
     const existing = await db.getEmergencyById(data.emergencyId);
     if (!existing || existing.ownerUid !== ownerUid) {
       socket.emit('message', { type: 'message_rejected', messageId: data.messageId, emergencyId: data.emergencyId, reason: 'EMERGENCY_NOT_OWNED' });
+      return;
+    }
+    if (data.type === 'mobile_reinforcements_request' && existing.status !== 'active') {
+      socket.emit('message', { type: 'message_rejected', messageId: data.messageId, emergencyId: data.emergencyId, reason: 'EMERGENCY_NOT_ACTIVE' });
       return;
     }
     if (data.type === 'location_update') {
@@ -764,7 +768,23 @@ async function handleMobileMessage(data, socket) {
         emergencyId: data.emergencyId,
         notes: data.notes
       });
-      await handleEmergencyResolved(data);
+      {
+        const saved = await handleEmergencyResolved(data);
+        if (socket && data.messageId) {
+          socket.emit('message', saved ? {
+            type: 'emergency_received_ack',
+            messageType: 'emergency_resolved',
+            messageId: data.messageId,
+            emergencyId: data.emergencyId,
+            timestamp: new Date().toISOString()
+          } : {
+            type: 'message_rejected',
+            messageId: data.messageId,
+            emergencyId: data.emergencyId,
+            reason: 'EMERGENCY_RESOLUTION_NOT_PERSISTED'
+          });
+        }
+      }
       break;
 
     case 'location_update':
@@ -777,6 +797,7 @@ async function handleMobileMessage(data, socket) {
         if (saved && socket && data.messageId) {
           socket.emit('message', {
             type: 'emergency_received_ack',
+            messageType: 'location_update',
             messageId: data.messageId,
             emergencyId: data.emergencyId,
             timestamp: new Date().toISOString()
@@ -797,7 +818,79 @@ async function handleMobileMessage(data, socket) {
         emergencyId: data.emergencyId,
         reason: data.reason
       });
-      await handleEmergencyCancelled(data);
+      {
+        const saved = await handleEmergencyCancelled(data);
+        if (socket && data.messageId) {
+          socket.emit('message', saved ? {
+            type: 'emergency_received_ack',
+            messageType: 'emergency_cancelled',
+            messageId: data.messageId,
+            emergencyId: data.emergencyId,
+            timestamp: new Date().toISOString()
+          } : {
+            type: 'message_rejected',
+            messageId: data.messageId,
+            emergencyId: data.emergencyId,
+            reason: 'EMERGENCY_CANCELLATION_NOT_PERSISTED'
+          });
+        }
+      }
+      break;
+
+    case 'mobile_reinforcements_request':
+      {
+        const emergency = await db.getEmergencyById(data.emergencyId);
+        if (!emergency || emergency.ownerUid !== ownerUid || emergency.status !== 'active') {
+          socket.emit('message', {
+            type: 'message_rejected',
+            messageId: data.messageId,
+            emergencyId: data.emergencyId,
+            reason: 'EMERGENCY_NOT_ACTIVE'
+          });
+          return;
+        }
+        try {
+          await db.recordEmergencyEvent({
+            id: data.messageId || undefined,
+            emergencyId: data.emergencyId,
+            type: 'citizen_reinforcement_requested',
+            actorType: 'citizen',
+            actorId: ownerUid,
+            details: {
+              notesCode: 'citizen_requested_additional_assistance',
+              triggerType: typeof data.trigger === 'string' ? data.trigger.slice(0, 40) : 'unknown',
+              locationQuality: data.location && typeof data.location.quality === 'string'
+                ? data.location.quality.slice(0, 40)
+                : 'unknown'
+            }
+          });
+          notifyDashboard({
+            type: 'citizen_reinforcement_requested',
+            emergencyId: data.emergencyId,
+            trigger: typeof data.trigger === 'string' ? data.trigger.slice(0, 40) : 'unknown',
+            timestamp: new Date().toISOString()
+          });
+          if (socket && data.messageId) {
+            socket.emit('message', {
+              type: 'emergency_received_ack',
+              messageType: 'mobile_reinforcements_request',
+              messageId: data.messageId,
+              emergencyId: data.emergencyId,
+              timestamp: new Date().toISOString()
+            });
+          }
+        } catch (error) {
+          console.error('No se pudo persistir solicitud de refuerzo ciudadano:', error);
+          if (socket && data.messageId) {
+            socket.emit('message', {
+              type: 'message_rejected',
+              messageId: data.messageId,
+              emergencyId: data.emergencyId,
+              reason: 'REINFORCEMENT_NOT_PERSISTED'
+            });
+          }
+        }
+      }
       break;
 
     default:
@@ -957,6 +1050,7 @@ async function handleEmergencyActivated(data, socket) {
       if (socket && data.messageId) {
         socket.emit('message', {
           type: 'emergency_received_ack',
+          messageType: 'emergency_activated',
           messageId: data.messageId,
           emergencyId,
           duplicate: true,
@@ -993,6 +1087,7 @@ async function handleEmergencyActivated(data, socket) {
     if (socket && data.messageId) {
       socket.emit('message', {
         type: 'emergency_received_ack',
+        messageType: 'emergency_activated',
         messageId: data.messageId,
         emergencyId,
         duplicate: false,
@@ -1044,8 +1139,12 @@ async function handleEmergencyActivated(data, socket) {
 
 // Manejar resolución de emergencia
 async function handleEmergencyResolved(data) {
-  const emergency = activeEmergencies.get(data.emergencyId);
-  if (emergency) {
+  const emergency = activeEmergencies.get(data.emergencyId) || await db.getEmergencyById(data.emergencyId);
+  if (!emergency) return false;
+  if (emergency.status === 'resolved') return true;
+  if (emergency.status !== 'active') return false;
+  activeEmergencies.set(data.emergencyId, emergency);
+  {
     emergency.status = 'resolved';
     emergency.resolvedAt = new Date().toISOString();
     emergency.resolutionNotes = data.notes || '';
@@ -1123,8 +1222,10 @@ async function handleEmergencyResolved(data) {
         trackingId: emergency.trackingId,
         operator: emergency.attendingOperator
       });
+      return true;
     } catch (error) {
       console.error('❌ Error actualizando emergencia en BD:', error);
+      return false;
     }
   }
 }
@@ -1168,8 +1269,12 @@ async function handleLocationUpdate(data) {
 
 // Manejar cancelación de emergencia
 async function handleEmergencyCancelled(data) {
-  const emergency = activeEmergencies.get(data.emergencyId);
-  if (emergency) {
+  const emergency = activeEmergencies.get(data.emergencyId) || await db.getEmergencyById(data.emergencyId);
+  if (!emergency) return false;
+  if (emergency.status === 'cancelled') return true;
+  if (emergency.status !== 'active') return false;
+  activeEmergencies.set(data.emergencyId, emergency);
+  {
     emergency.status = 'cancelled';
     emergency.cancelledAt = new Date().toISOString();
     emergency.cancellationReason = data.notes || data.reason || '';
@@ -1245,8 +1350,10 @@ async function handleEmergencyCancelled(data) {
         trackingId: emergency.trackingId,
         reason: emergency.cancellationReason
       });
+      return true;
     } catch (error) {
       console.error('❌ Error actualizando emergencia en BD:', error);
+      return false;
     }
   }
 }
