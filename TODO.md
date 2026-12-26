@@ -279,3 +279,19 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 
 - [x] Node 24.12.0: suite real `database_path.test.js` PASS y audit temporal 0/0 en run `51892667095`.
 - [ ] Node 22.24.0: job de la misma ejecución pendiente; no cerrar matriz hasta obtener SUCCESS/FAILURE.
+
+
+## Cierre Node 22/24 y pruebas extendidas — 2026-12-26
+- [x] Node 22.24.0 completó el contrato backend en run `51892667095`.
+- [x] Node 24.12.0 completó el contrato backend en run `51892667095`.
+- [x] Metadatos: `lastID` y `changes` validados para INSERT/UPDATE/DELETE.
+- [x] Transacciones: COMMIT conserva escritura; ROLLBACK descarta escritura no confirmada.
+- [x] Backup: `VACUUM INTO ?` crea archivo; cierre/reapertura del archivo de backup conserva solo datos confirmados y pasa `integrity_check`.
+- [x] Corregido el adaptador de test: libsql expone `result.changes`; mapear solo `rowsAffected` devolvía cero incorrectamente.
+- [x] Run final `51893387413`: Node 22 y 24 SUCCESS; suite existente y extendida PASS; auditorías temporales full/production 0/0.
+- [ ] No migrar producción a libsql hasta validar plataforma de despliegue, concurrencia/busy timeout, callbacks de error y backend integrado completo.
+- [ ] Importar desde `SOSPY_PRODUCTO_UNICO_2026-12-24(2).zip` (493 archivos), contrastando colisiones y sin reemplazar el trabajo SQLite actual.
+- [ ] Incorporar la app policial endurecida al mismo árbol; mantener pendientes de host institucional y configuración Firebase/identificadores nativos como bloqueos de activación, no de preservación del código.
+- [ ] Excluir de la importación: `emergencies.db`, reportes/resultados Playwright, archivos de prueba generados y cualquier secreto/configuración privada.
+- [ ] Preparar y validar el paquete de importación al repositorio. La transferencia directa de ZIP a GitHub no está disponible desde las herramientas actuales de esta sesión; no declarar importación hasta que exista evidencia en el árbol remoto.
+- Fecha objetivo del piloto: 15-01-2027; priorizar integración funcional, seguridad, CI y demo verificable.
