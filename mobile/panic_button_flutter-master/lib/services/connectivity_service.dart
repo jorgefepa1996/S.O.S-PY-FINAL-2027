@@ -308,6 +308,7 @@ class ConnectivityService {
       'emergency_resolved',
       'emergency_cancelled',
       'mobile_reinforcements_request',
+      'emergency_finalization_rejected',
     };
     if (!acknowledgedTypes.contains(type) ||
         emergencyId == null ||
