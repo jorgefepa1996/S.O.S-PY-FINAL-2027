@@ -1,0 +1,34 @@
+name: Police scaffold validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/police_response_app/**'
+      - 'scripts/bootstrap-police-platforms.sh'
+      - 'scripts/verify-police-scaffold.sh'
+      - '.github/workflows/police-scaffold-validation.yml'
+  pull_request:
+    paths:
+      - 'mobile/police_response_app/**'
+      - 'scripts/bootstrap-police-platforms.sh'
+      - 'scripts/verify-police-scaffold.sh'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory-and-shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate hardened police scaffold
+        run: bash scripts/verify-police-scaffold.sh
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Resolve dependencies
+        working-directory: mobile/police_response_app
+        run: flutter pub get
+      - name: Run server allowlist tests
+        working-directory: mobile/police_response_app
+        run: flutter test --no-pub
