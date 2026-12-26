@@ -840,3 +840,13 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Se conserva la suscripción `statusStream` en un `StreamSubscription` propio de `EmergencyActiveScreen`.
 - [x] `dispose()` cancela la suscripción junto con la del GPS, evitando callbacks y referencias a la pantalla después de cerrarla.
 - [ ] Validar con `flutter analyze`, suite Flutter y compilación APK en CI tras este cambio.
+
+
+## Estado actual — 2026-12-26 (S.O.S-PY)
+- [x] Corregido el conflicto de manifiestos Android del servicio `flutter_background_service`: el manifiesto principal declara `tools:replace="android:exported"` y mantiene `android:exported="false"` para que el servicio no quede exportado a otras aplicaciones.
+- [x] Commit publicado: `374883c0aae3f18cd7239911fd4ef0bb21d489ec` en `integration/orionpy-unified-import`.
+- [x] En el run `51925496599`, `flutter analyze` y `flutter test` terminaron SUCCESS.
+- [ ] El paso `Build Android debug APK` del run `51925496599` seguía EN EJECUCIÓN al actualizar este registro; no se declara APK compilado hasta resultado terminal.
+- [!] La rama `integration/sospy-unified-import` está 11 commits detrás de la rama activa; PR #3 está abierto hacia ella, no hacia `main`. No fusionar ni borrar ramas hasta confirmar la consolidación del historial.
+- [ ] Pendientes de cierre ciudadano: validación final APK, prueba física Android (teclas Vol+/Vol−, bloqueo y proceso en segundo plano), prueba real de entrega con backend desplegado y host HTTPS autorizado, configuración/validación iOS oficial y revisión funcional final de pantallas y flujos.
+- [!] El proyecto completo aún requiere terminar app policial, dashboard/backend, contratos e integración E2E, seguridad/dependencias, despliegue institucional autorizado y piloto controlado. No equivale a terminar la app ciudadana.
