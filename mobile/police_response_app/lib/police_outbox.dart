@@ -113,6 +113,9 @@ class PoliceOutbox {
     final accuracy = location['accuracy'];
     final source = location['source'];
     final capturedAt = location['capturedAt'];
+    final parsedCapturedAt =
+        capturedAt is String ? DateTime.tryParse(capturedAt) : null;
+    final latestAllowedTime = DateTime.now().toUtc().add(const Duration(minutes: 5));
     return latitude is num && latitude.isFinite &&
         latitude >= -90 && latitude <= 90 &&
         longitude is num && longitude.isFinite &&
@@ -120,7 +123,8 @@ class PoliceOutbox {
         (accuracy == null || (accuracy is num && accuracy.isFinite && accuracy >= 0)) &&
         source is String &&
         const {'gps', 'network', 'fused', 'manual', 'unknown'}.contains(source) &&
-        capturedAt is String && DateTime.tryParse(capturedAt) != null;
+        parsedCapturedAt != null &&
+        !parsedCapturedAt.toUtc().isAfter(latestAllowedTime);
   }
 
   static bool _isValidStoredItem(Map<String, dynamic> item) {
