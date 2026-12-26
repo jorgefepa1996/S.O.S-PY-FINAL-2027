@@ -966,3 +966,12 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [!] Brecha funcional comprobada: el contrato móvil actual solo permite confirmar recepción, en_route y on_scene; no existe en este contrato una acción policial de resuelta/completada. La pantalla tampoco ofrece ese botón. No se simulará ni se mapeará on_scene como resolución.
 - [!] La app no consulta ni modifica turno/disponibilidad individual; el backend móvil exige agente Firebase vinculado a un móvil activo y expone el estado del móvil, pero no un endpoint móvil específico de turno/guardia.
 - [ ] Próxima tarea atómica: revisar el flujo de cierre/resolución ya existente en backend/dashboard y sus reglas de autorización; decidir el contrato correcto antes de añadir una acción de resolución en la app. No inventar endpoint ni transición.
+
+
+## App policial — cierre condicionado por decisiones institucionales (2026-12-26)
+- [x] Revisado el cierre existente: emergency.resolve está autorizado para roles del dashboard; el agente móvil no tiene permiso ni endpoint REST de resolución.
+- [x] Confirmado que completar la asignación no equivale a resolver el expediente.
+- [x] Bloqueos y decisión requerida registrados en BLOQUEOS.md.
+- [!] No implementar cierre policial ni conceder permisos por suposición.
+- [!] APK/IPA bloqueados por identificadores y Firebase institucionales ausentes; E2E bloqueado por hostname HTTPS autorizado ausente.
+- [ ] Continuar únicamente tareas autónomas hasta recibir los datos/decisión institucionales.
