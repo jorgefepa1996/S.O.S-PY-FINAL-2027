@@ -637,3 +637,12 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Diagnosticar run `51927541873`: análisis y tests PASS; build APK FAIL por dependencias AndroidX que requieren compileSdk 36.
 - [x] Configurar `compileSdk = 36` en el módulo app y subproyectos Android, sin alterar minSdk ni targetSdk.
 - [ ] Confirmar nuevo CI y luego incorporar publicación del APK debug como artefacto descargable para la prueba física.
+
+
+
+## Estado vigente — app policial: identidad del producto (2026-12-26)
+- [x] Corregir el nombre visible de la app policial de “ORIÓN PY” a “S.O.S-PY · 911 Policía Nacional del Paraguay” en acceso, pantalla operativa y README.
+- [x] Incorporar una comprobación de regresión al verificador del scaffold para impedir que reaparezca “ORIÓN PY” en esos elementos.
+- [ ] Esperar CI de `police-scaffold-validation.yml` sobre el cambio y corregir cualquier fallo concreto antes de cerrar esta tarea.
+- [ ] Próxima tarea funcional, después de CI: revisar contratos reales de recepción de asignaciones y acciones policiales contra rutas/middleware del backend; no asumir endpoints ni estados no implementados.
+- [!] App policial aún no genera APK/IPA: faltan plataformas nativas completas, identificadores institucionales aprobados, Firebase policial y host HTTPS autorizado.
