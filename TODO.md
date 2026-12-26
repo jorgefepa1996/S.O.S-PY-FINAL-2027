@@ -5,7 +5,7 @@
 - [x] CI `52007412357` SUCCESS para commit `72823e9e2ac0427bcea3391f0dd290c518de4939`.
 - [x] Añadir validación de forma, rangos y tipos del payload `{location: ...}` para ubicación GPS, tanto al encolar como al leer registros persistidos.
 - [x] Añadir pruebas de ubicación válida, coordenadas fuera de rango, precisión inválida, fuente desconocida, fecha inválida, campos extra y registro persistido inválido.
-- [ ] CI `52007715302` para commit `cc34b88de16d2f4c3b4170dcef16d249fca4c792`: pendiente de resultado terminal; corregir cualquier fallo antes de continuar.
+- [x] CI `52007715302` para commit `cc34b88de16d2f4c3b4170dcef16d249fca4c792`: SUCCESS.
 
 ## GPS y atajo físico — 2026-12-26
 
