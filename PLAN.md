@@ -707,3 +707,19 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [ ] No declarar app terminada hasta completar flujos de emergencia, permisos, conectividad, compilación instalable y validación en dispositivos.
 
 - [x] Corrección adicional del PIN: se eliminaron fragmentos duplicados/corruptos que habían quedado al final de `storage_service.dart` y `security_code_screen.dart`; la pantalla vuelve a terminar en el cierre de clase y el almacenamiento en un único `StorageService`. Se corrigió también el mensaje de validación y el consejo visual de seis dígitos. Pruebas aún pendientes de ejecución.
+
+
+## App ciudadana — confirmación de entrega SOS (2026-12-26)
+
+- [x] Verificado el contrato real del backend en `dashboard/emergency-dashboard-master/server.js`: `emergency_received_ack` incluye `messageId` y `emergencyId`; para una nueva emergencia se emite después de persistir el registro SQLite. Los reintentos duplicados reciben ACK sin duplicar el incidente.
+- [x] Añadido `EmergencyAcknowledgementRegistry` para correlacionar el ACK con ambos identificadores exactos; un ACK de otra emergencia no confirma la solicitud.
+- [x] Añadido timeout de 15 segundos. Timeout o rechazo devuelve estado no confirmado y conserva el SOS en la outbox; un ACK válido retira el mensaje únicamente con coincidencia de identificadores.
+- [x] El flujo principal y el flujo de segundo plano solo producen vibración breve después del ACK. Se eliminó la vibración previa a la transmisión en el flujo de activación manual/sacudida.
+- [x] La pantalla diferencia “SOS guardado localmente, pendiente de confirmación” de la recepción confirmada. También contempla un ACK tardío en el proceso principal.
+- [x] Se añadieron pruebas unitarias para coincidencia de identificadores, rechazo y timeout en `test/services/emergency_acknowledgement_registry_test.dart`.
+- [x] El vaciado de la outbox espera a un vaciado concurrente para no dejar el nuevo SOS esperando al temporizador periódico.
+- [ ] Validar en GitHub Actions `flutter analyze` y la suite Flutter completa para el estado actual de la rama. Runs disparados: `51917706049`, `51917748943`, `51917760382`, `51917782277`, `51917787133`; los primeros quedaron asociados a commits intermedios, no usarlos como prueba del último estado.
+- [ ] Validar entrega real en entorno de integración y en dispositivos físicos; CI unitario no demuestra recepción real por un servidor desplegado.
+- [ ] Completar el inventario funcional de la app ciudadana (activación física/lockscreen, permisos, ubicación, sesión, offline, evidencia, contactos, historial, Android/iOS) y cerrar cada pendiente antes de declarar el componente completo.
+
+**Estado de aceptación de este bloque:** implementación publicada en `integration/orionpy-unified-import`; validación Flutter pendiente. La app ciudadana completa NO se declara terminada.
