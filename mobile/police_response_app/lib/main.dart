@@ -87,8 +87,17 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
     _sessionUid = nextUid;
     if (previousUid == null) {
       if (nextUid != null) {
-        _load(silent: true);
-        _connectRealtime();
+        if (_invalidatingSession) {
+          _sessionInvalidationQueue = _sessionInvalidationQueue.then((_) async {
+            if (mounted &&
+                !_invalidatingSession &&
+                session.currentUser?.uid == nextUid) {
+              _activateSessionResources();
+            }
+          });
+        } else {
+          _activateSessionResources();
+        }
       }
       return;
     }
@@ -138,6 +147,14 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
       );
       return;
     }
+    _activateSessionResources();
+  }
+
+  void _activateSessionResources() {
+    if (!mounted || _invalidatingSession || session.currentUser == null) return;
+    timer?.cancel();
+    _socketRefreshTimer?.cancel();
+    _socketReconnectTimer?.cancel();
     timer = Timer.periodic(const Duration(seconds: 20), (_) {
       _load(silent: true);
       _flushOutbox();
