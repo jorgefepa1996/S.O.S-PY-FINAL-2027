@@ -9,7 +9,8 @@
 - [x] Backend envía ACK de resolución/cancelación después de persistencia y responde idempotentemente a reintentos.
 - [x] Añadida prueba de contrato seguro de refuerzo y ampliada prueba SQLite para idempotencia del evento.
 - [x] CI backend ampliado para analizar `server.js` y ejecutar pruebas de contrato; sincroniza `package-lock.json` antes de `npm ci`.
-- [ ] Confirmar CI backend `51920103299` y CI Flutter `51920126746`; corregir cualquier fallo.
+- [x] CI backend `51920268183`: PASS completo (npm ci, Firebase Admin 13.x, sintaxis server/contrato, SQLite y test de contrato ciudadano).
+- [ ] CI Flutter `51920233739`: esperar análisis, pruebas y APK debug con JDK 17; corregir cualquier fallo.
 - [ ] Validar APK debug con JDK 17 y ejecutar prueba física de atajo Android.
 - [ ] Continuar inventario funcional ciudadano; no pasar al siguiente componente hasta cerrar sus pendientes reales.
 
@@ -36,7 +37,7 @@
 - [x] Causa de fallo APK identificada: runner JDK 25 incompatible con Kotlin; workflow fijado a JDK 17.
 - [ ] Run `51918744616`: validar APK debug con JDK 17.
 - [ ] Probar volumen +/− con pantalla bloqueada y proceso cerrado en Android físico.
-- [ ] Implementar contrato de refuerzo y corregir resolución/cancelación móvil.
+- [x] Implementar contrato de refuerzo, resolución/cancelación y rechazo de finalización remota con ACK correlacionado.
 - [ ] Completar el resto de flujos y validación Android/iOS antes de cerrar el componente.
 
 > No comenzar otro componente hasta cerrar la aplicación ciudadana. El historial SQLite que aparece debajo es anterior y no es el foco actual.
@@ -50,7 +51,7 @@
 - [x] Mover la vibración de éxito al momento posterior al ACK en activación principal y segundo plano.
 - [x] Diferenciar en UI SOS pendiente de recepción confirmada y contemplar confirmación tardía.
 - [x] Añadir pruebas del registro de ACK.
-- [ ] Obtener resultado de CI Flutter sobre el último commit de esta rama y corregir cualquier error antes de continuar.
+- [ ] Obtener resultado terminal de CI Flutter `51920233739` sobre el último commit ciudadano y corregir cualquier error antes de continuar.
 - [ ] Completar el inventario de flujos funcionales ciudadanos y resolver todos los pendientes de este componente.
 - [ ] Validar build Android/iOS y pruebas controladas en dispositivos antes de cerrar el componente.
 
