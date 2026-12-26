@@ -3,6 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:local_auth/local_auth.dart';
 import 'storage_service.dart';
+import 'connectivity_service.dart';
+import 'package:flutter_background_service/flutter_background_service.dart';
 import 'fcm_service.dart';
 import 'dart:convert';
 import 'dart:developer';
@@ -215,6 +217,22 @@ class AuthService {
 
   // Logout
   Future<void> logout() async {
+    final activeEmergencyId = _storage.activeEmergencyId;
+    if (activeEmergencyId != null) {
+      throw StateError(
+        'No se puede cerrar sesión mientras la emergencia $activeEmergencyId siga activa. Primero debe confirmarse su cierre por el servidor.',
+      );
+    }
+
+    final tokenRevoked = await FCMService().unregisterCurrentUserToken();
+    if (!tokenRevoked) {
+      throw StateError(
+        'No se pudo revocar el token de notificaciones. La sesión permanece abierta para evitar notificaciones dirigidas a otra cuenta.',
+      );
+    }
+
+    ConnectivityService().disconnect();
+    FlutterBackgroundService().invoke('stopService');
     await _auth.signOut();
     await _storage.clearUserData();
   }
