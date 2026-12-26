@@ -1,3 +1,11 @@
+## GPS y atajo físico — 2026-12-26
+
+- [x] Iniciar geolocalización background solo con `activeEmergencyId` presente; cancelar al finalizar.
+- [x] Añadir permiso Android de ubicación permanente con guía de Ajustes.
+- [x] Aclarar en UI que el indicador/sonido de volumen puede aparecer porque se preserva el uso normal de las teclas.
+- [ ] Validar con dispositivo Android real, pantalla bloqueada y app en segundo plano; CI `51922182670` pendiente.
+
+
 ## Ubicación y privacidad — 2026-12-26
 
 - [x] Retirar envío directo de coordenadas a Nominatim.
