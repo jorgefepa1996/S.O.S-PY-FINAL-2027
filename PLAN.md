@@ -723,3 +723,15 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [ ] Completar el inventario funcional de la app ciudadana (activación física/lockscreen, permisos, ubicación, sesión, offline, evidencia, contactos, historial, Android/iOS) y cerrar cada pendiente antes de declarar el componente completo.
 
 **Estado de aceptación de este bloque:** implementación publicada en `integration/orionpy-unified-import`; validación Flutter pendiente. La app ciudadana completa NO se declara terminada.
+
+
+## Actualización de validación — app ciudadana (2026-12-26, continuación)
+
+- [x] El flujo ACK SOS y sus pruebas unitarias pasaron `flutter analyze` y `flutter test` en CI anterior.
+- [x] La corrección del canal de accesibilidad Android, el puente nativo de gatillo físico, el polling de outbox nativa con TTL, la persistencia de confirmación y las pruebas nuevas también pasaron `flutter analyze` y `flutter test` en run `51918588441`.
+- [x] Se verificó que `google-services.json` declara `sos-py-final-2027` y el paquete `py.sospy.ciudadana`.
+- [x] El build Android no pudo ejecutarse en ese run porque el runner usó Temurin JDK 25.0.5.1 y Kotlin/Gradle falló al parsear esa versión Java. No es un error de código Dart/Kotlin de la app.
+- [x] Workflow actualizado para fijar Temurin JDK 17 antes de Gradle.
+- [ ] Run `51918744616`: pendiente; debe repetir analyze, tests y compilar APK debug con JDK 17.
+- [ ] Prueba física de la secuencia Vol+ / Vol− con pantalla bloqueada y proceso cerrado: requiere dispositivo Android real; no se considera demostrada por CI.
+- [ ] La app ciudadana sigue abierta: faltan contrato de refuerzo, cierre/resolución, validación de ubicación/permisos y verificación integral de Android/iOS.
