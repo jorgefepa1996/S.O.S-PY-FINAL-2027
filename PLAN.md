@@ -499,3 +499,11 @@ Promedio de los cuatro componentes principales con igual peso provisional (ciuda
 
 ### Calendario
 Los hitos de app ciudadana, backend/dashboard y flujo policial no pueden declararse cumplidos. El piloto del 15/01/2027 está en riesgo alto y no debe prometerse hasta tener builds, integración y prueba de campo aprobados. `main` no fue modificado; PR #1 continúa abierto en borrador.
+
+
+## Prueba aislada libsql Node 22/24 — 2026-12-26
+- [x] Reutilizada la sonda previa sin duplicar trabajo: se creó la rama independiente `test/libsql-node22-node24` desde `test/libsql-node18-node22`; la prueba histórica Node 18/22 queda preservada.
+- [x] Matriz actualizada a Node 22.24.0 y Node 24.12.0. La instalación exacta de `libsql@0.5.29`, su lockfile y los datos de prueba permanecen en `RUNNER_TEMP`; no se modifican dependencias ni lockfile del proyecto.
+- [x] La sonda cubre carga del módulo, apertura de archivo local, operaciones SQL parametrizadas, rollback, integridad, FK y persistencia tras cierre/reapertura. `npm audit` completo y `--omit=dev` deben dar cero para el workspace aislado.
+- [!] La validación remota de Node 22/24 está pendiente hasta que termine GitHub Actions. Un PASS solo certificará el binding/archivo local en Linux del runner; no certifica el backend ni la migración.
+- [ ] Después del resultado: si ambas matrices pasan, diseñar una prueba de contrato aislada contra los patrones reales de `database.js`; no migrar el driver aún.
