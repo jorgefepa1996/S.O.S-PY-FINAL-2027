@@ -1,7 +1,7 @@
 name: Police scaffold validation
 on:
   push:
-    branches: [main, integration/orionpy-unified-import]
+    branches: [main, integration/sospy-unified-import]
     paths:
       - 'mobile/police_response_app/**'
       - 'scripts/bootstrap-police-platforms.sh'
