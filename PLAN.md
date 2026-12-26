@@ -462,3 +462,12 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - `node-gyp@13.2.0` ya documenta `tar@8.0.2`, pero su matriz de engines es `^22.22.2 || ^24.15.0 || >=26.0.0`. Esto demuestra que existe una línea upstream que consume tar 8.0.2, pero no es una solución drop-in para `sqlite3@6.0.1`, que declara `node-gyp@12.x` opcional/peer. Forzar node-gyp 13.x requeriría override fuera del contrato declarado y además el driver node-sqlite3 está archivado/deprecated. No se recomienda esa combinación.
 - `tar@8.2.1` es la versión publicada más reciente observada al 2026-12-26; la rama 8 requiere Node >=22 y cambia API respecto a 7 (incluye eliminación de callbacks y comandos/streams diferentes). No debe forzarse dentro de las dependencias actuales que declaran rangos 6.x o 7.x.
 - Alcance: el triaje cubre el lockfile y los siete archivos SQLite actualmente presentes en `dashboard/emergency-dashboard-master` de la rama de integración; no certifica todavía el árbol completo del dashboard/backend, que debe reauditarse después de la importación integral.
+
+
+## Contrato real de persistencia con adaptador libsql — 2026-12-26
+- [x] La sonda aislada libsql terminó SUCCESS en Node 22.24.0 y 24.12.0; logs confirman binding N-API 10, archivo local, rollback, cierre/reapertura y auditoría temporal 0/0.
+- [x] Creada rama separada `test/libsql-backend-contract` desde `integration/sqlite-persistence`.
+- [x] Añadido adaptador callback SOLO de prueba que inyecta `libsql@0.5.29` bajo el módulo `sqlite3`, sin tocar `database.js`, dependencias ni lockfile de aplicación.
+- [x] Añadido workflow Node 22.24.0/24.12.0 que ejecuta el `tests/database_path.test.js` real del backend, incluyendo backups previos `VACUUM INTO`, cola FIFO, metadatos, cierre/reintento y rechazo de FK.
+- [!] Pendiente resultado de Actions del contrato real. Este adaptador no es código de producción y no se promueve automáticamente.
+- [ ] Si la suite pasa, extender el contrato con pruebas de `lastID/changes`, transacciones de asignación/estados y backup de base con contenido verificable; luego decidir migración y volver a la importación integral del dashboard/app policial.
