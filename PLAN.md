@@ -917,4 +917,20 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - Entrega SOS extremo a extremo contra backend desplegado y host HTTPS autorizado: pendiente.
 - Cierre de plataforma iOS y configuración oficial correspondiente: pendiente.
 - Inventario y aceptación integral de todos los flujos ciudadanos: pendiente.
-- **Estimación provisional global: 65 %**. Es una estimación de avance del componente completo, no un porcentaje certificado por tests; el 100 % exige cerrar y evidenciar todos los puntos anteriores.
+- **Estimación provisional global: 70 %**. Es una estimación de avance del componente completo, no un porcentaje certificado por tests; el 100 % exige cerrar y evidenciar todos los puntos anteriores.
+
+
+## Artefacto Android debug publicado y verificado — app ciudadana (2026-12-26)
+
+- [x] GitHub Actions run `51975835813`, commit `8e9bfabaf670e279cfc686c2a227be4a3bc12327`, terminó `success`.
+- [x] `flutter analyze`, `flutter test`, `Build Android debug APK`, `Publish Android debug APK artifact` y `Enforce validation results`: SUCCESS.
+- [x] Artefacto GitHub: `sos-py-ciudadana-debug-8e9bfabaf670e279cfc686c2a227be4a3bc12327`, ID `17923575730`, ZIP de 187.148.876 bytes, no expirado al verificar; retención hasta 2027-01-09 16:40 UTC.
+- [x] ZIP descargado e inspeccionado: contiene `flutter-apk/app-debug.apk` y `apk/debug/app-debug.apk`; ambos APK tienen SHA-256 idéntico `5f58567a336367778b945d53808d3a323885713bfb873eb4e157c40105d1ad25`.
+- [x] Integridad ZIP comprobada con `unzip -t`: sin errores. APK debug: 171.875.221 bytes.
+- [ ] Instalar en un dispositivo Android físico y registrar resultado/evidencia.
+- [ ] Ejecutar pruebas físicas controladas: permisos, activación con Vol+/Vol− en primer plano y pantalla bloqueada, proceso en segundo plano, prevención de activaciones accidentales, vibración solo tras ACK y recepción en backend de pruebas.
+- [ ] No existe aún hostname HTTPS de backend autorizado/configurado para la prueba E2E; no enviar alertas reales al 911.
+- [ ] iOS, inventario integral de flujos ciudadanos y aceptación E2E permanecen pendientes.
+- [!] La publicación descargable y la integridad del ZIP están verificadas; la instalación y las pruebas físicas NO están realizadas.
+
+**Medición provisional conservada:** 70 % para la app ciudadana. La publicación descargable ahora está verificada; no se reduce ni se aumenta el porcentaje automáticamente por un único hito. Recalcular solo con una matriz completa de aceptación y evidencias funcionales.
