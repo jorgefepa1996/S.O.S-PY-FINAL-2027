@@ -81,7 +81,8 @@ jobs:
         id: android_build
         if: always() && steps.pub_get.outcome == 'success' && steps.analyze.outcome == 'success' && steps.tests.outcome == 'success'
         continue-on-error: true
-        run: flutter build apk --debug
+        run: |
+          flutter build apk --debug --verbose || (cd android && ./gradlew assembleDebug --stacktrace --info)
 
       - name: Enforce validation results
         if: always()
