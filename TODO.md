@@ -435,3 +435,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Centralizar activación de timers, sincronización y Socket.IO.
 - [x] Encolar la activación cuando un nuevo UID aparece durante la invalidación de la sesión previa.
 - [ ] Validar secuencias logout/login rápidas y múltiples cambios de agente durante la validación integral final.
+
+## Cola offline policial — retención entre sesiones (2026-12-26)
+- [x] Conservar las acciones pendientes del agente al cerrar sesión; no eliminarlas automáticamente.
+- [x] Mantener el aislamiento estricto por UID y servidor para impedir que otro agente las procese.
+- [ ] Definir y validar política institucional de expiración/depuración de colas antiguas, con trazabilidad y sin reasignación de acciones.
+- [ ] Validar persistencia y reintento en dispositivo durante el cierre integral.
