@@ -430,3 +430,8 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Descartar eventos tardíos de sockets sustituidos o de sesiones anteriores.
 - [x] Vincular la lectura del estado del servicio de seguimiento al UID observado al iniciar la consulta.
 - [ ] Cubrir eventos tardíos tras logout/cambio de agente y reanudación de app en validación integral.
+
+## App policial — reautenticación rápida (2026-12-26)
+- [x] Centralizar activación de timers, sincronización y Socket.IO.
+- [x] Encolar la activación cuando un nuevo UID aparece durante la invalidación de la sesión previa.
+- [ ] Validar secuencias logout/login rápidas y múltiples cambios de agente durante la validación integral final.
