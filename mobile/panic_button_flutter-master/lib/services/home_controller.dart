@@ -123,12 +123,17 @@ class HomeController {
     if (isActivated) {
       // Ya hay emergencia activa → enviar refuerzo (ping)
       print('🤝 Shake: Emergencia ya activa, enviando refuerzo...');
-      _connectivity.emit('mobile_reinforcements_request', {
-        'emergencyId': currentEmergencyId,
-        'message': 'REFUERZO SOLICITADO POR SACUDIDA',
-        'timestamp': DateTime.now().toIso8601String(),
-        'trigger': 'shake',
-      });
+      final confirmed = await _connectivity.emitReliableAndWaitForAck(
+        'mobile_reinforcements_request',
+        {
+          'emergencyId': currentEmergencyId,
+          'trigger': 'shake',
+          'timestamp': DateTime.now().toIso8601String(),
+        },
+      );
+      print(confirmed
+          ? '✅ El servidor registró el refuerzo por sacudida.'
+          : '⚠️ El refuerzo sigue pendiente de confirmación.');
     } else {
       // No hay emergencia → activar pánico
       print('🚨 Shake: Activando PÁNICO por agitación del dispositivo...');
@@ -422,17 +427,25 @@ class HomeController {
       } catch (_) {}
 
       print('🤝 [MAIN] Re-pánico detectado (manual/botón). Enviando REFUERZO...');
-      _connectivity.emit('mobile_reinforcements_request', {
-        'emergencyId': currentEmergencyId,
-        'message': 'USUARIO SOLICITANDO ASISTENCIA INMEDIATA (RE-PÁNICO)',
-        'trigger': triggerType,
-        'location': position != null
-            ? {'latitude': position.latitude, 'longitude': position.longitude}
-            : null,
-        'timestamp': DateTime.now().toIso8601String(),
-      });
-      // El evento de refuerzo no tiene ACK implementado en el contrato actual.
-      return false;
+      final confirmed = await _connectivity.emitReliableAndWaitForAck(
+        'mobile_reinforcements_request',
+        {
+          'emergencyId': currentEmergencyId,
+          'trigger': triggerType,
+          'location': position != null
+              ? {
+                  'latitude': position.latitude,
+                  'longitude': position.longitude,
+                  'quality': 'current_device_fix',
+                }
+              : null,
+          'timestamp': DateTime.now().toIso8601String(),
+        },
+      );
+      if (!confirmed) {
+        print('⚠️ El servidor aún no confirmó el refuerzo; la emergencia sigue activa.');
+      }
+      return confirmed;
     }
 
     // Registrar la emergencia localmente ANTES de consultar GPS o red.
