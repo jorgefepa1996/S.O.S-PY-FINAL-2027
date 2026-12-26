@@ -186,9 +186,13 @@ class _PanicHomeScreenState extends State<PanicHomeScreen>
         if (mounted) {
           GlassToast.show(
             context,
-            'La emergencia ya está activa. El refuerzo no tiene confirmación del servidor.',
-            color: AppTheme.fuchsia500,
-            icon: Icons.info_outline_rounded,
+            serverConfirmed
+                ? 'El servidor registró tu solicitud de refuerzo.'
+                : 'La emergencia sigue activa. El refuerzo está pendiente de confirmación.',
+            color: serverConfirmed ? AppTheme.cyan400 : AppTheme.fuchsia500,
+            icon: serverConfirmed
+                ? Icons.verified_rounded
+                : Icons.hourglass_top_rounded,
           );
         }
       }
