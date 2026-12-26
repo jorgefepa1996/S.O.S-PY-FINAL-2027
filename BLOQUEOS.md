@@ -539,3 +539,20 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - [!] El build reporta advertencias ESLint preexistentes; se ejecutó con `CI=false` para permitir finalizar el bundle, manteniendo visibles las advertencias. No equivale a lint limpio.
 - [!] Auditoría de dependencias sigue con 50 vulnerabilidades: 1 crítica, 23 altas, 17 moderadas y 9 bajas. No aprobar producción ni despliegue.
 - [!] Para habilitar la app policial en un entorno institucional real siguen pendientes hostname HTTPS oficial (`POLICE_API_BASE_URL` / `POLICE_API_ALLOWED_HOSTS`), Firebase institucional y configuración nativa de plataforma. No inventar valores.
+
+
+## Estado vigente tras importación unificada — 2026-12-26
+La importación del dashboard/backend y del scaffold de la app policial ya está realizada en `integration/orionpy-unified-import`; no confundir las notas históricas anteriores que describen el estado previo a la importación. CI principal `51897187303` SUCCESS: backend tests, TypeScript, dashboard build (con warnings ESLint), Flutter `pub get` y 4 pruebas policiales PASS.
+
+### Bloqueos que siguen vigentes
+- **Seguridad de dependencias:** auditoría anterior reportó 50 vulnerabilidades (1 crítica, 23 altas, 17 moderadas, 9 bajas). No están resueltas por el hecho de que el workflow haya terminado SUCCESS.
+- **Dashboard:** build termina correctamente con warnings ESLint heredados; no se ha acreditado lint limpio.
+- **App policial:** scaffold importado y 4 tests aprobados; falta build nativo/APK y prueba en dispositivo. No declarar app operativa.
+- **Configuración institucional:** falta hostname HTTPS confiable/allowlist para el envío seguro de Firebase ID tokens y configuración Firebase policial oficial. No usar cuentas reales ni enviar tokens a hosts arbitrarios.
+- **App ciudadana:** falta completar/confirmar configuración multiplataforma oficial y validar build instalable en dispositivo; las pruebas unitarias no prueban el flujo SOS físico completo.
+- **Integración de sistema:** falta prueba end-to-end realista y controlada de alerta, recepción, asignación, aceptación, escalamiento, resolución, persistencia y auditoría.
+- **Operación:** no hay despliegue institucional autorizado ni prueba piloto; no afirmar disponibilidad para emergencias reales.
+
+### Colisión `server/ENVIRONMENT.example` — resuelta por comparación
+- Comparadas la versión de la rama y la del ZIP `SOSPY_PRODUCTO_UNICO_2026-12-24(2).zip`: las 11 variables y valores son iguales. La versión de rama agrega una nota sobre volumen persistente.
+- No se reemplazó el archivo ni se alteraron valores. No hay claves de entorno faltantes en esta comparación.
