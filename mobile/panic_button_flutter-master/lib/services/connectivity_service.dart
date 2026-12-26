@@ -182,6 +182,7 @@ class ConnectivityService {
         messageId,
         emergencyId: emergencyId,
       );
+      await _storage.markEmergencyDeliveryConfirmed(emergencyId);
       _acknowledgements.complete(messageId, emergencyId, accepted: true);
       print('✅ Servidor confirmó recepción SOS: $emergencyId');
     }
