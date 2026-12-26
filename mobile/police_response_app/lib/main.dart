@@ -295,12 +295,12 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
     try { await api.request(item['method'].toString(),item['path'].toString(),body:Map<String,dynamic>.from(item['body'] as Map)); return true; }
     on PoliceApiException catch(e) { if(e.status==400||e.status==404||e.status==409) return false; rethrow; }
   }
-  Future<void> _flushOutbox() async {
-    if (_invalidatingSession || _flushing || session.currentUser == null) return;
+  Future<PoliceOutboxResult?> _flushOutbox() async {
+    if (_invalidatingSession || _flushing || session.currentUser == null) return null;
     _flushing = true;
     try {
       final result = await outbox.flush(_outboxScope, _sendOutboxItem);
-      if (!mounted) return;
+      if (!mounted) return result;
       if (result.sent > 0 || result.discarded > 0 || result.pending > 0) {
         setState(() {});
       }
@@ -311,11 +311,13 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
           ),
         );
       }
+      return result;
     } catch (e) {
       debugPrint('Cola offline policial bloqueada para evitar pérdida de acciones: $e');
       if (mounted && !_invalidatingSession && session.currentUser != null) {
         setState(() => error = 'La cola de operaciones pendientes requiere revisión; no se eliminaron sus registros.');
       }
+      return null;
     } finally {
       _flushing = false;
     }
@@ -335,11 +337,19 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
       return;
     }
     if (_invalidatingSession || session.currentUser?.uid != actionUid) return;
-    await _flushOutbox();
+    final flushResult = await _flushOutbox();
     await _load(silent:true);
     if(!mounted || _invalidatingSession || session.currentUser?.uid != actionUid)return;
     final pending=await outbox.pendingCount(_outboxScope);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(pending>0?'Acción guardada; pendiente de sincronización ($pending).':'Acción confirmada por el servidor.')));
+    if (!mounted || _invalidatingSession || session.currentUser?.uid != actionUid) return;
+    final message = flushResult == null
+        ? 'Acción guardada; sincronización pendiente de confirmar.'
+        : flushResult.discarded > 0
+            ? 'El servidor rechazó una acción pendiente; revise el estado de la emergencia.'
+            : pending > 0
+                ? 'Acción guardada; pendiente de sincronización ($pending).'
+                : 'Acción confirmada por el servidor.';
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(message)));
   }
   Future<void> _toggleTracking() async {
     final trackingUid = session.currentUser?.uid;
