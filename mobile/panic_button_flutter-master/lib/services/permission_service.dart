@@ -1,8 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:geolocator/geolocator.dart';
 
 class PermissionService {
+  static const MethodChannel _physicalButtonsChannel =
+      MethodChannel('py.sospy.ciudadana/physical_buttons');
+
   static final PermissionService _instance = PermissionService._internal();
   factory PermissionService() => _instance;
   PermissionService._internal();
@@ -38,19 +42,26 @@ class PermissionService {
   }
 
   Future<void> requestAccessibilityPermission() async {
-    const platform = MethodChannel('com.example.panic_button_flutter/physical_buttons');
+    if (defaultTargetPlatform != TargetPlatform.android) return;
     try {
-      await platform.invokeMethod('openAccessibilitySettings');
+      await _physicalButtonsChannel.invokeMethod('openAccessibilitySettings');
+    } on MissingPluginException catch (e) {
+      print('Accessibility settings channel is unavailable: $e');
     } on PlatformException catch (e) {
       print("Failed to open accessibility settings: '${e.message}'.");
     }
   }
 
   Future<bool> isAccessibilityServiceEnabled() async {
-    const platform = MethodChannel('com.example.panic_button_flutter/physical_buttons');
+    if (defaultTargetPlatform != TargetPlatform.android) return false;
     try {
-      final bool enabled = await platform.invokeMethod('isAccessibilityServiceEnabled');
-      return enabled;
+      return await _physicalButtonsChannel.invokeMethod<bool>(
+            'isAccessibilityServiceEnabled',
+          ) ??
+          false;
+    } on MissingPluginException catch (e) {
+      print('Accessibility status channel is unavailable: $e');
+      return false;
     } on PlatformException catch (e) {
       print("Failed to check accessibility service: '${e.message}'.");
       return false;
