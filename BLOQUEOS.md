@@ -632,3 +632,7 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 ## Renovación de token Firebase — 2026-12-26
 - El servicio de sesión comprueba que el UID autenticado siga siendo el mismo después de obtener el ID token; si cambió, no entrega el token al llamador.
 - Pendiente validar con Firebase institucional real y escenarios concurrentes en la etapa integral; no se han ejecutado pruebas en esta iteración.
+
+## Confirmación de acciones policiales — 2026-12-26
+- La pantalla distingue entre acción aceptada, pendiente de sincronización, sincronización no confirmada y rechazo del servidor. No declara éxito basándose únicamente en que la cola haya quedado vacía.
+- Pendiente validar las respuestas y semántica exactas de los endpoints del backend institucional; no se ejecutaron pruebas en esta iteración.
