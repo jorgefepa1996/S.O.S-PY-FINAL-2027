@@ -269,11 +269,3 @@ class AuthService {
       rethrow;
     }
   }
-
-  // No consultar CI a servicios privados de terceros. La validación automática
-  // queda deshabilitada hasta contar con una integración oficial autorizada,
-  // contrato documentado y base jurídica aplicable.
-  Future<Map<String, dynamic>?> lookupCitizen(String ci) async {
-    log('Consulta automática de identidad no disponible: falta integración oficial autorizada.');
-    return null;
-  }
