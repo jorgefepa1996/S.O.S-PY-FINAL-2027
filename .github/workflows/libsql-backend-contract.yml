@@ -62,6 +62,13 @@ jobs:
           NODE_PATH: ${{ github.workspace }}/dashboard/emergency-dashboard-master/tests/libsql-compat
         run: node tests/database_path.test.js
 
+      - name: Validate metadata, transactions, and backup recovery
+        working-directory: dashboard/emergency-dashboard-master
+        env:
+          LIBSQL_MODULE_PATH: ${{ runner.temp }}/libsql-runtime/node_modules/libsql
+          NODE_PATH: ${{ github.workspace }}/dashboard/emergency-dashboard-master/tests/libsql-compat
+        run: node tests/libsql-compat/extended-contract.test.js
+
       - name: Audit temporary libsql runtime
         working-directory: ${{ runner.temp }}/libsql-runtime
         shell: bash
