@@ -33,7 +33,7 @@ with zipfile.ZipFile(ARCHIVE) as bundle:
         if path.is_absolute() or ".." in path.parts or stat.S_ISLNK(mode):
             rejected.append(name)
             continue
-        if not any(name.startswith(prefix) for prefix in ALLOWED_PREFIXES):
+        if name != "IMPORT_PACKAGE_MANIFEST.json" and not any(name.startswith(prefix) for prefix in ALLOWED_PREFIXES):
             rejected.append(name)
             continue
         target = root.joinpath(*path.parts)
