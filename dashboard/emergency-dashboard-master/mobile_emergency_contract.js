@@ -53,4 +53,27 @@ function buildCitizenReinforcementEvent({ messageId, emergencyId, ownerUid, trig
   };
 }
 
-module.exports = { buildCitizenReinforcementEvent };
+function buildCitizenFinalizationRejectionEvent({ messageId, emergencyId, ownerUid }) {
+  if (typeof messageId !== 'string' || !messageId.trim()) {
+    throw new TypeError('messageId es obligatorio para idempotencia');
+  }
+  if (typeof emergencyId !== 'string' || !emergencyId.trim()) {
+    throw new TypeError('emergencyId es obligatorio');
+  }
+  if (typeof ownerUid !== 'string' || !ownerUid.trim()) {
+    throw new TypeError('ownerUid verificado es obligatorio');
+  }
+  return {
+    id: messageId,
+    emergencyId,
+    type: 'citizen_finalization_rejected',
+    actorType: 'citizen',
+    actorId: ownerUid,
+    details: { notesCode: 'citizen_rejected_remote_finalization' }
+  };
+}
+
+module.exports = {
+  buildCitizenReinforcementEvent,
+  buildCitizenFinalizationRejectionEvent
+};
