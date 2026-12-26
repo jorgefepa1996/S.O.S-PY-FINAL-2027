@@ -556,3 +556,13 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 ### Colisión `server/ENVIRONMENT.example` — resuelta por comparación
 - Comparadas la versión de la rama y la del ZIP `SOSPY_PRODUCTO_UNICO_2026-12-24(2).zip`: las 11 variables y valores son iguales. La versión de rama agrega una nota sobre volumen persistente.
 - No se reemplazó el archivo ni se alteraron valores. No hay claves de entorno faltantes en esta comparación.
+
+
+## App policial — bloqueos vigentes y límites verificados (2026-12-26)
+- **Build instalable:** faltan estructura nativa Android/iOS completa y `pubspec.lock` propio; README lo declara explícitamente. No se ha validado APK/IPA.
+- **Identificadores institucionales:** package ID Android y bundle ID iOS no están confirmados. No generar release con IDs inventados.
+- **Firebase institucional:** falta configuración oficial de Firebase para app policial (Auth/FCM y archivos nativos). No fabricar `firebase_options.dart`, `google-services.json` ni `GoogleService-Info.plist`.
+- **Destino backend:** falta hostname HTTPS institucional aprobado y allowlist de producción; el cliente correctamente falla cerrado sin esos valores.
+- **Contrato backend:** antes de afirmar integración hay que cotejar rutas y eventos usados por la app con implementaciones y permisos reales del backend.
+- **iOS background:** el callback actual no implementa seguimiento continuo; no declarar paridad con Android.
+- Estos bloqueos no impiden desarrollar y probar lógica independiente en Dart con dependencias inyectadas y datos ficticios. No usar cuentas, tokens, ubicaciones ni emergencias reales en pruebas.
