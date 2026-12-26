@@ -62,7 +62,7 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
   bool _flushing=false;
   String base=''; String? _pushToken; bool _pushTokenRegistered=false; StreamSubscription<String>? _pushTokenSubscription; StreamSubscription<RemoteMessage>? _foregroundPushSubscription; StreamSubscription<RemoteMessage>? _openedPushSubscription; Map<String,dynamic>? unit; List<dynamic> assignments=[]; String? error; bool loading=false; Timer? timer; bool tracking=false; IO.Socket? _socket; Timer? _socketRefreshTimer; Timer? _socketReconnectTimer; bool realtimeConnected=false; bool _connectingRealtime=false; DateTime? _lastRealtimeSignal;
   @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);base=widget.baseUrl; api=PoliceApiClient(baseUrl:base); _load(); _flushOutbox(); _syncTrackingState(); _initPushNotifications(); _connectRealtime(); _socketRefreshTimer=Timer.periodic(const Duration(minutes:50),(_)=>_connectRealtime()); _socketReconnectTimer=Timer.periodic(const Duration(seconds:30),(_){if(!realtimeConnected&&_socket==null)_connectRealtime();}); timer=Timer.periodic(const Duration(seconds:20),(_){_load(silent:true);_flushOutbox();_syncTrackingState();if(_pushToken!=null&&!_pushTokenRegistered)_registerPushToken(_pushToken!);});}
-  @override void dispose(){timer?.cancel();_socketRefreshTimer?.cancel();_socketReconnectTimer?.cancel();_socket?.disconnect();_socket?.dispose();_pushTokenSubscription?.cancel();_foregroundPushSubscription?.cancel();_openedPushSubscription?.cancel();WidgetsBinding.instance.removeObserver(this);super.dispose();}
+  @override void dispose(){timer?.cancel();_socketRefreshTimer?.cancel();_socketReconnectTimer?.cancel();_socket?.disconnect();_socket?.dispose();_pushTokenSubscription?.cancel();_foregroundPushSubscription?.cancel();_openedPushSubscription?.cancel();api.close();WidgetsBinding.instance.removeObserver(this);super.dispose();}
   @override void didChangeAppLifecycleState(AppLifecycleState state){if(state==AppLifecycleState.resumed){_syncTrackingState();_load(silent:true);_connectRealtime();}}
   Future<void> _syncTrackingState() async {final running=await PoliceBackgroundTracking.isRunning();if(mounted&&tracking!=running)setState(()=>tracking=running);}
   Future<void> _connectRealtime() async {
@@ -128,10 +128,24 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
     on PoliceApiException catch(e) { if(e.status==400||e.status==404||e.status==409) return false; rethrow; }
   }
   Future<void> _flushOutbox() async {
-    if(_flushing)return;_flushing=true;
-    if (FirebaseAuth.instance.currentUser == null) return;
-    try {final result=await outbox.flush(_outboxScope, _sendOutboxItem);if(!mounted)return;if(result.sent>0||result.discarded>0||result.pending>0)setState((){});if(result.discarded>0)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Una acción pendiente fue rechazada por el servidor; revise el estado de la emergencia.')));}
-    finally {_flushing=false;}
+    if (_flushing || FirebaseAuth.instance.currentUser == null) return;
+    _flushing = true;
+    try {
+      final result = await outbox.flush(_outboxScope, _sendOutboxItem);
+      if (!mounted) return;
+      if (result.sent > 0 || result.discarded > 0 || result.pending > 0) {
+        setState(() {});
+      }
+      if (result.discarded > 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Una acción pendiente fue rechazada por el servidor; revise el estado de la emergencia.'),
+          ),
+        );
+      }
+    } finally {
+      _flushing = false;
+    }
   }
   Future<void> _action(String path,{String method='POST',Map<String,dynamic>? body}) async {
     await outbox.enqueueAction(_outboxScope,method,path,body??{});
