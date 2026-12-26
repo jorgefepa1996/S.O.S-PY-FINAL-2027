@@ -182,7 +182,9 @@ class ConnectivityService {
         messageId,
         emergencyId: emergencyId,
       );
-      await _storage.markEmergencyDeliveryConfirmed(emergencyId);
+      if (data['messageType'] == 'emergency_activated') {
+        await _storage.markEmergencyDeliveryConfirmed(emergencyId);
+      }
       _acknowledgements.complete(messageId, emergencyId, accepted: true);
       print('✅ Servidor confirmó recepción SOS: $emergencyId');
     }
@@ -301,8 +303,16 @@ class ConnectivityService {
     Duration timeout = const Duration(seconds: 15),
   }) async {
     final emergencyId = data['emergencyId']?.toString();
-    if (type != 'emergency_activated' || emergencyId == null || emergencyId.isEmpty) {
-      throw ArgumentError('La confirmación SOS requiere emergency_activated y emergencyId');
+    const acknowledgedTypes = {
+      'emergency_activated',
+      'emergency_resolved',
+      'emergency_cancelled',
+      'mobile_reinforcements_request',
+    };
+    if (!acknowledgedTypes.contains(type) ||
+        emergencyId == null ||
+        emergencyId.isEmpty) {
+      throw ArgumentError('Tipo de mensaje crítico o emergencyId inválido: $type');
     }
 
     final messageId = _reliableMessageId(type, data);
