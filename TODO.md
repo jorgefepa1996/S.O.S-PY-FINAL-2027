@@ -646,3 +646,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Esperar CI de `police-scaffold-validation.yml` sobre el cambio y corregir cualquier fallo concreto antes de cerrar esta tarea.
 - [ ] Próxima tarea funcional, después de CI: revisar contratos reales de recepción de asignaciones y acciones policiales contra rutas/middleware del backend; no asumir endpoints ni estados no implementados.
 - [!] App policial aún no genera APK/IPA: faltan plataformas nativas completas, identificadores institucionales aprobados, Firebase policial y host HTTPS autorizado.
+
+
+## Estado vigente — corrección del inventario policial (2026-12-26)
+- [x] Identificada la causa del CI `51996317204`: el verificador esperaba 13 archivos, pero el scaffold versionado contiene 16.
+- [x] Incorporados al inventario explícito `lib/police_api_client.dart`, `lib/police_session.dart` y `pubspec.lock`; se conserva la validación de cantidad exacta (16).
+- [ ] Verificar el CI disparado por el cambio y corregir cualquier fallo real antes de avanzar.
+- [!] No borrar archivos para satisfacer un conteo desactualizado. La app policial no queda validada hasta que pase CI.
