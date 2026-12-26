@@ -1,4 +1,4 @@
-# Resultado de importación de ORIÓN PY
+# Resultado de importación de S.O.S-PY
 
 - Paquete SHA-256: `3ee16f9f770ca376eb4bf2b997dea4e1e263e82ded62dc809b480c2b338caf0c`
 - Archivos nuevos importados: **201**
@@ -223,7 +223,7 @@
 El paquete fue verificado por SHA-256 y se importaron únicamente rutas permitidas. Ningún archivo existente fue sobrescrito.
 
 ## Validación y cierre — 2026-12-26
-- Importación remota completada en `integration/orionpy-unified-import`: **201 archivos nuevos**, **1 colisión preservada**, **0 entradas rechazadas**.
+- Importación remota completada en `integration/sospy-unified-import`: **201 archivos nuevos**, **1 colisión preservada**, **0 entradas rechazadas**.
 - Colisión: `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example`; se conservó la versión que ya existía en el repositorio, sin sobrescribirla. Debe compararse en una tarea posterior.
 - Los workflows auxiliares se excluyeron del push automatizado por la restricción de permiso `workflows` del token de Actions. `backend-dependencies.yml` ya existía en la rama; `police-scaffold-validation.yml` se creó después mediante la API de GitHub.
 - CI principal `51897187303`: PASS en importación, validación del scaffold, sintaxis backend, `npm ci`, pruebas backend/SQLite, compilación de producción del dashboard y `flutter pub get` + `flutter test --no-pub` de la app policial.
