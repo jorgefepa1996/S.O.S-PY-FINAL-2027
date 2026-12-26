@@ -145,6 +145,21 @@ class _PanicHomeScreenState extends State<PanicHomeScreen>
               color: AppTheme.red600,
               icon: Icons.hourglass_top_rounded,
             );
+            _controllerLogic.onDeliveryConfirmed = (emergencyId) {
+              if (!mounted || emergencyId != _controllerLogic.currentEmergencyId) return;
+              GlassToast.show(
+                context,
+                'El 911 confirmó la recepción de tu emergencia.',
+                color: AppTheme.red600,
+                icon: Icons.verified_rounded,
+              );
+            };
+            if (_controllerLogic.isDeliveryConfirmed &&
+                _controllerLogic.currentEmergencyId != null) {
+              final callback = _controllerLogic.onDeliveryConfirmed;
+              _controllerLogic.onDeliveryConfirmed = null;
+              callback?.call(_controllerLogic.currentEmergencyId!);
+            }
           }
         }
         if (mounted) {
