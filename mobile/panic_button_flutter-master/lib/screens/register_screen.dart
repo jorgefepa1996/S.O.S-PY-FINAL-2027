@@ -28,8 +28,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _confirmPassController = TextEditingController();
 
   bool _isLoading = false;
-  bool _isSearchingCi = false;
-  bool _isCitizenFound = false;
   bool _obscurePass = true;
   final _auth = AuthService();
 
@@ -44,50 +42,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _passController.dispose();
     _confirmPassController.dispose();
     super.dispose();
-  }
-
-  Future<void> _lookupCI() async {
-    final ci = _ciController.text.trim();
-    if (ci.isEmpty) return;
-
-    setState(() {
-      _isSearchingCi = true;
-      _isCitizenFound = false;
-    });
-
-    try {
-      final data = await _auth.lookupCitizen(ci);
-      if (data != null && mounted) {
-        setState(() {
-          _nameController.text = data['fullName'] ?? '';
-          _isCitizenFound = true;
-        });
-        GlassToast.show(
-          context,
-          "Datos encontrados con éxito",
-          icon: Icons.person_search_rounded,
-          color: AppTheme.blue600,
-        );
-      } else if (mounted) {
-        GlassToast.show(
-          context,
-          "No se encontraron datos. Ingrese manualmente.",
-          icon: Icons.person_off_rounded,
-          color: Colors.orange,
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        GlassToast.show(
-          context,
-          "Error al consultar CI",
-          icon: Icons.error_outline,
-          color: AppTheme.red600,
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isSearchingCi = false);
-    }
   }
 
   Future<void> _pickContact() async {
@@ -245,34 +199,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       _ciController,
                       Icons.badge_outlined,
                       (v) => v!.isEmpty ? "Campo requerido" : null,
-                      suffix: _isSearchingCi
-                          ? Container(
-                              width: 20,
-                              height: 20,
-                              padding: const EdgeInsets.all(12),
-                              child: const CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppTheme.cyan400,
-                              ),
-                            )
-                          : IconButton(
-                              icon: Icon(
-                                _isCitizenFound
-                                    ? Icons.check_circle_rounded
-                                    : Icons.search_rounded,
-                                color: _isCitizenFound
-                                    ? Colors.green
-                                    : AppTheme.cyan400,
-                              ),
-                              onPressed: _lookupCI,
-                            ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8, bottom: 16),
+                      child: Text(
+                        "La consulta automática de identidad está deshabilitada hasta contar con una integración oficial autorizada. Tu cédula no se envía a servicios privados de terceros.",
+                        style: TextStyle(color: Colors.white54, fontSize: 11, height: 1.4),
+                      ),
                     ),
                     _buildInput(
                       "Nombre Completo",
                       _nameController,
                       Icons.person_outline,
                       (v) => v!.isEmpty ? "Campo requerido" : null,
-                      readOnly: _isCitizenFound,
                     ),
                     _buildInput(
                       "Correo Electrónico",
