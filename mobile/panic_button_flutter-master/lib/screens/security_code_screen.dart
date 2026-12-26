@@ -396,7 +396,7 @@ class _SecurityCodeScreenState extends State<SecurityCodeScreen> {
                 const SizedBox(height: 32),
               ],
               _buildSectionLabel('CONFIGURAR NUEVO CÓDIGO'),
-              _buildPinInput(_newCodeController, 'Nuevo código (4 dígitos)'),
+              _buildPinInput(_newCodeController, 'Nuevo PIN (6 dígitos)'),
               const SizedBox(height: 16),
               _buildPinInput(_confirmCodeController, 'Confirmar nuevo código'),
               const SizedBox(height: 32),
