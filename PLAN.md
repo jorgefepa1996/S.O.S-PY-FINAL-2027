@@ -6,8 +6,10 @@
 - [x] Los refuerzos generan notificación persistida y visible por el flujo de notificaciones existente del Dashboard.
 - [x] Resolución/cancelación del móvil usan los eventos que el backend realmente procesa (`emergency_resolved` / `emergency_cancelled`), y el teléfono no limpia el estado local hasta recibir ACK.
 - [x] El backend responde ACK solo tras persistir; reintentos de cierre ya finalizado se reconocen idempotentemente.
-- [x] Pruebas agregadas para contrato minimizado/idempotente de refuerzo y consulta de eventos SQLite.
-- [ ] CI backend run `51920103299` y CI Flutter run `51920126746` deben terminar PASS después de los cambios.
+- [x] Rechazo de solicitud de finalización remota también se persiste con auditoría y ACK; el móvil espera confirmación y conserva la emergencia activa.
+- [x] Pruebas agregadas para contrato minimizado/idempotente de refuerzo y rechazo, además de persistencia/idempotencia SQLite.
+- [x] CI backend run `51920268183`: SUCCESS; npm lockfile sincronizado, npm ci, Firebase Admin 13.x, sintaxis JavaScript, persistencia SQLite y contrato de mensajes ciudadanos PASS.
+- [ ] CI Flutter run `51920233739`: análisis/tests/build APK pendientes de resultado terminal; ejecución incluye Java 17.
 - [ ] Prueba física Android con pantalla bloqueada/proceso terminado y prueba iOS siguen pendientes; no declarar la app ciudadana cerrada hasta validarlas.
 - [ ] Completar inventario de otros flujos ciudadanos y resolver lo que falte antes de iniciar el componente policial.
 
