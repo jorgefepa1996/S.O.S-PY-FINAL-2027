@@ -29,10 +29,12 @@ class HomeController {
   final _emergencyRepository = EmergencyRepository();
 
   bool isActivated = false;
+  bool isDeliveryConfirmed = false;
   String? currentEmergencyId;
 
-  // Callback for UI updates
+  // Callbacks for UI updates and late server confirmations.
   VoidCallback? onStateChanged;
+  void Function(String emergencyId)? onDeliveryConfirmed;
   Future<void> Function(String emergencyId)? onEmergencyStarted;
 
   // Inicialización del estado desde almacenamiento
@@ -76,6 +78,14 @@ class HomeController {
     // Escuchar solicitudes de finalización (Dashboard -> Mobile)
     _connectivity.messageStream.listen((data) {
       final type = data['type'];
+      if (type == 'emergency_received_ack' &&
+          data['emergencyId']?.toString() == currentEmergencyId) {
+        isDeliveryConfirmed = true;
+        onStateChanged?.call();
+        final callback = onDeliveryConfirmed;
+        onDeliveryConfirmed = null;
+        callback?.call(currentEmergencyId!);
+      }
       if (type == 'emergency_finalization_request') {
         _handleRemoteFinalizationRequest(data);
       }
@@ -427,6 +437,7 @@ class HomeController {
     // Registrar la emergencia localmente ANTES de consultar GPS o red.
     // La solicitud SOS no debe depender de obtener una posición exacta.
     isActivated = true;
+    isDeliveryConfirmed = false;
     final emergencyId = 'EMG_${DateTime.now().millisecondsSinceEpoch}';
     currentEmergencyId = emergencyId;
     await _storage.setActiveEmergencyId(emergencyId);
@@ -488,6 +499,7 @@ class HomeController {
         'emergency_activated',
         emergencyPayload,
       );
+      isDeliveryConfirmed = serverConfirmed;
       if (serverConfirmed) {
         if (await Vibration.hasVibrator() ?? false) {
           await Vibration.vibrate(duration: 120);
