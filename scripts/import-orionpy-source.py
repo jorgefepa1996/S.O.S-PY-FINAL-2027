@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Safely import the prepared ORIÓN PY source bundle without overwriting repo files."""
 # Compatibility patches are applied only after the archive hash and paths are verified.
+# Auxiliary workflow YAML is deferred to the GitHub Contents API to avoid granting push-token workflow scope.
 from pathlib import Path, PurePosixPath
 import hashlib
 import os
