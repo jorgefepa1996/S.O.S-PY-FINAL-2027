@@ -989,3 +989,10 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Sustituir las etiquetas heredadas `ORIÓN PY` por `S.O.S-PY` en todas las notificaciones del servicio de patrullaje Android (inicio, seguimiento activo, detenido y reintento).
 - [x] Ampliar el verificador para buscar regresiones de marca en todo `mobile/police_response_app`, no solo en `main.dart` y `README.md`.
 - [ ] Validar CI Flutter completo del commit; el cambio se considera verificado únicamente con inventario, dependencias y pruebas exitosas.
+
+
+## Cola offline policial — allowlist de contrato (2026-12-26)
+- [x] Restringir acciones encoladas a `POST .../assignments/:id/ack` y `PATCH .../assignments/:id/status`.
+- [x] Admitir únicamente estados `en_route` y `on_scene`; no habilitar `resolved` ni `completed` desde móvil.
+- [x] Revalidar registros persistidos antes del despacho para bloquear operaciones antiguas/manipuladas sin borrar la cola.
+- [ ] Ejecutar Flutter analyze y tests en CI; corregir cualquier fallo antes de cerrar el bloque.
