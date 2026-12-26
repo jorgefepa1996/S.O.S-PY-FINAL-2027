@@ -23,6 +23,7 @@ Timer? _physicalTriggerPollingTimer;
 bool _physicalTriggerProcessing = false;
 Timer? _locationMonitorTimer;
 StreamSubscription<Position>? _locationSubscription;
+bool _locationMonitorBusy = false;
 
 class BackgroundService {
   static const String notificationChannelId = 'emergency_monitoring_v2';
@@ -293,6 +294,8 @@ void _setupLocationStream(
   _locationMonitorTimer = Timer.periodic(
     const Duration(seconds: 1),
     (_) async {
+      if (_locationMonitorBusy) return;
+      _locationMonitorBusy = true;
       try {
         // Leer estado compartido: GPS solo funciona mientras exista un SOS activo.
         await storage.reload();
@@ -331,6 +334,8 @@ void _setupLocationStream(
         );
       } catch (error) {
         print('⚠️ [BG] No se pudo supervisar ubicación SOS: $error');
+      } finally {
+        _locationMonitorBusy = false;
       }
     },
   );
