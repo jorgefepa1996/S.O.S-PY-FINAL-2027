@@ -385,3 +385,11 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Completar flujo de asignaciones policiales, incluida resolución/cierre solo cuando el backend exponga el estado y endpoint correspondiente.
 - [ ] Desarrollar reconexión coordinada REST/Socket.IO/FCM y recuperación de estado tras pérdida de conectividad.
 - [ ] Completar app ciudadana, dashboard y backend con el mismo enfoque de integración funcional continua.
+
+
+## Implementación de sesión policial — 2026-12-26
+- [x] Centralizar acceso a Firebase Auth en `PoliceSession`.
+- [x] Centralizar validación de UID y obtención de Firebase ID token.
+- [x] Conectar login y operaciones de la app al servicio compartido.
+- [x] Permitir cerrar sesión conservada y cambiar de agente desde la pantalla de acceso.
+- [ ] Conectar cambios de `authStateChanges` con el ciclo de vida del socket, temporizadores y seguimiento de ubicación para invalidar recursos al cambiar identidad desde cualquier punto.
