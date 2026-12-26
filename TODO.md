@@ -340,3 +340,20 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Completar validación Android de app ciudadana y app policial (build/APK y dispositivo, con configuración oficial).
 - [ ] Resolver host HTTPS institucional y Firebase policial; no usar tokens reales mientras no exista allowlist segura.
 - [ ] Diseñar y ejecutar pruebas de integración end-to-end con datos ficticios y despliegue autorizado.
+
+
+## ORIÓN PY — desarrollo de app policial (estado vigente 2026-12-26)
+La importación y el scaffold existen en `integration/orionpy-unified-import`. La app todavía no es un producto instalable: faltan plataformas nativas completas y `pubspec.lock` propio, según `mobile/police_response_app/README.md`.
+
+### Próxima secuencia de trabajo
+- [ ] Completar proyecto Flutter Android/iOS reproducible cuando estén confirmados los identificadores de paquete/bundle institucionales.
+- [ ] Extraer y probar cliente API autenticado desde `main.dart` sin cambiar rutas no verificadas.
+- [ ] Añadir pruebas de contrato para `/api/police/mobile/me`, `/assignments`, `/device-token`, `/location` y acciones de asignación, cotejando cada ruta con backend.
+- [ ] Probar ciclo de estados de asignación y errores 401/403/404/409/5xx.
+- [ ] Aislar la cola offline por identidad institucional y servidor; añadir pruebas de FIFO, reintentos, logout y cambio de usuario.
+- [ ] Completar pruebas de FCM, Socket.IO, reconexión y ciclo de vida.
+- [ ] Completar validación GPS/background Android; definir implementación iOS por separado.
+- [ ] Ejecutar análisis, tests, builds y pruebas de integración en cada cambio.
+
+### Regla
+Una sola tarea funcional por iteración. No crear mocks que aparenten integración real: los tests unitarios pueden usar dobles, pero el contrato debe contrastarse con rutas y middleware del backend.
