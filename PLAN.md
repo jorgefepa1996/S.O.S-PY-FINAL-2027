@@ -598,3 +598,11 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Se mantiene el cliente REST autenticado separado en `police_api_client.dart`; la pantalla consume ese servicio y no duplica construcción de URLs ni encabezados Firebase.
 - Commit de implementación: `648bf54b9d16302113136d39a401e5ba1d6632d3`.
 - Siguiente desarrollo: centralizar el ciclo de sesión policial (login, expiración/cambio de UID, cierre de sesión y limpieza de recursos) sin depender de valores institucionales ficticios.
+
+
+## Desarrollo continuo — sesión e identidad policial — 2026-12-26
+- [x] Creado `mobile/police_response_app/lib/police_session.dart` como frontera única para identidad Firebase, inicio/cierre de sesión y obtención de ID token.
+- [x] Conectado el login y la pantalla operativa al servicio de sesión; UID y token se obtienen desde la misma identidad autenticada.
+- [x] Añadida la acción explícita «Cerrar sesión y cambiar de agente» cuando existe una sesión conservada.
+- [x] Conservada la validación del origen HTTPS institucional antes de permitir el login.
+- Cambios publicados en `integration/orionpy-unified-import`: `cbfb8e22`, `4252e3cd`, `9f9f2557`.
