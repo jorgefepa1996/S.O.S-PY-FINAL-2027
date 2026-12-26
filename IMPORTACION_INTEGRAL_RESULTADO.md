@@ -221,3 +221,13 @@
 - Ninguna.
 
 El paquete fue verificado por SHA-256 y se importaron únicamente rutas permitidas. Ningún archivo existente fue sobrescrito.
+
+## Validación y cierre — 2026-12-26
+- Importación remota completada en `integration/orionpy-unified-import`: **201 archivos nuevos**, **1 colisión preservada**, **0 entradas rechazadas**.
+- Colisión: `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example`; se conservó la versión que ya existía en el repositorio, sin sobrescribirla. Debe compararse en una tarea posterior.
+- Los workflows auxiliares se excluyeron del push automatizado por la restricción de permiso `workflows` del token de Actions. `backend-dependencies.yml` ya existía en la rama; `police-scaffold-validation.yml` se creó después mediante la API de GitHub.
+- CI principal `51897187303`: PASS en importación, validación del scaffold, sintaxis backend, `npm ci`, pruebas backend/SQLite, compilación de producción del dashboard y `flutter pub get` + `flutter test --no-pub` de la app policial.
+- Compatibilidad dashboard: `date-fns` fijado a `2.30.0`; el callback del gráfico usa el índice del conjunto de datos. `verify-sospy.sh` confirmó TypeScript PASS y el build de producción terminó PASS.
+- El build se ejecutó con `CI=false` para que las advertencias ESLint preexistentes se reporten sin bloquear el bundle. No se ocultaron ni se corrigieron todas las advertencias.
+- La auditoría npm sigue reportando 50 vulnerabilidades (1 crítica, 23 altas, 17 moderadas y 9 bajas); la importación no equivale a remediación de seguridad ni a aprobación de producción.
+- `main` no fue modificada.
