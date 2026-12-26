@@ -1,3 +1,13 @@
+## Estado vigente — aplicación ciudadana ORIÓN PY (2026-12-26)
+
+- La rama contiene `lib/firebase_options.dart` y `android/app/google-services.json` para el proyecto Firebase informado `sos-py-final-2027`; su presencia no demuestra autenticación ni conectividad real.
+- La configuración Firebase iOS (`ios/Runner/GoogleService-Info.plist`) y el Bundle Identifier iOS aprobado siguen pendientes.
+- El contrato backend de ACK SOS fue verificado en el código importado. La implementación móvil correlaciona ACK exacto y mantiene la outbox en timeout/rechazo; el CI del nuevo código todavía está pendiente.
+- No se ha demostrado entrega end-to-end contra un backend desplegado ni se ha validado el flujo en teléfonos físicos.
+- La app ciudadana permanece en desarrollo. No declarar instalable/operativa para emergencias reales hasta completar análisis, pruebas, build nativo, permisos y validación física.
+
+---
+
 # BLOQUEOS — S.O.S-PY-FINAL-2027
 
 ## Configuración Firebase de la app ciudadana
