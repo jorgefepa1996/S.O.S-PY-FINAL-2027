@@ -99,6 +99,7 @@ class StorageService {
 
   // Active Emergency State
   static const String _keyActiveEmergencyId = 'active_emergency_id';
+  static const String _keyConfirmedEmergencyId = 'confirmed_emergency_id';
 
   Future<void> setActiveEmergencyId(String? id) async {
     if (id == null) {
@@ -109,6 +110,13 @@ class StorageService {
   }
 
   String? get activeEmergencyId => _prefs.getString(_keyActiveEmergencyId);
+
+  Future<void> markEmergencyDeliveryConfirmed(String emergencyId) async {
+    if (emergencyId.trim().isEmpty) return;
+    await _prefs.setString(_keyConfirmedEmergencyId, emergencyId);
+  }
+
+  String? get confirmedEmergencyId => _prefs.getString(_keyConfirmedEmergencyId);
   
 
   // Outbox local de mensajes críticos: permite reintentar alertas SOS sin conexión.
