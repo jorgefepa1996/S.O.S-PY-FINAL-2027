@@ -491,3 +491,6 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Implementada la migración del PIN local a seis dígitos y el rechazo de valores por defecto/heredados débiles; prueba unitaria añadida, aún no ejecutada.
 - [ ] Después: continuar con la activación SOS y el feedback de confirmación, luego persistencia/offline, perfil/contactos, permisos y compatibilidad de plataformas.
 - [ ] Validación integral de la app ciudadana queda para la fase final, según la secuencia de desarrollo acordada.
+
+- [x] Corrección de integridad de archivos de seguridad: se retiraron colas de código duplicadas/corruptas al final de `storage_service.dart` y `security_code_screen.dart`; validación de seis dígitos ahora muestra error explícito y el consejo ya no recomienda PIN de cuatro dígitos. Pruebas aún pendientes.
+- [ ] Próxima tarea: vincular confirmación/vibración SOS al ACK real del servidor; distinguir alerta guardada localmente de alerta recibida por 911.
