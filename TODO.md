@@ -1,3 +1,12 @@
+## App policial — cola offline y ubicación GPS (2026-12-26)
+
+- [x] Validar operaciones encoladas: solo POST ACK y PATCH de estado `en_route|on_scene`.
+- [x] Validar de nuevo los registros persistidos antes de despacharlos; conservar sin borrar los que estén fuera del contrato.
+- [x] CI `52007412357` SUCCESS para commit `72823e9e2ac0427bcea3391f0dd290c518de4939`.
+- [x] Añadir validación de forma, rangos y tipos del payload `{location: ...}` para ubicación GPS, tanto al encolar como al leer registros persistidos.
+- [x] Añadir pruebas de ubicación válida, coordenadas fuera de rango, precisión inválida, fuente desconocida, fecha inválida, campos extra y registro persistido inválido.
+- [ ] CI `52007715302` para commit `cc34b88de16d2f4c3b4170dcef16d249fca4c792`: pendiente de resultado terminal; corregir cualquier fallo antes de continuar.
+
 ## GPS y atajo físico — 2026-12-26
 
 - [x] Iniciar geolocalización background solo con `activeEmergencyId` presente; cancelar al finalizar.
