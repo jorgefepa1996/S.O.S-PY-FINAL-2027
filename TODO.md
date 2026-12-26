@@ -683,3 +683,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Corregir títulos de notificación del servicio Android para mostrar `S.O.S-PY` en todos los estados.
 - [x] Hacer recursiva la comprobación anti-regresión `ORIÓN PY` en el scaffold policial.
 - [ ] Confirmar CI de inventario y pruebas Flutter antes de continuar.
+
+
+## Cola offline policial — allowlist de contrato (2026-12-26)
+- [x] Restringir acciones encoladas a `POST .../assignments/:id/ack` y `PATCH .../assignments/:id/status`.
+- [x] Admitir únicamente estados `en_route` y `on_scene`; no habilitar `resolved` ni `completed` desde móvil.
+- [x] Revalidar registros persistidos antes del despacho para bloquear operaciones antiguas/manipuladas sin borrar la cola.
+- [ ] Ejecutar Flutter analyze y tests en CI; corregir cualquier fallo antes de cerrar el bloque.
