@@ -848,4 +848,6 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Se actualizaron los filtros de rama de los workflows ciudadanos/policiales a `integration/sospy-unified-import`.
 - [x] La interfaz y notificaciones de la app policial ya muestran S.O.S-PY.
 - [x] Rama de trabajo activa: `integration/sospy-unified-import`; `main` no se modificó.
+- [x] Se corrigió el verificador policial: el inventario remoto real contiene 16 archivos; el control anterior exigía 13 y provocaba fallos antes de ejecutar Flutter. Se añadieron los tres archivos omitidos a la lista obligatoria y se ajustó el conteo a 16.
+- [ ] Run `51924707551` pendiente: debe confirmar la corrección del inventario y continuar las validaciones policiales.
 - [!] La rama antigua `integration/orionpy-unified-import` todavía existe como referencia remota histórica; la conexión disponible permite crear la nueva rama, pero no renombrar/eliminar la anterior. Debe eliminarse manualmente desde GitHub cuando se confirme que la nueva rama está operativa.
