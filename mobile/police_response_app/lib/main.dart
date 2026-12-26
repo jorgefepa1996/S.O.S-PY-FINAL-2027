@@ -73,14 +73,90 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
   bool _flushing=false;
   String base=''; String? _pushToken; bool _pushTokenRegistered=false; StreamSubscription<String>? _pushTokenSubscription; StreamSubscription<RemoteMessage>? _foregroundPushSubscription; StreamSubscription<RemoteMessage>? _openedPushSubscription; Map<String,dynamic>? unit; List<dynamic> assignments=[]; String? error; bool loading=false; Timer? timer; bool tracking=false; IO.Socket? _socket; Timer? _socketRefreshTimer; Timer? _socketReconnectTimer; bool realtimeConnected=false; bool _connectingRealtime=false; DateTime? _lastRealtimeSignal;
   @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);base=widget.baseUrl; api=PoliceApiClient(baseUrl:base, session:session); _load(); _flushOutbox(); _syncTrackingState(); _initPushNotifications(); _connectRealtime(); _socketRefreshTimer=Timer.periodic(const Duration(minutes:50),(_)=>_connectRealtime()); _socketReconnectTimer=Timer.periodic(const Duration(seconds:30),(_){if(!realtimeConnected&&_socket==null)_connectRealtime();}); timer=Timer.periodic(const Duration(seconds:20),(_){_load(silent:true);_flushOutbox();_syncTrackingState();if(_pushToken!=null&&!_pushTokenRegistered)_registerPushToken(_pushToken!);});}
-  @override void dispose(){timer?.cancel();_socketRefreshTimer?.cancel();_socketReconnectTimer?.cancel();_socket?.disconnect();_socket?.dispose();_pushTokenSubscription?.cancel();_foregroundPushSubscription?.cancel();_openedPushSubscription?.cancel();api.close();WidgetsBinding.instance.removeObserver(this);super.dispose();}
+  @override void dispose(){_sessionSubscription?.cancel();timer?.cancel();_socketRefreshTimer?.cancel();_socketReconnectTimer?.cancel();_socket?.disconnect();_socket?.dispose();_pushTokenSubscription?.cancel();_foregroundPushSubscription?.cancel();_openedPushSubscription?.cancel();api.close();WidgetsBinding.instance.removeObserver(this);super.dispose();}
   @override void didChangeAppLifecycleState(AppLifecycleState state){if(state==AppLifecycleState.resumed){_syncTrackingState();_load(silent:true);_connectRealtime();}}
+  void _onSessionChanged(User? user) {
+    final nextUid = user?.uid;
+    if (_sessionUid == nextUid) return;
+    final previousUid = _sessionUid;
+    _sessionUid = nextUid;
+    if (previousUid == null) {
+      if (nextUid != null) {
+        _load(silent: true);
+        _connectRealtime();
+      }
+      return;
+    }
+    _invalidateSession(previousUid, nextUid);
+  }
+
+  Future<void> _invalidateSession(String previousUid, String? nextUid) async {
+    if (_invalidatingSession) return;
+    _invalidatingSession = true;
+    _flushing = true;
+    timer?.cancel();
+    _socketRefreshTimer?.cancel();
+    _socketReconnectTimer?.cancel();
+    final socket = _socket;
+    _socket = null;
+    socket?.disconnect();
+    socket?.dispose();
+    if (mounted) {
+      setState(() {
+        realtimeConnected = false;
+        unit = null;
+        assignments = [];
+        tracking = false;
+        _pushTokenRegistered = false;
+        error = nextUid == null
+            ? 'La sesión del agente finalizó. Inicie sesión nuevamente.'
+            : 'La identidad del agente cambió; actualizando recursos operativos.';
+      });
+    }
+    try {
+      await PoliceBackgroundTracking.stop();
+      if (previousUid.isNotEmpty) {
+        await outbox.clear(PoliceOutboxScope(uid: previousUid, serverOrigin: base));
+      }
+    } catch (e) {
+      debugPrint('No se pudieron invalidar todos los recursos de la sesión anterior: $e');
+    } finally {
+      _flushing = false;
+      _invalidatingSession = false;
+    }
+    if (!mounted) return;
+    if (nextUid == null) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const PoliceLogin()),
+        (_) => false,
+      );
+      return;
+    }
+    timer = Timer.periodic(const Duration(seconds: 20), (_) {
+      _load(silent: true);
+      _flushOutbox();
+      _syncTrackingState();
+      if (_pushToken != null && !_pushTokenRegistered) _registerPushToken(_pushToken!);
+    });
+    _socketRefreshTimer = Timer.periodic(
+      const Duration(minutes: 50), (_) => _connectRealtime(),
+    );
+    _socketReconnectTimer = Timer.periodic(
+      const Duration(seconds: 30), (_) {
+        if (!realtimeConnected && _socket == null) _connectRealtime();
+      },
+    );
+    _load(silent: true);
+    _connectRealtime();
+  }
   Future<void> _syncTrackingState() async {final running=await PoliceBackgroundTracking.isRunning();if(mounted&&tracking!=running)setState(()=>tracking=running);}
   Future<void> _connectRealtime() async {
-    if (_connectingRealtime || base.isEmpty || session.currentUser == null) return;
+    if (_invalidatingSession || _connectingRealtime || base.isEmpty || session.currentUser == null) return;
     _connectingRealtime=true;
     try {
+      final connectingUid = session.requireUid();
       final token = await session.requireIdToken(forceRefresh: true);
+      if (_invalidatingSession || session.currentUser?.uid != connectingUid) return;
       final previousSocket=_socket;
       _socket=null;
       previousSocket?.disconnect(); previousSocket?.dispose();
@@ -127,9 +203,11 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
     } catch (e) { _pushTokenRegistered=false; debugPrint('Registro de token FCM pendiente: $e'); }
   }
   Future<void> _load({bool silent=false}) async {
+    if (_invalidatingSession || session.currentUser == null) return;
+    final requestedUid = session.requireUid();
     if(base.isEmpty){if(mounted)setState(()=>error='Configure la URL HTTPS del servidor en el acceso.');return;}
     if(!silent&&mounted)setState(()=>loading=true);
-    try { final me=await api.request('GET','/api/police/mobile/me'); final list=await api.request('GET','/api/police/mobile/assignments'); if(!mounted)return; setState((){unit=Map<String,dynamic>.from(me['unit']);assignments=List<dynamic>.from(list['assignments']??[]);error=null;}); }
+    try { final me=await api.request('GET','/api/police/mobile/me'); final list=await api.request('GET','/api/police/mobile/assignments'); if(!mounted || _invalidatingSession || session.currentUser?.uid != requestedUid)return; setState((){unit=Map<String,dynamic>.from(me['unit']);assignments=List<dynamic>.from(list['assignments']??[]);error=null;}); }
     catch(e){if(mounted)setState(()=>error=e.toString());}
     finally{if(mounted)setState(()=>loading=false);}
   }
@@ -138,7 +216,7 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
     on PoliceApiException catch(e) { if(e.status==400||e.status==404||e.status==409) return false; rethrow; }
   }
   Future<void> _flushOutbox() async {
-    if (_flushing || session.currentUser == null) return;
+    if (_invalidatingSession || _flushing || session.currentUser == null) return;
     _flushing = true;
     try {
       final result = await outbox.flush(_outboxScope, _sendOutboxItem);
@@ -158,10 +236,13 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
     }
   }
   Future<void> _action(String path,{String method='POST',Map<String,dynamic>? body}) async {
+    if (_invalidatingSession) return;
+    final actionUid = session.requireUid();
     await outbox.enqueueAction(_outboxScope,method,path,body??{});
+    if (_invalidatingSession || session.currentUser?.uid != actionUid) return;
     await _flushOutbox();
     await _load(silent:true);
-    if(!mounted)return;
+    if(!mounted || _invalidatingSession || session.currentUser?.uid != actionUid)return;
     final pending=await outbox.pendingCount(_outboxScope);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(pending>0?'Acción guardada; pendiente de sincronización ($pending).':'Acción confirmada por el servidor.')));
   }
@@ -178,7 +259,7 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
         await Geolocator.openAppSettings();
         return;
       }
-      final started=await PoliceBackgroundTracking.start(base);
+      final started=await PoliceBackgroundTracking.start(base, uid: session.requireUid());
       if(!started)throw Exception('No se pudo iniciar el servicio visible de patrullaje');
       if(mounted)setState(()=>tracking=true);
     } catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo activar seguimiento: $e')));}
