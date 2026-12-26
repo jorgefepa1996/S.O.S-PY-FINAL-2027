@@ -262,3 +262,12 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - `node-gyp@13.2.0` ya documenta `tar@8.0.2`, pero su matriz de engines es `^22.22.2 || ^24.15.0 || >=26.0.0`. Esto demuestra que existe una línea upstream que consume tar 8.0.2, pero no es una solución drop-in para `sqlite3@6.0.1`, que declara `node-gyp@12.x` opcional/peer. Forzar node-gyp 13.x requeriría override fuera del contrato declarado y además el driver node-sqlite3 está archivado/deprecated. No se recomienda esa combinación.
 - `tar@8.2.1` es la versión publicada más reciente observada al 2026-12-26; la rama 8 requiere Node >=22 y cambia API respecto a 7 (incluye eliminación de callbacks y comandos/streams diferentes). No debe forzarse dentro de las dependencias actuales que declaran rangos 6.x o 7.x.
 - Alcance: el triaje cubre el lockfile y los siete archivos SQLite actualmente presentes en `dashboard/emergency-dashboard-master` de la rama de integración; no certifica todavía el árbol completo del dashboard/backend, que debe reauditarse después de la importación integral.
+
+
+## Prueba de contrato backend con libsql — 2026-12-26
+- [x] Inspeccionado `database.js` real (73 KB), `database_path.test.js` y los patrones usados: callbacks run/get/all, busyTimeout, lastID/changes, transacciones FIFO, VACUUM INTO, cierre y readiness.
+- [x] Creada rama `test/libsql-backend-contract` independiente de PR #1.
+- [x] Implementado shim de compatibilidad exclusivamente para CI; no sustituye el driver real ni cambia producción.
+- [x] Workflow configurado para correr la suite existente completa en Node 22.24.0 y 24.12.0 con libsql temporal.
+- [ ] Revisar resultado y logs de ambos jobs; corregir cualquier incompatibilidad antes de avanzar.
+- [ ] No modificar package.json/package-lock.json ni fusionar PR #1 hasta validar todo el contrato y auditoría global.
