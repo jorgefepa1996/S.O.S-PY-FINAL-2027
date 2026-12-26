@@ -341,7 +341,13 @@ class ConnectivityService {
   }
 
   Future<void> _flushPendingCriticalMessages() async {
-    if (!isConnected || _isFlushingOutbox) return;
+    if (!isConnected) return;
+    // Si otro vaciado está en curso, esperar a que termine para no dejar un SOS
+    // recién encolado esperando únicamente al siguiente temporizador periódico.
+    while (_isFlushingOutbox && isConnected) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    if (!isConnected) return;
     _isFlushingOutbox = true;
     try {
       final pending = await _storage.getPendingCriticalMessages();
