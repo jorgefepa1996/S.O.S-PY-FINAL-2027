@@ -820,3 +820,9 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [ ] Run `51923174201` valida analyze, tests y APK con el toolchain corregido. No declarar build aprobado hasta que el workflow termine en SUCCESS.
 - [ ] Prueba física del atajo con pantalla bloqueada/proceso terminado y confirmación de permisos sigue requiriendo dispositivo Android real.
 - [ ] iOS sigue bloqueado por Bundle Identifier y configuración Firebase iOS oficiales no proporcionados.
+
+
+## Toolchain Flutter ciudadano — 2026-12-26
+- [x] Run `51923174201`: Dart analyze y Flutter tests PASS; build Android FAIL por Flutter 3.50.4 exigiendo Gradle 9.3.1 mientras AGP 9 no era compatible con la DSL/plugins Android heredados del proyecto.
+- [x] Fijado CI en Flutter 3.41.4 (Dart 3.11.1), compatible con la línea AGP 8; se conserva AGP 8.13.2, Gradle 8.14.3, Kotlin 2.2.21 y JDK 17.
+- [ ] Run `51923551438` debe validar analyze, tests y APK antes de declarar resuelto el toolchain.
