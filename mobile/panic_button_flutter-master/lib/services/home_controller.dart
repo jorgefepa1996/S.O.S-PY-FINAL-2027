@@ -451,6 +451,7 @@ class HomeController {
       }));
     }
 
+    var serverConfirmed = false;
     try {
       Map<String, dynamic> userProfile = {};
       try {
@@ -496,7 +497,7 @@ class HomeController {
         'locationStatus': 'pending',
         'timestamp': DateTime.now().toUtc().toIso8601String(),
       };
-      final serverConfirmed = await _connectivity.emitReliableAndWaitForAck(
+      serverConfirmed = await _connectivity.emitReliableAndWaitForAck(
         'emergency_activated',
         emergencyPayload,
       );
@@ -589,7 +590,7 @@ class HomeController {
       // Mantener estado activo: la alerta local ya fue registrada y sigue pendiente.
       print('⚠️ SOS registrado localmente; operación secundaria falló: $e');
       onStateChanged?.call();
-      return false;
+      return serverConfirmed;
     }
   }
 
