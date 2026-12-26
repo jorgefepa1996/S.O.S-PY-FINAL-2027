@@ -393,3 +393,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Conectar login y operaciones de la app al servicio compartido.
 - [x] Permitir cerrar sesión conservada y cambiar de agente desde la pantalla de acceso.
 - [ ] Conectar cambios de `authStateChanges` con el ciclo de vida del socket, temporizadores y seguimiento de ubicación para invalidar recursos al cambiar identidad desde cualquier punto.
+
+
+## ORIÓN PY — identidad única para REST y tiempo real (2026-12-26)
+- [x] Inyectar `PoliceSession` en `PoliceApiClient`; el cliente REST ya no consulta `FirebaseAuth.instance` por separado.
+- [x] Obtener el Bearer token mediante `PoliceSession.requireIdToken(forceRefresh: true)`, compartiendo la misma frontera de identidad usada por login y Socket.IO.
+- [ ] La gestión de cambios de UID y cierre remoto de sesión debe invalidar socket, sincronización y seguimiento antes de considerar completo el ciclo de identidad.
