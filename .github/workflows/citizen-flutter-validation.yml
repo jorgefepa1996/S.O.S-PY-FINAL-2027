@@ -91,6 +91,18 @@ jobs:
         run: |
           flutter build apk --debug --verbose || (cd android && ./gradlew assembleDebug --stacktrace --info)
 
+      - name: Publish Android debug APK artifact
+        id: apk_artifact
+        if: steps.android_build.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sos-py-ciudadana-debug-${{ github.sha }}
+          path: |
+            build/app/outputs/flutter-apk/app-debug.apk
+            build/app/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Enforce validation results
         if: always()
         env:
@@ -99,12 +111,14 @@ jobs:
           ANALYZE_RESULT: ${{ steps.analyze.outcome }}
           TEST_RESULT: ${{ steps.tests.outcome }}
           ANDROID_BUILD_RESULT: ${{ steps.android_build.outcome }}
+          APK_ARTIFACT_RESULT: ${{ steps.apk_artifact.outcome }}
         run: |
           echo "pub_get=${PUB_GET_RESULT}"
           echo "lockfile_publish=${LOCKFILE_PUBLISH_RESULT}"
           echo "analyze=${ANALYZE_RESULT}"
           echo "test=${TEST_RESULT}"
           echo "android_build=${ANDROID_BUILD_RESULT}"
+          echo "apk_artifact=${APK_ARTIFACT_RESULT}"
           test "${PUB_GET_RESULT}" = "success"
           if [ "${GITHUB_EVENT_NAME}" = "push" ] && [ "${GITHUB_REF}" = "refs/heads/main" ]; then
             test "${LOCKFILE_PUBLISH_RESULT}" = "success"
@@ -112,3 +126,4 @@ jobs:
           test "${ANALYZE_RESULT}" = "success"
           test "${TEST_RESULT}" = "success"
           test "${ANDROID_BUILD_RESULT}" = "success"
+          test "${APK_ARTIFACT_RESULT}" = "success"
