@@ -394,21 +394,26 @@ Future<void> _handleBackgroundPanic(
       // sin un consentimiento verificable por emergencia. Se mantiene la alerta SOS
       // al servidor; SMS requerirá un flujo separado de consentimiento y confirmación.
 
-      // 8. Actualizar Notificación de Fondo
+      // 8. Informar el estado real: recepción del servidor no equivale a despacho.
+      final deliveryTitle = serverConfirmed
+          ? 'SOS RECIBIDO POR EL 911'
+          : 'SOS PENDIENTE DE CONFIRMACIÓN';
+      final deliveryBody = serverConfirmed
+          ? 'El centro recibió la alerta. Esperá las instrucciones del operador.'
+          : 'La alerta sigue guardada en el teléfono y se reintentará enviar.';
+
       if (service is AndroidServiceInstance) {
-        final displayTrigger = (triggerType == 'physical_volume_buttons' || triggerType == 'volume_up_down_chord') ? 'VOLUMEN + Y −' : 
-                               triggerType == 'physical_power_button' ? 'BOTÓN DE ENCENDIDO' : 'SACUDIDA';
         service.setForegroundNotificationInfo(
-          title: "¡EMERGENCIA ACTIVADA POR $displayTrigger!",
-          content: "Tu ubicación está siendo monitoreada por la central.",
+          title: deliveryTitle,
+          content: deliveryBody,
         );
       }
 
-      // 9. Mostrar Notificación Local de Confirmación
+      // No afirmar “ayuda en camino” sin una asignación confirmada por el operador.
       await notifications.showNotification(
         id: 100,
-        title: "¡ALERTA DE PÁNICO ENVIADA!",
-        body: "Activación por botones físicos/sacudida detectada. Ayuda en camino.",
+        title: deliveryTitle,
+        body: deliveryBody,
       );
     } catch (e) {
       print("❌ [BG] Error crítico en _handleBackgroundPanic: $e");
