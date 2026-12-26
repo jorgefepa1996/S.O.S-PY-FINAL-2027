@@ -62,6 +62,7 @@ class AuthService {
       // mantiene la sesión de forma persistente y el SO protege el desbloqueo local.
       // Actualizar FCM Token después del login
       await FCMService().initialize();
+      ConnectivityService().connect();
 
       return userCredential;
     } catch (e) {
@@ -136,6 +137,8 @@ class AuthService {
 
         await _storage.saveUserProfile(jsonEncode(localProfileData));
         await _storage.saveContacts(jsonEncode(localProfileData['contacts']));
+        await FCMService().initialize();
+        ConnectivityService().connect();
         log("Registro completado con éxito");
       }
 
@@ -191,6 +194,7 @@ class AuthService {
     if (_auth.currentUser == null) return false;
     await syncProfile();
     await FCMService().initialize();
+    ConnectivityService().connect();
     return _auth.currentUser != null;
   }
 
