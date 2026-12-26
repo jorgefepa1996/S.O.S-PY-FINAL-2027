@@ -60,6 +60,12 @@ class _SecurityPinModalState extends State<SecurityPinModal> {
   final _biometrics = BiometricService();
 
   @override
+  void dispose() {
+    _pinController.dispose();
+    super.dispose();
+  }
+
+  @override
   void initState() {
     super.initState();
     if (_storage.useBiometrics) {
@@ -159,17 +165,17 @@ class _SecurityPinModalState extends State<SecurityPinModal> {
                       controller: _pinController,
                       obscureText: true,
                       keyboardType: TextInputType.number,
-                      maxLength: 4,
+                      maxLength: 6,
                       textAlign: TextAlign.center,
                       autofocus: true,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 40,
-                        letterSpacing: 24,
+                        fontSize: 36,
+                        letterSpacing: 14,
                         fontWeight: FontWeight.bold,
                       ),
                       onSubmitted: (value) {
-                        if (value == _storage.securityCode) {
+                        if (value.length == 6 && value == _storage.securityCode) {
                           Navigator.pop(context);
                           widget.onAuthenticated();
                         } else {
@@ -234,7 +240,7 @@ class _SecurityPinModalState extends State<SecurityPinModal> {
                               elevation: 0,
                             ),
                             onPressed: () {
-                              if (_pinController.text == _storage.securityCode) {
+                              if (_pinController.text.length == 6 && _pinController.text == _storage.securityCode) {
                                 Navigator.pop(context);
                                 widget.onAuthenticated();
                               } else {
