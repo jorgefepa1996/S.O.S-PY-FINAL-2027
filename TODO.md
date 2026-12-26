@@ -625,3 +625,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Revisar y validar los flujos/pantallas ciudadanas restantes antes de declarar el componente cerrado.
 - [ ] Para iOS: obtener Bundle Identifier institucional y configuración Firebase iOS oficial; luego compilar y probar en dispositivo Apple.
 - [ ] Mantener la app ciudadana como componente activo hasta completar los puntos aplicables; no adelantar el cierre por pasar solamente los tests unitarios.
+
+
+## App ciudadana — corrección compileSdk de plugins (2026-12-26)
+- [x] Diagnosticar el fallo real del run `51925496599`: los metadatos AndroidX exigen API 34; el plugin `geocoding_android` se compilaba con API 33.
+- [x] Aplicar compileSdk 34 a los subproyectos Android en `android/build.gradle.kts`, sin elevar minSdk ni targetSdk.
+- [ ] Confirmar CI nuevo y obtener APK debug instalable.
