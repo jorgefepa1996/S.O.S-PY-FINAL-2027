@@ -647,3 +647,9 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] La activación de recursos operativos se centralizó en un único método con guardas de sesión.
 - [x] Si un nuevo agente inicia sesión mientras aún se invalidan recursos del agente anterior, la activación queda encolada y se ejecuta después de completar la limpieza; no se pierde por el bloqueo temporal de invalidación.
 - [!] Implementación publicada, todavía sin compilación ni pruebas en esta iteración.
+
+## Conservación de acciones pendientes por agente — 2026-12-26
+- [x] Se eliminó el borrado automático de la cola del agente anterior durante logout/cambio de identidad.
+- [x] Las colas continúan aisladas por UID + origen HTTPS; un agente nuevo no puede leer ni despachar las acciones pendientes de otro.
+- [x] Las acciones del mismo agente permanecen disponibles para reintento cuando ese agente vuelva a autenticarse en el mismo servidor.
+- [!] Esta decisión evita pérdida silenciosa de acciones operativas pendientes. No se ha ejecutado validación de persistencia en dispositivo en esta iteración.
