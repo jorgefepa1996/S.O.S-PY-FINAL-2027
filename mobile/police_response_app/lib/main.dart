@@ -321,9 +321,19 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
     }
   }
   Future<void> _action(String path,{String method='POST',Map<String,dynamic>? body}) async {
-    if (_invalidatingSession) return;
+    if (_invalidatingSession || session.currentUser == null) return;
     final actionUid = session.requireUid();
-    await outbox.enqueueAction(_outboxScope,method,path,body??{});
+    try {
+      await outbox.enqueueAction(_outboxScope,method,path,body??{});
+    } catch (e) {
+      debugPrint('No se pudo persistir la acción policial localmente: $e');
+      if (mounted && session.currentUser?.uid == actionUid) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content:Text('No se pudo guardar la acción en el dispositivo; no se envió al servidor.')),
+        );
+      }
+      return;
+    }
     if (_invalidatingSession || session.currentUser?.uid != actionUid) return;
     await _flushOutbox();
     await _load(silent:true);
