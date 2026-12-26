@@ -1,3 +1,18 @@
+## Seguridad de endpoint y cierre de evidencia — 2026-12-26
+
+- [x] Eliminar Render antiguo como endpoint predeterminado y fallback localhost en producción.
+- [x] Crear `DashboardEndpointPolicy` y allowlist exacta basada en `SOSPY_API_BASE_URL` / `SOSPY_FALLBACK_API_BASE_URL` de build.
+- [x] Bloquear `connect` y `testConnection` antes de enviar Firebase ID token a una URL no autorizada.
+- [x] Eliminar campo de API key manual sin uso de la pantalla de configuración.
+- [x] Añadir tests de URL HTTPS aprobada, rechazo de host arbitrario, path/query/userinfo y fallback debug.
+- [x] Corregir feedback de refuerzo para mostrar ACK real o pendiente.
+- [x] Mover parada de evidencia después del ACK de cierre y conservar captura si se cancela el diálogo.
+- [ ] Esperar CI Flutter `51920830880` y corregir cualquier error.
+- [ ] Configurar host HTTPS oficial mediante build autorizado; mientras no exista, la app conserva SOS en outbox y no transmite tokens.
+- [ ] Resolver validación física del atajo; actualmente no se garantiza ocultar el overlay/sonido de volumen sin consumir las teclas normales.
+- [ ] iOS: esperar Bundle Identifier aprobado y configuración Firebase oficial antes de build/validación.
+
+
 ## Actualización de ejecución — 2026-12-26
 
 - [x] Extender `emitReliableAndWaitForAck` a `emergency_resolved`, `emergency_cancelled` y `mobile_reinforcements_request`.
