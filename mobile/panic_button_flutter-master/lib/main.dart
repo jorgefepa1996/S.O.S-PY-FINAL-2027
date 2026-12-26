@@ -81,22 +81,7 @@ void main() async {
   // Inicializar HomeController global (también inicia el ShakeDetector)
   HomeController().init();
 
-  // ── PUENTE DE BOTONES FÍSICOS ──────────────────────────────────────────────
-  // MainActivity envía al MethodChannel del engine PRINCIPAL (este isolate).
-  // Llamamos directamente a HomeController para activar la emergencia.
-  const physicalButtonChannel = MethodChannel(
-    'py.sospy.ciudadana/physical_buttons',
-  );
-  physicalButtonChannel.setMethodCallHandler((call) async {
-    if (call.method == 'onPhysicalButtonTrigger') {
-      final trigger = call.arguments?['trigger'] ?? 'physical_button';
-      // Notificamos al background service para asegurar que él gestione el inicio/refuerzo
-      FlutterBackgroundService().invoke('internal_physical_trigger', {'trigger': trigger});
-      // El isolate principal NO debe llamar a handlePanic aquí porque genera un ID duplicado (EMG_ vs EMG_BG_).
-      // En su lugar, el isolate principal simplemente debe cargar el estado desde Storage 
-      // una vez que el servicio de fondo lo haya establecido.
-    }
-  });
+  // Los gatillos físicos llegan al servicio mediante PanicTriggerReceiver y la outbox nativa.
 
   // Inicializar FCM y Sincronizar Perfil si el usuario ya está logueado
   if (FirebaseAuth.instance.currentUser != null) {
