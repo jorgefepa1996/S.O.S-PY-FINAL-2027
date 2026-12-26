@@ -441,3 +441,8 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Mantener el aislamiento estricto por UID y servidor para impedir que otro agente las procese.
 - [ ] Definir y validar política institucional de expiración/depuración de colas antiguas, con trazabilidad y sin reasignación de acciones.
 - [ ] Validar persistencia y reintento en dispositivo durante el cierre integral.
+
+## App policial — callbacks FCM y sesión (2026-12-26)
+- [x] Bloquear actualización de interfaz por notificaciones FCM mientras se invalida una sesión o no hay agente autenticado.
+- [x] Aplicar la misma guarda a notificaciones abiertas y mensajes iniciales recuperados por Firebase.
+- [ ] Validar recepción, apertura y recuperación de notificaciones con cambio de agente en la etapa integral final.
