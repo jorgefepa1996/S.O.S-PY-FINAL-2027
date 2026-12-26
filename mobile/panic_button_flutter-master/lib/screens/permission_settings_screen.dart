@@ -234,6 +234,20 @@ class _PermissionSettingsScreenState extends State<PermissionSettingsScreen>
             _loadStatuses();
           },
         ),
+        if (defaultTargetPlatform == TargetPlatform.android)
+          _buildPermissionItem(
+            icon: Icons.my_location_rounded,
+            title: 'Ubicación en segundo plano',
+            subtitle: 'Permite actualizaciones de posición durante una emergencia activa con la app fuera de pantalla. Android puede exigir habilitar "Permitir siempre" desde Ajustes.',
+            isOk: _statuses['backgroundLocation']?.isGranted ?? false,
+            onTap: () async {
+              final status = await _permissionService.requestBackgroundLocationPermission();
+              if (!status.isGranted && mounted) {
+                await openAppSettings();
+              }
+              await _loadStatuses();
+            },
+          ),
         const SizedBox(height: 16),
         _buildPermissionItem(
           icon: Icons.battery_saver_rounded,
