@@ -1,3 +1,15 @@
+## Protección de identidad y sesión — 2026-12-26
+
+- [x] Outbox particionada por UID Firebase; no se mezcla una cola de un ciudadano con la sesión de otro.
+- [x] Migrar mensajes antiguos solo si el UID del payload prueba la propiedad; no enviar huérfanos.
+- [x] Impedir logout con emergencia activa o mensajes críticos pendientes.
+- [x] Revocar FCM y detener servicio de fondo/socket antes de signOut.
+- [x] Reconectar socket después de login, registro y reanudación biométrica.
+- [x] Evitar listeners FCM duplicados y sincronizar token renovado.
+- [x] Retirar consulta CI a proveedor privado no oficial y limpiar logs con datos personales.
+- [ ] Confirmar CI Flutter `51921718105`; corregir cualquier error de análisis, tests o APK.
+
+
 ## Seguridad de endpoint y cierre de evidencia — 2026-12-26
 
 - [x] Eliminar Render antiguo como endpoint predeterminado y fallback localhost en producción.
