@@ -598,3 +598,8 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Las invalidaciones ahora se encolan secuencialmente. La pantalla no reactiva recursos de una transición que haya quedado obsoleta por un cambio de UID posterior.
 - El servicio Android cancela su escucha Firebase cuando termina por cambio de identidad, orden de parada o respuesta 401/403.
 - **Validación pendiente:** no se ejecutaron pruebas ni CI en esta iteración. No declarar este endurecimiento como compilado o probado hasta la validación integral.
+
+## Aislamiento de operaciones policiales por identidad — 2026-12-26
+- El registro FCM, las cargas REST, la captura/cola GPS y el inicio del seguimiento Android ahora conservan y comprueban el UID de la operación para evitar aplicar respuestas tardías a otro agente.
+- La ubicación se encola bajo el UID/servidor capturado al comenzar la captura; si cambia la sesión durante permisos o GPS, la operación se descarta.
+- **Validación pendiente:** estos cambios no se han compilado ni ejecutado en CI en esta iteración. Deben cubrirse en la validación integral final.
