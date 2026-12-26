@@ -248,7 +248,23 @@ class AuthService {
     }
 
     ConnectivityService().disconnect();
-    FlutterBackgroundService().invoke('stopService');
+    final backgroundService = FlutterBackgroundService();
+    if (await backgroundService.isRunning()) {
+      backgroundService.invoke('stopService');
+      var stopped = false;
+      for (var attempt = 0; attempt < 20; attempt++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        if (!await backgroundService.isRunning()) {
+          stopped = true;
+          break;
+        }
+      }
+      if (!stopped) {
+        throw StateError(
+          'El servicio de emergencia sigue activo. No se cerró la sesión para evitar que continúe enviando mensajes bajo otra identidad.',
+        );
+      }
+    }
     await _auth.signOut();
     await _storage.clearUserData();
   }
