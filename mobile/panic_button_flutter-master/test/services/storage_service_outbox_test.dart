@@ -68,6 +68,24 @@ void main() {
     );
   });
 
+  test('logout cleanup preserves the same UID outbox for safe retry', () async {
+    await storage.enqueueCriticalMessage(
+      envelope('sos-pending', 'EMG-PENDING', 'emergency_activated', ownerUid: 'uid-owner'),
+    );
+
+    await storage.clearUserData();
+
+    expect(
+      (await storage.getPendingCriticalMessages(ownerUid: 'uid-owner'))
+          .map((item) => item['messageId']),
+      ['sos-pending'],
+    );
+    expect(
+      await storage.getPendingCriticalMessages(ownerUid: 'uid-other'),
+      isEmpty,
+    );
+  });
+
   test('re-enqueue updates latest location but preserves original SOS activation', () async {
     await storage.enqueueCriticalMessage(envelope('sos-3', 'EMG-3', 'emergency_activated'));
     await storage.enqueueCriticalMessage({
