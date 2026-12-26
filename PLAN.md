@@ -975,3 +975,10 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [!] No implementar cierre policial ni conceder permisos por suposición.
 - [!] APK/IPA bloqueados por identificadores y Firebase institucionales ausentes; E2E bloqueado por hostname HTTPS autorizado ausente.
 - [ ] Continuar únicamente tareas autónomas hasta recibir los datos/decisión institucionales.
+
+
+## Cliente REST policial — cobertura de contrato (2026-12-26)
+
+- [x] Añadida suite `test/police_api_client_test.dart` para GET autenticado, POST/PATCH JSON, métodos y rutas no permitidos, errores HTTP, JSON inválido, cambio de UID durante la solicitud y validación del origen HTTPS.
+- [ ] CI `Police scaffold validation` del commit de esta iteración debe ejecutar el verificador actualizado y todas las pruebas Flutter; no declarar la suite verificada hasta resultado SUCCESS.
+- [ ] La prueba usa Firebase Auth simulado y HTTP simulado; la integración real con Firebase/backend continúa pendiente de configuración institucional y host HTTPS aprobado.
