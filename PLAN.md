@@ -621,3 +621,5 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - El cierre redirige al acceso. Un cambio directo de UID reconstruye la sincronización con la identidad nueva.
 - El isolate Android del seguimiento recibe el UID esperado, comprueba identidad antes de consultar ubicación y antes de transmitir, y se detiene al detectar cambio/cierre de sesión.
 - Pendiente validación en runner y dispositivo; no se declara validado el comportamiento de background hasta completar esas comprobaciones.
+
+- El cliente REST ahora vincula cada solicitud/respuesta al UID que la inició: rechaza el envío si el UID cambia antes de despachar y descarta el resultado si la identidad cambia durante la petición.
