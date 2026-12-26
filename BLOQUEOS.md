@@ -566,3 +566,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - **Contrato backend:** antes de afirmar integración hay que cotejar rutas y eventos usados por la app con implementaciones y permisos reales del backend.
 - **iOS background:** el callback actual no implementa seguimiento continuo; no declarar paridad con Android.
 - Estos bloqueos no impiden desarrollar y probar lógica independiente en Dart con dependencias inyectadas y datos ficticios. No usar cuentas, tokens, ubicaciones ni emergencias reales en pruebas.
+
+
+## Cola offline policial — validación pendiente (2026-12-26)
+- La implementación y pruebas fueron publicadas en la rama de integración; falta ejecución del runner Flutter para confirmar compatibilidad con la versión SDK/dependencias del repositorio.
+- La cola heredada sin UID/servidor se deja intencionalmente sin leer ni reenviar para evitar atribuir acciones antiguas a otra sesión. No se migra automáticamente.
+- Las pruebas usan almacenamiento en memoria; no sustituyen pruebas de plugin `flutter_secure_storage` en dispositivos Android/iOS.
