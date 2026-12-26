@@ -780,3 +780,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Run `51927541873`: análisis y tests PASS; APK FAIL porque AndroidX Browser 1.9.0, Activity 1.12.4 y Core 1.17.0 requieren compileSdk 36 y la app compilaba contra API 34.
 - Corrección publicada: módulo app y subproyectos configurados para compileSdk 36. minSdk y targetSdk no se modificaron. Pendiente nuevo CI.
 - El workflow actualmente no carga el APK como artefacto; tras validar el build habrá que añadir esa publicación antes de la instalación física.
+
+
+## App policial — bloqueos institucionales para el cierre (2026-12-26)
+- **Autoridad para resolver emergencias:** el backend actual reserva emergency.resolve a roles del dashboard. El agente móvil autenticado con Firebase y móvil activo no tiene permiso ni ruta REST de resolución. La asignación completed no cambia el expediente a resolved. Se requiere decisión del 911: ¿el agente en el lugar puede resolver o debe solicitar confirmación al operador/supervisor? No conceder permisos por suposición.
+- **Identidad Android/iOS:** faltan applicationId/bundle identifier oficiales y registros Firebase institucionales; no generar APK/IPA con identificadores o credenciales inventados.
+- **Servidor:** falta hostname HTTPS institucional autorizado para POLICE_API_BASE_URL y POLICE_API_ALLOWED_HOSTS y despliegue aprobado para E2E. No probar contra el 911 real.
