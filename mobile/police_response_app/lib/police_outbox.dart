@@ -78,7 +78,7 @@ class PoliceOutboxResult {
 
 class PoliceOutbox {
   static final RegExp _assignmentPath = RegExp(
-    r'^/api/police/mobile/assignments/([A-Za-z0-9_-]+)/(ack|status)  final PoliceOutboxStore _store;
+    r'^/api/police/mobile/assignments/([A-Za-z0-9_-]+)/(ack|status)
   PoliceOutbox({PoliceOutboxStore? store})
       : _store = store ?? const SecurePoliceOutboxStore();
 
@@ -218,8 +218,7 @@ class PoliceOutbox {
   static bool _isAllowedAction(String method, String path, Map body) {
     final match = _assignmentPath.firstMatch(path);
     if (match == null) return false;
-    final operation = match.group(2);
-    if (operation == 'ack') {
+    if (match.group(2) == 'ack') {
       return method == 'POST' &&
           body.keys.every((key) => key == 'clientEventId');
     }
@@ -242,6 +241,7 @@ class PoliceOutbox {
         item['method'] == 'POST' &&
         item['path'] == '/api/police/mobile/location';
   }
+
   final PoliceOutboxStore _store;
   PoliceOutbox({PoliceOutboxStore? store})
       : _store = store ?? const SecurePoliceOutboxStore();
