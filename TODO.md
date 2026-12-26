@@ -417,3 +417,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Impedir que una transición antigua reactive timers, Socket.IO o sincronización si ya existe otra identidad autenticada.
 - [x] Cerrar la suscripción de autenticación del servicio Android en todas las rutas de parada controladas.
 - [ ] Validación integral Flutter/Android y pruebas de cambio de agente, cierre durante petición y parada del servicio: reservada para la etapa final de validación.
+
+## App policial — aislamiento de operaciones asíncronas (2026-12-26)
+- [x] Vincular registro/confirmación FCM al UID y al token exactos de la operación.
+- [x] Descartar resultados tardíos de carga cuando la sesión ya cambió.
+- [x] Capturar el ámbito de UID/servidor antes de solicitar GPS y no atribuir una ubicación tardía a otro agente.
+- [x] Volver a comprobar UID durante la solicitud de permisos y al completar el arranque del seguimiento Android.
+- [ ] Incluir escenarios de cambio de UID durante GPS, FCM y arranque de servicio en la validación integral final.
