@@ -205,18 +205,22 @@ class ConnectivityService {
           emergencyId: emergencyId,
           ownerUid: ownerUid,
         );
+        if (data['messageType'] == 'emergency_activated') {
+          await _storage.markEmergencyDeliveryConfirmed(emergencyId);
+        }
+        _acknowledgements.complete(messageId, emergencyId, accepted: true);
+        print('✅ Servidor confirmó recepción de mensaje crítico: $messageId');
       }
-      if (ownerUid != null && ownerUid == _socketOwnerUid && data['messageType'] == 'emergency_activated') {
-        await _storage.markEmergencyDeliveryConfirmed(emergencyId);
-      }
-      _acknowledgements.complete(messageId, emergencyId, accepted: true);
-      print('✅ Servidor confirmó recepción SOS: $emergencyId');
     }
     if (type == 'message_rejected') {
       final messageId = data['messageId']?.toString();
       final emergencyId = data['emergencyId']?.toString();
       final reason = data['reason']?.toString();
-      if (messageId != null && emergencyId != null) {
+      final ownerUid = FirebaseAuth.instance.currentUser?.uid;
+      if (messageId != null &&
+          emergencyId != null &&
+          ownerUid != null &&
+          ownerUid == _socketOwnerUid) {
         _acknowledgements.complete(messageId, emergencyId, accepted: false);
         const permanentRejections = {
           'EMERGENCY_NOT_OWNED',
@@ -228,8 +232,7 @@ class ConnectivityService {
         // Los rechazos permanentes no deben quedar en un bucle infinito.
         // Los errores de persistencia/transporte conservan el mensaje para retry.
         if (permanentRejections.contains(reason)) {
-          final ownerUid = FirebaseAuth.instance.currentUser?.uid;
-          if (ownerUid != null) {
+          if (ownerUid != null && ownerUid == _socketOwnerUid) {
             await _storage.acknowledgeCriticalMessage(
               messageId,
               emergencyId: emergencyId,
