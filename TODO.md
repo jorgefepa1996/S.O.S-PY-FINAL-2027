@@ -276,3 +276,6 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 
 - [x] Corregida primera incompatibilidad observada en el shim: retirar `_metadata` de filas devueltas por libsql para preservar el contrato de filas de sqlite3.
 - [ ] Reejecutar suite completa y revisar el siguiente resultado; no ocultar errores de SQL ni modificar aserciones del backend.
+
+- [x] Node 24.12.0: suite real `database_path.test.js` PASS y audit temporal 0/0 en run `51892667095`.
+- [ ] Node 22.24.0: job de la misma ejecución pendiente; no cerrar matriz hasta obtener SUCCESS/FAILURE.
