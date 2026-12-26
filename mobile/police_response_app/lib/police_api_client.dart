@@ -81,7 +81,11 @@ class PoliceApiClient {
       throw ArgumentError.value(method, 'method', 'Método HTTP no admitido por el cliente policial.');
     }
 
+    final requestUid = _session.requireUid();
     final headers = await _headers();
+    if (_session.currentUser?.uid != requestUid) {
+      throw StateError('La identidad del agente cambió antes de enviar la solicitud.');
+    }
     final uri = _endpoint(path);
     late final http.Response response;
     switch (normalizedMethod) {
@@ -110,8 +114,8 @@ class PoliceApiClient {
       }
     }
 
-    if (_session.currentUser == null) {
-      throw StateError('La sesión policial terminó mientras se procesaba la solicitud.');
+    if (_session.currentUser?.uid != requestUid) {
+      throw StateError('La identidad del agente cambió mientras se procesaba la solicitud.');
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
