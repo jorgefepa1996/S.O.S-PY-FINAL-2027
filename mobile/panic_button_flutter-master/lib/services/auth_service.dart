@@ -6,7 +6,6 @@ import 'storage_service.dart';
 import 'fcm_service.dart';
 import 'dart:convert';
 import 'dart:developer';
-import 'package:http/http.dart' as http;
 
 class AuthService {
   static final AuthService _instance = AuthService._internal();
@@ -37,14 +36,14 @@ class AuthService {
 
           if (querySnapshot.docs.isNotEmpty) {
             email = querySnapshot.docs.first.get('email');
-            log("CI resuelta a correo: $email");
+            log("CI asociada a una cuenta registrada.");
           } else {
             // Fallback para usuarios antiguos o si Firestore falla
             email = "$cleanCI@panicbutton.com";
-            log("CI no encontrada en Firestore, usando formato legacy: $email");
+            log("No se encontró CI en el índice de usuarios; se aplicó compatibilidad legacy.");
           }
         } catch (e) {
-          log("Error resolviendo CI en Firestore: $e. Usando formato legacy.");
+          log("No se pudo consultar el índice de CI; se aplicó compatibilidad legacy.");
           email = "$cleanCI@panicbutton.com";
         }
       }
@@ -80,7 +79,7 @@ class AuthService {
     required String password,
   }) async {
     try {
-      log("Iniciando registro para DNI: $ci, Email: $email");
+      log("Iniciando registro de ciudadano.");
       // 0. Verificar si el DNI ya está registrado
       final dniQuery = await FirebaseFirestore.instance
           .collection('users')
@@ -98,7 +97,7 @@ class AuthService {
       UserCredential userCredential = await _auth
           .createUserWithEmailAndPassword(email: email, password: password);
 
-      log("Usuario Auth creado: ${userCredential.user?.uid}");
+      log("Cuenta Firebase Auth creada.");
 
       if (userCredential.user != null) {
         // 2. Preparar datos del perfil
@@ -271,31 +270,10 @@ class AuthService {
     }
   }
 
-  // Consultar datos de ciudadano por CI (Externo/RUC/Firestore)
+  // No consultar CI a servicios privados de terceros. La validación automática
+  // queda deshabilitada hasta contar con una integración oficial autorizada,
+  // contrato documentado y base jurídica aplicable.
   Future<Map<String, dynamic>?> lookupCitizen(String ci) async {
-    try {
-      final cleanCI = ci.replaceAll('.', '').trim();
-      log("Consultando API tuRUC para CI: $cleanCI");
-
-      final response = await http.get(
-        Uri.parse('https://turuc.com.py/api/contribuyente?ruc=$cleanCI'),
-        headers: {'accept': 'application/json'},
-      );
-
-      if (response.statusCode == 200) {
-        final body = jsonDecode(response.body);
-        if (body['data'] != null && body['data']['razonSocial'] != null) {
-          final fullName = body['data']['razonSocial'].toString().toUpperCase();
-          return {
-            'fullName': fullName,
-            'ci': cleanCI,
-          };
-        }
-      }
-      return null;
-    } catch (e) {
-      log("Error buscando ciudadano: $e");
-      return null;
-    }
+    log('Consulta automática de identidad no disponible: falta integración oficial autorizada.');
+    return null;
   }
-}
