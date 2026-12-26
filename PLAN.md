@@ -637,3 +637,8 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Captura GPS conserva el ámbito UID/servidor desde el inicio y descarta la posición si la identidad cambia antes de encolarla o sincronizarla.
 - [x] Inicio de seguimiento Android comprueba UID después de permisos, ajustes y arranque del servicio; si la identidad cambió, detiene el servicio y no publica estado de seguimiento para el nuevo agente.
 - [!] Implementación publicada; validación integral aún pendiente y no ejecutada en esta iteración.
+
+## Eventos en tiempo real y estado de seguimiento por agente — 2026-12-26
+- [x] Los callbacks Socket.IO comprueban que el socket siga siendo el activo y que su UID coincida con la sesión vigente antes de modificar la pantalla, recargar asignaciones o mostrar avisos.
+- [x] La sincronización del estado del servicio de seguimiento descarta resultados asíncronos si la identidad cambió durante la consulta.
+- [!] Publicado en la rama de integración; pendiente de validación integral, sin ejecución de pruebas en esta iteración.
