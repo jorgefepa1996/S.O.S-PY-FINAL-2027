@@ -204,11 +204,30 @@ class ConnectivityService {
       print('✅ Servidor confirmó recepción SOS: $emergencyId');
     }
     if (type == 'message_rejected') {
-      // Un rechazo informa al llamador, pero conserva el mensaje crítico en la outbox.
       final messageId = data['messageId']?.toString();
       final emergencyId = data['emergencyId']?.toString();
+      final reason = data['reason']?.toString();
       if (messageId != null && emergencyId != null) {
         _acknowledgements.complete(messageId, emergencyId, accepted: false);
+        const permanentRejections = {
+          'EMERGENCY_NOT_OWNED',
+          'EMERGENCY_NOT_ACTIVE',
+          'EMERGENCY_NOT_FOUND',
+          'EMERGENCY_ALREADY_CLOSED',
+          'MESSAGE_ID_REQUIRED',
+        };
+        // Los rechazos permanentes no deben quedar en un bucle infinito.
+        // Los errores de persistencia/transporte conservan el mensaje para retry.
+        if (permanentRejections.contains(reason)) {
+          final ownerUid = FirebaseAuth.instance.currentUser?.uid;
+          if (ownerUid != null) {
+            await _storage.acknowledgeCriticalMessage(
+              messageId,
+              emergencyId: emergencyId,
+              ownerUid: ownerUid,
+            );
+          }
+        }
       }
       _statusController.add(data);
     }
