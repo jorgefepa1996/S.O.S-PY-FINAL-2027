@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('assert');
-const { buildCitizenReinforcementEvent } = require('../mobile_emergency_contract');
+const { buildCitizenReinforcementEvent, buildCitizenFinalizationRejectionEvent } = require('../mobile_emergency_contract');
 
 const event = buildCitizenReinforcementEvent({
   messageId: 'mobile_reinforcements_request_EMG_42_123',
@@ -37,5 +37,20 @@ assert.strictEqual(
 assert.throws(() => buildCitizenReinforcementEvent({ emergencyId: 'EMG_42', ownerUid: 'uid' }), /messageId/);
 assert.throws(() => buildCitizenReinforcementEvent({ messageId: 'id', ownerUid: 'uid' }), /emergencyId/);
 assert.throws(() => buildCitizenReinforcementEvent({ messageId: 'id', emergencyId: 'EMG_42' }), /ownerUid/);
+
+const rejection = buildCitizenFinalizationRejectionEvent({
+  messageId: 'emergency_finalization_rejected_EMG_42_456',
+  emergencyId: 'EMG_42',
+  ownerUid: 'firebase-uid-verified'
+});
+assert.deepStrictEqual(rejection, {
+  id: 'emergency_finalization_rejected_EMG_42_456',
+  emergencyId: 'EMG_42',
+  type: 'citizen_finalization_rejected',
+  actorType: 'citizen',
+  actorId: 'firebase-uid-verified',
+  details: { notesCode: 'citizen_rejected_remote_finalization' }
+});
+assert.throws(() => buildCitizenFinalizationRejectionEvent({ emergencyId: 'EMG_42', ownerUid: 'uid' }), /messageId/);
 
 console.log('PASS: contrato de refuerzos ciudadanos, allowlist, UID verificado y minimización de ubicación');
