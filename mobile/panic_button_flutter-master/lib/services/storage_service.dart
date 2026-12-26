@@ -43,7 +43,18 @@ class StorageService {
   static const String _keySecurityCode = 'security_code';
 
   Future<void> saveSecurityCode(String code) async {
-    if (!RegExp(r'^\\d{6}
+    if (code.length != 6 || int.tryParse(code) == null) {
+      throw ArgumentError('El PIN debe contener exactamente 6 dígitos');
+    }
+    await _prefs.setString(_keySecurityCode, code);
+  }
+
+  // Los PIN heredados de 4 dígitos y el antiguo valor por defecto 1234
+  // no se aceptan: el usuario debe configurar un PIN nuevo de 6 dígitos.
+  String get securityCode {
+    final stored = _prefs.getString(_keySecurityCode) ?? '';
+    return stored.length == 6 && int.tryParse(stored) != null ? stored : '';
+  }
 
   // Biometrics
   static const String _keyUseBiometrics = 'use_biometrics';
