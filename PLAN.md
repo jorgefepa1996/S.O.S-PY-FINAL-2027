@@ -862,3 +862,10 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Run `51927541873`: `flutter analyze` PASS y `flutter test` PASS; Android build bloqueado por metadatos AAR: `androidx.browser:browser:1.9.0`, `androidx.activity:1.12.4` y `androidx.core:core:1.17.0` exigen compileSdk 36; la app seguía en API 34.
 - [x] Actualizar `android/app/build.gradle.kts` a `compileSdk = 36` y alinear subproyectos en `android/build.gradle.kts` con API 36. `minSdk` y `targetSdk` permanecen sin cambios.
 - [ ] CI posterior debe confirmar análisis, tests y APK; el workflow aún no publica el APK como artefacto descargable, por lo que esa mejora queda pendiente después de lograr la compilación.
+
+
+## Revalidación Android CI — 2026-12-26
+- [x] Confirmado el HEAD de `integration/orionpy-unified-import`: `8b34df70679d101ffd5097f164c3b9e09fb8b174` (commit `docs: record Android API 36 build fix`).
+- [x] Consultados los runs asociados a ese SHA con evento `push`: no había ejecución; el commit documental no coincidió con los filtros de rutas del workflow.
+- [ ] Forzar una ejecución sobre el HEAD vigente mediante un cambio mínimo en el propio workflow (ruta incluida en el filtro push); verificar `flutter analyze`, `flutter test` y `flutter build apk --debug` antes de aceptar la compilación.
+- [ ] Si alguna etapa falla, corregir únicamente la causa demostrada por sus logs y repetir CI.
