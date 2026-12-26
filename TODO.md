@@ -1,6 +1,13 @@
 # TODO — S.O.S-PY-FINAL-2027
 
 ## Estado operativo vigente — 2026-12-26
+### Diagnóstico y corrección del build Android
+
+- [x] JDK 25 del runner reemplazado por JDK 17.
+- [x] Gradle Wrapper actualizado a 9.3.1; AGP 9.1.1; Kotlin Gradle Plugin 2.4.20; Google Services 4.6.0.
+- [x] Flags `android.builtInKotlin=false` y `android.newDsl=false` para la migración AGP 9.
+- [ ] Verificar build APK en run `51919093262`.
+
 
 **Componente único en desarrollo: aplicación ciudadana ORIÓN PY.**
 
