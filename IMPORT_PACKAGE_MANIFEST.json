@@ -1,0 +1,18 @@
+{
+  "package": "ORIÓN PY unified source import",
+  "date": "2026-12-26",
+  "source_archive_sha256": "3c3ac962b036869a6bc995a7008f15eba939dfe03a12e97ab3ffcd0d526f0169",
+  "police_scaffold_sha256": "6bd7660f72064cfb5b825f42c288eb25ad82be76f25d26b994d7e1a9c7d08d0d",
+  "included_files": 203,
+  "excluded_files": 305,
+  "policy": "Import missing files only; never overwrite repository files. Existing SQLite implementation, manifests, tests and citizen app are preserved.",
+  "excluded_categories": [
+    "SQLite database files",
+    "secrets and signing material",
+    "generated Playwright outputs",
+    "local Windows scripts",
+    "legacy Render free-plan deployment templates",
+    "existing repository SQLite files/manifests/tests",
+    "citizen app already imported"
+  ]
+}

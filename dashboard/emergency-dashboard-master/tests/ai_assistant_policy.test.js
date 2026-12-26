@@ -1,0 +1,15 @@
+const assert = require('assert');
+const { isRestrictedInstitutionalQuery, sanitizeAiResult } = require('../ai_assistant_policy');
+assert.strictEqual(isRestrictedInstitutionalQuery('¿Cuál es el estado de la emergencia EMG_1730000000000?'), false);
+assert.strictEqual(isRestrictedInstitutionalQuery('Buscar una persona por reconocimiento facial'), true);
+assert.strictEqual(isRestrictedInstitutionalQuery('Activar cámara del celular a distancia'), true);
+assert.strictEqual(isRestrictedInstitutionalQuery('Identificar por voz'), true);
+assert.strictEqual(isRestrictedInstitutionalQuery('Buscar a Juan Pérez'), true);
+assert.strictEqual(isRestrictedInstitutionalQuery('Consultar orden de captura'), true);
+assert.strictEqual(isRestrictedInstitutionalQuery('Enviar al correo persona@example.com'), true);
+assert.strictEqual(isRestrictedInstitutionalQuery('Teléfono 0981 123456'), true);
+const safe = sanitizeAiResult({status:'grounded',answer:'Estado verificado',sourceIds:['emergency:EMG_1','fake'],recommendedActions:['Revisar'],requiresHumanReview:false}, ['emergency:EMG_1']);
+assert.deepStrictEqual(safe.sourceIds, ['emergency:EMG_1']);
+assert.strictEqual(safe.requiresHumanReview, true);
+assert.strictEqual(sanitizeAiResult({status:'grounded',answer:'Sin fuentes',sourceIds:[]}, []).status, 'insufficient_data');
+console.log('ai_assistant_policy.test.js: PASS');

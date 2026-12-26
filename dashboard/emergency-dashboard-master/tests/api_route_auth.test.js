@@ -1,0 +1,12 @@
+'use strict';
+const assert = require('assert');
+const { requiresDashboardAuth } = require('../api_route_auth');
+assert.strictEqual(requiresDashboardAuth('/auth/login'), false);
+assert.strictEqual(requiresDashboardAuth('/police/mobile/me'), false);
+assert.strictEqual(requiresDashboardAuth('/police/mobile/device-token'), false);
+assert.strictEqual(requiresDashboardAuth('/police/mobileevil/me'), true);
+assert.strictEqual(requiresDashboardAuth('/mobile/emergencies/EMG_1234567890123/evidence'), false);
+assert.strictEqual(requiresDashboardAuth('/evidence/preview/eyJ4IjoieSJ9.signature'), false);
+assert.strictEqual(requiresDashboardAuth('/police-units'), true);
+assert.strictEqual(requiresDashboardAuth('/emergencies/EMG-1/events'), true);
+console.log('api_route_auth.test.js: PASS');

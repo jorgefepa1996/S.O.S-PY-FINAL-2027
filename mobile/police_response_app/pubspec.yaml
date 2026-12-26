@@ -1,0 +1,26 @@
+name: sospy_police_response
+description: Aplicación policial institucional S.O.S.PY.
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: ^3.11.1
+dependencies:
+  flutter:
+    sdk: flutter
+  firebase_core: ^4.5.0
+  firebase_auth: ^6.2.0
+  firebase_messaging: ^16.1.2
+  flutter_background_service: ^5.1.0
+  flutter_local_notifications: ^21.0.0
+  url_launcher: ^6.3.2
+  socket_io_client: ^3.1.4
+  http: ^1.2.2
+  geolocator: ^14.0.2
+  flutter_secure_storage: ^9.2.4
+  intl: ^0.20.2
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true

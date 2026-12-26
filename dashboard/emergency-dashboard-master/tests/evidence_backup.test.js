@@ -1,0 +1,28 @@
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { copyEvidenceTree, listEvidenceSnapshots, pruneEvidenceSnapshots } = require('../evidence_backup');
+(async()=>{
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(),'sospy-evidence-backup-'));
+  const source = path.join(root,'source'); const backups = path.join(root,'backups');
+  await fs.promises.mkdir(path.join(source,'ownerhash','EMG_123'),{recursive:true});
+  await fs.promises.writeFile(path.join(source,'ownerhash','EMG_123','evd_test.mp4'),Buffer.from('sample-evidence'));
+  await fs.promises.writeFile(path.join(source,'ownerhash','EMG_123','evd_partial.mp4.uploading'),Buffer.from('partial')); 
+  const id='sospy_evidence_2026-12-17T21-00-00-000Z';
+  const created=await copyEvidenceTree(source,backups,id);
+  assert.strictEqual(created.fileCount,1);
+  const copied=await fs.promises.readFile(path.join(backups,id,'ownerhash','EMG_123','evd_test.mp4'));
+  assert.strictEqual(copied.toString(),'sample-evidence');
+  const list=await listEvidenceSnapshots(backups);
+  assert.strictEqual(list.length,1);
+  assert.strictEqual(list[0].snapshotId,id);
+  const linkRoot=path.join(root,'source_with_link'); await fs.promises.mkdir(linkRoot);
+  await fs.promises.symlink(path.join(source,'ownerhash'),path.join(linkRoot,'escape'));
+  await assert.rejects(()=>copyEvidenceTree(linkRoot,path.join(root,'link_backups'),'sospy_evidence_2026-12-17T22-00-00-000Z'));
+  await assert.rejects(()=>copyEvidenceTree(source,path.join(source,'nested_backups'),'sospy_evidence_2026-12-17T23-00-00-000Z'));
+  await pruneEvidenceSnapshots(backups,1);
+  await fs.promises.rm(root,{recursive:true,force:true});
+  console.log('evidence_backup.test.js: PASS');
+})().catch(error=>{console.error(error);process.exit(1);});

@@ -1,0 +1,10 @@
+import sqlite3
+con=sqlite3.connect(':memory:')
+con.execute('CREATE TABLE police_units(id TEXT PRIMARY KEY, unit_code TEXT, department TEXT, status TEXT, latitude REAL, longitude REAL, location_updated_at TEXT, updated_at TEXT, agent_uid TEXT)')
+con.execute('CREATE TABLE police_unit_location_history(id TEXT PRIMARY KEY, unit_id TEXT, latitude REAL, longitude REAL, accuracy REAL, source TEXT, captured_at TEXT, received_at TEXT)')
+con.execute("INSERT INTO police_units VALUES ('u1','M-01','Central','available',-25.3,-57.6,'2026-12-17T11:59:00Z','2026-12-17T11:59:00Z','agent1')")
+con.execute("INSERT INTO police_unit_location_history VALUES ('p1','u1',-25.3,-57.6,80,'network','2026-12-17T11:58:00Z','2026-12-17T11:58:01Z')")
+con.execute("INSERT INTO police_unit_location_history VALUES ('p2','u1',-25.3001,-57.6001,12,'gps','2026-12-17T11:59:00Z','2026-12-17T11:59:01Z')")
+row=con.execute("SELECT u.id,u.location_updated_at,lh.accuracy AS location_accuracy,lh.source AS location_source FROM police_units u LEFT JOIN police_unit_location_history lh ON lh.id=(SELECT h.id FROM police_unit_location_history h WHERE h.unit_id=u.id ORDER BY h.captured_at DESC,h.received_at DESC LIMIT 1)").fetchone()
+assert row==('u1','2026-12-17T11:59:00Z',12.0,'gps')
+print('police_unit_location_join_sqlite_test.py: PASS')

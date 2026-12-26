@@ -1,0 +1,7 @@
+<!-- Incorporar dentro de <application> del AndroidManifest.xml generado -->
+<service
+    android:name="id.flutter.flutter_background_service.BackgroundService"
+    android:enabled="true"
+    android:exported="false"
+    android:stopWithTask="false"
+    android:foregroundServiceType="location" />

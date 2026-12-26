@@ -1,0 +1,10 @@
+'use strict';
+const assert = require('assert');
+const { classifySourceFreshness } = require('../ai_source_freshness');
+const now=Date.parse('2026-12-17T12:00:00Z');
+assert.strictEqual(classifySourceFreshness('2026-12-17T11:59:30Z',now).freshness,'fresh');
+assert.strictEqual(classifySourceFreshness('2026-12-17T11:57:00Z',now).freshness,'recent');
+assert.strictEqual(classifySourceFreshness('2026-12-17T11:50:00Z',now).freshness,'stale');
+assert.strictEqual(classifySourceFreshness(null,now).freshness,'unknown');
+assert.strictEqual(classifySourceFreshness('2026-12-17T12:02:00Z',now).freshness,'future');
+console.log('ai_source_freshness.test.js: PASS');
