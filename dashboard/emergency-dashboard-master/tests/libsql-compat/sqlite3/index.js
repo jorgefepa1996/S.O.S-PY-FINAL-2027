@@ -15,6 +15,12 @@ function normalize(params, callback) {
   return { params: Array.isArray(params) ? params : [params], callback };
 }
 
+function cleanRow(row) {
+  if (!row || typeof row !== 'object') return row;
+  const { _metadata, ...columns } = row;
+  return columns;
+}
+
 function invoke(callback, error, context, args = []) {
   if (typeof callback !== 'function') {
     if (error) throw error;
@@ -68,7 +74,7 @@ class Database {
     try {
       if (!this.native) throw this.openError || new Error('Database is not open');
       const row = this.native.prepare(sql).get(...parsed.params);
-      invoke(parsed.callback, null, this, [row]);
+      invoke(parsed.callback, null, this, [cleanRow(row)]);
     } catch (error) {
       invoke(parsed.callback, error, this, [undefined]);
     }
@@ -79,7 +85,7 @@ class Database {
     const parsed = normalize(params, callback);
     try {
       if (!this.native) throw this.openError || new Error('Database is not open');
-      const rows = this.native.prepare(sql).all(...parsed.params);
+      const rows = this.native.prepare(sql).all(...parsed.params).map(cleanRow);
       invoke(parsed.callback, null, this, [rows]);
     } catch (error) {
       invoke(parsed.callback, error, this, [[]]);
