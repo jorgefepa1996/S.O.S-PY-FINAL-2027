@@ -19,8 +19,10 @@ pluginManagement {
 
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
-    id("com.android.application") version "9.1.1" apply false
-    id("org.jetbrains.kotlin.android") version "2.4.20" apply false
+    // AGP 8 mantiene la DSL usada por los plugins Flutter del proyecto.
+    // AGP 9 activa una DSL nueva que vuelve errores las APIs legacy del módulo.
+    id("com.android.application") version "8.13.2" apply false
+    id("org.jetbrains.kotlin.android") version "2.2.21" apply false
     id("com.google.gms.google-services") version "4.6.0" apply false
 }
 
