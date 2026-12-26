@@ -58,6 +58,7 @@ class _SecurityCodeScreenState extends State<SecurityCodeScreen> {
 
     // 2. Validar nuevo código
     if (_newCodeController.text.length != 6 || int.tryParse(_newCodeController.text) == null) {
+      _showError('El PIN debe tener exactamente 6 dígitos numéricos');
       return;
     }
 
@@ -323,7 +324,7 @@ class _SecurityCodeScreenState extends State<SecurityCodeScreen> {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Usa un código que puedas recordar bajo estrés, pero evita combinaciones obvias como 1234 o 0000.',
+            'Usa un PIN que puedas recordar bajo estrés, pero evita combinaciones obvias como 123456 o 000000.',
             style: TextStyle(color: Colors.white38, fontSize: 12, height: 1.4),
           ),
         ],
