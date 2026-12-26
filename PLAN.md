@@ -697,3 +697,11 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [ ] La prueba nueva aún no se ejecutó en Node/GitHub Actions. No marcarla como PASS.
 - [ ] La política aún no está conectada a una ruta/API del Dashboard; tampoco implementa reconocimiento biométrico ni conectores reales. Es la primera capa de autorización, no una función de búsqueda ya operativa.
 - Decisión: mantener la detección actual de consultas sensibles como protección general y encaminar las búsquedas de identidad únicamente por una ruta estructurada que valide esta política. No desbloquear consultas libres por lenguaje natural.
+
+
+## ORIÓN PY — avance app ciudadana (2026-12-26)
+- [x] Revisado el estado remoto de la rama `integration/orionpy-unified-import`: app ciudadana en `mobile/panic_button_flutter-master/`, con fuentes Flutter, Android/iOS y configuración Firebase Android presente.
+- [x] Detectado PIN local inseguro por defecto `1234` y límite de cuatro dígitos.
+- [ ] Migración de seguridad a PIN de seis dígitos: eliminar fallback débil, rechazar PIN heredado de cuatro dígitos y exigir seis dígitos en configuración y confirmación.
+- [ ] Continuar el cierre funcional Android de la app ciudadana; iOS requiere configuración Firebase/identificador de plataforma y validación propia.
+- [ ] No declarar app terminada hasta completar flujos de emergencia, permisos, conectividad, compilación instalable y validación en dispositivos.
