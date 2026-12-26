@@ -840,3 +840,12 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Se conserva la suscripción `statusStream` en un `StreamSubscription` propio de `EmergencyActiveScreen`.
 - [x] `dispose()` cancela la suscripción junto con la del GPS, evitando callbacks y referencias a la pantalla después de cerrarla.
 - [ ] Validar con `flutter analyze`, suite Flutter y compilación APK en CI tras este cambio.
+
+
+## Identidad S.O.S-PY y limpieza de referencias — 2026-12-26
+- [x] Se reemplazaron referencias de marca ORIÓN PY/ORION PY por S.O.S-PY en PLAN, TODO, BLOQUEOS, informe de importación, manifiesto y README de la app policial.
+- [x] Se renombraron los archivos de importación `import-orionpy-source` a `import-sospy-source` y el paquete esperado a `SOSPY_IMPORT_PACKAGE_2026-12-26.zip`.
+- [x] Se actualizaron los filtros de rama de los workflows ciudadanos/policiales a `integration/sospy-unified-import`.
+- [x] La interfaz y notificaciones de la app policial ya muestran S.O.S-PY.
+- [x] Rama de trabajo activa: `integration/sospy-unified-import`; `main` no se modificó.
+- [!] La rama antigua `integration/orionpy-unified-import` todavía existe como referencia remota histórica; la conexión disponible permite crear la nueva rama, pero no renombrar/eliminar la anterior. Debe eliminarse manualmente desde GitHub cuando se confirme que la nueva rama está operativa.
