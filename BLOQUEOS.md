@@ -572,3 +572,5 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - La implementación y pruebas fueron publicadas en la rama de integración; falta ejecución del runner Flutter para confirmar compatibilidad con la versión SDK/dependencias del repositorio.
 - La cola heredada sin UID/servidor se deja intencionalmente sin leer ni reenviar para evitar atribuir acciones antiguas a otra sesión. No se migra automáticamente.
 - Las pruebas usan almacenamiento en memoria; no sustituyen pruebas de plugin `flutter_secure_storage` en dispositivos Android/iOS.
+
+- **CI pendiente:** run `51903323073` falló en `scripts/verify-police-scaffold.sh` porque el inventario fijo esperaba 12 archivos. Se corrigió el verificador en el branch de integración (13 archivos incluyendo la nueva suite), pero todavía no hay un run posterior que demuestre PASS de Flutter/tests.
