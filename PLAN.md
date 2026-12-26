@@ -1,3 +1,13 @@
+## GPS condicionado a emergencia activa — 2026-12-26
+
+- [x] El servicio de fondo ya no mantiene un stream GPS permanente: supervisa el ID local y abre el stream solo mientras hay una emergencia activa.
+- [x] Al cerrar la emergencia o detener el servicio, cancela el stream y el supervisor.
+- [x] Evita ticks de supervisión concurrentes y detiene nuevas aperturas si el servicio se apaga.
+- [x] Se añadió estado y solicitud de `locationAlways` en Android; el usuario ve por separado el permiso de ubicación en segundo plano.
+- [x] La pantalla de permisos aclara que Android puede mostrar su indicador de volumen.
+- [ ] CI Flutter actual `51922182670` pendiente.
+
+
 ## Minimización de ubicación — 2026-12-26
 
 - [x] Eliminada la consulta HTTP directa a Nominatim que enviaba latitud/longitud a un proveedor externo.
