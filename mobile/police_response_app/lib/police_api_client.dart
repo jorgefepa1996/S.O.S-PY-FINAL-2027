@@ -59,7 +59,11 @@ class PoliceApiClient {
   }
 
   Future<Map<String, String>> _headers() async {
+    final requestUid = _session.requireUid();
     final token = await _session.requireIdToken(forceRefresh: true);
+    if (_session.currentUser?.uid != requestUid) {
+      throw StateError('La identidad del agente cambió antes de enviar la solicitud.');
+    }
     return {
       'Authorization': 'Bearer $token',
       'Content-Type': 'application/json',
@@ -104,6 +108,10 @@ class PoliceApiClient {
       } on FormatException {
         throw const FormatException('El servidor policial devolvió una respuesta JSON inválida.');
       }
+    }
+
+    if (_session.currentUser == null) {
+      throw StateError('La sesión policial terminó mientras se procesaba la solicitud.');
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
