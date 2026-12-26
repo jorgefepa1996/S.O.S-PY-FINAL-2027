@@ -740,3 +740,10 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 
 - Corrección realizada en la rama de integración: los archivos `storage_service.dart` y `security_code_screen.dart` contenían fragmentos duplicados/corruptos después del cierre de clase. Se eliminaron esas colas y se verificó por lectura remota que cada archivo termina correctamente. La suite Flutter aún no se ejecutó; validar al cierre del componente.
 - Riesgo funcional detectado para la siguiente tarea: `emitReliable` persiste y emite la alerta, pero su retorno actual no demuestra recepción del servidor. La UI debe esperar `emergency_received_ack` antes de mostrar confirmación de entrega o emitir vibración de éxito.
+
+
+## App ciudadana — estado de validación Android (2026-12-26)
+
+- El run `51922547392` terminó FAILURE: `flutter analyze` y `flutter test` fueron SUCCESS; `Build Android debug APK` falló en Gradle Kotlin DSL por tres APIs obsoletas al usar AGP 9.1.1. No fue un fallo de Dart ni de los tests.
+- Se publicó una corrección del toolchain en `integration/orionpy-unified-import`: AGP 8.13.2, Gradle 8.14.3, Kotlin 2.2.21. El run `51923174201` está en ejecución; hasta su resultado terminal, el build permanece NO VERIFICADO.
+- Bloqueos externos no resolubles desde CI: falta prueba en dispositivo Android físico del atajo Vol+/Vol− con pantalla bloqueada y proceso terminado; falta Bundle Identifier aprobado y `GoogleService-Info.plist` oficial para iOS; falta hostname HTTPS oficial para probar entrega real al backend. No inventar identificadores, hosts ni credenciales.
