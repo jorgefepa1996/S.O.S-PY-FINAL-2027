@@ -3,14 +3,14 @@
 - [x] Iniciar geolocalización background solo con `activeEmergencyId` presente; cancelar al finalizar.
 - [x] Añadir permiso Android de ubicación permanente con guía de Ajustes.
 - [x] Aclarar en UI que el indicador/sonido de volumen puede aparecer porque se preserva el uso normal de las teclas.
-- [ ] Validar con dispositivo Android real, pantalla bloqueada y app en segundo plano; CI `51922182670` pendiente.
+- [ ] Validar con dispositivo Android real, pantalla bloqueada y app en segundo plano; CI `51922392956` pendiente.
 
 
 ## Ubicación y privacidad — 2026-12-26
 
 - [x] Retirar envío directo de coordenadas a Nominatim.
 - [ ] Documentar en política de privacidad que la geocodificación de dirección usa el servicio nativo de la plataforma (Android/iOS) y validar sus condiciones.
-- [ ] CI Flutter `51921917159` pendiente.
+- [ ] CI Flutter `51922392956` pendiente.
 
 
 ## Protección de identidad y sesión — 2026-12-26
