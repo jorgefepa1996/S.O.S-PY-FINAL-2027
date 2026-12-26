@@ -4,6 +4,7 @@ import '../theme.dart';
 import '../widgets/command_center_background.dart';
 import '../services/storage_service.dart';
 import '../services/connectivity_service.dart';
+import '../services/dashboard_endpoint_policy.dart';
 import '../widgets/glass_toast.dart';
 
 class DashboardConfigScreen extends StatefulWidget {
@@ -15,7 +16,6 @@ class DashboardConfigScreen extends StatefulWidget {
 
 class _DashboardConfigScreenState extends State<DashboardConfigScreen> {
   final TextEditingController _urlController = TextEditingController();
-  final TextEditingController _tokenController = TextEditingController();
   final TextEditingController _fallbackUrlController = TextEditingController();
   final _storage = StorageService();
   bool _isTesting = false;
@@ -25,28 +25,35 @@ class _DashboardConfigScreenState extends State<DashboardConfigScreen> {
   void initState() {
     super.initState();
     _urlController.text = _storage.dashboardUrl;
-    _tokenController.text = _storage.dashboardToken;
     _fallbackUrlController.text = _storage.localDashboardUrl;
   }
 
   Future<void> _handleSave() async {
-    await _storage.saveDashboardConfig(
-      _urlController.text,
-      _tokenController.text,
-    );
-    await _storage.saveLocalDashboardUrl(_fallbackUrlController.text);
+    try {
+      await _storage.saveDashboardConfig(_urlController.text);
+      await _storage.saveLocalDashboardUrl(_fallbackUrlController.text);
 
-    // Re-conectar con la nueva URL
-    ConnectivityService().connect();
+      // Re-conectar únicamente al endpoint autorizado en este build.
+      ConnectivityService().connect();
 
-    if (mounted) {
-      GlassToast.show(
-        context,
-        'Configuración guardada y conexión reiniciada',
-        color: Colors.green,
-        icon: Icons.check_circle_rounded,
-      );
-      Navigator.pop(context);
+      if (mounted) {
+        GlassToast.show(
+          context,
+          'Servidor autorizado guardado y conexión reiniciada',
+          color: Colors.green,
+          icon: Icons.check_circle_rounded,
+        );
+        Navigator.pop(context);
+      }
+    } on ArgumentError catch (error) {
+      if (mounted) {
+        GlassToast.show(
+          context,
+          error.message?.toString() ?? 'La URL no está autorizada.',
+          color: Colors.red,
+          icon: Icons.lock_outline_rounded,
+        );
+      }
     }
   }
 
@@ -68,6 +75,7 @@ class _DashboardConfigScreenState extends State<DashboardConfigScreen> {
 
     final success = await ConnectivityService().testConnection(
       controller.text,
+      isFallback: isFallback,
     );
 
     if (mounted) {
@@ -117,16 +125,14 @@ class _DashboardConfigScreenState extends State<DashboardConfigScreen> {
                   _buildInputLabel('URL DEL SERVIDOR'),
                   _buildGlassInput(
                     _urlController,
-                    'p. ej. http://192.168.1.100:3001',
+                    'https://host-https-aprobado',
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Por seguridad, esta app solo acepta el servidor HTTPS incluido como autorizado en la compilación. No se envían tokens Firebase a direcciones introducidas libremente.',
+                    style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.4),
                   ),
                   const SizedBox(height: 24),
-                  _buildInputLabel('TOKEN DE ACCESO (API KEY)'),
-                  _buildGlassInput(
-                    _tokenController,
-                    'Ingresa tu token de seguridad',
-                    isPassword: true,
-                  ),
-                  const SizedBox(height: 32),
                   _buildTestButton(),
                   const SizedBox(height: 32),
                   const Divider(color: Colors.white10),
