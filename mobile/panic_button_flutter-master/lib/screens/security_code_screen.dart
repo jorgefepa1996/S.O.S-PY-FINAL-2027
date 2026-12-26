@@ -57,7 +57,7 @@ class _SecurityCodeScreenState extends State<SecurityCodeScreen> {
     }
 
     // 2. Validar nuevo código
-    if (!RegExp(r'^\\d{6}
+    if (_newCodeController.text.length != 6 || int.tryParse(_newCodeController.text) == null) {
       return;
     }
 
