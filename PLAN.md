@@ -873,3 +873,16 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Run `51958105001`, intento 1: `flutter analyze` SUCCESS y `flutter test` SUCCESS.
 - [ ] El paso `Build Android debug APK` falló al descargar `org.jetbrains.kotlin:kotlin-stdlib:2.0.21` desde Maven Central: HTTP 429 Too Many Requests. No es un error de compilación Dart/Kotlin demostrado; es un rechazo temporal del repositorio de dependencias.
 - [x] Reintentados únicamente los jobs fallidos; intento 2 quedó en cola. Esperar y verificar el build APK antes de cerrar esta tarea.
+
+
+## Cierre de CI Android debug — app ciudadana (2026-12-26)
+
+- [x] Run GitHub Actions `51958494801` (ejecución 129), sobre commit `69d57427564a43ea0d5e0a3ad3ae339231f8f99b`, terminó con conclusión global `success`.
+- [x] `Set up Flutter` y resolución de dependencias: SUCCESS.
+- [x] `flutter analyze`: SUCCESS.
+- [x] `flutter test`: SUCCESS.
+- [x] `flutter build apk --debug`: SUCCESS.
+- [x] Paso `Enforce validation results`: SUCCESS.
+- [x] El HTTP 429 de Maven Central observado en el intento anterior no se reprodujo; no fue necesario modificar código para ese fallo transitorio.
+- [!] Este resultado demuestra análisis, pruebas automatizadas y compilación APK debug para el commit indicado. No demuestra todavía instalación/prueba física, entrega SOS contra backend desplegado, ni validación iOS. Tampoco se confirma aquí la publicación del APK como artefacto descargable.
+- [ ] Próxima tarea dentro de la app ciudadana: comprobar si el workflow publicó un artefacto APK descargable y, después, planificar instalación/prueba física Android controlada. Mantener pendientes de iOS y validación E2E; no declarar la app ciudadana completa ni iniciar otro componente.
