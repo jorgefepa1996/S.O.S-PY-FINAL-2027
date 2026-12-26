@@ -1,4 +1,5 @@
 name: Citizen Flutter validation
+# CI trigger refresh: validate the current integration branch HEAD after Android API 36 alignment.
 
 on:
   workflow_dispatch:
