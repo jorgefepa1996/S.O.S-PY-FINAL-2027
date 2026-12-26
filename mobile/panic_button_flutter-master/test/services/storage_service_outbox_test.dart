@@ -10,9 +10,9 @@ void main() {
     await storage.init();
   });
 
-  Map<String, dynamic> envelope(String id, String emergencyId, String type) => {
+  Map<String, dynamic> envelope(String id, String emergencyId, String type, {String ownerUid = 'citizen-uid'}) => {
         'messageId': id,
-        'ownerUid': 'citizen-uid',
+        'ownerUid': ownerUid,
         'type': type,
         'data': {'emergencyId': emergencyId},
         'createdAt': DateTime.utc(2026, 12, 20).toIso8601String(),
@@ -36,6 +36,36 @@ void main() {
 
     await storage.acknowledgeCriticalMessage('sos-2', emergencyId: 'EMG-2', ownerUid: 'citizen-uid');
     expect((await storage.getPendingCriticalMessages()), isEmpty);
+  });
+
+  test('outbox is isolated by Firebase UID', () async {
+    await storage.enqueueCriticalMessage(
+      envelope('sos-user-a', 'EMG-A', 'emergency_activated', ownerUid: 'uid-a'),
+    );
+    await storage.enqueueCriticalMessage(
+      envelope('sos-user-b', 'EMG-B', 'emergency_activated', ownerUid: 'uid-b'),
+    );
+
+    expect(
+      (await storage.getPendingCriticalMessages(ownerUid: 'uid-a'))
+          .map((item) => item['messageId']),
+      ['sos-user-a'],
+    );
+    expect(
+      (await storage.getPendingCriticalMessages(ownerUid: 'uid-b'))
+          .map((item) => item['messageId']),
+      ['sos-user-b'],
+    );
+
+    await storage.acknowledgeCriticalMessage(
+      'sos-user-a',
+      emergencyId: 'EMG-A',
+      ownerUid: 'uid-b',
+    );
+    expect(
+      (await storage.getPendingCriticalMessages(ownerUid: 'uid-a')),
+      hasLength(1),
+    );
   });
 
   test('re-enqueue updates latest location but preserves original SOS activation', () async {
