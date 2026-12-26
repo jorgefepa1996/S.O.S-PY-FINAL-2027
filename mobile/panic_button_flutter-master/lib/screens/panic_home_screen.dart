@@ -130,26 +130,50 @@ class _PanicHomeScreenState extends State<PanicHomeScreen>
   Future<void> _handlePanic() async {
     try {
       final bool wasAlreadyActivated = _controllerLogic.isActivated;
-      await _controllerLogic.handlePanic(triggerType: 'manual_long_press');
+      final serverConfirmed = await _controllerLogic.handlePanic(
+        triggerType: 'manual_long_press',
+      );
 
       if (!wasAlreadyActivated && _controllerLogic.isActivated) {
-        _showFeedback(true);
         if (mounted) {
-          Position position = await _locationService.determinePosition();
-          if (mounted) {
-            await _navigateToEmergencyMap(
-              _controllerLogic.currentEmergencyId!,
-              position,
+          if (serverConfirmed) {
+            _showFeedback(true);
+          } else {
+            GlassToast.show(
+              context,
+              'SOS guardado en el teléfono. Pendiente de confirmación del 911.',
+              color: AppTheme.red600,
+              icon: Icons.hourglass_top_rounded,
             );
+          }
+        }
+        if (mounted) {
+          try {
+            final position = await _locationService.determinePosition();
+            if (mounted && _controllerLogic.currentEmergencyId != null) {
+              await _navigateToEmergencyMap(
+                _controllerLogic.currentEmergencyId!,
+                position,
+              );
+            }
+          } catch (_) {
+            if (mounted) {
+              GlassToast.show(
+                context,
+                'El SOS sigue registrado. La ubicación todavía no está disponible.',
+                color: AppTheme.red600,
+                icon: Icons.location_off_rounded,
+              );
+            }
           }
         }
       } else if (wasAlreadyActivated) {
         if (mounted) {
           GlassToast.show(
             context,
-            'REFUERZO ENVIADO AL CENTRO DE CONTROL',
+            'La emergencia ya está activa. El refuerzo no tiene confirmación del servidor.',
             color: AppTheme.fuchsia500,
-            icon: Icons.notifications_active_rounded,
+            icon: Icons.info_outline_rounded,
           );
         }
       }
@@ -157,7 +181,7 @@ class _PanicHomeScreenState extends State<PanicHomeScreen>
       if (mounted) {
         GlassToast.show(
           context,
-          'Error: No se pudo obtener ubicación',
+          'No se pudo completar la operación. El estado SOS local se conserva para revisión.',
           color: AppTheme.red600,
           icon: Icons.error_outline,
         );
