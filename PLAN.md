@@ -473,3 +473,5 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Si la suite pasa, extender el contrato con pruebas de `lastID/changes`, transacciones de asignación/estados y backup de base con contenido verificable; luego decidir migración y volver a la importación integral del dashboard/app policial.
 
 - **GitHub Actions run `51892602190`** iniciado; jobs Node 22.24.0 y Node 24.12.0. Al último sondeo, Node 24 estaba configurando el runtime y Node 22 en cola. Resultado del contrato aún pendiente.
+
+- Primer resultado del contrato (#51892602190): ambos Node fallaron en la primera aserción de reapertura porque libsql añade `_metadata` a cada fila y sqlite3 no lo hace. Es diferencia observable de API, no corrupción de datos. Se corrigió el shim de prueba para retirar metadatos internos y se dispara una nueva ejecución; no se tocó el backend.
