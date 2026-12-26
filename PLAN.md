@@ -1,3 +1,15 @@
+## Aislamiento de cuentas, notificaciones y datos de identidad — 2026-12-26
+
+- [x] Outbox crítica separada por UID Firebase; el socket solo transmite y procesa ACK de la misma identidad autenticada.
+- [x] Migración legacy controlada: solo mensajes cuyo UID se puede demostrar desde el payload original; mensajes huérfanos/no atribuibles permanecen aislados y no se envían.
+- [x] Pruebas de aislamiento entre UIDs, ACK con UID incorrecto, preservación de outbox tras limpieza de sesión y migración legacy.
+- [x] Logout bloqueado si existe emergencia o mensaje crítico sin ACK; revoca token FCM, desconecta socket, espera detención del servicio de fondo y luego limpia datos de perfil.
+- [x] Listener de renovación FCM único, cancelable durante logout y reactivable tras login; Firestore usa merge para token nuevo.
+- [x] Eliminada consulta de CI a `turuc.com.py`; la app no envía cédulas a un servicio privado no oficial. El registro permite ingreso manual hasta disponer de integración oficial autorizada.
+- [x] Logs de autenticación ya no imprimen CI, DNI, correo ni UID.
+- [ ] CI Flutter run `51921718105` pendiente para analizar y probar estos cambios.
+
+
 ## Seguridad de conexión y cierre de evidencia — 2026-12-26
 
 - [x] Retirado el endpoint heredado Render como valor por defecto; el servidor principal solo se acepta si coincide con `SOSPY_API_BASE_URL` compilado en la app.
