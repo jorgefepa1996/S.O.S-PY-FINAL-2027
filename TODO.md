@@ -488,6 +488,6 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 ## ORIÓN PY — componente 1: aplicación ciudadana (2026-12-26)
 - [x] Revisado árbol y fuentes actuales en `mobile/panic_button_flutter-master/`; no se reinicia ni sustituye la app original.
 - [x] Identificado PIN por defecto `1234` y controles de cuatro dígitos en almacenamiento/pantallas.
-- [ ] Tarea atómica activa: migrar el PIN local a seis dígitos y bloquear valores por defecto/heredados débiles.
+- [x] Implementada la migración del PIN local a seis dígitos y el rechazo de valores por defecto/heredados débiles; prueba unitaria añadida, aún no ejecutada.
 - [ ] Después: continuar con la activación SOS y el feedback de confirmación, luego persistencia/offline, perfil/contactos, permisos y compatibilidad de plataformas.
 - [ ] Validación integral de la app ciudadana queda para la fase final, según la secuencia de desarrollo acordada.
