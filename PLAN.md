@@ -623,3 +623,10 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - Pendiente validación en runner y dispositivo; no se declara validado el comportamiento de background hasta completar esas comprobaciones.
 
 - El cliente REST ahora vincula cada solicitud/respuesta al UID que la inició: rechaza el envío si el UID cambia antes de despachar y descarta el resultado si la identidad cambia durante la petición.
+
+## Continuidad del ciclo de identidad policial — 2026-12-26
+- [x] La pantalla operativa inicializa y escucha explícitamente `PoliceSession.changes`; conserva UID de referencia y suscripción cancelable al destruir la pantalla.
+- [x] Las invalidaciones de identidad se procesan en una cola secuencial para no descartar cambios rápidos de agente mientras una limpieza anterior sigue esperando operaciones asíncronas.
+- [x] Antes de reactivar timers, Socket.IO y sincronización, se comprueba que la identidad autenticada todavía coincide con el destino de esa transición; una transición obsoleta no reactiva recursos.
+- [x] El servicio Android cancela su suscripción Firebase al detenerse por cambio de identidad, cierre explícito o rechazo 401/403.
+- [!] Cambios publicados en la rama de integración; no se ejecutaron pruebas ni CI en esta iteración. La validación completa queda para el cierre integral del proyecto.
