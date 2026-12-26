@@ -137,6 +137,12 @@ void main() {
     expect(normalized.serverOrigin, 'https://api.orion.example');
   });
 
+  test('genera claves de almacenamiento distintas para cada agente y servidor', () {
+    expect(scope('agent-A').storageKey, isNot(scope('agent-B').storageKey));
+    expect(scope('agent-A', serverA).storageKey,
+        isNot(scope('agent-A', serverB).storageKey));
+  });
+
   test('rechaza UID vacío y servidores que no sean origen HTTPS', () {
     expect(
       () => PoliceOutboxScope(uid: ' ', serverOrigin: serverA),
