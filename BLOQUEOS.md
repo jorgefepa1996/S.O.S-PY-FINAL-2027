@@ -588,9 +588,9 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 
 
 ## Transferencia de importación — vía automatizada preparada — 2026-12-26
-- La limitación de transferencia binaria quedó resuelta operativamente con un paquete saneado y un workflow de importación en la rama `integration/orionpy-unified-import`; no se afirma que los archivos ya estén en el árbol remoto.
-- Paquete: `ORION_PY_IMPORT_PACKAGE_2026-12-26.zip`, 7.220.691 bytes, SHA-256 `3ee16f9f770ca376eb4bf2b997dea4e1e263e82ded62dc809b480c2b338caf0c`.
-- Única acción pendiente del propietario: subir el ZIP con ese nombre a la carpeta `imports/` de la rama `integration/orionpy-unified-import`. No subir a `main`, no renombrar.
+- La limitación de transferencia binaria quedó resuelta operativamente con un paquete saneado y un workflow de importación en la rama `integration/sospy-unified-import`; no se afirma que los archivos ya estén en el árbol remoto.
+- Paquete: `SOSPY_IMPORT_PACKAGE_2026-12-26.zip`, 7.220.691 bytes, SHA-256 `3ee16f9f770ca376eb4bf2b997dea4e1e263e82ded62dc809b480c2b338caf0c`.
+- Única acción pendiente del propietario: subir el ZIP con ese nombre a la carpeta `imports/` de la rama `integration/sospy-unified-import`. No subir a `main`, no renombrar.
 - El workflow verifica hash, rutas y archivos protegidos; importa solo archivos nuevos, registra colisiones sin sobrescribir, elimina el ZIP y ejecuta validaciones antes de hacer commit en la misma rama.
 - El importador fue probado localmente con 204 archivos y un archivo protegido preexistente; PASS. El workflow remoto aún no se ejecutó porque requiere el ZIP cargado en GitHub.
 - Bloqueos institucionales siguen vigentes: hostname HTTPS oficial para app policial; configuración Firebase/identificadores nativos y builds de plataforma; CI integral del backend y revisión de cualquier colisión.
@@ -601,8 +601,8 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 
 ## Bloqueo activo — revalidación TypeScript/importación (2026-12-26)
 - El run `51895970935` falló en TypeScript: incompatibilidad entre `date-fns@4.4.0` y `typescript@4.9.5`; además el label de Recharts usaba propiedades `type` y `percentage` que no existen en `PieLabelRenderProps`.
-- Se publicaron correcciones en `scripts/import-orionpy-source.py` y `.github/workflows/import-orionpy-source.yml` en `integration/orionpy-unified-import`. El importador fija `date-fns@2.30.0` y ajusta el label; el workflow regenera lockfile, ejecuta `npm ci`, suite backend y build del dashboard.
-- **Pendiente de evidencia:** el workflow actualizado aún no tiene un run asociado. Debe iniciarse desde GitHub Actions con `workflow_dispatch` en la rama `integration/orionpy-unified-import`. No declarar corrección validada, importación guardada ni Flutter PASS antes del resultado.
+- Se publicaron correcciones en `scripts/import-sospy-source.py` y `.github/workflows/import-sospy-source.yml` en `integration/sospy-unified-import`. El importador fija `date-fns@2.30.0` y ajusta el label; el workflow regenera lockfile, ejecuta `npm ci`, suite backend y build del dashboard.
+- **Pendiente de evidencia:** el workflow actualizado aún no tiene un run asociado. Debe iniciarse desde GitHub Actions con `workflow_dispatch` en la rama `integration/sospy-unified-import`. No declarar corrección validada, importación guardada ni Flutter PASS antes del resultado.
 - La auditoría de dependencias del dashboard continúa registrando 50 vulnerabilidades (1 crítica, 23 altas, 17 moderadas, 9 bajas) en el último `npm ci`; esta tarea no remedia esas vulnerabilidades.
 - `main` no se modificó.
 
@@ -610,7 +610,7 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 ## Resultado de importación y validación — 2026-12-26
 - [x] Se resolvió la incompatibilidad TypeScript detectada en `date-fns`/Recharts. `date-fns` quedó fijado en `2.30.0`; TypeScript PASS y build de producción PASS.
 - [x] CI `51897187303` SUCCESS: backend y SQLite PASS, dashboard build PASS, app policial Flutter PASS.
-- [x] Importación remota completada en `integration/orionpy-unified-import`: 201 archivos nuevos, 1 colisión preservada, 0 rechazados. `main` no fue modificada.
+- [x] Importación remota completada en `integration/sospy-unified-import`: 201 archivos nuevos, 1 colisión preservada, 0 rechazados. `main` no fue modificada.
 - [!] Colisión pendiente de revisión: `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example`. La versión existente se preservó y no se sobrescribió.
 - [!] El build reporta advertencias ESLint preexistentes; se ejecutó con `CI=false` para permitir finalizar el bundle, manteniendo visibles las advertencias. No equivale a lint limpio.
 - [!] Auditoría de dependencias sigue con 50 vulnerabilidades: 1 crítica, 23 altas, 17 moderadas y 9 bajas. No aprobar producción ni despliegue.
@@ -618,7 +618,7 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 
 
 ## Estado vigente tras importación unificada — 2026-12-26
-La importación del dashboard/backend y del scaffold de la app policial ya está realizada en `integration/orionpy-unified-import`; no confundir las notas históricas anteriores que describen el estado previo a la importación. CI principal `51897187303` SUCCESS: backend tests, TypeScript, dashboard build (con warnings ESLint), Flutter `pub get` y 4 pruebas policiales PASS.
+La importación del dashboard/backend y del scaffold de la app policial ya está realizada en `integration/sospy-unified-import`; no confundir las notas históricas anteriores que describen el estado previo a la importación. CI principal `51897187303` SUCCESS: backend tests, TypeScript, dashboard build (con warnings ESLint), Flutter `pub get` y 4 pruebas policiales PASS.
 
 ### Bloqueos que siguen vigentes
 - **Seguridad de dependencias:** auditoría anterior reportó 50 vulnerabilidades (1 crítica, 23 altas, 17 moderadas, 9 bajas). No están resueltas por el hecho de que el workflow haya terminado SUCCESS.
@@ -718,12 +718,12 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - El contador de pendientes contempla el estado sin sesión para evitar llamar a `requireUid` durante logout.
 - Pendiente comprobar la navegación y persistencia en dispositivo real; no se ejecutaron pruebas en esta iteración.
 
-## Identidad visible ORIÓN PY — 2026-12-26
-- La app policial y los títulos de notificación Android muestran ORIÓN PY y su identificación institucional 911 · Policía Nacional del Paraguay.
+## Identidad visible S.O.S-PY — 2026-12-26
+- La app policial y los títulos de notificación Android muestran S.O.S-PY y su identificación institucional 911 · Policía Nacional del Paraguay.
 - Esto es una actualización textual de marca, no un logotipo oficial aprobado ni un paquete visual institucional definitivo. La identidad gráfica completa y su validación quedan pendientes.
 
 
-## ORIÓN PY — límites actuales de búsquedas de identidad e IA (2026-12-26)
+## S.O.S-PY — límites actuales de búsquedas de identidad e IA (2026-12-26)
 - La política nueva de búsqueda autorizada está publicada en la rama de integración, pero su prueba aún no se ejecutó.
 - No existe evidencia de una ruta de API que consuma todavía esta política; el módulo no realiza consultas biométricas ni obtiene ubicaciones.
 - La institución debe proporcionar los permisos efectivos, el mecanismo verificable de referencia de autorización, los contratos de integración y las fuentes concretas. La referencia de autorización que entrega una solicitud no debe considerarse válida por sí sola: el backend deberá verificarla contra el sistema institucional competente.
@@ -732,7 +732,7 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - La búsqueda debe ser dirigida a un expediente/sujeto concreto, con permisos, finalidad, vigencia, fuentes autorizadas, auditoría y revisión humana. No habilitar identificación masiva o vigilancia indiscriminada.
 
 
-## ORIÓN PY — app ciudadana (actualización 2026-12-26)
+## S.O.S-PY — app ciudadana (actualización 2026-12-26)
 - El código remoto contiene `lib/firebase_options.dart` y `android/app/google-services.json` asociados al proyecto Firebase `sos-py-final-2027`; esto no prueba conectividad real ni compilación.
 - La configuración Firebase iOS no está presente en `ios/Runner`; el Bundle Identifier iOS y el registro de esa plataforma deben confirmarse antes de declarar iOS operativo.
 - Se detectó PIN por defecto `1234` y controles de cuatro dígitos. En la rama de integración ya se eliminó el fallback, se rechazan PIN heredados que no tengan seis dígitos y se exige seis dígitos al guardar/confirmar. Se añadió `test/services/security_pin_storage_test.dart`; queda pendiente ejecutar la prueba y validar el flujo en dispositivo.
@@ -745,7 +745,7 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 ## App ciudadana — estado de validación Android (2026-12-26)
 
 - El run `51922547392` terminó FAILURE: `flutter analyze` y `flutter test` fueron SUCCESS; `Build Android debug APK` falló en Gradle Kotlin DSL por tres APIs obsoletas al usar AGP 9.1.1. No fue un fallo de Dart ni de los tests.
-- Se publicó una corrección del toolchain en `integration/orionpy-unified-import`: AGP 8.13.2, Gradle 8.14.3, Kotlin 2.2.21. El run `51923174201` está en ejecución; hasta su resultado terminal, el build permanece NO VERIFICADO.
+- Se publicó una corrección del toolchain en `integration/sospy-unified-import`: AGP 8.13.2, Gradle 8.14.3, Kotlin 2.2.21. El run `51923174201` está en ejecución; hasta su resultado terminal, el build permanece NO VERIFICADO.
 - Bloqueos externos no resolubles desde CI: falta prueba en dispositivo Android físico del atajo Vol+/Vol− con pantalla bloqueada y proceso terminado; falta Bundle Identifier aprobado y `GoogleService-Info.plist` oficial para iOS; falta hostname HTTPS oficial para probar entrega real al backend. No inventar identificadores, hosts ni credenciales.
 
 
