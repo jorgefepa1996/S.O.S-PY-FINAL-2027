@@ -455,3 +455,10 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - **Decisión:** no actualizar `sqlite3` a 6.0.1 ni forzar `tar` 8.x. Mantener el driver y lockfile actuales sin cambios hasta completar una prueba aislada de `libsql@0.5.29` en Node 22 y 24.12+, con archivo local real, binding nativo, API adapter, concurrencia/rollback, backups, integridad, cierre/reapertura y suite funcional. Ejecutar `npm audit` completo y `--omit=dev` en ese entorno aislado.
 - [ ] Próxima tarea atómica: crear el arnés/branch aislado de compatibilidad libsql (sin cambiar el driver, package.json ni package-lock del PR). Si falla, registrar el motivo y reevaluar; si pasa, diseñar el adaptador antes de migrar datos.
 - No se modificaron dependencias, lockfile ni código funcional. `main` sigue intacta y PR #1 sigue draft/no merge.
+
+
+### Rectificación y comparación adicional del triaje tar — 2026-12-26
+- La metadata publicada de `libsql@0.5.29` no declara un campo `engines.node`; la nota anterior de `engines >=10` no debe tratarse como garantía oficial. La compatibilidad debe medirse en CI por runtime y plataforma.
+- `node-gyp@13.2.0` ya documenta `tar@8.0.2`, pero su matriz de engines es `^22.22.2 || ^24.15.0 || >=26.0.0`. Esto demuestra que existe una línea upstream que consume tar 8.0.2, pero no es una solución drop-in para `sqlite3@6.0.1`, que declara `node-gyp@12.x` opcional/peer. Forzar node-gyp 13.x requeriría override fuera del contrato declarado y además el driver node-sqlite3 está archivado/deprecated. No se recomienda esa combinación.
+- `tar@8.2.1` es la versión publicada más reciente observada al 2026-12-26; la rama 8 requiere Node >=22 y cambia API respecto a 7 (incluye eliminación de callbacks y comandos/streams diferentes). No debe forzarse dentro de las dependencias actuales que declaran rangos 6.x o 7.x.
+- Alcance: el triaje cubre el lockfile y los siete archivos SQLite actualmente presentes en `dashboard/emergency-dashboard-master` de la rama de integración; no certifica todavía el árbol completo del dashboard/backend, que debe reauditarse después de la importación integral.
