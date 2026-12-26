@@ -77,8 +77,15 @@ class PoliceOutboxResult {
 }
 
 class PoliceOutbox {
-  static final RegExp _assignmentPath = RegExp(
-    r'^/api/police/mobile/assignments/([A-Za-z0-9_-]+)/(ack|status)  final PoliceOutboxStore _store;
+  static bool _isAllowedAction(String method, String path, Map body) {
+    final segments = path.split('/');
+    if (segments.length != 7 ||
+        segments[1] != 'api' ||
+        segments[2] != 'police' ||
+        segments[3] != 'mobile' ||
+        segments[4] != 'assignments' ||
+        segments[5].isEmpty ||
+        !RegExp(r'^[A-Za-z0-9_-]+
   PoliceOutbox({PoliceOutboxStore? store})
       : _store = store ?? const SecurePoliceOutboxStore();
 
@@ -104,7 +111,10 @@ class PoliceOutbox {
           item['scopeServer'] != scope.serverOrigin) {
         throw StateError('La cola offline no coincide con el agente y servidor actuales; se bloquea su uso.');
       }
-      if (item['id'] is! String || item['method'] is! String || item['path'] is! String || item['body'] is! Map) {
+      if (item['id'] is! String ||
+          item['method'] is! String ||
+          item['path'] is! String ||
+          item['body'] is! Map) {
         throw StateError('La cola offline contiene una acción incompleta; se conserva sin sobrescribir.');
       }
       if (!_isValidStoredItem(item)) {
@@ -209,15 +219,13 @@ class PoliceOutbox {
     return PoliceOutboxResult(sent, discarded, items.length);
   }
 }
-,
-  );
-
-  static bool _isAllowedAction(String method, String path, Map body) {
-    final match = _assignmentPath.firstMatch(path);
-    if (match == null) return false;
-    if (match.group(2) == 'ack') {
+).hasMatch(segments[5])) {
+      return false;
+    }
+    if (segments[6] == 'ack') {
       return method == 'POST' && body.keys.every((key) => key == 'clientEventId');
     }
+    if (segments[6] != 'status') return false;
     final status = body['status'];
     return method == 'PATCH' && status is String &&
         (status == 'en_route' || status == 'on_scene') &&
