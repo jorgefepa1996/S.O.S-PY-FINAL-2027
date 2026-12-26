@@ -1,3 +1,10 @@
+## Seguimiento adicional GPS policial — 2026-12-26
+
+- [x] Alinear la validación local del timestamp GPS con el backend: no admitir capturas a más de cinco minutos en el futuro.
+- [x] Añadir prueba de rechazo para +6 minutos y aceptación para +4 minutos.
+- [ ] CI de la ampliación temporal: commit de código `b007f3f339fd1d42183f1cd259ab9ebabf742094`; pruebas añadidas en `ddcb6b84635644807fd57af1c743c079d6ae3840`. Pendiente confirmar una ejecución CI que valide el commit final.
+- [x] Bloque previo de validación GPS (coordenadas/rangos/campos): CI `52007715302` SUCCESS para `cc34b88de16d2f4c3b4170dcef16d249fca4c792`.
+
 ## Estado verificado de la app policial — 2026-12-26 (actualización)
 
 - Rama activa confirmada: `integration/orionpy-unified-import`; `main` permanece sin cambios.
