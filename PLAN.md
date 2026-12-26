@@ -630,3 +630,10 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Antes de reactivar timers, Socket.IO y sincronización, se comprueba que la identidad autenticada todavía coincide con el destino de esa transición; una transición obsoleta no reactiva recursos.
 - [x] El servicio Android cancela su suscripción Firebase al detenerse por cambio de identidad, cierre explícito o rechazo 401/403.
 - [!] Cambios publicados en la rama de integración; no se ejecutaron pruebas ni CI en esta iteración. La validación completa queda para el cierre integral del proyecto.
+
+## Operaciones asíncronas vinculadas al agente — 2026-12-26
+- [x] Registro FCM conserva el UID y token objetivo; una respuesta tardía no puede marcar como registrado el token bajo otra identidad.
+- [x] Errores y finalización de carga de datos descartan resultados de una solicitud perteneciente a una sesión anterior.
+- [x] Captura GPS conserva el ámbito UID/servidor desde el inicio y descarta la posición si la identidad cambia antes de encolarla o sincronizarla.
+- [x] Inicio de seguimiento Android comprueba UID después de permisos, ajustes y arranque del servicio; si la identidad cambió, detiene el servicio y no publica estado de seguimiento para el nuevo agente.
+- [!] Implementación publicada; validación integral aún pendiente y no ejecutada en esta iteración.
