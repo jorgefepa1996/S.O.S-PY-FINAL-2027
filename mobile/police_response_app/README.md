@@ -10,6 +10,7 @@ Base Flutter independiente de la aplicación ciudadana. Este componente contiene
 - Navegación externa a Google Maps después de validar las coordenadas recibidas.
 - Envío manual de GPS y módulo Android de seguimiento de patrullaje en segundo plano, condicionado a permisos y notificación persistente.
 - Cola local cifrada para conservar eventos/ubicaciones pendientes y reintentar la sincronización.
+- La cola offline está particionada por UID del agente y origen HTTPS. Los eventos pendientes no se borran al cerrar sesión ni se transfieren a otro agente; quedan disponibles para el mismo UID cuando vuelva a autenticarse en ese servidor.
 - Registro y renovación de token FCM según la configuración del proyecto institucional.
 
 ## Bloqueo de compilación actual
