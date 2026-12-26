@@ -271,3 +271,5 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Workflow configurado para correr la suite existente completa en Node 22.24.0 y 24.12.0 con libsql temporal.
 - [ ] Revisar resultado y logs de ambos jobs; corregir cualquier incompatibilidad antes de avanzar.
 - [ ] No modificar package.json/package-lock.json ni fusionar PR #1 hasta validar todo el contrato y auditoría global.
+
+- [ ] Run `51892602190` está en ejecución/cola; revisar los dos jobs y corregir cualquier error real del adaptador antes de cerrar la validación.
