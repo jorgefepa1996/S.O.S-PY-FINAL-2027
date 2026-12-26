@@ -453,3 +453,7 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Informar al operador cuando la cola queda bloqueada sin destruir sus registros.
 - [ ] Definir procedimiento institucional de recuperación/depuración de cola corrupta con auditoría.
 - [ ] Validar persistencia, corrupción controlada, reintentos e idempotencia en dispositivo y backend durante cierre integral.
+
+## Sesión policial — emisión de ID token (2026-12-26)
+- [x] Rechazar token si el UID cambia durante su obtención/renovación.
+- [ ] Validar renovación, expiración y cambio concurrente de identidad con Firebase institucional en cierre integral.
