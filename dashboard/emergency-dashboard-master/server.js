@@ -9,7 +9,7 @@ const EmergencyDatabase = require('./database');
 const { createFirebaseTokenVerifier } = require('./mobile_auth');
 const { normalizeLocation } = require('./location_quality');
 const { enqueueMobileMessage } = require('./mobile_message_queue');
-const { buildCitizenReinforcementEvent } = require('./mobile_emergency_contract');
+const { buildCitizenReinforcementEvent, buildCitizenFinalizationRejectionEvent } = require('./mobile_emergency_contract');
 const { requiresDashboardAuth } = require('./api_route_auth');
 const { validateEvidenceUploadMetadata } = require('./evidence_upload_policy');
 const { isRestrictedInstitutionalQuery, sanitizeAiResult } = require('./ai_assistant_policy');
@@ -721,18 +721,18 @@ async function handleMobileMessage(data, socket) {
       // El UID confiable siempre procede del token; no del perfil enviado por el cliente.
       data.userProfile = { ...data.userProfile, uid: ownerUid };
     }
-  } else if (['emergency_resolved', 'emergency_cancelled', 'location_update', 'mobile_reinforcements_request'].includes(data.type)) {
+  } else if (['emergency_resolved', 'emergency_cancelled', 'location_update', 'mobile_reinforcements_request', 'emergency_finalization_rejected'].includes(data.type)) {
     const existing = await db.getEmergencyById(data.emergencyId);
     if (!existing || existing.ownerUid !== ownerUid) {
       socket.emit('message', { type: 'message_rejected', messageId: data.messageId, emergencyId: data.emergencyId, reason: 'EMERGENCY_NOT_OWNED' });
       return;
     }
-    if (['emergency_resolved', 'emergency_cancelled', 'mobile_reinforcements_request'].includes(data.type) &&
-        (!existing.status || (data.type === 'mobile_reinforcements_request' && existing.status !== 'active'))) {
+    if (['emergency_resolved', 'emergency_cancelled', 'mobile_reinforcements_request', 'emergency_finalization_rejected'].includes(data.type) &&
+        (!existing.status || (['mobile_reinforcements_request', 'emergency_finalization_rejected'].includes(data.type) && existing.status !== 'active'))) {
       socket.emit('message', { type: 'message_rejected', messageId: data.messageId, emergencyId: data.emergencyId, reason: 'EMERGENCY_NOT_ACTIVE' });
       return;
     }
-    if (['emergency_resolved', 'emergency_cancelled', 'mobile_reinforcements_request'].includes(data.type) &&
+    if (['emergency_resolved', 'emergency_cancelled', 'mobile_reinforcements_request', 'emergency_finalization_rejected'].includes(data.type) &&
         (typeof data.messageId !== 'string' || !data.messageId.trim())) {
       socket.emit('message', { type: 'message_rejected', emergencyId: data.emergencyId, reason: 'MESSAGE_ID_REQUIRED' });
       return;
@@ -840,6 +840,52 @@ async function handleMobileMessage(data, socket) {
             emergencyId: data.emergencyId,
             reason: 'EMERGENCY_CANCELLATION_NOT_PERSISTED'
           });
+        }
+      }
+      break;
+
+    case 'emergency_finalization_rejected':
+      {
+        try {
+          const rejectionEvent = buildCitizenFinalizationRejectionEvent({
+            messageId: data.messageId,
+            emergencyId: data.emergencyId,
+            ownerUid
+          });
+          const alreadyRecorded = await db.hasEmergencyEvent(rejectionEvent.id);
+          await db.recordEmergencyEvent(rejectionEvent);
+          if (!alreadyRecorded) {
+            await saveAndNotify({
+              type: 'citizen_finalization_rejected',
+              title: 'CIUDADANO RECHAZÓ LA FINALIZACIÓN',
+              message: 'El ciudadano solicita mantener activa la emergencia.',
+              emergency: await db.getEmergencyById(data.emergencyId),
+              timestamp: new Date().toISOString()
+            }, {
+              type: 'new_notification',
+              eventType: 'citizen_finalization_rejected',
+              emergencyId: data.emergencyId
+            });
+          }
+          if (socket && data.messageId) {
+            socket.emit('message', {
+              type: 'emergency_received_ack',
+              messageType: 'emergency_finalization_rejected',
+              messageId: data.messageId,
+              emergencyId: data.emergencyId,
+              timestamp: new Date().toISOString()
+            });
+          }
+        } catch (error) {
+          console.error('No se pudo persistir el rechazo de finalización:', error);
+          if (socket && data.messageId) {
+            socket.emit('message', {
+              type: 'message_rejected',
+              messageId: data.messageId,
+              emergencyId: data.emergencyId,
+              reason: 'FINALIZATION_REJECTION_NOT_PERSISTED'
+            });
+          }
         }
       }
       break;
