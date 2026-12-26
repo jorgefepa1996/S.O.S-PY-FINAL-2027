@@ -612,3 +612,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 ## Reautenticación durante invalidación — 2026-12-26
 - Se corrigió la carrera en la que un login nuevo podía llegar mientras la limpieza anterior aún estaba activa: la activación operativa queda en cola y se aplica cuando termina la invalidación.
 - No se ejecutaron pruebas ni compilación; el comportamiento sigue pendiente de validación integral.
+
+## Retención de cola offline policial — 2026-12-26
+- Se retiró la eliminación automática de la cola del agente durante logout/cambio de identidad: las acciones pendientes no deben desaparecer sin confirmación.
+- El almacenamiento continúa particionado por UID y origen HTTPS; otro agente no puede procesar esos registros mediante el ámbito de su propia sesión.
+- Falta definir con la institución una política de retención/expiración/depuración de registros pendientes. No se migran acciones entre agentes.
+- No se ha validado todavía la persistencia en dispositivos reales ni la idempotencia de los endpoints de producción.
