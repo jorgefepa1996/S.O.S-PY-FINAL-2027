@@ -5,7 +5,7 @@ on:
   push:
     branches:
       - main
-      - integration/orionpy-unified-import
+      - integration/sospy-unified-import
     paths:
       - "mobile/panic_button_flutter-master/**"
       - ".github/workflows/citizen-flutter-validation.yml"
