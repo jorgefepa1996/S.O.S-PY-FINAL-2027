@@ -55,7 +55,7 @@ class PoliceBackgroundTracking {
     );
   }
 
-  static Future<bool> start(String baseUrl) async {
+  static Future<bool> start(String baseUrl, {required String uid}) async {
     final trustedUri = PoliceServerConfig.validate(
       baseUrl,
       const String.fromEnvironment('POLICE_API_ALLOWED_HOSTS'),
@@ -70,7 +70,7 @@ class PoliceBackgroundTracking {
       try { await ready.future.timeout(const Duration(seconds: 8)); } catch (_) { await subscription.cancel(); return false; }
       await subscription.cancel();
     }
-    service.invoke('startPoliceTracking', {'baseUrl': trustedUri.origin});
+    service.invoke('startPoliceTracking', {'baseUrl': trustedUri.origin, 'uid': uid});
     return true;
   }
 
@@ -104,14 +104,23 @@ void policeTrackingServiceOnStart(ServiceInstance service) async {
 
   Timer? timer;
   String? baseUrl;
+  String? expectedUid;
   bool sending = false;
+  StreamSubscription<User?>? authSubscription;
+  authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
+    if (expectedUid != null && user?.uid != expectedUid) {
+      timer?.cancel();
+      timer = null;
+      service.stopSelf();
+    }
+  });
 
   Future<void> sendPosition() async {
     if (sending || baseUrl == null) return;
     sending = true;
     try {
       final user = FirebaseAuth.instance.currentUser ?? await FirebaseAuth.instance.authStateChanges().first.timeout(const Duration(seconds: 10));
-      if (user == null) throw Exception('Sesión institucional no disponible');
+      if (user == null || expectedUid == null || user.uid != expectedUid) throw Exception('La identidad autenticada ya no coincide con el agente del seguimiento');
       final permission = await Geolocator.checkPermission();
       if (permission != LocationPermission.always) throw Exception('Permiso de ubicación en segundo plano no disponible');
       final position = await Geolocator.getCurrentPosition(
@@ -122,7 +131,12 @@ void policeTrackingServiceOnStart(ServiceInstance service) async {
           timeLimit: const Duration(seconds: 15),
         ),
       );
-      final token = await user.getIdToken();
+      final token = await user.getIdToken(true);
+      if (FirebaseAuth.instance.currentUser?.uid != expectedUid) {
+        timer?.cancel();
+        service.stopSelf();
+        return;
+      }
       if (token == null) throw Exception('No se pudo renovar la sesión institucional');
       final uri = Uri.parse('${baseUrl!.replaceAll(RegExp(r'/$'), '')}/api/police/mobile/location');
       final response = await http.post(uri,
@@ -165,13 +179,16 @@ void policeTrackingServiceOnStart(ServiceInstance service) async {
   service.invoke('policeTrackingReady');
   service.on('startPoliceTracking').listen((event) {
     final candidate = event?['baseUrl']?.toString();
+    final candidateUid = event?['uid']?.toString();
     final uri = candidate == null
         ? null
         : PoliceServerConfig.validate(
             candidate,
             const String.fromEnvironment('POLICE_API_ALLOWED_HOSTS'),
           );
-    if (uri == null) return;
+    if (uri == null || candidateUid == null || candidateUid.isEmpty ||
+        FirebaseAuth.instance.currentUser?.uid != candidateUid) return;
+    expectedUid = candidateUid;
     baseUrl = uri.origin;
     timer?.cancel();
     sendPosition();
@@ -179,6 +196,7 @@ void policeTrackingServiceOnStart(ServiceInstance service) async {
   });
 
   service.on('stopPoliceTracking').listen((_) {
+    authSubscription?.cancel();
     timer?.cancel();
     timer = null;
     service.stopSelf();
