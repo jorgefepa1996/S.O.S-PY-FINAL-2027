@@ -155,7 +155,17 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
     _load(silent: true);
     _connectRealtime();
   }
-  Future<void> _syncTrackingState() async {final running=await PoliceBackgroundTracking.isRunning();if(mounted&&tracking!=running)setState(()=>tracking=running);}
+  Future<void> _syncTrackingState() async {
+    final observedUid = session.currentUser?.uid;
+    if (_invalidatingSession || observedUid == null) return;
+    final running = await PoliceBackgroundTracking.isRunning();
+    if (mounted &&
+        !_invalidatingSession &&
+        session.currentUser?.uid == observedUid &&
+        tracking != running) {
+      setState(() => tracking = running);
+    }
+  }
   Future<void> _connectRealtime() async {
     if (_invalidatingSession || _connectingRealtime || base.isEmpty || session.currentUser == null) return;
     _connectingRealtime=true;
@@ -173,13 +183,45 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
         .enableReconnection()
         .build());
       _socket = socket;
-      socket.onConnect((_) { if(mounted)setState(()=>realtimeConnected=true); _load(silent:true); });
-      socket.onDisconnect((_) { if(identical(_socket,socket))_socket=null; if(mounted)setState(()=>realtimeConnected=false); });
-      socket.onConnectError((error) { debugPrint('Canal policial en tiempo real no disponible; continúa el respaldo: $error'); if(mounted)setState(()=>realtimeConnected=false); });
-      socket.on('police_connected', (data) { if(mounted)setState(()=>_lastRealtimeSignal=DateTime.now()); });
-      socket.on('police_assignment_created', (data) { if(mounted)setState(()=>_lastRealtimeSignal=DateTime.now()); _load(silent:true); if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Nueva emergencia asignada al móvil.'))); });
-      socket.on('police_assignment_updated', (data) { if(mounted)setState(()=>_lastRealtimeSignal=DateTime.now()); _load(silent:true); });
-      socket.on('police_unit_status_updated', (data) { if(mounted)setState(()=>_lastRealtimeSignal=DateTime.now()); _load(silent:true); });
+      bool isCurrentSocket() =>
+          identical(_socket, socket) &&
+          !_invalidatingSession &&
+          session.currentUser?.uid == connectingUid;
+      socket.onConnect((_) {
+        if (!isCurrentSocket()) return;
+        if(mounted)setState(()=>realtimeConnected=true);
+        _load(silent:true);
+      });
+      socket.onDisconnect((_) {
+        if (!identical(_socket, socket)) return;
+        _socket=null;
+        if(mounted)setState(()=>realtimeConnected=false);
+      });
+      socket.onConnectError((error) {
+        if (!isCurrentSocket()) return;
+        debugPrint('Canal policial en tiempo real no disponible; continúa el respaldo: $error');
+        if(mounted)setState(()=>realtimeConnected=false);
+      });
+      socket.on('police_connected', (data) {
+        if (!isCurrentSocket()) return;
+        if(mounted)setState(()=>_lastRealtimeSignal=DateTime.now());
+      });
+      socket.on('police_assignment_created', (data) {
+        if (!isCurrentSocket()) return;
+        if(mounted)setState(()=>_lastRealtimeSignal=DateTime.now());
+        _load(silent:true);
+        if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Nueva emergencia asignada al móvil.')));
+      });
+      socket.on('police_assignment_updated', (data) {
+        if (!isCurrentSocket()) return;
+        if(mounted)setState(()=>_lastRealtimeSignal=DateTime.now());
+        _load(silent:true);
+      });
+      socket.on('police_unit_status_updated', (data) {
+        if (!isCurrentSocket()) return;
+        if(mounted)setState(()=>_lastRealtimeSignal=DateTime.now());
+        _load(silent:true);
+      });
       socket.connect();
     } catch (e) { debugPrint('No se pudo iniciar el canal policial en tiempo real: $e'); if(mounted)setState(()=>realtimeConnected=false); }
     finally {_connectingRealtime=false;}
