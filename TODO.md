@@ -233,3 +233,13 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - GitHub Actions run `51890542906`: `queued` al momento de la última consulta. Job `npm-ci-and-sqlite` también `queued`.
 - [ ] Esperar resultado terminal y revisar los pasos `npm ci`, sintaxis y `tests/database_path.test.js` antes de declarar PASS o corregir fallos.
 - La prueba de este run usa el contenido del commit disparador, que incluye la implementación SQLite corregida ya presente en su historial; no se ha fusionado a `main`.
+
+
+## Resultado CI SQLite — 2026-12-26 (run 51890542906)
+- [x] GitHub Actions terminó **SUCCESS** en commit `ae9e22ae46095c71694352966082e69bcc99fc04`: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/actions/runs/51890542906.
+- [x] `npm ci` instaló exactamente desde el lockfile (1666 paquetes); SockJS resolvió `websocket-driver@0.8.3`; Firebase Admin verificado en `13.10.0`; sintaxis de los cuatro archivos JavaScript: PASS.
+- [x] `node tests/database_path.test.js`: PASS. La prueba inserta `probe-1 = survives restart`, cierra mediante `EmergencyDatabase.close()`, crea una segunda instancia y lee el mismo valor. También valida espera de transacción encolada, rechazo de nuevas transacciones durante cierre, cierre idempotente, propagación de error simulado y reintento; la prueba de FK huérfana bloquea readiness como se esperaba.
+- [ ] Remediar las vulnerabilidades detectadas por npm audit antes de aprobar merge/despliegue. Los pasos audit están configurados para continuar aunque reporten vulnerabilidades.
+- Advertencia observada: `@firebase/util@1.15.4` declara engine `node >=24.12.0`, mientras este workflow usa Node 22.24.0; npm lo reporta como EBADENGINE pero no aborta. Requiere triaje de compatibilidad separado.
+- No se modificó `main`, no se fusionó PR #1 y no se desplegó.
+- Siguiente tarea atómica: investigar la ruta de `tar@6.2.1` y el advisory crítico, sin actualizar dependencias/lockfile hasta validar cadena, motores Node y pruebas.
