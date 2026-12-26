@@ -497,3 +497,15 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - El primer run de contrato `51892602190` falló en ambos Node por diferencia concreta: libsql añade propiedad `_metadata` a los objetos de fila, mientras que sqlite3 devuelve solo columnas. Se corrigió el adaptador de CI para normalizar la salida. La suite no ha pasado aún; quedan por verificar backups, lastID/changes, FIFO y cierre.
 
 - Resultado parcial de run `51892667095`: Node 24.12.0 PASS para suite backend y auditoría temporal (0 vulnerabilidades full/production). Node 22.24.0 aún instala la dependencia; hasta que termine no se declara matriz completa.
+
+
+## Estado tras cierre del contrato extendido — 2026-12-26
+- [x] Node 22.24.0 y Node 24.12.0 pasan el contrato backend aislado en run `51892667095`.
+- [x] Run `51893387413` pasa en ambos runtimes: suite `database_path.test.js`, prueba extendida de metadatos, COMMIT/ROLLBACK, backup `VACUUM INTO`, restauración e integridad; audit temporal full y production 0/0.
+- [!] El adaptador sigue siendo exclusivamente de CI. No es driver de producción ni evidencia de que el dashboard/backend completo esté integrado.
+- [!] Primer fallo extendido detectó incompatibilidad real de metadatos (`changes`); se corrigió el shim para usar `result.changes`, y la prueba volvió a ejecutarse con éxito. No se cambió la aplicación ni se alteraron aserciones.
+- [!] El servidor del ZIP fuente original no debe importarse como servidor activo: presenta CORS universal y no exige autenticación completa en los canales/socket. Usar como fuente la versión endurecida del ZIP unificado, sometiéndola a revisión y pruebas tras la importación.
+- [!] Bloqueo de transferencia de esta sesión: no hay acción disponible que transfiera automáticamente el contenido binario de ZIP local al repositorio GitHub; el contenedor no dispone de conectividad Git ni credenciales CLI. Se pueden escribir documentos y archivos UTF-8 mediante el conector, pero no materializar un árbol de cientos de archivos binarios directamente desde el ZIP. No afirmar importación remota.
+- [!] Bloqueo de activación institucional policial: falta el hostname HTTPS oficial que debe provisionarse como `POLICE_API_BASE_URL` y `POLICE_API_ALLOWED_HOSTS`; no inventar host ni enviar tokens Firebase a servidores no aprobados.
+- [!] Bloqueo de despliegue: no declarar el piloto listo hasta importar el servidor endurecido, verificar RBAC/Firebase/Socket.IO, revisar dependencias y CORS/HTTPS, ejecutar CI integral y validar las tres aplicaciones en entorno controlado.
+- Fecha objetivo de piloto 15-01-2027: se mantiene como objetivo de planificación, no como compromiso garantizado. Prioridad inmediata: superar el bloqueo de importación y obtener un árbol único con evidencia de build/test.
