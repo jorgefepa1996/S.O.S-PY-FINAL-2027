@@ -450,3 +450,9 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - El código de `EmergencyDatabase.close()` y sus pruebas de error/reintento están presentes en `integration/sqlite-persistence`.
 - El commit corregido `47c3cf0ddc6323d2a34aaa2b57987b0f5f383aff` no tiene check-runs ni statuses asociados (consulta GitHub: `total_count=0`; estado `pending`).
 - Un run anterior falló (`51657958356`) y otro anterior fue exitoso (`51657785490`), pero no validan el commit corregido. Mantener la validación como pendiente hasta ejecutar CI en el SHA corregido.
+
+
+## Ejecución CI pendiente — 2026-12-26
+- Run `51890542906` disparado para revalidar SQLite, commit `ae9e22ae46095c71694352966082e69bcc99fc04`.
+- Último estado observado: `queued`; aún no existe resultado de `npm ci` ni de cierre/reapertura/persistencia. No declarar PASS.
+- No se avanzó a la remediación `tar`: queda condicionada al resultado de este workflow y a revisar cualquier fallo.
