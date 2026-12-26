@@ -934,3 +934,13 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [!] La publicación descargable y la integridad del ZIP están verificadas; la instalación y las pruebas físicas NO están realizadas.
 
 **Medición provisional conservada:** 70 % para la app ciudadana. La publicación descargable ahora está verificada; no se reduce ni se aumenta el porcentaje automáticamente por un único hito. Recalcular solo con una matriz completa de aceptación y evidencias funcionales.
+
+
+
+## App policial — identidad visible S.O.S-PY restaurada (2026-12-26)
+- [x] Inspeccionados el scaffold policial, la pantalla principal, README, servicios de sesión/API/outbox y pruebas existentes en `integration/orionpy-unified-import`.
+- [x] Detectada inconsistencia: `main.dart` y el encabezado del README todavía identificaban el producto como “ORIÓN PY”, contrario al nombre oficial vigente S.O.S-PY.
+- [x] Restaurado el texto visible “S.O.S-PY · 911 Policía Nacional del Paraguay” en las pantallas de acceso y operación; README alineado a S.O.S-PY.
+- [x] Añadida una guarda en `scripts/verify-police-scaffold.sh` que exige el título S.O.S-PY y rechaza “ORIÓN PY” en la app y su README.
+- [ ] Validar la guarda de scaffold y las pruebas Flutter en GitHub Actions tras el commit `5618fd0763296191ecc55fd28fba5a4212405b9e`. Hasta obtener resultado terminal, el cambio está publicado pero NO validado por CI.
+- [!] No se modificó la lógica operativa, credenciales, Firebase, identificadores de paquete ni endpoints institucionales. La app policial sigue sin scaffold nativo instalable ni host HTTPS/Firebase institucionales provisionados.
