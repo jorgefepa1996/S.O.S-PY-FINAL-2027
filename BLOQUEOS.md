@@ -1,3 +1,10 @@
+## Geocodificación — 2026-12-26
+
+- La app ya no envía directamente coordenadas a Nominatim.
+- `geocoding` continúa usando el geocodificador nativo del sistema operativo para convertir coordenadas en dirección; el proveedor depende de la plataforma y debe declararse en la política de privacidad antes del piloto.
+- CI Flutter `51921917159` pendiente.
+
+
 ## Protección de identidad y cuenta — 2026-12-26
 
 - Outbox ahora se almacena por UID Firebase; la conexión Socket.IO queda ligada al UID que obtuvo el token. ACK/rechazos de un socket con identidad distinta no modifican la cola.
