@@ -37,12 +37,17 @@ jobs:
           node-version: 24.12.0
       - name: Install backend dependencies
         working-directory: dashboard/emergency-dashboard-master
-        run: npm ci
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci
       - name: Run backend contract and unit/integration checks
         working-directory: dashboard/emergency-dashboard-master
         run: |
           node tests/database_path.test.js
           bash ../../scripts/verify-sospy.sh
+      - name: Build dashboard frontend (TypeScript validation)
+        working-directory: dashboard/emergency-dashboard-master
+        run: npm run build
       - name: Set up Flutter stable
         uses: subosito/flutter-action@v2
         with:
