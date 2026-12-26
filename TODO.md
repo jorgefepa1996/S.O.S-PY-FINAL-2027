@@ -364,3 +364,6 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Vincular todos los puntos de uso de la cola al agente autenticado y servidor actual.
 - [x] Añadir pruebas de aislamiento multiagente, aislamiento entre servidores, no reproducción de cola heredada, FIFO/reintento y validación del ámbito.
 - [ ] Ejecutar `flutter pub get`, `flutter analyze` y `flutter test` en GitHub Actions; corregir errores antes de cerrar.
+
+- [x] Corregir el inventario del verificador: añadir `police_outbox_test.dart` y ajustar el total esperado a 13 archivos.
+- [ ] Obtener una ejecución CI posterior con `flutter pub get` y `flutter test --no-pub` aprobados; no cerrar la tarea todavía.
