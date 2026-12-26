@@ -225,3 +225,11 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - Evidencia histórica: run `51657785490` fue SUCCESS en `f5feea0bb86f5387ed3a2dbcd3cb776879d41267`; run `51657958356` fue FAILURE en `59c09df3ec8e854c796b6d908b98fb48beac83c0`. Ninguno valida el commit corregido posterior.
 - No se modificó código en esta iteración. No fusionar ni desplegar.
 - Próxima acción: disparar y verificar el workflow de SQLite sobre el commit corregido; luego continuar con la investigación de la vulnerabilidad crítica `tar`.
+
+
+## CI disparada para commit corregido — 2026-12-26
+- [x] Se activó el workflow existente mediante un cambio de comentario no funcional en `.github/workflows/backend-dependencies.yml`; no se alteraron pasos ni dependencias.
+- Commit disparador: `ae9e22ae46095c71694352966082e69bcc99fc04`.
+- GitHub Actions run `51890542906`: `queued` al momento de la última consulta. Job `npm-ci-and-sqlite` también `queued`.
+- [ ] Esperar resultado terminal y revisar los pasos `npm ci`, sintaxis y `tests/database_path.test.js` antes de declarar PASS o corregir fallos.
+- La prueba de este run usa el contenido del commit disparador, que incluye la implementación SQLite corregida ya presente en su historial; no se ha fusionado a `main`.
