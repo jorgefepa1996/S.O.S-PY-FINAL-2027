@@ -636,3 +636,8 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 ## Confirmación de acciones policiales — 2026-12-26
 - La pantalla distingue entre acción aceptada, pendiente de sincronización, sincronización no confirmada y rechazo del servidor. No declara éxito basándose únicamente en que la cola haya quedado vacía.
 - Pendiente validar las respuestas y semántica exactas de los endpoints del backend institucional; no se ejecutaron pruebas en esta iteración.
+
+## Logout de app policial — 2026-12-26
+- El botón de logout ya no borra la cola offline ni repite limpieza/navegación por fuera del ciclo central de sesión.
+- El contador de pendientes contempla el estado sin sesión para evitar llamar a `requireUid` durante logout.
+- Pendiente comprobar la navegación y persistencia en dispositivo real; no se ejecutaron pruebas en esta iteración.
