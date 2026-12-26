@@ -473,3 +473,13 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Sustituir las etiquetas visibles heredadas S.O.S.PY por ORIÓN PY en la app policial y notificaciones Android.
 - [x] Identificar el producto como 911 · Policía Nacional del Paraguay en la app y README.
 - [ ] Aplicar la identidad gráfica completa (logotipo, paleta, tipografía y recursos nativos) y validar en dispositivos durante cierre integral.
+
+
+## ORIÓN PY — tarea ejecutada: base de autorización de búsquedas de identidad
+- [x] Añadido módulo de política `ai_authorized_identity_search.js` para búsquedas dirigidas con expediente, sujeto registrado, finalidad, referencia de autorización, permisos, fuentes y vencimiento.
+- [x] Añadida prueba unitaria `tests/ai_authorized_identity_search.test.js`.
+- [ ] Ejecutar la prueba nueva en el runner Node y corregir cualquier fallo.
+- [ ] Integrar la política en una ruta autenticada del backend/Dashboard, enlazada al sistema RBAC y al registro de auditoría existente.
+- [ ] Después implementar conectores por fuente con contratos reales; sin fingir disponibilidad de cámaras, audio o telecomunicaciones.
+- [ ] Implementar enrolamiento biométrico facial con prueba de vida (parpadeo, apertura de boca y giro de cabeza), plantilla facial y huella vocal vinculadas al mismo expediente, con protección, consentimiento/base jurídica aplicable, retención y revocación.
+- [ ] Implementar voz bidireccional y razonamiento contextual de ORIÓN IA en el Dashboard, con respuesta basada en fuentes y supervisión humana.
