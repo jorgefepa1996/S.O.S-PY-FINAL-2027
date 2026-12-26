@@ -4,7 +4,7 @@
 - [x] Cola offline de acciones: valida ACK y transiciones `en_route|on_scene`; rechaza métodos, rutas, segmentos y estados fuera del contrato, y bloquea registros persistidos no admitidos sin borrarlos.
 - [x] CI run `52007412357`, commit `72823e9e2ac0427bcea3391f0dd290c518de4939`: SUCCESS en validación del scaffold, instalación Flutter, dependencias y pruebas.
 - [ ] En desarrollo: validar el esquema de ubicación GPS que se guarda en la cola offline contra `POST /api/police/mobile/location`.
-- [ ] CI de la validación de ubicación: run `52007715302`, commit `cc34b88de16d2f4c3b4170dcef16d249fca4c792`; pendiente de resultado terminal. No declarar esta tarea aprobada hasta SUCCESS.
+- [x] CI de la validación de ubicación: run `52007715302`, commit `cc34b88de16d2f4c3b4170dcef16d249fca4c792`: SUCCESS.
 - La autoridad para resolver emergencias desde la app policial, los identificadores institucionales, Firebase policial y el host HTTPS institucional continúan como bloqueos externos; no se simulan ni se sustituyen por valores inventados.
 
 ## Identidad oficial y estado de integración — 2026-12-26
