@@ -631,3 +631,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Diagnosticar el fallo real del run `51925496599`: los metadatos AndroidX exigen API 34; el plugin `geocoding_android` se compilaba con API 33.
 - [x] Aplicar compileSdk 34 a los subproyectos Android en `android/build.gradle.kts`, sin elevar minSdk ni targetSdk.
 - [ ] Confirmar CI nuevo y obtener APK debug instalable.
+
+
+## App ciudadana — corrección API 36 (2026-12-26)
+- [x] Diagnosticar run `51927541873`: análisis y tests PASS; build APK FAIL por dependencias AndroidX que requieren compileSdk 36.
+- [x] Configurar `compileSdk = 36` en el módulo app y subproyectos Android, sin alterar minSdk ni targetSdk.
+- [ ] Confirmar nuevo CI y luego incorporar publicación del APK debug como artefacto descargable para la prueba física.
