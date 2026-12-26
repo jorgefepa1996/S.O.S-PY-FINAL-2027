@@ -658,3 +658,10 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Los callbacks FCM en primer plano, al abrir una notificación y al recuperar una notificación inicial comprueban que exista una sesión activa y que no esté en curso su invalidación antes de actualizar la pantalla.
 - [x] Se evita mostrar avisos operativos tardíos en la interfaz de una identidad distinta.
 - [!] Cambio publicado; no se ejecutaron pruebas/CI en esta iteración.
+
+## Integridad de cola offline y prevención de pérdida — 2026-12-26
+- [x] La lectura de la cola falla de forma cerrada ante JSON dañado, estructura inválida, registros incompletos o ámbito UID/servidor discordante; ya no convierte esos casos en una cola vacía.
+- [x] El error de integridad se comunica en la pantalla operativa sin borrar ni sobrescribir los registros existentes.
+- [x] Una acción operativa no se envía si no pudo persistirse primero en el almacenamiento local.
+- [x] La cola pendiente se conserva al cerrar sesión y permanece aislada por agente/servidor.
+- [!] Implementación publicada; validación de almacenamiento seguro y recuperación ante corrupción queda pendiente para el cierre integral.
