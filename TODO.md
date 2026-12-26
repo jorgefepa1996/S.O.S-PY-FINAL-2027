@@ -375,3 +375,13 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Restringidas las solicitudes a rutas internas del origen HTTPS institucional; el cliente rechaza métodos HTTP no admitidos y rutas que intenten cambiar de servidor.
 - [x] Integrado el cliente en la carga de perfil/asignaciones, registro FCM y envío de acciones pendientes.
 - [ ] Continuar con la extracción del canal Socket.IO autenticado y su ciclo de reconexión, manteniendo el mismo origen institucional.
+
+
+## Desarrollo continuo — app policial (2026-12-26)
+- [x] Corregir bloqueo permanente del flush offline cuando no existe usuario autenticado: guardia previa a activar `_flushing` y liberación garantizada en `finally`.
+- [x] Liberar el `http.Client` de `PoliceApiClient` al salir de la pantalla operativa.
+- [ ] Desarrollar servicio de sesión policial para coordinar identidad Firebase, ciclo de vida del cliente API y limpieza segura al cambiar/cerrar sesión.
+- [ ] Integrar estado operativo de disponibilidad del agente con unidad/turno/permisos conforme a contratos existentes del backend.
+- [ ] Completar flujo de asignaciones policiales, incluida resolución/cierre solo cuando el backend exponga el estado y endpoint correspondiente.
+- [ ] Desarrollar reconexión coordinada REST/Socket.IO/FCM y recuperación de estado tras pérdida de conectividad.
+- [ ] Completar app ciudadana, dashboard y backend con el mismo enfoque de integración funcional continua.
