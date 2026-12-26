@@ -189,11 +189,15 @@ class ConnectivityService {
       final messageId = data['messageId'].toString();
       final emergencyId = data['emergencyId'].toString();
       // Solo un ACK con ambos identificadores coincidentes puede retirar el SOS local.
-      await _storage.acknowledgeCriticalMessage(
-        messageId,
-        emergencyId: emergencyId,
-      );
-      if (data['messageType'] == 'emergency_activated') {
+      final ownerUid = FirebaseAuth.instance.currentUser?.uid;
+      if (ownerUid != null) {
+        await _storage.acknowledgeCriticalMessage(
+          messageId,
+          emergencyId: emergencyId,
+          ownerUid: ownerUid,
+        );
+      }
+      if (ownerUid != null && data['messageType'] == 'emergency_activated') {
         await _storage.markEmergencyDeliveryConfirmed(emergencyId);
       }
       _acknowledgements.complete(messageId, emergencyId, accepted: true);
@@ -290,8 +294,13 @@ class ConnectivityService {
     Map<String, dynamic> data,
     String messageId,
   ) async {
+    final ownerUid = FirebaseAuth.instance.currentUser?.uid;
+    if (ownerUid == null || ownerUid.isEmpty) {
+      throw StateError('No se puede encolar un mensaje crítico sin sesión Firebase.');
+    }
     final envelope = <String, dynamic>{
       'messageId': messageId,
+      'ownerUid': ownerUid,
       'type': type,
       'data': data,
       'createdAt': DateTime.now().toUtc().toIso8601String(),
@@ -341,6 +350,10 @@ class ConnectivityService {
 
   Future<void> _flushPendingCriticalMessages() async {
     if (!isConnected) return;
+    final ownerUid = FirebaseAuth.instance.currentUser?.uid;
+    if (ownerUid == null || ownerUid.isEmpty) return;
+    // La outbox se lee únicamente en el ámbito de la cuenta autenticada actual.
+    // Los mensajes de otras cuentas nunca se transmiten con el token de esta sesión.
     // Si otro vaciado está en curso, esperar a que termine para no dejar un SOS
     // recién encolado esperando únicamente al siguiente temporizador periódico.
     while (_isFlushingOutbox && isConnected) {
@@ -349,7 +362,7 @@ class ConnectivityService {
     if (!isConnected) return;
     _isFlushingOutbox = true;
     try {
-      final pending = await _storage.getPendingCriticalMessages();
+      final pending = await _storage.getPendingCriticalMessages(ownerUid: ownerUid);
       for (final item in pending) {
         if (!isConnected) break;
         final data = item['data'];
