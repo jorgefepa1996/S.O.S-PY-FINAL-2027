@@ -362,6 +362,7 @@ class ConnectivityService {
     if (!isConnected) return;
     _isFlushingOutbox = true;
     try {
+      await _storage.migrateLegacyCriticalMessagesForUid(ownerUid);
       final pending = await _storage.getPendingCriticalMessages(ownerUid: ownerUid);
       for (final item in pending) {
         if (!isConnected) break;
