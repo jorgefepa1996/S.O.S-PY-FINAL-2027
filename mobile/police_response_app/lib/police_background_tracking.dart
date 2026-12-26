@@ -43,7 +43,7 @@ class PoliceBackgroundTracking {
         autoStart: false,
         isForegroundMode: true,
         notificationChannelId: channelId,
-        initialNotificationTitle: 'S.O.S.PY · Patrullaje',
+        initialNotificationTitle: 'ORIÓN PY · Patrullaje 911',
         initialNotificationContent: 'Preparando seguimiento autorizado…',
         foregroundServiceNotificationId: notificationId,
       ),
@@ -157,7 +157,7 @@ void policeTrackingServiceOnStart(ServiceInstance service) async {
         }}),
       ).timeout(const Duration(seconds: 15));
       if (response.statusCode == 401 || response.statusCode == 403) {
-        if (service is AndroidServiceInstance) await service.setForegroundNotificationInfo(title: 'S.O.S.PY · Seguimiento detenido', content: 'La sesión o vinculación institucional ya no está autorizada.');
+        if (service is AndroidServiceInstance) await service.setForegroundNotificationInfo(title: 'ORIÓN PY · Seguimiento detenido', content: 'La sesión o vinculación institucional ya no está autorizada.');
         await stopForIdentityChange();
         return;
       }
@@ -166,14 +166,14 @@ void policeTrackingServiceOnStart(ServiceInstance service) async {
       }
       if (service is AndroidServiceInstance) {
         await service.setForegroundNotificationInfo(
-          title: 'S.O.S.PY · Patrullaje activo',
+          title: 'ORIÓN PY · Patrullaje 911 activo',
           content: 'Última ubicación enviada: ${DateTime.now().toLocal().toString().substring(11, 19)}',
         );
       }
     } catch (error) {
       if (service is AndroidServiceInstance) {
         await service.setForegroundNotificationInfo(
-          title: 'S.O.S.PY · Patrullaje activo',
+          title: 'ORIÓN PY · Patrullaje 911 activo',
           content: 'Sin confirmar conexión GPS; reintentando automáticamente.',
         );
       }
