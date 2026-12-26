@@ -1,4 +1,6 @@
-# S.O.S.PY — Aplicación policial institucional
+# ORIÓN PY — Aplicación policial institucional
+
+**911 · POLICÍA NACIONAL DEL PARAGUAY**
 
 Base Flutter independiente de la aplicación ciudadana. Este componente contiene la lógica de acceso institucional, recepción y gestión de asignaciones, actualización de estados, navegación a la ubicación del incidente, GPS del móvil policial, cola local cifrada y conexión en tiempo real.
 
