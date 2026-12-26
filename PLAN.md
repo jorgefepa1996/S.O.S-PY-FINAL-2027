@@ -526,3 +526,14 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Workflow de validación policial creado vía API; `backend-dependencies.yml` ya estaba presente.
 - [ ] Comparar y reconciliar la colisión `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example` sin reemplazar valores locales.
 - `main` permanece intacta. CI principal: run `51897187303` SUCCESS.
+
+
+## Reconciliación de plantilla de entorno — 2026-12-26 (estado vigente)
+- [x] Comparada `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example` de esta rama contra la misma ruta dentro de `SOSPY_PRODUCTO_UNICO_2026-12-24(2).zip`.
+- [x] Las 11 variables y sus valores coinciden; `SOSPY_DATABASE_PATH` aparece al inicio en la rama y al final en el ZIP. La rama conserva además un comentario operativo sobre volumen persistente. No hay claves fuente ausentes ni discrepancias de valores.
+- [x] La colisión queda reconciliada sin sobrescritura: se conserva la versión de la rama; no se imprimieron ni modificaron secretos.
+- [x] Estado remoto de importación más reciente: branch `integration/orionpy-unified-import`; CI principal `51897187303` SUCCESS. Dashboard build SUCCESS con warnings ESLint; Flutter policial `pub get` y 4 tests PASS.
+- [ ] Siguen pendientes: remediación audit (50 vulnerabilidades reportadas en la auditoría anterior), warnings ESLint, validación APK/dispositivo, configuración Firebase y host institucional policial, integración funcional extremo a extremo y despliegue/prueba controlada.
+- [ ] `main` permanece sin cambios en SHA `a909ee94ab455fcb1c875d2be401595cfb347868` según última verificación disponible.
+
+Esta sección prevalece sobre estados históricos anteriores que indiquen que la app policial no está importada o que el dashboard/backend no han sido validados. La importación sí está en la rama de integración; no equivale a producto completo ni a aptitud para emergencias reales.
