@@ -653,3 +653,8 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Las colas continúan aisladas por UID + origen HTTPS; un agente nuevo no puede leer ni despachar las acciones pendientes de otro.
 - [x] Las acciones del mismo agente permanecen disponibles para reintento cuando ese agente vuelva a autenticarse en el mismo servidor.
 - [!] Esta decisión evita pérdida silenciosa de acciones operativas pendientes. No se ha ejecutado validación de persistencia en dispositivo en esta iteración.
+
+## Recepción de notificaciones durante cambio de agente — 2026-12-26
+- [x] Los callbacks FCM en primer plano, al abrir una notificación y al recuperar una notificación inicial comprueban que exista una sesión activa y que no esté en curso su invalidación antes de actualizar la pantalla.
+- [x] Se evita mostrar avisos operativos tardíos en la interfaz de una identidad distinta.
+- [!] Cambio publicado; no se ejecutaron pruebas/CI en esta iteración.
