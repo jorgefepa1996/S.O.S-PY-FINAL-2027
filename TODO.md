@@ -1,3 +1,10 @@
+## Ubicación y privacidad — 2026-12-26
+
+- [x] Retirar envío directo de coordenadas a Nominatim.
+- [ ] Documentar en política de privacidad que la geocodificación de dirección usa el servicio nativo de la plataforma (Android/iOS) y validar sus condiciones.
+- [ ] CI Flutter `51921917159` pendiente.
+
+
 ## Protección de identidad y sesión — 2026-12-26
 
 - [x] Outbox particionada por UID Firebase; no se mezcla una cola de un ciudadano con la sesión de otro.
