@@ -1,3 +1,11 @@
+## Identidad oficial y estado de integración — 2026-12-26
+
+- Nombre vigente del producto: **S.O.S-PY**. No renombrar el producto, repositorio ni documentación de identidad hasta que el 100 % del alcance esté implementado y verificado con evidencia.
+- Repositorio: `jorgefepa1996/S.O.S-PY-FINAL-2027`.
+- Rama de trabajo: `integration/orionpy-unified-import`; `main` permanece intacta.
+- Último CI ciudadano consultado: run `51924042283`; `flutter analyze` y `flutter test` aprobados; build Android debug APK en ejecución. No declarar compilación completa hasta resultado terminal.
+- La aplicación ciudadana continúa siendo el componente activo; no iniciar el componente policial antes de cerrar sus pendientes verificables.
+
 ## GPS condicionado a emergencia activa — 2026-12-26
 
 - [x] El servicio de fondo ya no mantiene un stream GPS permanente: supervisa el ID local y abre el stream solo mientras hay una emergencia activa.
@@ -615,7 +623,7 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 Esta sección prevalece sobre estados históricos anteriores que indiquen que la app policial no está importada o que el dashboard/backend no han sido validados. La importación sí está en la rama de integración; no equivale a producto completo ni a aptitud para emergencias reales.
 
 
-## ORIÓN PY — plan vigente de desarrollo policial (2026-12-26)
+## S.O.S-PY — plan vigente de desarrollo policial (2026-12-26)
 La importación del scaffold policial está completada, pero el producto policial NO está completo. Esta sección prevalece sobre las notas históricas que describen el estado anterior a la importación.
 
 ### Hechos verificados en el código remoto
@@ -654,7 +662,7 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [ ] Reejecutar y obtener PASS del job completo: el run `51903323073` falló en el paso de inventario antes de instalar Flutter, por lo que aún no valida Dart ni los tests de cola.
 
 
-## ORIÓN PY — desarrollo del cliente REST policial
+## S.O.S-PY — desarrollo del cliente REST policial
 - [x] Separado el transporte HTTP autenticado de `main.dart` en `mobile/police_response_app/lib/police_api_client.dart`.
 - [x] Centralizada la obtención del Firebase ID token, encabezados JSON, timeout, serialización de solicitudes y manejo uniforme de errores HTTP.
 - [x] Restringidas las solicitudes a rutas internas del origen HTTPS institucional; el cliente rechaza métodos HTTP no admitidos y rutas que intenten cambiar de servidor.
@@ -663,7 +671,7 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 
 
 ## Método vigente de ejecución — 2026-12-26
-- Prioridad: desarrollo funcional continuo e integración de componentes de ORIÓN PY. No interrumpir cada bloque con auditorías o ejecuciones parciales repetitivas.
+- Prioridad: desarrollo funcional continuo e integración de componentes de S.O.S-PY. No interrumpir cada bloque con auditorías o ejecuciones parciales repetitivas.
 - Los defectos encontrados durante la implementación se corrigen en el mismo flujo de desarrollo; la auditoría y validación integral del producto se reservan para cuando estén desarrollados e integrados todos los componentes.
 - Los bloqueos externos reales (credenciales institucionales, identificadores, hostname, autorizaciones) se documentan sin fabricar datos ni detener el desarrollo de lógica independiente.
 - Protección: todos los cambios de esta etapa permanecen en `integration/orionpy-unified-import`; `main` no se modifica.
@@ -757,14 +765,14 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] El contador de pendientes no exige UID cuando la sesión ya se cerró, evitando una excepción durante la reconstrucción de la pantalla.
 - [!] Publicado sin pruebas/CI en esta iteración.
 
-## Identidad visible ORIÓN PY en app policial — 2026-12-26
-- [x] Se actualizó el nombre visible de la aplicación policial y su identificación institucional a ORIÓN PY · 911 Policía Nacional del Paraguay.
+## Identidad visible S.O.S-PY en app policial — 2026-12-26
+- [x] Se actualizó el nombre visible de la aplicación policial y su identificación institucional a S.O.S-PY · 911 Policía Nacional del Paraguay.
 - [x] Se actualizaron los títulos de notificación persistente del servicio Android de patrullaje.
 - [x] README policial actualizado con la identidad institucional.
 - [!] Cambio de marca en código/documentación publicado; no implica aprobación formal de identidad gráfica ni validación de binarios.
 
 
-## ORIÓN PY — desarrollo de búsquedas de identidad autorizadas (2026-12-26)
+## S.O.S-PY — desarrollo de búsquedas de identidad autorizadas (2026-12-26)
 - [x] Revisado el árbol remoto de la rama `integration/orionpy-unified-import`: app ciudadana, app policial y dashboard/backend están presentes; existen políticas iniciales de IA, audio, contexto y frescura de fuentes.
 - [x] Añadido `dashboard/emergency-dashboard-master/ai_authorized_identity_search.js`: validación estructurada por operador autenticado, expediente/caso, sujeto registrado, finalidad, referencia de autorización, permisos explícitos, fuentes permitidas y vencimiento.
 - [x] La política exige permisos `identity.search` y `identity.search.audit`, limita la vigencia de la autorización a 24 horas como máximo, deduplica fuentes y falla cerrada ante datos incompletos.
@@ -775,7 +783,7 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - Decisión: mantener la detección actual de consultas sensibles como protección general y encaminar las búsquedas de identidad únicamente por una ruta estructurada que valide esta política. No desbloquear consultas libres por lenguaje natural.
 
 
-## ORIÓN PY — avance app ciudadana (2026-12-26)
+## S.O.S-PY — avance app ciudadana (2026-12-26)
 - [x] Revisado el estado remoto de la rama `integration/orionpy-unified-import`: app ciudadana en `mobile/panic_button_flutter-master/`, con fuentes Flutter, Android/iOS y configuración Firebase Android presente.
 - [x] Detectado PIN local inseguro por defecto `1234` y límite de cuatro dígitos.
 - [x] Implementada migración de PIN de seis dígitos: sin fallback 1234, PIN heredado de cuatro dígitos rechazado, validación de seis dígitos en almacenamiento/configuración/modal y prueba unitaria añadida (pendiente de ejecución).
