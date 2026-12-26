@@ -1,3 +1,10 @@
+## Minimización de ubicación — 2026-12-26
+
+- [x] Eliminada la consulta HTTP directa a Nominatim que enviaba latitud/longitud a un proveedor externo.
+- [x] La app conserva geocodificación mediante el proveedor nativo del sistema operativo; la procedencia y condiciones de ese servicio deben quedar reflejadas en privacidad antes del piloto.
+- [ ] CI Flutter `51921917159` pendiente para validar.
+
+
 ## Aislamiento de cuentas, notificaciones y datos de identidad — 2026-12-26
 
 - [x] Outbox crítica separada por UID Firebase; el socket solo transmite y procesa ACK de la misma identidad autenticada.
