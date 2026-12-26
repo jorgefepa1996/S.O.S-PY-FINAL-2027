@@ -622,3 +622,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 ## Notificaciones FCM durante transición de identidad — 2026-12-26
 - Los listeners FCM ahora evitan recargar asignaciones o mostrar avisos si no existe una sesión activa o si la pantalla está invalidando la identidad anterior.
 - No se ha probado con un proyecto Firebase institucional real; la configuración y entrega FCM siguen dependiendo de credenciales/servidor institucionales autorizados.
+
+## Integridad de cola offline policial — 2026-12-26
+- Se reemplazó el comportamiento que interpretaba JSON corrupto o registros de ámbito discordante como una cola vacía. Ahora se bloquea el acceso y se conserva el contenido sin sobrescribirlo.
+- La pantalla informa que requiere revisión; no despacha acciones si no pudo leer correctamente la cola.
+- Si falla el guardado local de una nueva acción, la aplicación informa que no se envió al servidor.
+- Pendiente: procedimiento institucional de recuperación, retención y depuración auditada; pruebas reales del almacenamiento seguro e idempotencia backend.
