@@ -1,3 +1,13 @@
+## Protección de identidad y cuenta — 2026-12-26
+
+- Outbox ahora se almacena por UID Firebase; la conexión Socket.IO queda ligada al UID que obtuvo el token. ACK/rechazos de un socket con identidad distinta no modifican la cola.
+- Los mensajes legacy se migran solo cuando el UID original puede demostrarse; los mensajes huérfanos no se transmiten. Se requiere revisión manual para cualquier caso legacy no atribuible.
+- Logout no está permitido si existe SOS activo o mensaje crítico pendiente. Revoca token FCM, detiene socket y servicio de fondo y solo después firma salida; si no puede revocar/detener, conserva sesión para evitar mezclar identidades.
+- Se eliminó la consulta de CI al servicio privado `turuc.com.py`. No existe integración oficial autorizada en el repo; el registro permite carga manual sin enviar CI a terceros.
+- Los logs de Auth ya no incluyen DNI, correo o UID.
+- CI Flutter run `51921718105` pendiente para validar los cambios.
+
+
 ## Bloqueo de endpoint institucional y plataforma física — 2026-12-26
 
 - El endpoint heredado `https://emergency-dashboard-utyi.onrender.com` fue retirado como default. La app ya no conecta a ese servidor ni permite enviar Firebase ID token a cualquier URL introducida.
