@@ -68,7 +68,7 @@
 - [ ] Verificar build APK en run `51919093262`.
 
 
-**Componente único en desarrollo: aplicación ciudadana ORIÓN PY.**
+**Componente único en desarrollo: aplicación ciudadana S.O.S-PY.**
 
 - [x] Confirmación de recepción SOS por ACK correlacionado; timeout/rechazo mantiene la alerta en outbox.
 - [x] Vibración breve y mensaje de éxito solo después de ACK; UI distingue SOS pendiente y confirmación tardía.
@@ -85,7 +85,7 @@
 > No comenzar otro componente hasta cerrar la aplicación ciudadana. El historial SQLite que aparece debajo es anterior y no es el foco actual.
 
 
-## Foco único vigente: completar la aplicación ciudadana ORIÓN PY (2026-12-26)
+## Foco único vigente: completar la aplicación ciudadana S.O.S-PY (2026-12-26)
 
 - [x] Inspeccionar el contrato de ACK entre app ciudadana y backend.
 - [x] Implementar correlación exacta `messageId + emergencyId`, rechazo y timeout.
@@ -398,9 +398,9 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 
 ## Importación unificada preparada — 2026-12-26
 - [x] Paquete saneado preparado: 204 archivos; SHA-256 `3ee16f9f770ca376eb4bf2b997dea4e1e263e82ded62dc809b480c2b338caf0c`.
-- [x] Automatización GitHub preparada en rama `integration/orionpy-unified-import`: verifica el hash, importa solo rutas permitidas, nunca sobrescribe archivos, crea informe de colisiones y corre pruebas.
+- [x] Automatización GitHub preparada en rama `integration/sospy-unified-import`: verifica el hash, importa solo rutas permitidas, nunca sobrescribe archivos, crea informe de colisiones y corre pruebas.
 - [x] Eliminado de la rama de integración el shim y workflow temporales de libsql; permanecen en la rama de pruebas separada.
-- [ ] Cargar el paquete exacto en `imports/ORION_PY_IMPORT_PACKAGE_2026-12-26.zip` de `integration/orionpy-unified-import`.
+- [ ] Cargar el paquete exacto en `imports/SOSPY_IMPORT_PACKAGE_2026-12-26.zip` de `integration/sospy-unified-import`.
 - [ ] Verificar ejecución del workflow, resultado `IMPORTACION_INTEGRAL_RESULTADO.md`, pruebas backend y scaffold policial.
 - [ ] Comparar y reconciliar colisiones sin sobrescribir el código SQLite actual.
 
@@ -413,7 +413,7 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Parche de compatibilidad `date-fns` 2.30.0 añadido al importador (se aplica tras verificar SHA-256 y extraer el paquete).
 - [x] Callback del label de Recharts cambiado para consultar `triggerTypeData` por índice y evitar campos inexistentes en `PieLabelRenderProps`.
 - [x] Workflow incorpora reconciliación del lockfile y `npm run build` del dashboard.
-- [ ] Ejecutar workflow manualmente desde Actions en `integration/orionpy-unified-import`; los commits realizados por la integración no iniciaron un nuevo run automáticamente.
+- [ ] Ejecutar workflow manualmente desde Actions en `integration/sospy-unified-import`; los commits realizados por la integración no iniciaron un nuevo run automáticamente.
 - [ ] Resolver cualquier error nuevo antes de habilitar Flutter.
 - [ ] Confirmar Flutter tests y commit de importación solamente después de backend + build PASS.
 
@@ -423,7 +423,7 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Pruebas backend/SQLite PASS.
 - [x] Build de producción dashboard PASS (con advertencias ESLint heredadas reportadas).
 - [x] Validación Flutter app policial PASS (`flutter pub get`, `flutter test --no-pub`).
-- [x] Importación integral guardada en `integration/orionpy-unified-import`: 201 archivos nuevos; 1 colisión preservada; no se sobrescribió `server/ENVIRONMENT.example`.
+- [x] Importación integral guardada en `integration/sospy-unified-import`: 201 archivos nuevos; 1 colisión preservada; no se sobrescribió `server/ENVIRONMENT.example`.
 - [ ] Próxima tarea atómica: comparar `server/ENVIRONMENT.example` del paquete fuente con el existente en la rama y reconciliar únicamente variables/documentación faltantes, preservando valores locales y secretos.
 - [ ] Pendiente separado de seguridad: remediar las 50 vulnerabilidades npm antes de considerar producción.
 
@@ -432,7 +432,7 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Comparar la plantilla `server/ENVIRONMENT.example` de la rama con la del ZIP fuente unificado.
 - [x] Confirmar que las 11 variables y valores coinciden; la rama añade únicamente una nota sobre volumen persistente. No fue necesario modificar la plantilla.
 - [x] Conservar el archivo existente para no sobrescribir configuración local ni introducir valores inventados.
-- [x] Confirmar que la importación unificada está en `integration/orionpy-unified-import` y que el run principal `51897187303` terminó SUCCESS.
+- [x] Confirmar que la importación unificada está en `integration/sospy-unified-import` y que el run principal `51897187303` terminó SUCCESS.
 - [ ] Auditar y priorizar los faltantes funcionales por componente; distinguir scaffold/pruebas automatizadas de funciones operativas integradas.
 - [ ] Remediar y volver a auditar las 50 vulnerabilidades registradas previamente.
 - [ ] Resolver warnings ESLint del dashboard y validar lint/build sin ocultar advertencias.
@@ -441,8 +441,8 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Diseñar y ejecutar pruebas de integración end-to-end con datos ficticios y despliegue autorizado.
 
 
-## ORIÓN PY — desarrollo de app policial (estado vigente 2026-12-26)
-La importación y el scaffold existen en `integration/orionpy-unified-import`. La app todavía no es un producto instalable: faltan plataformas nativas completas y `pubspec.lock` propio, según `mobile/police_response_app/README.md`.
+## S.O.S-PY — desarrollo de app policial (estado vigente 2026-12-26)
+La importación y el scaffold existen en `integration/sospy-unified-import`. La app todavía no es un producto instalable: faltan plataformas nativas completas y `pubspec.lock` propio, según `mobile/police_response_app/README.md`.
 
 ### Próxima secuencia de trabajo
 - [ ] Completar proyecto Flutter Android/iOS reproducible cuando estén confirmados los identificadores de paquete/bundle institucionales.
@@ -468,7 +468,7 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Obtener una ejecución CI posterior con `flutter pub get` y `flutter test --no-pub` aprobados; no cerrar la tarea todavía.
 
 
-## ORIÓN PY — desarrollo del cliente REST policial
+## S.O.S-PY — desarrollo del cliente REST policial
 - [x] Separado el transporte HTTP autenticado de `main.dart` en `mobile/police_response_app/lib/police_api_client.dart`.
 - [x] Centralizada la obtención del Firebase ID token, encabezados JSON, timeout, serialización de solicitudes y manejo uniforme de errores HTTP.
 - [x] Restringidas las solicitudes a rutas internas del origen HTTPS institucional; el cliente rechaza métodos HTTP no admitidos y rutas que intenten cambiar de servidor.
@@ -494,13 +494,13 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Conectar cambios de `authStateChanges` con el ciclo de vida del socket, temporizadores y seguimiento de ubicación para invalidar recursos al cambiar identidad desde cualquier punto.
 
 
-## ORIÓN PY — identidad única para REST y tiempo real (2026-12-26)
+## S.O.S-PY — identidad única para REST y tiempo real (2026-12-26)
 - [x] Inyectar `PoliceSession` en `PoliceApiClient`; el cliente REST ya no consulta `FirebaseAuth.instance` por separado.
 - [x] Obtener el Bearer token mediante `PoliceSession.requireIdToken(forceRefresh: true)`, compartiendo la misma frontera de identidad usada por login y Socket.IO.
 - [ ] La gestión de cambios de UID y cierre remoto de sesión debe invalidar socket, sincronización y seguimiento antes de considerar completo el ciclo de identidad.
 
 
-## ORIÓN PY — invalidación automática de sesión policial (2026-12-26)
+## S.O.S-PY — invalidación automática de sesión policial (2026-12-26)
 - [x] Escuchar `authStateChanges` desde la pantalla operativa y detectar cierre o cambio de UID.
 - [x] Al cambiar identidad, desconectar Socket.IO, detener temporizadores, bloquear nuevos flush y limpiar datos visibles del agente anterior.
 - [x] Detener el servicio GPS en segundo plano y limpiar la cola local del UID anterior.
@@ -568,13 +568,13 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Evitar exigir UID al mostrar el contador de pendientes cuando no hay sesión.
 - [ ] Validar logout desde botón, cambio de agente y pendientes almacenados durante la etapa integral final.
 
-## Marca ORIÓN PY — app policial (2026-12-26)
-- [x] Sustituir las etiquetas visibles heredadas S.O.S.PY por ORIÓN PY en la app policial y notificaciones Android.
+## Marca S.O.S-PY — app policial (2026-12-26)
+- [x] Sustituir las etiquetas visibles heredadas S.O.S.PY por S.O.S-PY en la app policial y notificaciones Android.
 - [x] Identificar el producto como 911 · Policía Nacional del Paraguay en la app y README.
 - [ ] Aplicar la identidad gráfica completa (logotipo, paleta, tipografía y recursos nativos) y validar en dispositivos durante cierre integral.
 
 
-## ORIÓN PY — tarea ejecutada: base de autorización de búsquedas de identidad
+## S.O.S-PY — tarea ejecutada: base de autorización de búsquedas de identidad
 - [x] Añadido módulo de política `ai_authorized_identity_search.js` para búsquedas dirigidas con expediente, sujeto registrado, finalidad, referencia de autorización, permisos, fuentes y vencimiento.
 - [x] Añadida prueba unitaria `tests/ai_authorized_identity_search.test.js`.
 - [ ] Ejecutar la prueba nueva en el runner Node y corregir cualquier fallo.
@@ -584,7 +584,7 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Implementar voz bidireccional y razonamiento contextual de ORIÓN IA en el Dashboard, con respuesta basada en fuentes y supervisión humana.
 
 
-## ORIÓN PY — componente 1: aplicación ciudadana (2026-12-26)
+## S.O.S-PY — componente 1: aplicación ciudadana (2026-12-26)
 - [x] Revisado árbol y fuentes actuales en `mobile/panic_button_flutter-master/`; no se reinicia ni sustituye la app original.
 - [x] Identificado PIN por defecto `1234` y controles de cuatro dígitos en almacenamiento/pantallas.
 - [x] Implementada la migración del PIN local a seis dígitos y el rechazo de valores por defecto/heredados débiles; prueba unitaria añadida, aún no ejecutada.
@@ -595,7 +595,7 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Próxima tarea: vincular confirmación/vibración SOS al ACK real del servidor; distinguir alerta guardada localmente de alerta recibida por 911.
 
 
-## ORIÓN PY — app ciudadana: corrección de build Android (2026-12-26)
+## S.O.S-PY — app ciudadana: corrección de build Android (2026-12-26)
 
 - [x] Diagnóstico del run `51922547392`: análisis Dart y tests pasaron; APK falló porque AGP 9.1.1 trata como errores las APIs DSL legacy `android {}` y `kotlinOptions`.
 - [x] Alineado el toolchain a AGP 8.13.2, Gradle 8.14.3 y Kotlin 2.2.21 sin modificar lógica funcional ni credenciales.
