@@ -60,7 +60,7 @@ class Database {
       const result = this.native.prepare(sql).run(...parsed.params);
       const context = {
         lastID: Number(result.lastInsertRowid || 0),
-        changes: Number(result.rowsAffected || 0)
+        changes: Number(result.changes ?? result.rowsAffected ?? 0)
       };
       invoke(parsed.callback, null, context);
     } catch (error) {
