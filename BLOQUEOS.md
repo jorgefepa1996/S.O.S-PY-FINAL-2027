@@ -759,3 +759,12 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Se corrigió la retención de la suscripción a `ConnectivityService.statusStream`: ahora queda asociada al State y se cancela en `dispose()`.
 - La corrección está publicada en la rama de integración; analyze, tests y APK de este commit aún deben verificarse en CI.
 - El run anterior `51923551438` seguía ejecutando el paso de APK cuando se inspeccionó; el nuevo push puede cancelarlo por la política `cancel-in-progress` y generará una validación sobre el commit corregido.
+
+
+## Bloqueos actuales — actualización 2026-12-26
+- **APK Android:** el manifiesto del servicio de fondo fue corregido en commit `374883c0aae3f18cd7239911fd4ef0bb21d489ec`. Run `51925496599` ya aprobó analyze y tests; el build APK seguía en ejecución al momento de esta nota. Bloqueo abierto hasta resultado terminal.
+- **Prueba física Android:** no se ha verificado el atajo de volumen con pantalla bloqueada/proceso terminado en un dispositivo real; Android puede mostrar su overlay/indicadores y no se promete funcionamiento silencioso sin prueba.
+- **Backend real:** falta hostname HTTPS oficial y despliegue autorizado para validar conexión/ACK de emergencia de extremo a extremo.
+- **iOS:** faltan Bundle Identifier aprobado y archivo `GoogleService-Info.plist` oficial; no se generan valores ficticios.
+- **Consolidación de ramas:** `integration/sospy-unified-import` quedó 11 commits detrás de `integration/orionpy-unified-import`; PR #3 está abierto. No fusionar ni eliminar ramas hasta revisar la diferencia/historial.
+- **Cierre del producto:** el componente ciudadano no está cerrado; y el sistema completo requiere app policial, dashboard/backend integrados, despliegue y pruebas E2E/piloto. No es un bloqueo de código que pueda resolverse inventando credenciales, hardware o autorización institucional.
