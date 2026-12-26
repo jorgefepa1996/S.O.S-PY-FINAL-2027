@@ -468,3 +468,8 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Evitar borrar acciones offline al pulsar cerrar sesión.
 - [x] Evitar exigir UID al mostrar el contador de pendientes cuando no hay sesión.
 - [ ] Validar logout desde botón, cambio de agente y pendientes almacenados durante la etapa integral final.
+
+## Marca ORIÓN PY — app policial (2026-12-26)
+- [x] Sustituir las etiquetas visibles heredadas S.O.S.PY por ORIÓN PY en la app policial y notificaciones Android.
+- [x] Identificar el producto como 911 · Policía Nacional del Paraguay en la app y README.
+- [ ] Aplicar la identidad gráfica completa (logotipo, paleta, tipografía y recursos nativos) y validar en dispositivos durante cierre integral.
