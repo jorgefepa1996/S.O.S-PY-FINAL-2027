@@ -1,6 +1,20 @@
 # TODO — S.O.S-PY-FINAL-2027
 
-## Tarea activa: persistencia configurable SQLite
+## Foco único vigente: completar la aplicación ciudadana ORIÓN PY (2026-12-26)
+
+- [x] Inspeccionar el contrato de ACK entre app ciudadana y backend.
+- [x] Implementar correlación exacta `messageId + emergencyId`, rechazo y timeout.
+- [x] Mantener SOS en outbox si no hay ACK; retirar solo con ACK coincidente.
+- [x] Mover la vibración de éxito al momento posterior al ACK en activación principal y segundo plano.
+- [x] Diferenciar en UI SOS pendiente de recepción confirmada y contemplar confirmación tardía.
+- [x] Añadir pruebas del registro de ACK.
+- [ ] Obtener resultado de CI Flutter sobre el último commit de esta rama y corregir cualquier error antes de continuar.
+- [ ] Completar el inventario de flujos funcionales ciudadanos y resolver todos los pendientes de este componente.
+- [ ] Validar build Android/iOS y pruebas controladas en dispositivos antes de cerrar el componente.
+
+> El apartado de SQLite que sigue es historial de una tarea anterior; no es el foco activo. No comenzar la app policial ni otro componente hasta cerrar la app ciudadana.
+
+## Historial anterior: persistencia configurable SQLite
 - [x] Recuperar y verificar el ZIP original (7 archivos; SHA-256 `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`).
 - [x] Validar sintaxis con `node --check` en los cuatro archivos JavaScript.
 - [x] Validar aisladamente el helper de rutas y permisos de directorio (PASS).
