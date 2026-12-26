@@ -592,3 +592,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Implementada la invalidación automática de recursos al cambiar/cerrar sesión: Socket.IO, timers, cola offline del UID anterior, datos de pantalla y seguimiento Android.
 - El servicio Android comprueba el UID autenticado antes de cada envío; el servicio se detiene si la identidad cambia.
 - Aún no se ha ejecutado validación integral en runner ni en dispositivo Android. No declarar probado el comportamiento ante cambios de sesión durante una solicitud HTTP o durante suspensión/reanudación del sistema.
+
+## Ciclo de identidad policial — endurecimiento adicional (2026-12-26)
+- Se corrigió el ciclo de vida de la escucha `PoliceSession.changes`: la pantalla operativa la registra al iniciar y la cancela al destruirse.
+- Las invalidaciones ahora se encolan secuencialmente. La pantalla no reactiva recursos de una transición que haya quedado obsoleta por un cambio de UID posterior.
+- El servicio Android cancela su escucha Firebase cuando termina por cambio de identidad, orden de parada o respuesta 401/403.
+- **Validación pendiente:** no se ejecutaron pruebas ni CI en esta iteración. No declarar este endurecimiento como compilado o probado hasta la validación integral.
