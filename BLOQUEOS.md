@@ -774,3 +774,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Run `51925496599` terminó FAILURE: análisis y tests PASS; APK FAIL por dependencias AndroidX que requieren compileSdk 34 en el módulo `geocoding_android` (API 33).
 - Corrección publicada en `integration/orionpy-unified-import`: fijar compileSdk 34 en subproyectos Android desde `android/build.gradle.kts`. Pendiente CI posterior; todavía no hay evidencia de APK instalable.
 - La prueba física no puede empezar hasta que CI genere el APK y se comparta el artefacto. Luego deben probarse atajo, pantalla bloqueada/segundo plano, ACK real y vibración posterior a confirmación.
+
+
+## APK ciudadano — requisito de compilación actualizado (2026-12-26)
+- Run `51927541873`: análisis y tests PASS; APK FAIL porque AndroidX Browser 1.9.0, Activity 1.12.4 y Core 1.17.0 requieren compileSdk 36 y la app compilaba contra API 34.
+- Corrección publicada: módulo app y subproyectos configurados para compileSdk 36. minSdk y targetSdk no se modificaron. Pendiente nuevo CI.
+- El workflow actualmente no carga el APK como artefacto; tras validar el build habrá que añadir esa publicación antes de la instalación física.
