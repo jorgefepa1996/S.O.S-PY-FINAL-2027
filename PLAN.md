@@ -1,3 +1,17 @@
+## Seguridad de conexión y cierre de evidencia — 2026-12-26
+
+- [x] Retirado el endpoint heredado Render como valor por defecto; el servidor principal solo se acepta si coincide con `SOSPY_API_BASE_URL` compilado en la app.
+- [x] Añadida política de endpoint exacto: HTTPS, sin userinfo/query/fragment/path arbitrario; fallback únicamente si está autorizado por build o localhost/emulador en debug.
+- [x] `ConnectivityService.connect` y `testConnection` bloquean hosts no autorizados antes de transmitir Firebase ID token.
+- [x] Eliminado el campo manual de API key sin uso de la pantalla de configuración; el cliente usa Firebase ID token.
+- [x] Pruebas unitarias de allowlist añadidas.
+- [x] Cierre de emergencia ahora detiene evidencia solo tras ACK; cancelar el diálogo conserva la captura.
+- [ ] No hay hostname oficial aprobado incluido en el build: el cliente permanece offline/outbox hasta configurar `SOSPY_API_BASE_URL` legítimo.
+- [ ] CI Flutter del estado más reciente: run `51920830880` pendiente.
+- [ ] Prueba física de volumen con pantalla bloqueada sigue pendiente; el servicio actualmente deja pasar las teclas para preservar el control normal de volumen, por lo que no se garantiza ausencia del overlay/sonido del sistema.
+- [ ] iOS requiere Bundle Identifier aprobado y Firebase iOS oficial; no inventar estos datos.
+
+
 ## Avance funcional — contrato SOS, refuerzos y cierre (2026-12-26)
 
 - [x] El móvil espera ACK correlacionado por `messageId + emergencyId` para SOS, refuerzos, resolución y cancelación.
