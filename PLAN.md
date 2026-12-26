@@ -950,5 +950,19 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Diagnóstico del CI `51996317204`: fallaba antes de Flutter porque el verificador exigía 13 archivos, aunque el árbol versionado contiene 16.
 - [x] Confirmado que los tres archivos omitidos por el inventario son `lib/police_api_client.dart`, `lib/police_session.dart` y `pubspec.lock`; son parte del estado real del scaffold y no deben eliminarse.
 - [x] Actualizado `scripts/verify-police-scaffold.sh` para exigir los 16 archivos y mantener la comprobación de inventario exacto.
-- [ ] Ejecutar y confirmar el CI nuevo; no declarar verificado hasta que termine correctamente.
+- [x] CI 51997078128 (Police scaffold validation, commit c3b8551f0dfa93f225a51403bdfefd3daddc54b0) terminó success; job inventory-and-shell y sus pasos finalizaron correctamente.
 - [!] No se eliminó ni sobrescribió código funcional; no se modificaron credenciales, endpoints ni configuración institucional.
+
+
+## Contrato REST/Socket.IO de la app policial — contraste con backend (2026-12-26)
+- [x] Contrastados los métodos y rutas usados por mobile/police_response_app/lib/main.dart con dashboard/emergency-dashboard-master/server.js, mobile_auth.js, database.js y location_quality.js.
+- [x] REST confirmado: GET /api/police/mobile/me devuelve unit{id, unitCode, department, status}; la app lee esos campos.
+- [x] REST confirmado: GET /api/police/mobile/assignments devuelve assignments[] con id, emergency_id, status, activated_at, emergency_status, latitude, longitude, accuracy, address, location_quality y location_captured_at; coincide con los campos que consume la pantalla.
+- [x] REST confirmado: POST /api/police/mobile/device-token acepta {fcmToken, platform}, con plataforma android|ios.
+- [x] REST confirmado: POST /api/police/mobile/assignments/:id/ack confirma recepción; el outbox añade clientEventId y el backend valida su formato.
+- [x] REST confirmado: PATCH /api/police/mobile/assignments/:id/status acepta status=en_route|on_scene; el backend aplica transición de estado y rechaza transición inválida con HTTP 409.
+- [x] REST confirmado: POST /api/police/mobile/location acepta {location:{latitude, longitude, accuracy, source, capturedAt}}; la ubicación en primer plano y el servicio Android usan esa ruta.
+- [x] Tiempo real confirmado: namespace /police, autenticación Socket.IO mediante auth.firebaseIdToken; servidor verifica Firebase ID token y móvil activo. Eventos consumidos: police_connected, police_assignment_created, police_assignment_updated, police_unit_status_updated.
+- [!] Brecha funcional comprobada: el contrato móvil actual solo permite confirmar recepción, en_route y on_scene; no existe en este contrato una acción policial de resuelta/completada. La pantalla tampoco ofrece ese botón. No se simulará ni se mapeará on_scene como resolución.
+- [!] La app no consulta ni modifica turno/disponibilidad individual; el backend móvil exige agente Firebase vinculado a un móvil activo y expone el estado del móvil, pero no un endpoint móvil específico de turno/guardia.
+- [ ] Próxima tarea atómica: revisar el flujo de cierre/resolución ya existente en backend/dashboard y sus reglas de autorización; decidir el contrato correcto antes de añadir una acción de resolución en la app. No inventar endpoint ni transición.
