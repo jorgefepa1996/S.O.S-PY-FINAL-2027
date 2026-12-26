@@ -521,3 +521,11 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 
 
 - Las ejecuciones `51893739931` y `51893783788` fallaron al comprobar que aún no existía el ZIP en `imports/`; el log confirma ese motivo. El disparador se restringió al archivo ZIP exacto y se añadieron Node 24.12.0 y pruebas Flutter policiales. No se modificó el código de producto ni se importaron archivos en esos runs.
+
+
+## Bloqueo activo — revalidación TypeScript/importación (2026-12-26)
+- El run `51895970935` falló en TypeScript: incompatibilidad entre `date-fns@4.4.0` y `typescript@4.9.5`; además el label de Recharts usaba propiedades `type` y `percentage` que no existen en `PieLabelRenderProps`.
+- Se publicaron correcciones en `scripts/import-orionpy-source.py` y `.github/workflows/import-orionpy-source.yml` en `integration/orionpy-unified-import`. El importador fija `date-fns@2.30.0` y ajusta el label; el workflow regenera lockfile, ejecuta `npm ci`, suite backend y build del dashboard.
+- **Pendiente de evidencia:** el workflow actualizado aún no tiene un run asociado. Debe iniciarse desde GitHub Actions con `workflow_dispatch` en la rama `integration/orionpy-unified-import`. No declarar corrección validada, importación guardada ni Flutter PASS antes del resultado.
+- La auditoría de dependencias del dashboard continúa registrando 50 vulnerabilidades (1 crítica, 23 altas, 17 moderadas, 9 bajas) en el último `npm ci`; esta tarea no remedia esas vulnerabilidades.
+- `main` no se modificó.
