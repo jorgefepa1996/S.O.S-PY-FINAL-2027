@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -14,7 +15,7 @@ class FCMService {
   final FirebaseMessaging _fcm = FirebaseMessaging.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   bool _messageListenersRegistered = false;
-  bool _tokenRefreshListenerRegistered = false;
+  StreamSubscription<String>? _tokenRefreshSubscription;
 
   Future<void> initialize() async {
     // 1. Solicitar permisos
@@ -102,6 +103,9 @@ class FCMService {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return true;
 
+    await _tokenRefreshSubscription?.cancel();
+    _tokenRefreshSubscription = null;
+
     var removedFromFirestore = false;
     var deletedFromMessaging = false;
     try {
@@ -121,7 +125,9 @@ class FCMService {
       log('No se pudo invalidar el token FCM local: $error');
     }
 
-    return removedFromFirestore || deletedFromMessaging;
+    final revoked = removedFromFirestore || deletedFromMessaging;
+    if (!revoked) onTokenRefresh();
+    return revoked;
   }
 
   Future<void> updateTokenInFirestore() async {
@@ -142,9 +148,8 @@ class FCMService {
   }
 
   void onTokenRefresh() {
-    if (_tokenRefreshListenerRegistered) return;
-    _tokenRefreshListenerRegistered = true;
-    _fcm.onTokenRefresh.listen((newToken) async {
+    if (_tokenRefreshSubscription != null) return;
+    _tokenRefreshSubscription = _fcm.onTokenRefresh.listen((newToken) async {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null || newToken.isEmpty) return;
       try {
