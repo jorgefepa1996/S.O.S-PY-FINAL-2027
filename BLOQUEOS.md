@@ -444,3 +444,9 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - **Próxima acción:** prueba aislada en Node 18.20.8 y Node 22 que instale el paquete, confirme binding N-API real, abra archivo en disco y ejecute persistencia, concurrencia, rollback, backup/reapertura, suite existente y `npm audit` completo y de producción. Si falla alguna validación, no migrar.
 - **Advertencia de seguridad runtime:** Node 18 está EOL desde 2025-04-30 y ya no recibe parches. La compatibilidad solicitada puede comprobarse, pero Node 18 no debe considerarse destino de producción seguro; producción debe correr Node 22 LTS o superior.
 - No se modificó el driver, `package.json` ni lockfile. PR #1 sigue draft y sin merge; `main` sigue intacta.
+
+
+## Evidencia pendiente — cierre público SQLite (2026-12-25)
+- El código de `EmergencyDatabase.close()` y sus pruebas de error/reintento están presentes en `integration/sqlite-persistence`.
+- El commit corregido `47c3cf0ddc6323d2a34aaa2b57987b0f5f383aff` no tiene check-runs ni statuses asociados (consulta GitHub: `total_count=0`; estado `pending`).
+- Un run anterior falló (`51657958356`) y otro anterior fue exitoso (`51657785490`), pero no validan el commit corregido. Mantener la validación como pendiente hasta ejecutar CI en el SHA corregido.
