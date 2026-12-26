@@ -249,3 +249,10 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Ejecutar pruebas E2E, seguridad y campo antes de declarar piloto listo.
 
 **Criterio:** no aumentar porcentajes por documentación, scaffolds no importados, workflows de runner ni código sin pruebas. Recalcular solo al cerrar evidencia verificable de cada nivel.
+
+
+## Próxima ejecución aislada libsql Node 22/24 — 2026-12-26
+- [x] Evitar crear una rama duplicada: ya existía `test/libsql-node18-node22`; se preservó y se creó `test/libsql-node22-node24` para la matriz solicitada.
+- [x] Workflow temporal fijado a `libsql@0.5.29`, con Node 22.24.0 y 24.12.0. Sin cambios a `package.json`, `package-lock.json` ni código del backend principal.
+- [ ] Esperar y revisar los dos jobs de Actions, incluidos logs de binding, archivo, cierre/reapertura y auditorías.
+- [ ] No pasar a adaptador ni modificar PR #1 hasta resolver cualquier fallo y tener evidencia de compatibilidad.
