@@ -493,3 +493,5 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - La auditoría 0 del workspace libsql no representa auditoría completa del dashboard/backend.
 
 - Run `51892602190` todavía no ha terminado: Node 24.12.0 en configuración y Node 22.24.0 en cola al último sondeo. No hay aún resultado de contrato backend con libsql.
+
+- El primer run de contrato `51892602190` falló en ambos Node por diferencia concreta: libsql añade propiedad `_metadata` a los objetos de fila, mientras que sqlite3 devuelve solo columnas. Se corrigió el adaptador de CI para normalizar la salida. La suite no ha pasado aún; quedan por verificar backups, lastID/changes, FIFO y cierre.
