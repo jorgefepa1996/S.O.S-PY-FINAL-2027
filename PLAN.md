@@ -564,3 +564,12 @@ La importación del scaffold policial está completada, pero el producto policia
 
 ### Regla de ejecución
 Cada iteración implementa una mejora funcional concreta con test asociado, corrige cualquier fallo y actualiza PLAN/TODO/BLOQUEOS. No se abre otra auditoría general salvo que un fallo o cambio de contrato lo exija. No se declara listo para producción ni emergencias reales sin pruebas integrales y autorización institucional.
+
+
+## Cola offline policial — aislamiento de identidad (2026-12-26)
+- [x] Introducido `PoliceOutboxScope`: la clave de almacenamiento queda ligada al UID Firebase y al origen HTTPS normalizado del servidor.
+- [x] Cada elemento guarda UID y servidor; lectura y envío vuelven a comprobar ambos valores.
+- [x] `PoliceHome` usa el mismo ámbito para encolar acciones/ubicaciones, consultar pendientes, sincronizar y limpiar al cerrar sesión.
+- [x] La cola antigua `sospy_police_outbox_v1` no se consulta ni se reenvía: no tiene identidad verificable.
+- [x] Añadidas pruebas con almacenamiento en memoria para separación por agente, separación por servidor, cola antigua, FIFO/reintento y rechazo de ámbito inválido.
+- [ ] Pendiente ejecutar el workflow Flutter y corregir cualquier error antes de marcar la tarea verificada.
