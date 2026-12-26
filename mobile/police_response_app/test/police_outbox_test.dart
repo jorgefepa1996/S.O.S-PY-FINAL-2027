@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sospy_police_response/police_outbox.dart';
 
@@ -36,8 +37,8 @@ void main() {
     final agentA = scope('agent-A');
     final agentB = scope('agent-B');
 
-    await outbox.enqueueAction(agentA, 'POST', '/assignments/1/ack', {});
-    await outbox.enqueueAction(agentB, 'POST', '/assignments/2/ack', {});
+    await outbox.enqueueAction(agentA, 'POST', '/api/police/mobile/assignments/1/ack', {});
+    await outbox.enqueueAction(agentB, 'POST', '/api/police/mobile/assignments/2/ack', {});
 
     expect(await outbox.pendingCount(agentA), 1);
     expect(await outbox.pendingCount(agentB), 1);
@@ -58,8 +59,8 @@ void main() {
     final production = scope('agent-A', serverA);
     final staging = scope('agent-A', serverB);
 
-    await outbox.enqueueAction(production, 'POST', '/assignments/1/ack', {});
-    await outbox.enqueueAction(staging, 'POST', '/assignments/2/ack', {});
+    await outbox.enqueueAction(production, 'POST', '/api/police/mobile/assignments/1/ack', {});
+    await outbox.enqueueAction(staging, 'POST', '/api/police/mobile/assignments/2/ack', {});
 
     expect(await outbox.pendingCount(production), 1);
     expect(await outbox.pendingCount(staging), 1);
@@ -87,8 +88,8 @@ void main() {
 
   test('conserva FIFO y pendientes si el envío falla', () async {
     final agent = scope('agent-A');
-    await outbox.enqueueAction(agent, 'POST', '/first', {});
-    await outbox.enqueueAction(agent, 'POST', '/second', {});
+    await outbox.enqueueAction(agent, 'POST', '/api/police/mobile/assignments/1/ack', {});
+    await outbox.enqueueAction(agent, 'POST', '/api/police/mobile/assignments/2/ack', {});
 
     final attempted = <String>[];
     final failed = await outbox.flush(agent, (item) async {
@@ -96,7 +97,7 @@ void main() {
       throw Exception('sin conexión');
     });
 
-    expect(attempted, ['/first']);
+    expect(attempted, ['/api/police/mobile/assignments/1/ack']);
     expect(failed.pending, 2);
 
     final retried = <String>[];
@@ -105,9 +106,74 @@ void main() {
       return true;
     });
 
-    expect(retried, ['/first', '/second']);
+    expect(retried, ['/api/police/mobile/assignments/1/ack', '/api/police/mobile/assignments/2/ack']);
     expect(success.sent, 2);
     expect(success.pending, 0);
+  });
+
+  test('solo encola ACK y cambios de estado admitidos por el backend', () async {
+    final agent = scope('agent-A');
+    await outbox.enqueueAction(
+      agent, 'POST', '/api/police/mobile/assignments/abc-123/ack', {},
+    );
+    await outbox.enqueueAction(
+      agent, 'PATCH', '/api/police/mobile/assignments/abc-123/status',
+      {'status': 'en_route'},
+    );
+    await outbox.enqueueAction(
+      agent, 'PATCH', '/api/police/mobile/assignments/abc-123/status',
+      {'status': 'on_scene'},
+    );
+
+    expect(await outbox.pendingCount(agent), 3);
+  });
+
+  test('rechaza métodos, rutas, segmentos y estados fuera del contrato', () async {
+    final agent = scope('agent-A');
+    final invalid = <List<dynamic>>[
+      ['DELETE', '/api/police/mobile/assignments/1/ack', <String, dynamic>{}],
+      ['GET', '/api/police/mobile/assignments/1/ack', <String, dynamic>{}],
+      ['POST', '/api/police/mobile/assignments/1/other', <String, dynamic>{}],
+      ['POST', '/api/police/mobile/assignments/1/ack/extra', <String, dynamic>{}],
+      ['POST', '/api/police/mobile/assignments/../ack', <String, dynamic>{}],
+      ['PATCH', '/api/police/mobile/assignments/1/status', <String, dynamic>{'status': 'resolved'}],
+      ['PATCH', '/api/police/mobile/assignments/1/status', <String, dynamic>{'status': 'completed'}],
+      ['PATCH', '/api/police/mobile/assignments/1/status', <String, dynamic>{'status': 'on_scene', 'admin': true}],
+    ];
+
+    for (final operation in invalid) {
+      await expectLater(
+        outbox.enqueueAction(
+          agent,
+          operation[0] as String,
+          operation[1] as String,
+          operation[2] as Map<String, dynamic>,
+        ),
+        throwsArgumentError,
+      );
+    }
+    expect(await outbox.pendingCount(agent), 0);
+  });
+
+  test('bloquea una operación no admitida ya persistida sin borrarla', () async {
+    final agent = scope('agent-A');
+    store.values[agent.storageKey] = jsonEncode([
+      {
+        'id': 'legacy-action',
+        'kind': 'action',
+        'scopeUid': agent.uid,
+        'scopeServer': agent.serverOrigin,
+        'method': 'PATCH',
+        'path': '/api/police/mobile/assignments/1/status',
+        'body': {'status': 'resolved'},
+      }
+    ]);
+
+    await expectLater(
+      outbox.flush(agent, (_) async => true),
+      throwsStateError,
+    );
+    expect(store.values[agent.storageKey], contains('resolved'));
   });
 
   test('rechaza UID vacío y servidores que no sean origen HTTPS', () {
