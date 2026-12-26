@@ -276,7 +276,7 @@ class _PermissionSettingsScreenState extends State<PermissionSettingsScreen>
           _buildPermissionItem(
             icon: Icons.volume_up_rounded,
             title: 'Atajo físico de volumen',
-            subtitle: 'Activación Android al mantener Vol+ y Vol− simultáneamente.',
+            subtitle: 'Atajo Vol+ y Vol−. Se conserva el volumen normal; Android puede mostrar su indicador de volumen.',
             isOk: _accessibilityEnabled,
             onTap: () async {
               await _permissionService.requestAccessibilityPermission();
