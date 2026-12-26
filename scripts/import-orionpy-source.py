@@ -49,6 +49,28 @@ with zipfile.ZipFile(ARCHIVE) as bundle:
         imported.append(name)
 
 ARCHIVE.unlink()
+
+# Apply narrowly scoped compatibility fixes to the imported dashboard source.
+def replace_once(relative_path: str, old_text: str, new_text: str) -> None:
+    target = root / relative_path
+    if not target.is_file():
+        raise SystemExit(f"ERROR: falta archivo requerido para parche de compatibilidad: {relative_path}")
+    content = target.read_text(encoding="utf-8")
+    occurrences = content.count(old_text)
+    if occurrences != 1:
+        raise SystemExit(f"ERROR: parche no aplicado en {relative_path}; coincidencias esperadas=1, encontradas={occurrences}.")
+    target.write_text(content.replace(old_text, new_text, 1), encoding="utf-8")
+
+replace_once(
+    "dashboard/emergency-dashboard-master/package.json",
+    '"date-fns": "^4.1.0"',
+    '"date-fns": "2.30.0"',
+)
+replace_once(
+    "dashboard/emergency-dashboard-master/src/components/AnalyticsDashboard.tsx",
+    'label={({ type, percentage }) => `${type}: ${percentage}%`}',
+    'label={({ index }: { index?: number }) => {\n                  const item = analyticsData.triggerTypeData[index ?? -1];\n                  return item ? `${item.type}: ${item.percentage}%` : "";\n                }}',
+)
 report = [
     "# Resultado de importación de ORIÓN PY",
     "",
