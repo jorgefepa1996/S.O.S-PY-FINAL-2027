@@ -321,3 +321,4 @@ class AuthService {
       rethrow;
     }
   }
+}
