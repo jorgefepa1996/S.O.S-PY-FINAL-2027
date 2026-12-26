@@ -120,10 +120,7 @@ class HomeController {
       // No hay emergencia → activar pánico
       print('🚨 Shake: Activando PÁNICO por agitación del dispositivo...');
       try {
-        // Vibrar para dar feedback al usuario
-        if (await Vibration.hasVibrator() ?? false) {
-          await Vibration.vibrate(pattern: [0, 200, 100, 200, 100, 500]);
-        }
+        // El feedback SOS se emite únicamente después del ACK real del servidor.
         await handlePanic(triggerType: 'shake');
       } catch (e) {
         print('❌ Error activando pánico por shake: $e');
@@ -403,16 +400,10 @@ class HomeController {
     );
   }
 
-  Future<void> handlePanic({
+  Future<bool> handlePanic({
     String triggerType = 'manual_long_press',
     bool isTest = false,
   }) async {
-    if (await Vibration.hasVibrator() ?? false) {
-      await Vibration.vibrate(duration: 500);
-    } else {
-      await HapticFeedback.heavyImpact();
-    }
-
     if (isActivated && currentEmergencyId != null) {
       Position? position;
       try {
@@ -429,7 +420,8 @@ class HomeController {
             : null,
         'timestamp': DateTime.now().toIso8601String(),
       });
-      return;
+      // El evento de refuerzo no tiene ACK implementado en el contrato actual.
+      return false;
     }
 
     // Registrar la emergencia localmente ANTES de consultar GPS o red.
@@ -492,7 +484,19 @@ class HomeController {
         'locationStatus': 'pending',
         'timestamp': DateTime.now().toUtc().toIso8601String(),
       };
-      await _connectivity.emitReliable('emergency_activated', emergencyPayload);
+      final serverConfirmed = await _connectivity.emitReliableAndWaitForAck(
+        'emergency_activated',
+        emergencyPayload,
+      );
+      if (serverConfirmed) {
+        if (await Vibration.hasVibrator() ?? false) {
+          await Vibration.vibrate(duration: 120);
+        } else {
+          await HapticFeedback.selectionClick();
+        }
+      } else {
+        print('⏳ SOS conservado localmente; todavía no hay ACK del servidor.');
+      }
 
       // GPS y dirección se obtienen DESPUÉS de poner SOS en la cola de envío.
       Position? position;
@@ -566,10 +570,13 @@ class HomeController {
       } catch (e) {
         print('⚠️ No se pudo iniciar seguimiento en segundo plano: $e');
       }
+      onStateChanged?.call();
+      return serverConfirmed;
     } catch (e) {
-      // Mantener estado activo: la alerta local ya fue registrada.
+      // Mantener estado activo: la alerta local ya fue registrada y sigue pendiente.
       print('⚠️ SOS registrado localmente; operación secundaria falló: $e');
       onStateChanged?.call();
+      return false;
     }
   }
 
