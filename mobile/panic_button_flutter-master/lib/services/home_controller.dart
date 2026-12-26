@@ -81,6 +81,7 @@ class HomeController {
     _connectivity.messageStream.listen((data) {
       final type = data['type'];
       if (type == 'emergency_received_ack' &&
+          data['messageType'] == 'emergency_activated' &&
           data['emergencyId']?.toString() == currentEmergencyId) {
         isDeliveryConfirmed = true;
         onStateChanged?.call();
