@@ -308,3 +308,12 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 
 - [x] Corregido el trigger: solo se dispara con el push del ZIP exacto en `imports/`. Las ejecuciones iniciales `51893739931` y `51893783788` fallaron por ausencia esperada del paquete antes de su carga; no importaron archivos ni tocaron código funcional.
 - [ ] Confirmar el run posterior a la carga; no usar las ejecuciones prematuras como evidencia de fallo de producto.
+
+
+## Siguiente iteración — desbloqueo TypeScript dashboard (2026-12-26)
+- [x] Parche de compatibilidad `date-fns` 2.30.0 añadido al importador (se aplica tras verificar SHA-256 y extraer el paquete).
+- [x] Callback del label de Recharts cambiado para consultar `triggerTypeData` por índice y evitar campos inexistentes en `PieLabelRenderProps`.
+- [x] Workflow incorpora reconciliación del lockfile y `npm run build` del dashboard.
+- [ ] Ejecutar workflow manualmente desde Actions en `integration/orionpy-unified-import`; los commits realizados por la integración no iniciaron un nuevo run automáticamente.
+- [ ] Resolver cualquier error nuevo antes de habilitar Flutter.
+- [ ] Confirmar Flutter tests y commit de importación solamente después de backend + build PASS.
