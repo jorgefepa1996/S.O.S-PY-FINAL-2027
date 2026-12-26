@@ -483,3 +483,11 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - `node-gyp@13.2.0` ya documenta `tar@8.0.2`, pero su matriz de engines es `^22.22.2 || ^24.15.0 || >=26.0.0`. Esto demuestra que existe una línea upstream que consume tar 8.0.2, pero no es una solución drop-in para `sqlite3@6.0.1`, que declara `node-gyp@12.x` opcional/peer. Forzar node-gyp 13.x requeriría override fuera del contrato declarado y además el driver node-sqlite3 está archivado/deprecated. No se recomienda esa combinación.
 - `tar@8.2.1` es la versión publicada más reciente observada al 2026-12-26; la rama 8 requiere Node >=22 y cambia API respecto a 7 (incluye eliminación de callbacks y comandos/streams diferentes). No debe forzarse dentro de las dependencias actuales que declaran rangos 6.x o 7.x.
 - Alcance: el triaje cubre el lockfile y los siete archivos SQLite actualmente presentes en `dashboard/emergency-dashboard-master` de la rama de integración; no certifica todavía el árbol completo del dashboard/backend, que debe reauditarse después de la importación integral.
+
+
+## Contrato real libsql — 2026-12-26
+- La prueba básica libsql en Node 22.24.0 y 24.12.0 fue SUCCESS y ambos npm audit temporales informaron 0 vulnerabilidades; logs verificados.
+- El nuevo adaptador es un shim de CI y NO es apto para producción. Emula callback de sqlite3 sobre API síncrona de libsql; requiere validación con la suite real y pruebas adicionales antes de considerarlo.
+- Puntos de riesgo que la suite existente debe confirmar: `VACUUM INTO ?` con parámetros, `lastID/changes`, semántica de callback/contexto, PRAGMA busy_timeout, FIFO, rollback, cierre fallido/reintento y FK.
+- No se cambia el driver ni lockfile de integración. Si el contrato falla, corregir el shim o descartar libsql; nunca ocultar fallos con skip ni adaptar la aplicación a una prueba falsa.
+- La auditoría 0 del workspace libsql no representa auditoría completa del dashboard/backend.
