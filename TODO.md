@@ -273,3 +273,6 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] No modificar package.json/package-lock.json ni fusionar PR #1 hasta validar todo el contrato y auditoría global.
 
 - [ ] Run `51892602190` está en ejecución/cola; revisar los dos jobs y corregir cualquier error real del adaptador antes de cerrar la validación.
+
+- [x] Corregida primera incompatibilidad observada en el shim: retirar `_metadata` de filas devueltas por libsql para preservar el contrato de filas de sqlite3.
+- [ ] Reejecutar suite completa y revisar el siguiente resultado; no ocultar errores de SQL ni modificar aserciones del backend.
