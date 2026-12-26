@@ -869,3 +869,7 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Consultados los runs asociados a ese SHA con evento `push`: no había ejecución; el commit documental no coincidió con los filtros de rutas del workflow.
 - [ ] Forzar una ejecución sobre el HEAD vigente mediante un cambio mínimo en el propio workflow (ruta incluida en el filtro push); verificar `flutter analyze`, `flutter test` y `flutter build apk --debug` antes de aceptar la compilación.
 - [ ] Si alguna etapa falla, corregir únicamente la causa demostrada por sus logs y repetir CI.
+
+- [x] Run `51958105001`, intento 1: `flutter analyze` SUCCESS y `flutter test` SUCCESS.
+- [ ] El paso `Build Android debug APK` falló al descargar `org.jetbrains.kotlin:kotlin-stdlib:2.0.21` desde Maven Central: HTTP 429 Too Many Requests. No es un error de compilación Dart/Kotlin demostrado; es un rechazo temporal del repositorio de dependencias.
+- [x] Reintentados únicamente los jobs fallidos; intento 2 quedó en cola. Esperar y verificar el build APK antes de cerrar esta tarea.
