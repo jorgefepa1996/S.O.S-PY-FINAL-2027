@@ -297,7 +297,6 @@ Future<void> _handleBackgroundPanic(
       } catch (e) {
         print('⚠️ [BG] No se pudo actualizar el widget; SOS continúa: $e');
       }
-      service.invoke('panic_activated', {'emergencyId': emergencyId});
       final serverConfirmed = await connectivity.emitReliableAndWaitForAck('emergency_activated', {
         'emergencyId': emergencyId,
         'triggerType': triggerType,
@@ -309,6 +308,10 @@ Future<void> _handleBackgroundPanic(
         'location': null,
         'locationStatus': 'pending',
         'timestamp': DateTime.now().toUtc().toIso8601String(),
+      });
+      service.invoke('panic_activated', {
+        'emergencyId': emergencyId,
+        'deliveryConfirmed': serverConfirmed,
       });
       if (serverConfirmed) {
         if (await Vibration.hasVibrator() ?? false) {
