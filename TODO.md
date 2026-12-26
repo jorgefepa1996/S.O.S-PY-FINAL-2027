@@ -216,3 +216,12 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [!] No es drop-in del driver actual: hay que adaptar callback API y preservar `lastID/changes`, transacciones serializadas, backups, cierre y readiness.
 - [!] Node 18 está EOL desde 2025-04-30; compatibilidad técnica no equivale a runtime seguro. Mantenerlo solo como prueba transitoria y usar Node 22 LTS o superior en producción.
 - [ ] Siguiente: workflow aislado Node 18.20.8/22 con `libsql@0.5.29`, archivo real, pruebas de transacción/rollback/backup/reapertura y auditoría completa + producción. No modificar driver ni lockfile del PR antes de validar.
+
+
+## Auditoría de cierre público SQLite — 2026-12-25
+- [x] Verificado en `integration/sqlite-persistence` que `EmergencyDatabase.close()` existe como API pública, es idempotente mediante `closePromise`, espera `schemaReady` y la cola FIFO, espera el callback de `sqlite3.Database.close()` y propaga el error original.
+- [x] Verificado que `tests/database_path.test.js` cubre propagación de error de cierre simulado, reintento y liberación del handle después del cierre.
+- [ ] Falta evidencia de GitHub Actions para el commit corregido `47c3cf0ddc6323d2a34aaa2b57987b0f5f383aff`: la consulta de `check-runs` y `statuses` devuelve cero comprobaciones y estado `pending`. No marcar esta corrección como validada en CI.
+- Evidencia histórica: run `51657785490` fue SUCCESS en `f5feea0bb86f5387ed3a2dbcd3cb776879d41267`; run `51657958356` fue FAILURE en `59c09df3ec8e854c796b6d908b98fb48beac83c0`. Ninguno valida el commit corregido posterior.
+- No se modificó código en esta iteración. No fusionar ni desplegar.
+- Próxima acción: disparar y verificar el workflow de SQLite sobre el commit corregido; luego continuar con la investigación de la vulnerabilidad crítica `tar`.
