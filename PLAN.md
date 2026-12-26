@@ -606,3 +606,10 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Añadida la acción explícita «Cerrar sesión y cambiar de agente» cuando existe una sesión conservada.
 - [x] Conservada la validación del origen HTTPS institucional antes de permitir el login.
 - Cambios publicados en `integration/orionpy-unified-import`: `cbfb8e22`, `4252e3cd`, `9f9f2557`.
+
+
+## Desarrollo continuo — cliente REST ligado a sesión policial (2026-12-26)
+- [x] `PoliceApiClient` recibe la instancia `PoliceSession` desde `PoliceHome`.
+- [x] Eliminada la dependencia directa de `FirebaseAuth` dentro del cliente REST; la obtención del token pasa por `PoliceSession.requireIdToken`.
+- [x] Login, Socket.IO y REST comparten ahora la misma abstracción de sesión y el mismo usuario Firebase.
+- Esta modificación no configura ni habilita un servidor institucional; la validación del host HTTPS/allowlist continúa obligatoria.
