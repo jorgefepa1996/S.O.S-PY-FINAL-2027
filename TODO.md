@@ -327,3 +327,16 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [x] Importación integral guardada en `integration/orionpy-unified-import`: 201 archivos nuevos; 1 colisión preservada; no se sobrescribió `server/ENVIRONMENT.example`.
 - [ ] Próxima tarea atómica: comparar `server/ENVIRONMENT.example` del paquete fuente con el existente en la rama y reconciliar únicamente variables/documentación faltantes, preservando valores locales y secretos.
 - [ ] Pendiente separado de seguridad: remediar las 50 vulnerabilidades npm antes de considerar producción.
+
+
+## Reconciliación de plantilla y estado de importación — 2026-12-26
+- [x] Comparar la plantilla `server/ENVIRONMENT.example` de la rama con la del ZIP fuente unificado.
+- [x] Confirmar que las 11 variables y valores coinciden; la rama añade únicamente una nota sobre volumen persistente. No fue necesario modificar la plantilla.
+- [x] Conservar el archivo existente para no sobrescribir configuración local ni introducir valores inventados.
+- [x] Confirmar que la importación unificada está en `integration/orionpy-unified-import` y que el run principal `51897187303` terminó SUCCESS.
+- [ ] Auditar y priorizar los faltantes funcionales por componente; distinguir scaffold/pruebas automatizadas de funciones operativas integradas.
+- [ ] Remediar y volver a auditar las 50 vulnerabilidades registradas previamente.
+- [ ] Resolver warnings ESLint del dashboard y validar lint/build sin ocultar advertencias.
+- [ ] Completar validación Android de app ciudadana y app policial (build/APK y dispositivo, con configuración oficial).
+- [ ] Resolver host HTTPS institucional y Firebase policial; no usar tokens reales mientras no exista allowlist segura.
+- [ ] Diseñar y ejecutar pruebas de integración end-to-end con datos ficticios y despliegue autorizado.
