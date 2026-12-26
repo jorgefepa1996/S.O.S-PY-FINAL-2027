@@ -462,3 +462,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Propagar el resultado del vaciado de cola a la acción del operador.
 - [x] Evitar falsos mensajes de confirmación cuando el servidor rechaza acciones o el vaciado no pudo ejecutarse.
 - [ ] Validar respuestas 2xx/400/404/409, desconexión y reintento durante cierre integral.
+
+## App policial — cierre manual de sesión (2026-12-26)
+- [x] Unificar logout manual con el listener central de cambios de identidad.
+- [x] Evitar borrar acciones offline al pulsar cerrar sesión.
+- [x] Evitar exigir UID al mostrar el contador de pendientes cuando no hay sesión.
+- [ ] Validar logout desde botón, cambio de agente y pendientes almacenados durante la etapa integral final.
