@@ -477,3 +477,5 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - El workflow fue actualizado para Node 22.24.0 y Node 24.12.0; el resultado remoto aún no está disponible en esta actualización.
 - La sonda temporal no toca los manifiestos, lockfile, driver ni base de datos de la aplicación. No ejecutar ni promover migración por el solo hecho de que la librería cargue.
 - Sigue bloqueada la adopción hasta validar contrato de callbacks/metadatos, FIFO, busy timeout, backup `VACUUM INTO`, cierre/readiness, suite backend y auditoría global. La app completa tampoco está certificada por esta prueba aislada.
+
+- Run `51891814602` se encuentra `in_progress` en Node 22.24.0 y 24.12.0. Hasta que finalicen los pasos de instalación, binding, persistencia y auditoría, el resultado es pendiente y no se puede aprobar el candidato para la siguiente fase.
