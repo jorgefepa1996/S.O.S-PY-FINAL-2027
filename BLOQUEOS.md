@@ -509,3 +509,12 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - [!] Bloqueo de activación institucional policial: falta el hostname HTTPS oficial que debe provisionarse como `POLICE_API_BASE_URL` y `POLICE_API_ALLOWED_HOSTS`; no inventar host ni enviar tokens Firebase a servidores no aprobados.
 - [!] Bloqueo de despliegue: no declarar el piloto listo hasta importar el servidor endurecido, verificar RBAC/Firebase/Socket.IO, revisar dependencias y CORS/HTTPS, ejecutar CI integral y validar las tres aplicaciones en entorno controlado.
 - Fecha objetivo de piloto 15-01-2027: se mantiene como objetivo de planificación, no como compromiso garantizado. Prioridad inmediata: superar el bloqueo de importación y obtener un árbol único con evidencia de build/test.
+
+
+## Transferencia de importación — vía automatizada preparada — 2026-12-26
+- La limitación de transferencia binaria quedó resuelta operativamente con un paquete saneado y un workflow de importación en la rama `integration/orionpy-unified-import`; no se afirma que los archivos ya estén en el árbol remoto.
+- Paquete: `ORION_PY_IMPORT_PACKAGE_2026-12-26.zip`, 7.220.691 bytes, SHA-256 `3ee16f9f770ca376eb4bf2b997dea4e1e263e82ded62dc809b480c2b338caf0c`.
+- Única acción pendiente del propietario: subir el ZIP con ese nombre a la carpeta `imports/` de la rama `integration/orionpy-unified-import`. No subir a `main`, no renombrar.
+- El workflow verifica hash, rutas y archivos protegidos; importa solo archivos nuevos, registra colisiones sin sobrescribir, elimina el ZIP y ejecuta validaciones antes de hacer commit en la misma rama.
+- El importador fue probado localmente con 204 archivos y un archivo protegido preexistente; PASS. El workflow remoto aún no se ejecutó porque requiere el ZIP cargado en GitHub.
+- Bloqueos institucionales siguen vigentes: hostname HTTPS oficial para app policial; configuración Firebase/identificadores nativos y builds de plataforma; CI integral del backend y revisión de cualquier colisión.
