@@ -705,3 +705,5 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Implementada migración de PIN de seis dígitos: sin fallback 1234, PIN heredado de cuatro dígitos rechazado, validación de seis dígitos en almacenamiento/configuración/modal y prueba unitaria añadida (pendiente de ejecución).
 - [ ] Continuar el cierre funcional Android de la app ciudadana; iOS requiere configuración Firebase/identificador de plataforma y validación propia.
 - [ ] No declarar app terminada hasta completar flujos de emergencia, permisos, conectividad, compilación instalable y validación en dispositivos.
+
+- [x] Corrección adicional del PIN: se eliminaron fragmentos duplicados/corruptos que habían quedado al final de `storage_service.dart` y `security_code_screen.dart`; la pantalla vuelve a terminar en el cierre de clase y el almacenamiento en un único `StorageService`. Se corrigió también el mensaje de validación y el consejo visual de seis dígitos. Pruebas aún pendientes de ejecución.
