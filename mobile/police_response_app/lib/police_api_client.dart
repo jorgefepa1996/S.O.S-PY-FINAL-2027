@@ -92,10 +92,12 @@ class PoliceApiClient {
         response = await _client
             .post(uri, headers: headers, body: jsonEncode(body ?? const {}))
             .timeout(timeout);
+        break;
       case 'PATCH':
         response = await _client
             .patch(uri, headers: headers, body: jsonEncode(body ?? const {}))
             .timeout(timeout);
+        break;
       default:
         response = await _client.get(uri, headers: headers).timeout(timeout);
     }
