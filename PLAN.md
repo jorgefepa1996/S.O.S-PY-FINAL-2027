@@ -501,3 +501,7 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Smoke test local del importador: 204 archivos importados en árbol temporal; server, app policial y manifiesto presentes; archivo protegido preexistente conservado; ZIP eliminado.
 - [ ] Pendiente acción del propietario: cargar el ZIP exacto en `imports/ORION_PY_IMPORT_PACKAGE_2026-12-26.zip` dentro de la rama `integration/orionpy-unified-import`. El push dispara automáticamente el workflow de importación y validación.
 - [ ] Después del workflow: resolver colisiones reportadas, corregir fallos de build/tests y verificar el árbol remoto antes de crear/actualizar PR. No tocar `main`.
+
+
+- [x] Ajustado el disparador para que el workflow se ejecute únicamente cuando se suba el ZIP exacto; dos ejecuciones iniciales (`51893739931`, `51893783788`) fallaron antes de la carga porque el archivo aún no existía. No hubo importación ni cambios de código de producto. El filtro ya está corregido y no se disparará por cambios documentales.
+- [x] Workflow de importación reforzado: Node 24.12.0, validación de sintaxis backend, npm ci, suite backend/SQLite, verificación scaffold y pruebas Flutter policiales.
