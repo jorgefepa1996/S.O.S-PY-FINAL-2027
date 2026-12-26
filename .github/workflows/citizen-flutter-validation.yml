@@ -98,8 +98,8 @@ jobs:
         with:
           name: sos-py-ciudadana-debug-${{ github.sha }}
           path: |
-            build/app/outputs/flutter-apk/app-debug.apk
-            build/app/outputs/apk/debug/app-debug.apk
+            mobile/panic_button_flutter-master/build/app/outputs/flutter-apk/app-debug.apk
+            mobile/panic_button_flutter-master/build/app/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
 
