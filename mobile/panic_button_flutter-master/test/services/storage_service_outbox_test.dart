@@ -32,10 +32,53 @@ void main() {
     await storage.enqueueCriticalMessage(envelope('sos-2', 'EMG-2', 'emergency_activated'));
 
     await storage.acknowledgeCriticalMessage('sos-2', emergencyId: 'EMG-OTHER', ownerUid: 'citizen-uid');
-    expect((await storage.getPendingCriticalMessages()), hasLength(1));
+    expect((await storage.getPendingCriticalMessages(ownerUid: 'citizen-uid')), hasLength(1));
 
     await storage.acknowledgeCriticalMessage('sos-2', emergencyId: 'EMG-2', ownerUid: 'citizen-uid');
-    expect((await storage.getPendingCriticalMessages()), isEmpty);
+    expect((await storage.getPendingCriticalMessages(ownerUid: 'citizen-uid')), isEmpty);
+  });
+
+  test('legacy outbox migrates only when the original UID is provable', () async {
+    await storage.savePendingCriticalMessages([
+      {
+        'messageId': 'legacy-sos-a',
+        'type': 'emergency_activated',
+        'data': {
+          'emergencyId': 'EMG-A',
+          'userProfile': {'uid': 'uid-a'},
+        },
+      },
+      {
+        'messageId': 'legacy-location-a',
+        'type': 'location_update',
+        'data': {'emergencyId': 'EMG-A'},
+      },
+      {
+        'messageId': 'legacy-sos-b',
+        'type': 'emergency_activated',
+        'data': {
+          'emergencyId': 'EMG-B',
+          'userProfile': {'uid': 'uid-b'},
+        },
+      },
+      {
+        'messageId': 'legacy-orphan',
+        'type': 'emergency_activated',
+        'data': {'emergencyId': 'EMG-ORPHAN'},
+      },
+    ]);
+
+    await storage.migrateLegacyCriticalMessagesForUid('uid-a');
+
+    expect(
+      (await storage.getPendingCriticalMessages(ownerUid: 'uid-a'))
+          .map((item) => item['messageId']).toSet(),
+      {'legacy-sos-a', 'legacy-location-a'},
+    );
+    expect(
+      (await storage.getPendingCriticalMessages()).map((item) => item['messageId']).toSet(),
+      {'legacy-sos-b', 'legacy-orphan'},
+    );
   });
 
   test('outbox is isolated by Firebase UID', () async {
@@ -98,7 +141,7 @@ void main() {
       'createdAt': 'newer-location',
     });
 
-    final pending = await storage.getPendingCriticalMessages();
+    final pending = await storage.getPendingCriticalMessages(ownerUid: 'citizen-uid');
     final sos = pending.singleWhere((item) => item['messageId'] == 'sos-3');
     final location = pending.singleWhere((item) => item['messageId'] == 'loc-3');
     expect(sos['createdAt'], isNot('later'));
