@@ -1013,3 +1013,10 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [!] CI `52003091983` y `52003749184` FAILURE por inserción defectuosa del validador en `police_outbox.dart`; se identificó que el patrón de inserción truncaba el literal y duplicaba estructura.
 - [x] Reconstruir el archivo desde la versión limpia y reimplementar la validación de ruta por segmentos y caracteres permitidos, sin regex interpolada; commit `72823e9e2ac0427bcea3391f0dd290c518de4939`.
 - [ ] CI `52007412357` debe pasar (verificador + `flutter pub get` + suite completa) antes de marcar la tarea verificada.
+
+
+## Sesión policial — validación de identidad (2026-12-26)
+- [x] CI `52008479077` SUCCESS sobre commit `ddcb6b84635644807fd57af1c743c079d6ae3840`; validada la regla de timestamp GPS futuro junto con la suite anterior.
+- [x] Añadida suite `test/police_session_test.dart` para UID ausente/presente, credenciales vacías, token sin sesión y cierre de sesión.
+- [x] Inventario del scaffold actualizado de 17 a 18 archivos; no se añaden plataformas, credenciales ni endpoints.
+- [ ] CI del nuevo commit debe validar el inventario, dependencias y suite completa antes de cerrar esta tarea.
