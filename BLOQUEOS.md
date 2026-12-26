@@ -263,3 +263,11 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - **Bloqueo real:** las herramientas GitHub conectadas no ofrecen carga desde una ruta local del contenedor. `create_blob` requiere que el contenido completo se entregue como string/Base64 y no puede leer el archivo materializado. No se transfirió ni modificó ningún archivo del parche.
 - No se ejecutó GitHub Actions ni se gastaron créditos en esta iteración. No se tocó `main` con código de aplicación y no se desplegó.
 - Próximo paso: habilitar un puente de carga de archivos o una sesión Git con acceso al archivo local; después publicar los 7 archivos en rama de integración, fusionar correctamente el workflow y ejecutar las pruebas.
+
+
+## Renombrado del repositorio a ORION-PY — 2026-12-25
+- Repositorio verificado: `jorgefepa1996/S.O.S-PY-FINAL-2027`, ID `1507691357`, rama `main`.
+- Nombre objetivo solicitado: `ORION-PY` (identidad visible del producto: **ORIÓN PY**).
+- Bloqueo: la integración GitHub conectada permite leer y actualizar archivos, pero no ofrece una acción para cambiar el campo `name` del repositorio. No se intentó crear otro repositorio ni copiar contenido, para evitar pérdida de historial y configuración.
+- Desbloqueo requerido: realizar el cambio de nombre del repositorio existente mediante GitHub Settings o habilitar una acción/API de edición de metadatos con permisos administrativos.
+- Hasta completar el cambio y verificar la URL nueva, mantener intacto el repositorio actual y no actualizar masivamente URLs/remotos.
