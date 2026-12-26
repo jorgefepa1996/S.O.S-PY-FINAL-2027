@@ -234,6 +234,32 @@ class StorageService {
   }
 
   int get lastShakeTrigger => _prefs.getInt(_keyLastShakeTrigger) ?? 0;
+
+  // Puente nativo Android: el BroadcastReceiver deja un gatillo temporal en
+  // FlutterSharedPreferences cuando la app no tiene un isolate Dart activo.
+  static const String _keyPendingPhysicalTrigger = 'pending_physical_trigger';
+  static const String _keyPendingPhysicalTriggerAt = 'pending_physical_trigger_at';
+
+  Future<String?> consumePendingPhysicalTrigger({
+    Duration maxAge = const Duration(seconds: 30),
+  }) async {
+    await _prefs.reload();
+    final trigger = _prefs.getString(_keyPendingPhysicalTrigger);
+    final capturedAt = _prefs.getInt(_keyPendingPhysicalTriggerAt);
+    await _prefs.remove(_keyPendingPhysicalTrigger);
+    await _prefs.remove(_keyPendingPhysicalTriggerAt);
+
+    if (trigger == null || capturedAt == null) return null;
+    final ageMs = DateTime.now().millisecondsSinceEpoch - capturedAt;
+    if (ageMs < 0 || ageMs > maxAge.inMilliseconds) return null;
+
+    const supportedTriggers = {
+      'volume_up_down_chord',
+      'android_widget',
+      'physical_power_button',
+    };
+    return supportedTriggers.contains(trigger) ? trigger : null;
+  }
   
   // Emergency Start Time
   static const String _keyEmergencyStartTime = 'emergency_start_time';
