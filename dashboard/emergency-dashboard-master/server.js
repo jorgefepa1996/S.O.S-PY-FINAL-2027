@@ -9,6 +9,7 @@ const EmergencyDatabase = require('./database');
 const { createFirebaseTokenVerifier } = require('./mobile_auth');
 const { normalizeLocation } = require('./location_quality');
 const { enqueueMobileMessage } = require('./mobile_message_queue');
+const { buildCitizenReinforcementEvent } = require('./mobile_emergency_contract');
 const { requiresDashboardAuth } = require('./api_route_auth');
 const { validateEvidenceUploadMetadata } = require('./evidence_upload_policy');
 const { isRestrictedInstitutionalQuery, sanitizeAiResult } = require('./ai_assistant_policy');
@@ -850,25 +851,25 @@ async function handleMobileMessage(data, socket) {
           return;
         }
         try {
-          await db.recordEmergencyEvent({
-            id: data.messageId || undefined,
+          const reinforcementEvent = buildCitizenReinforcementEvent({
+            messageId: data.messageId,
             emergencyId: data.emergencyId,
-            type: 'citizen_reinforcement_requested',
-            actorType: 'citizen',
-            actorId: ownerUid,
-            details: {
-              notesCode: 'citizen_requested_additional_assistance',
-              triggerType: typeof data.trigger === 'string' ? data.trigger.slice(0, 40) : 'unknown',
-              locationQuality: data.location && typeof data.location.quality === 'string'
-                ? data.location.quality.slice(0, 40)
-                : 'unknown'
-            }
+            ownerUid,
+            trigger: data.trigger,
+            location: data.location
           });
-          notifyDashboard({
+          await db.recordEmergencyEvent(reinforcementEvent);
+          const reinforcementNotification = {
+            type: 'citizen_reinforcement_requested',
+            title: 'SOLICITUD DE REFUERZO CIUDADANO',
+            message: 'El ciudadano solicita asistencia adicional para una emergencia activa.',
+            emergency: await db.getEmergencyById(data.emergencyId),
+            timestamp: new Date().toISOString()
+          };
+          await saveAndNotify(reinforcementNotification, {
             type: 'citizen_reinforcement_requested',
             emergencyId: data.emergencyId,
-            trigger: typeof data.trigger === 'string' ? data.trigger.slice(0, 40) : 'unknown',
-            timestamp: new Date().toISOString()
+            trigger: reinforcementEvent.details.triggerType
           });
           if (socket && data.messageId) {
             socket.emit('message', {
