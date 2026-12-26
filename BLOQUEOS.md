@@ -518,3 +518,6 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - El workflow verifica hash, rutas y archivos protegidos; importa solo archivos nuevos, registra colisiones sin sobrescribir, elimina el ZIP y ejecuta validaciones antes de hacer commit en la misma rama.
 - El importador fue probado localmente con 204 archivos y un archivo protegido preexistente; PASS. El workflow remoto aún no se ejecutó porque requiere el ZIP cargado en GitHub.
 - Bloqueos institucionales siguen vigentes: hostname HTTPS oficial para app policial; configuración Firebase/identificadores nativos y builds de plataforma; CI integral del backend y revisión de cualquier colisión.
+
+
+- Las ejecuciones `51893739931` y `51893783788` fallaron al comprobar que aún no existía el ZIP en `imports/`; el log confirma ese motivo. El disparador se restringió al archivo ZIP exacto y se añadieron Node 24.12.0 y pruebas Flutter policiales. No se modificó el código de producto ni se importaron archivos en esos runs.
