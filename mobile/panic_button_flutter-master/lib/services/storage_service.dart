@@ -329,11 +329,13 @@ class StorageService {
 
   Future<void> clearUserData() async {
     await _prefs.remove(_keyContacts);
+    await _prefs.remove(_keyUserProfile);
     await _prefs.remove(_keyActiveEmergencyId);
+    await _prefs.remove(_keyConfirmedEmergencyId);
     await _prefs.remove(_keyEmergencyStartTime);
-    // No borramos la configuración biométrica aquí si queremos que persista 
-    // para el próximo login, solo la borramos si el usuario lo pide o si
-    // falla la autenticación repetidamente.
+    // La outbox crítica no se borra: está aislada por UID y se reanudará
+    // únicamente cuando vuelva a autenticarse el mismo propietario.
+    // La configuración biométrica permanece; no contiene contraseñas ni CI.
   }
 
   // First Run / Onboarding
