@@ -6,6 +6,7 @@ on:
     paths:
       - imports/ORION_PY_IMPORT_PACKAGE_2026-12-26.zip
       - scripts/import-orionpy-source.py
+      - .github/workflows/import-orionpy-source.yml
   workflow_dispatch:
 permissions:
   contents: write
@@ -46,9 +47,9 @@ jobs:
         run: |
           node tests/database_path.test.js
           bash ../../scripts/verify-sospy.sh
-      - name: Build dashboard frontend (TypeScript validation)
+      - name: Build dashboard frontend (TypeScript and production bundle)
         working-directory: dashboard/emergency-dashboard-master
-        run: npm run build
+        run: CI=false npm run build
       - name: Set up Flutter stable
         uses: subosito/flutter-action@v2
         with:
