@@ -5,8 +5,6 @@ on:
       - integration/orionpy-unified-import
     paths:
       - imports/ORION_PY_IMPORT_PACKAGE_2026-12-26.zip
-      - scripts/import-orionpy-source.py
-      - .github/workflows/import-orionpy-source.yml
   workflow_dispatch:
 permissions:
   contents: write
