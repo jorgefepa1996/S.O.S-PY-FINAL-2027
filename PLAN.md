@@ -665,3 +665,7 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Una acción operativa no se envía si no pudo persistirse primero en el almacenamiento local.
 - [x] La cola pendiente se conserva al cerrar sesión y permanece aislada por agente/servidor.
 - [!] Implementación publicada; validación de almacenamiento seguro y recuperación ante corrupción queda pendiente para el cierre integral.
+
+## Renovación centralizada de token de agente — 2026-12-26
+- [x] `PoliceSession.requireIdToken` captura el UID antes de solicitar/renovar el token Firebase y vuelve a comprobarlo al completar la operación; rechaza devolver un token si la sesión cambió durante la espera.
+- [!] Cambio publicado; no se ejecutó validación de Firebase ni CI en esta iteración.
