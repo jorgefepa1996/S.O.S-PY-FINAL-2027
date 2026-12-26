@@ -137,12 +137,17 @@ Future<void> _initializeAsyncWork(ServiceInstance service) async {
           );
         } else {
           print('🤝 [BG] Sacudida detectada. Solicitando refuerzos...');
-          connectivity.emit('mobile_reinforcements_request', {
-            'emergencyId': emergencyId,
-            'message': 'REFUERZO SOLICITADO POR SACUDIDA (BACKGROUND)',
-            'trigger': 'shake',
-            'timestamp': DateTime.now().toIso8601String(),
-          });
+          final confirmed = await connectivity.emitReliableAndWaitForAck(
+            'mobile_reinforcements_request',
+            {
+              'emergencyId': emergencyId,
+              'trigger': 'shake',
+              'timestamp': DateTime.now().toIso8601String(),
+            },
+          );
+          print(confirmed
+              ? '✅ Refuerzo por sacudida registrado por el servidor.'
+              : '⚠️ Refuerzo por sacudida pendiente de confirmación.');
         }
       });
 
@@ -188,6 +193,7 @@ Future<void> _initializeAsyncWork(ServiceInstance service) async {
       // Actualizar el aviso incluso si el ACK llega después del timeout inicial.
       connectivity.messageStream.listen((data) async {
         if (data['type'] != 'emergency_received_ack' ||
+            data['messageType'] != 'emergency_activated' ||
             data['emergencyId']?.toString() != storage.activeEmergencyId) {
           return;
         }
@@ -243,12 +249,17 @@ Future<void> _initializeAsyncWork(ServiceInstance service) async {
               );
             } else {
               print('🤝 [BG-FÍSICO] Gatillo recibido con emergencia activa: $trigger');
-              connectivity.emit('mobile_reinforcements_request', {
-                'emergencyId': emergencyId,
-                'message': 'REFUERZO SOLICITADO POR BOTÓN FÍSICO ($trigger)',
-                'trigger': trigger,
-                'timestamp': DateTime.now().toIso8601String(),
-              });
+              final confirmed = await connectivity.emitReliableAndWaitForAck(
+                'mobile_reinforcements_request',
+                {
+                  'emergencyId': emergencyId,
+                  'trigger': trigger,
+                  'timestamp': DateTime.now().toIso8601String(),
+                },
+              );
+              print(confirmed
+                  ? '✅ Refuerzo físico registrado por el servidor.'
+                  : '⚠️ Refuerzo físico pendiente de confirmación.');
             }
           } catch (error) {
             print('⚠️ [BG] No se pudo procesar el gatillo físico: $error');
