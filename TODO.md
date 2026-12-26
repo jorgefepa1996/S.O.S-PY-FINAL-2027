@@ -304,3 +304,7 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Cargar el paquete exacto en `imports/ORION_PY_IMPORT_PACKAGE_2026-12-26.zip` de `integration/orionpy-unified-import`.
 - [ ] Verificar ejecución del workflow, resultado `IMPORTACION_INTEGRAL_RESULTADO.md`, pruebas backend y scaffold policial.
 - [ ] Comparar y reconciliar colisiones sin sobrescribir el código SQLite actual.
+
+
+- [x] Corregido el trigger: solo se dispara con el push del ZIP exacto en `imports/`. Las ejecuciones iniciales `51893739931` y `51893783788` fallaron por ausencia esperada del paquete antes de su carga; no importaron archivos ni tocaron código funcional.
+- [ ] Confirmar el run posterior a la carga; no usar las ejecuciones prematuras como evidencia de fallo de producto.
