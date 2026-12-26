@@ -11,6 +11,7 @@ import 'police_outbox.dart';
 import 'police_api_client.dart';
 import 'police_background_tracking.dart';
 import 'police_server_config.dart';
+import 'police_session.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,6 +32,7 @@ class PoliceApp extends StatelessWidget {
 
 class PoliceLogin extends StatefulWidget { const PoliceLogin({super.key}); @override State<PoliceLogin> createState()=>_PoliceLoginState(); }
 class _PoliceLoginState extends State<PoliceLogin> {
+  final PoliceSession session = PoliceSession();
   final email=TextEditingController(), password=TextEditingController();
   bool busy=false; String? error;
   @override void dispose(){email.dispose();password.dispose();super.dispose();}
@@ -39,25 +41,24 @@ class _PoliceLoginState extends State<PoliceLogin> {
     if (endpoint == null) { setState(() => error = 'Servidor institucional no provisionado o no autorizado. La aplicación permanece bloqueada por seguridad.'); return; }
     setState(() { busy = true; error = null; });
     try {
-      if (FirebaseAuth.instance.currentUser == null) {
-        await FirebaseAuth.instance.signInWithEmailAndPassword(email:email.text.trim(),password:password.text);
+      if (session.currentUser == null) {
+        await session.signIn(email: email.text.trim(), password: password.text);
       }
       if (!mounted) return; Navigator.of(context).pushReplacement(MaterialPageRoute(builder:(_)=>PoliceHome(baseUrl:endpoint.origin)));
     } on FirebaseAuthException catch(e) { setState(()=>error=e.message ?? 'No se pudo iniciar sesión'); }
     catch(e) { setState(()=>error='Error de autenticación: $e'); }
     finally { if(mounted) setState(()=>busy=false); }
   }
-  @override Widget build(BuildContext context){final hasSession=FirebaseAuth.instance.currentUser!=null;return Scaffold(appBar:AppBar(title:const Text('S.O.S.PY · Acceso policial')),body:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:440),child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.local_police,size:64),const SizedBox(height:18),if(PoliceServerConfig.configuredUri==null)const Text('Servidor institucional no configurado. Esta versión no permite introducir servidores manualmente.'),if(!hasSession)...[TextField(controller:email,decoration:const InputDecoration(labelText:'Correo institucional')),TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'Contraseña'))]else const Text('Sesión institucional conservada.'),if(error!=null) Padding(padding:const EdgeInsets.all(8),child:Text(error!,style:const TextStyle(color:Colors.redAccent))),const SizedBox(height:16),FilledButton(onPressed:busy||PoliceServerConfig.configuredUri==null?null:login,child:Text(busy?'Conectando…':hasSession?'Continuar con sesión':'Ingresar'))])))));}
+  @override Widget build(BuildContext context){final hasSession=session.currentUser!=null;return Scaffold(appBar:AppBar(title:const Text('S.O.S.PY · Acceso policial')),body:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:440),child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.local_police,size:64),const SizedBox(height:18),if(PoliceServerConfig.configuredUri==null)const Text('Servidor institucional no configurado. Esta versión no permite introducir servidores manualmente.'),if(!hasSession)...[TextField(controller:email,decoration:const InputDecoration(labelText:'Correo institucional')),TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'Contraseña'))]else const Text('Sesión institucional conservada.'),if(error!=null) Padding(padding:const EdgeInsets.all(8),child:Text(error!,style:const TextStyle(color:Colors.redAccent))),const SizedBox(height:16),FilledButton(onPressed:busy||PoliceServerConfig.configuredUri==null?null:login,child:Text(busy?'Conectando…':hasSession?'Continuar con sesión':'Ingresar'))])))));}
 }
 
 class PoliceHome extends StatefulWidget { final String baseUrl; const PoliceHome({super.key,required this.baseUrl}); @override State<PoliceHome> createState()=>_PoliceHomeState(); }
 class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
+  final PoliceSession session = PoliceSession();
   final outbox = PoliceOutbox();
   late PoliceApiClient api;
   PoliceOutboxScope get _outboxScope {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) throw StateError('No hay agente autenticado para acceder a la cola.');
-    return PoliceOutboxScope(uid: user.uid, serverOrigin: base);
+    return PoliceOutboxScope(uid: session.requireUid(), serverOrigin: base);
   }
   bool _flushing=false;
   String base=''; String? _pushToken; bool _pushTokenRegistered=false; StreamSubscription<String>? _pushTokenSubscription; StreamSubscription<RemoteMessage>? _foregroundPushSubscription; StreamSubscription<RemoteMessage>? _openedPushSubscription; Map<String,dynamic>? unit; List<dynamic> assignments=[]; String? error; bool loading=false; Timer? timer; bool tracking=false; IO.Socket? _socket; Timer? _socketRefreshTimer; Timer? _socketReconnectTimer; bool realtimeConnected=false; bool _connectingRealtime=false; DateTime? _lastRealtimeSignal;
@@ -66,11 +67,10 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
   @override void didChangeAppLifecycleState(AppLifecycleState state){if(state==AppLifecycleState.resumed){_syncTrackingState();_load(silent:true);_connectRealtime();}}
   Future<void> _syncTrackingState() async {final running=await PoliceBackgroundTracking.isRunning();if(mounted&&tracking!=running)setState(()=>tracking=running);}
   Future<void> _connectRealtime() async {
-    if (_connectingRealtime || base.isEmpty || FirebaseAuth.instance.currentUser == null) return;
+    if (_connectingRealtime || base.isEmpty || session.currentUser == null) return;
     _connectingRealtime=true;
     try {
-      final token = await FirebaseAuth.instance.currentUser!.getIdToken(true);
-      if (token == null || token.isEmpty) return;
+      final token = await session.requireIdToken(forceRefresh: true);
       final previousSocket=_socket;
       _socket=null;
       previousSocket?.disconnect(); previousSocket?.dispose();
@@ -128,7 +128,7 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
     on PoliceApiException catch(e) { if(e.status==400||e.status==404||e.status==409) return false; rethrow; }
   }
   Future<void> _flushOutbox() async {
-    if (_flushing || FirebaseAuth.instance.currentUser == null) return;
+    if (_flushing || session.currentUser == null) return;
     _flushing = true;
     try {
       final result = await outbox.flush(_outboxScope, _sendOutboxItem);
@@ -208,7 +208,7 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
     try { if(!await Geolocator.isLocationServiceEnabled()) throw Exception('Active el GPS del dispositivo'); var permission=await Geolocator.checkPermission(); if(permission==LocationPermission.denied) permission=await Geolocator.requestPermission(); if(permission==LocationPermission.denied||permission==LocationPermission.deniedForever) throw Exception('Permiso de ubicación no concedido'); final p=await Geolocator.getCurrentPosition(locationSettings:const LocationSettings(accuracy:LocationAccuracy.high,timeLimit:Duration(seconds:12))); await outbox.enqueueLatestLocation(_outboxScope,{'location':{'latitude':p.latitude,'longitude':p.longitude,'accuracy':p.accuracy,'source':'gps','capturedAt':p.timestamp.toUtc().toIso8601String()}});await _flushOutbox();if(!silent&&mounted){final pending=await outbox.pendingCount(_outboxScope);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(pending>0?'Ubicación guardada para sincronizar.':'Ubicación policial sincronizada.')));} }
     catch(e){if(!silent&&mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Ubicación no enviada: $e')));}
   }
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('S.O.S.PY · Unidad policial'),actions:[IconButton(onPressed:()=>_load(),icon:const Icon(Icons.refresh)),IconButton(onPressed:()async{timer?.cancel();_socketRefreshTimer?.cancel();_socketReconnectTimer?.cancel();_socket?.disconnect();_socket?.dispose();await PoliceBackgroundTracking.stop();if(FirebaseAuth.instance.currentUser!=null)await outbox.clear(_outboxScope);await FirebaseAuth.instance.signOut();if(mounted)Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder:(_)=>const PoliceLogin()),(_)=>false);},icon:const Icon(Icons.logout))]),body:RefreshIndicator(onRefresh:_load,child:ListView(padding:const EdgeInsets.all(16),children:[if(loading)const LinearProgressIndicator(),if(error!=null)Card(child:Padding(padding:const EdgeInsets.all(12),child:Text(error!,style:const TextStyle(color:Colors.orangeAccent)))),if(unit!=null)Card(child:ListTile(leading:const Icon(Icons.local_police,size:36),title:Text('Móvil ${unit!['unitCode']}'),subtitle:Text('${unit!['department']} · Estado: ${unit!['status']}'),trailing:Row(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.circle,size:9,color:realtimeConnected?Colors.greenAccent:Colors.orangeAccent),const SizedBox(width:6),Text(realtimeConnected?'EN VIVO':'RESPALDO',style:const TextStyle(fontSize:10))]))),Row(children:[Expanded(child:FilledButton.icon(onPressed:()=>_sendLocation(),icon:const Icon(Icons.my_location),label:const Text('Enviar GPS ahora'))),const SizedBox(width:8),Expanded(child:OutlinedButton.icon(onPressed:_toggleTracking,icon:Icon(tracking?Icons.gps_fixed:Icons.gps_not_fixed),label:Text(tracking?'Detener seguimiento':'Activar seguimiento')))]),if(tracking)const Padding(padding:EdgeInsets.only(top:8),child:Text('Seguimiento GPS institucional activo en segundo plano. La notificación visible indica que el móvil comparte su posición durante el servicio.',style:TextStyle(color:Colors.greenAccent))),FutureBuilder<int>(future:outbox.pendingCount(_outboxScope),builder:(context,snapshot)=>Padding(padding:const EdgeInsets.only(top:4),child:Text('Acciones pendientes de sincronización: ${snapshot.data??0}'))),const SizedBox(height:8),Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>_load(),icon:const Icon(Icons.sync),label:const Text('Actualizar alertas'))),const SizedBox(height:16),Text('Emergencias asignadas',style:Theme.of(context).textTheme.titleLarge),if(assignments.isEmpty)const Padding(padding:EdgeInsets.all(24),child:Text('No hay emergencias activas asignadas a este móvil.')), ...assignments.map((raw){final a=Map<String,dynamic>.from(raw);final id=a['id'].toString();return Card(margin:const EdgeInsets.only(top:10),child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Emergencia ${a['emergency_id']}',style:Theme.of(context).textTheme.titleMedium),Text('Activación: ${a['activated_at']??'No disponible'}'),Text('Estado de asignación: ${a['status']}'),Text('Estado de emergencia: ${a['emergency_status']??'No disponible'}'),
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('S.O.S.PY · Unidad policial'),actions:[IconButton(onPressed:()=>_load(),icon:const Icon(Icons.refresh)),IconButton(onPressed:()async{timer?.cancel();_socketRefreshTimer?.cancel();_socketReconnectTimer?.cancel();_socket?.disconnect();_socket?.dispose();await PoliceBackgroundTracking.stop();if(session.currentUser!=null)await outbox.clear(_outboxScope);await session.signOut();if(mounted)Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder:(_)=>const PoliceLogin()),(_)=>false);},icon:const Icon(Icons.logout))]),body:RefreshIndicator(onRefresh:_load,child:ListView(padding:const EdgeInsets.all(16),children:[if(loading)const LinearProgressIndicator(),if(error!=null)Card(child:Padding(padding:const EdgeInsets.all(12),child:Text(error!,style:const TextStyle(color:Colors.orangeAccent)))),if(unit!=null)Card(child:ListTile(leading:const Icon(Icons.local_police,size:36),title:Text('Móvil ${unit!['unitCode']}'),subtitle:Text('${unit!['department']} · Estado: ${unit!['status']}'),trailing:Row(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.circle,size:9,color:realtimeConnected?Colors.greenAccent:Colors.orangeAccent),const SizedBox(width:6),Text(realtimeConnected?'EN VIVO':'RESPALDO',style:const TextStyle(fontSize:10))]))),Row(children:[Expanded(child:FilledButton.icon(onPressed:()=>_sendLocation(),icon:const Icon(Icons.my_location),label:const Text('Enviar GPS ahora'))),const SizedBox(width:8),Expanded(child:OutlinedButton.icon(onPressed:_toggleTracking,icon:Icon(tracking?Icons.gps_fixed:Icons.gps_not_fixed),label:Text(tracking?'Detener seguimiento':'Activar seguimiento')))]),if(tracking)const Padding(padding:EdgeInsets.only(top:8),child:Text('Seguimiento GPS institucional activo en segundo plano. La notificación visible indica que el móvil comparte su posición durante el servicio.',style:TextStyle(color:Colors.greenAccent))),FutureBuilder<int>(future:outbox.pendingCount(_outboxScope),builder:(context,snapshot)=>Padding(padding:const EdgeInsets.only(top:4),child:Text('Acciones pendientes de sincronización: ${snapshot.data??0}'))),const SizedBox(height:8),Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>_load(),icon:const Icon(Icons.sync),label:const Text('Actualizar alertas'))),const SizedBox(height:16),Text('Emergencias asignadas',style:Theme.of(context).textTheme.titleLarge),if(assignments.isEmpty)const Padding(padding:EdgeInsets.all(24),child:Text('No hay emergencias activas asignadas a este móvil.')), ...assignments.map((raw){final a=Map<String,dynamic>.from(raw);final id=a['id'].toString();return Card(margin:const EdgeInsets.only(top:10),child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Emergencia ${a['emergency_id']}',style:Theme.of(context).textTheme.titleMedium),Text('Activación: ${a['activated_at']??'No disponible'}'),Text('Estado de asignación: ${a['status']}'),Text('Estado de emergencia: ${a['emergency_status']??'No disponible'}'),
           if(a['latitude'] is num && a['longitude'] is num) ...[
             const SizedBox(height:10),
             Text('UBICACIÓN DEL INCIDENTE',style:Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight:FontWeight.bold,letterSpacing:1.1)),
