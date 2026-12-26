@@ -78,7 +78,7 @@ class PoliceOutboxResult {
 
 class PoliceOutbox {
   static final RegExp _assignmentPath = RegExp(
-    r'^/api/police/mobile/assignments/([A-Za-z0-9_-]+)/(ack|status)
+    r'^/api/police/mobile/assignments/([A-Za-z0-9_-]+)/(ack|status)  final PoliceOutboxStore _store;
   PoliceOutbox({PoliceOutboxStore? store})
       : _store = store ?? const SecurePoliceOutboxStore();
 
@@ -104,10 +104,7 @@ class PoliceOutbox {
           item['scopeServer'] != scope.serverOrigin) {
         throw StateError('La cola offline no coincide con el agente y servidor actuales; se bloquea su uso.');
       }
-      if (item['id'] is! String ||
-          item['method'] is! String ||
-          item['path'] is! String ||
-          item['body'] is! Map) {
+      if (item['id'] is! String || item['method'] is! String || item['path'] is! String || item['body'] is! Map) {
         throw StateError('La cola offline contiene una acción incompleta; se conserva sin sobrescribir.');
       }
       if (!_isValidStoredItem(item)) {
@@ -219,26 +216,19 @@ class PoliceOutbox {
     final match = _assignmentPath.firstMatch(path);
     if (match == null) return false;
     if (match.group(2) == 'ack') {
-      return method == 'POST' &&
-          body.keys.every((key) => key == 'clientEventId');
+      return method == 'POST' && body.keys.every((key) => key == 'clientEventId');
     }
     final status = body['status'];
-    return method == 'PATCH' &&
-        status is String &&
+    return method == 'PATCH' && status is String &&
         (status == 'en_route' || status == 'on_scene') &&
         body.keys.every((key) => key == 'status' || key == 'clientEventId');
   }
 
   static bool _isValidStoredItem(Map<String, dynamic> item) {
     if (item['kind'] == 'action') {
-      return _isAllowedAction(
-        item['method'] as String,
-        item['path'] as String,
-        item['body'] as Map,
-      );
+      return _isAllowedAction(item['method'] as String, item['path'] as String, item['body'] as Map);
     }
-    return item['kind'] == 'location' &&
-        item['method'] == 'POST' &&
+    return item['kind'] == 'location' && item['method'] == 'POST' &&
         item['path'] == '/api/police/mobile/location';
   }
 
