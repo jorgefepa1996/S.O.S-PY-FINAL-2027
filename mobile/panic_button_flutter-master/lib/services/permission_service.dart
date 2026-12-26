@@ -14,6 +14,7 @@ class PermissionService {
   Future<Map<String, PermissionStatus>> checkAllPermissions() async {
     return {
       'location': await Permission.location.status,
+      'backgroundLocation': await Permission.locationAlways.status,
       'notification': await Permission.notification.status,
       'battery': await Permission.ignoreBatteryOptimizations.status,
     };
@@ -32,6 +33,12 @@ class PermissionService {
     return await Permission.locationWhenInUse.request();
   }
 
+
+  Future<PermissionStatus> requestBackgroundLocationPermission() async {
+    final foreground = await Permission.locationWhenInUse.status;
+    if (!foreground.isGranted) return foreground;
+    return await Permission.locationAlways.request();
+  }
 
   Future<PermissionStatus> requestNotificationPermission() async {
     return await Permission.notification.request();
