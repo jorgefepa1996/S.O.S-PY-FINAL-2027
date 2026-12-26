@@ -185,6 +185,20 @@ Future<void> _initializeAsyncWork(ServiceInstance service) async {
       // 4. Configurar el stream de ubicación
       _setupLocationStream(service, storage, connectivity);
 
+      // Actualizar el aviso incluso si el ACK llega después del timeout inicial.
+      connectivity.messageStream.listen((data) async {
+        if (data['type'] != 'emergency_received_ack' ||
+            data['emergencyId']?.toString() != storage.activeEmergencyId) {
+          return;
+        }
+        const title = 'SOS RECIBIDO POR EL 911';
+        const body = 'El centro recibió la alerta. Esperá las instrucciones del operador.';
+        if (service is AndroidServiceInstance) {
+          service.setForegroundNotificationInfo(title: title, content: body);
+        }
+        await notifications.showNotification(id: 100, title: title, body: body);
+      });
+
       // 5. Notificación Inicial de "Protegido" (si no hay emergencia)
       if (storage.activeEmergencyId == null && service is AndroidServiceInstance) {
         service.setForegroundNotificationInfo(
