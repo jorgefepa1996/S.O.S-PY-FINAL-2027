@@ -408,3 +408,5 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Si la sesión termina, volver al acceso policial; si cambia el UID, reconstruir la sincronización para la nueva identidad.
 - [x] Vincular el servicio GPS Android al UID que lo inició y detenerlo si Firebase informa cierre/cambio de usuario o el UID no coincide antes del envío.
 - [ ] Validación integral de ciclo de sesión, cambio de agente, carrera de solicitudes y proceso Android en dispositivo/CI.
+
+- [x] El cliente REST captura el UID que inicia cada solicitud, comprueba identidad antes de enviar y descarta la respuesta si el agente cambió durante la operación.
