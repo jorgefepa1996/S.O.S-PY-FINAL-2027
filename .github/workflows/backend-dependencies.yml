@@ -1,5 +1,7 @@
 name: Backend dependency reproducibility and SQLite persistence
 
+# CI revalidation: exercise SQLite close/reopen persistence on the corrected integration branch.
+
 on:
   push:
     paths:
