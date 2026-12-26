@@ -659,5 +659,5 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 ## ORIÓN PY — app ciudadana (actualización 2026-12-26)
 - El código remoto contiene `lib/firebase_options.dart` y `android/app/google-services.json` asociados al proyecto Firebase `sos-py-final-2027`; esto no prueba conectividad real ni compilación.
 - La configuración Firebase iOS no está presente en `ios/Runner`; el Bundle Identifier iOS y el registro de esa plataforma deben confirmarse antes de declarar iOS operativo.
-- Se detectó PIN por defecto `1234` y controles de cuatro dígitos. La migración a seis dígitos está en curso; no considerar resuelto hasta publicar el cambio y validar el flujo.
+- Se detectó PIN por defecto `1234` y controles de cuatro dígitos. En la rama de integración ya se eliminó el fallback, se rechazan PIN heredados que no tengan seis dígitos y se exige seis dígitos al guardar/confirmar. Se añadió `test/services/security_pin_storage_test.dart`; queda pendiente ejecutar la prueba y validar el flujo en dispositivo.
 - La app no se considera lista para emergencias reales hasta validar activación SOS, entrega/confirmación del servidor, ubicación, permisos, persistencia offline, recuperación de sesión y compilación/instalación en dispositivos.
