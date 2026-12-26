@@ -618,3 +618,7 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - El almacenamiento continúa particionado por UID y origen HTTPS; otro agente no puede procesar esos registros mediante el ámbito de su propia sesión.
 - Falta definir con la institución una política de retención/expiración/depuración de registros pendientes. No se migran acciones entre agentes.
 - No se ha validado todavía la persistencia en dispositivos reales ni la idempotencia de los endpoints de producción.
+
+## Notificaciones FCM durante transición de identidad — 2026-12-26
+- Los listeners FCM ahora evitan recargar asignaciones o mostrar avisos si no existe una sesión activa o si la pantalla está invalidando la identidad anterior.
+- No se ha probado con un proyecto Firebase institucional real; la configuración y entrega FCM siguen dependiendo de credenciales/servidor institucionales autorizados.
