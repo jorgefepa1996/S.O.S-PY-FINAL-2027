@@ -4,7 +4,6 @@ import '../theme.dart';
 import '../widgets/command_center_background.dart';
 import '../services/storage_service.dart';
 import '../services/connectivity_service.dart';
-import '../services/dashboard_endpoint_policy.dart';
 import '../widgets/glass_toast.dart';
 
 class DashboardConfigScreen extends StatefulWidget {
@@ -26,6 +25,13 @@ class _DashboardConfigScreenState extends State<DashboardConfigScreen> {
     super.initState();
     _urlController.text = _storage.dashboardUrl;
     _fallbackUrlController.text = _storage.localDashboardUrl;
+  }
+
+  @override
+  void dispose() {
+    _urlController.dispose();
+    _fallbackUrlController.dispose();
+    super.dispose();
   }
 
   Future<void> _handleSave() async {
