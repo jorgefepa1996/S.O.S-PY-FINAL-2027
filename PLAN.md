@@ -994,5 +994,6 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 ## Cola offline policial — allowlist de contrato (2026-12-26)
 - [x] Implementar allowlist de acciones `POST .../assignments/:id/ack` y `PATCH .../assignments/:id/status`, con estados `en_route` y `on_scene` únicamente.
 - [x] Revalidar registros persistidos y bloquear operaciones fuera del contrato sin borrar la cola.
-- [!] CI `52003091983` FAILURE: detectó corrupción de sintaxis y duplicación en `police_outbox.dart`; el archivo fue reconstruido desde la última versión limpia y se volvió a aplicar la validación.
-- [ ] CI posterior al commit `8171613b8e41a1f0b96409763819b544d9368738` debe pasar antes de marcar la tarea verificada.
+- [!] CI `52003091983` y `52003749184` FAILURE por inserción defectuosa del validador en `police_outbox.dart`; se identificó que el patrón de inserción truncaba el literal y duplicaba estructura.
+- [x] Reconstruir el archivo desde la versión limpia y reimplementar la validación de ruta por segmentos y caracteres permitidos, sin regex interpolada; commit `72823e9e2ac0427bcea3391f0dd290c518de4939`.
+- [ ] CI `52007412357` debe pasar (verificador + `flutter pub get` + suite completa) antes de marcar la tarea verificada.
