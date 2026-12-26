@@ -21,6 +21,8 @@ import '../firebase_options.dart';
 bool _panicActivationInProgress = false;
 Timer? _physicalTriggerPollingTimer;
 bool _physicalTriggerProcessing = false;
+Timer? _locationMonitorTimer;
+StreamSubscription<Position>? _locationSubscription;
 
 class BackgroundService {
   static const String notificationChannelId = 'emergency_monitoring_v2';
@@ -80,9 +82,13 @@ void onStart(ServiceInstance service) async {
   // vea que el servicio "arrancó" y no lo mate por timeout.
   _initializeAsyncWork(service);
 
-  service.on('stopService').listen((event) {
+  service.on('stopService').listen((event) async {
     _physicalTriggerPollingTimer?.cancel();
     _physicalTriggerPollingTimer = null;
+    _locationMonitorTimer?.cancel();
+    _locationMonitorTimer = null;
+    await _locationSubscription?.cancel();
+    _locationSubscription = null;
     service.stopSelf();
   });
 }
@@ -278,31 +284,58 @@ void _setupLocationStream(
   StorageService storage,
   ConnectivityService connectivity,
 ) {
-    final androidSettings = AndroidSettings(
-      accuracy: LocationAccuracy.bestForNavigation,
-      distanceFilter: 5,
-      intervalDuration: const Duration(seconds: 3),
-    );
+  final androidSettings = AndroidSettings(
+    accuracy: LocationAccuracy.bestForNavigation,
+    distanceFilter: 5,
+    intervalDuration: const Duration(seconds: 3),
+  );
 
-  Geolocator.getPositionStream(locationSettings: androidSettings).listen(
-    (Position position) async {
+  _locationMonitorTimer?.cancel();
+  _locationMonitorTimer = Timer.periodic(
+    const Duration(seconds: 1),
+    (_) async {
+      try {
+        // Leer estado compartido: GPS solo funciona mientras exista un SOS activo.
+        await storage.reload();
         final emergencyId = storage.activeEmergencyId;
-        if (emergencyId != null) {
-          await connectivity.emitReliable('location_update', {
-            'emergencyId': emergencyId,
-            'location': {
-              'latitude': position.latitude,
-              'longitude': position.longitude,
-              'accuracy': position.accuracy,
-              'source': 'gps',
-              'capturedAt': position.timestamp.toUtc().toIso8601String(),
-            },
-          });
+        if (emergencyId == null) {
+          await _locationSubscription?.cancel();
+          _locationSubscription = null;
+          return;
         }
-      },
-      onError: (e) => print("❌ [BG] Error en stream de ubicación: $e"),
-    );
-  }
+        if (_locationSubscription != null) return;
+
+        _locationSubscription = Geolocator.getPositionStream(
+          locationSettings: androidSettings,
+        ).listen(
+          (Position position) async {
+            final activeEmergencyId = storage.activeEmergencyId;
+            if (activeEmergencyId == null) return;
+            await connectivity.emitReliable('location_update', {
+              'emergencyId': activeEmergencyId,
+              'location': {
+                'latitude': position.latitude,
+                'longitude': position.longitude,
+                'accuracy': position.accuracy,
+                'source': 'gps',
+                'capturedAt': position.timestamp.toUtc().toIso8601String(),
+              },
+            });
+          },
+          onError: (error) {
+            print('❌ [BG] Error en stream de ubicación SOS: $error');
+            _locationSubscription = null;
+          },
+          onDone: () {
+            _locationSubscription = null;
+          },
+        );
+      } catch (error) {
+        print('⚠️ [BG] No se pudo supervisar ubicación SOS: $error');
+      }
+    },
+  );
+}
 
 Future<void> _handleBackgroundPanic(
   ServiceInstance service,
