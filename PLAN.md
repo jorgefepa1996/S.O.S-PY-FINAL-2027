@@ -669,3 +669,8 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 ## Renovación centralizada de token de agente — 2026-12-26
 - [x] `PoliceSession.requireIdToken` captura el UID antes de solicitar/renovar el token Firebase y vuelve a comprobarlo al completar la operación; rechaza devolver un token si la sesión cambió durante la espera.
 - [!] Cambio publicado; no se ejecutó validación de Firebase ni CI en esta iteración.
+
+## Confirmación veraz de acciones policiales — 2026-12-26
+- [x] El vaciado de la cola devuelve su resultado de envío/rechazo a la acción que lo inició.
+- [x] La interfaz ya no muestra «Acción confirmada» solo porque la cola quedó vacía: distingue rechazo del servidor, pendientes, sincronización no confirmada y envío aceptado.
+- [!] Cambio publicado; sin pruebas ni CI en esta iteración.
