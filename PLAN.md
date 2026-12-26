@@ -850,3 +850,9 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [!] La rama `integration/sospy-unified-import` está 11 commits detrás de la rama activa; PR #3 está abierto hacia ella, no hacia `main`. No fusionar ni borrar ramas hasta confirmar la consolidación del historial.
 - [ ] Pendientes de cierre ciudadano: validación final APK, prueba física Android (teclas Vol+/Vol−, bloqueo y proceso en segundo plano), prueba real de entrega con backend desplegado y host HTTPS autorizado, configuración/validación iOS oficial y revisión funcional final de pantallas y flujos.
 - [!] El proyecto completo aún requiere terminar app policial, dashboard/backend, contratos e integración E2E, seguridad/dependencias, despliegue institucional autorizado y piloto controlado. No equivale a terminar la app ciudadana.
+
+
+## Android citizen build — SDK de plugins (2026-12-26)
+- [x] Run `51925496599`: `flutter analyze` PASS y `flutter test` PASS; APK FAIL por dependencias AndroidX que requieren compileSdk 34 mientras el módulo `geocoding_android` se compila con API 33.
+- [x] En `android/build.gradle.kts`, se fija compileSdk 34 para subproyectos Android compatibles con `BaseExtension`; el cambio no modifica `minSdk` ni `targetSdk` de la app.
+- [ ] Validar el cambio con un nuevo run CI: analyze, tests y APK debug. No entregar APK ni declarar instalación posible hasta obtener el artefacto y comprobarlo.
