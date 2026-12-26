@@ -230,7 +230,9 @@ class AuthService {
       final type = item['type']?.toString();
       return type == 'emergency_activated' ||
           type == 'emergency_resolved' ||
-          type == 'emergency_cancelled';
+          type == 'emergency_cancelled' ||
+          type == 'mobile_reinforcements_request' ||
+          type == 'emergency_finalization_rejected';
     });
     if (activeEmergencyId != null || unresolvedCriticalMessage) {
       throw StateError(
