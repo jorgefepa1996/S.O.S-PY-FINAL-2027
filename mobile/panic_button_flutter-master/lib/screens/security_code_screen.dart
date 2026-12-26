@@ -477,7 +477,7 @@ class _SecurityCodeScreenState extends State<SecurityCodeScreen> {
         controller: controller,
         obscureText: true,
         keyboardType: TextInputType.number,
-        maxLength: 4,
+        maxLength: 6,
         textAlign: TextAlign.center,
         style: const TextStyle(
           color: Colors.white,
