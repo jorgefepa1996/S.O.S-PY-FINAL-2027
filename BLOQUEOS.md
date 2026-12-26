@@ -1,3 +1,13 @@
+## Actualización vigente — 2026-12-26
+
+- **Build Android:** CI ejecutó `flutter analyze` y `flutter test` con éxito, pero el build APK falló porque el runner tomó Temurin JDK `25.0.5.1`; Kotlin no puede parsear esa versión de Java. El workflow ya fuerza JDK 17; run `51918744616` pendiente para confirmar que el bloqueo queda resuelto.
+- **Atajo físico Android:** el flujo de código ahora persiste el gatillo desde el receiver nativo y lo consume el isolate de fondo. Falta validar en teléfono real con pantalla bloqueada y proceso terminado; las restricciones Android de inicio de foreground service deben probarse en dispositivo.
+- **iOS:** no hay atajo de volumen equivalente implementado; la pantalla ahora informa que no está disponible. Sigue pendiente `GoogleService-Info.plist` y Bundle Identifier iOS aprobado.
+- **Contrato backend aún pendiente para cerrar la app ciudadana:** el servidor no maneja `mobile_reinforcements_request`; el cliente usa `emergency_finalization_confirmed` mientras el backend acepta `emergency_resolved` y `emergency_cancelled`. Corregir contrato y confirmaciones antes de declarar completo el componente.
+- La app ciudadana no se declara terminada ni apta para emergencias reales hasta superar validación integral y pruebas físicas.
+
+---
+
 ## Estado vigente — aplicación ciudadana ORIÓN PY (2026-12-26)
 
 - La rama contiene `lib/firebase_options.dart` y `android/app/google-services.json` para el proyecto Firebase informado `sos-py-final-2027`; su presencia no demuestra autenticación ni conectividad real.
