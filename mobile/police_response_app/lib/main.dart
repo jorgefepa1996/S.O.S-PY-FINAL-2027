@@ -130,9 +130,8 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
     }
     try {
       await PoliceBackgroundTracking.stop();
-      if (previousUid.isNotEmpty) {
-        await outbox.clear(PoliceOutboxScope(uid: previousUid, serverOrigin: base));
-      }
+      // La cola permanece aislada por UID + servidor. No se elimina al cerrar
+      // sesión: las acciones pendientes no deben perderse ni migrarse a otro agente.
     } catch (e) {
       debugPrint('No se pudieron invalidar todos los recursos de la sesión anterior: $e');
     } finally {
