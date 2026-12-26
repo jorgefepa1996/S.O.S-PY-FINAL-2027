@@ -7,6 +7,9 @@ required=(
   "README.md"
   "pubspec.yaml"
   "lib/main.dart"
+  "lib/police_api_client.dart"
+  "lib/police_session.dart"
+  "pubspec.lock"
   "lib/police_background_tracking.dart"
   "lib/police_outbox.dart"
   "lib/police_server_config.dart"
@@ -20,8 +23,8 @@ required=(
 for file in "${required[@]}"; do
   [[ -s "$APP/$file" ]] || { echo "FAIL: falta archivo requerido: $file" >&2; exit 1; }
 done
-[[ "$(find "$APP" -type f | wc -l | tr -d ' ')" == "13" ]] || {
-  echo "FAIL: el scaffold fuente debe conservar exactamente 13 archivos; revisar inventario." >&2; exit 1;
+[[ "$(find "$APP" -type f | wc -l | tr -d ' ')" == "16" ]] || {
+  echo "FAIL: el scaffold fuente debe conservar exactamente 16 archivos; revisar inventario." >&2; exit 1;
 }
 [[ -s "$ROOT/scripts/bootstrap-police-platforms.sh" ]] || {
   echo "FAIL: falta scripts/bootstrap-police-platforms.sh" >&2; exit 1;
@@ -41,7 +44,7 @@ grep -q '^environment:' "$APP/pubspec.yaml"
 grep -q 'POLICE_API_BASE_URL' "$APP/lib/police_server_config.dart"
 grep -q 'POLICE_API_ALLOWED_HOSTS' "$APP/lib/police_server_config.dart"
 grep -q 'PoliceServerConfig.validate' "$APP/test/police_server_config_test.dart"
-echo "PASS: inventario policial (13 archivos), pubspec básico y sintaxis del bootstrap."
+echo "PASS: inventario policial (16 archivos), pubspec básico y sintaxis del bootstrap."
 echo "INFO: no se valida build Flutter; Firebase, firma, plataformas e identificadores siguen ausentes por diseño."
 echo "PASS: no hay entrada manual de host; configuración HTTPS fail-closed por defines y allowlist exacta."
 echo "WARNING: el host institucional sigue sin provisionar; no hay autenticación ni envío de tokens hasta configurar y validar el dominio oficial."
