@@ -6,7 +6,7 @@
 - Los refuerzos notifican al Dashboard mediante el evento de notificación existente `new_notification` y quedan en la bitácora.
 - Se minimizan datos del evento de refuerzo: no se almacenan coordenadas crudas; solo código de motivo, tipo de gatillo permitido y calidad de ubicación.
 - Se detectó que `npm ci` fallaba por desincronización de `package-lock.json` (faltaba `yaml@2.9.1`). El workflow ahora sincroniza el lockfile desde `package.json`, lo publica en la rama de integración y luego ejecuta instalación reproducible. Run `51920103299` en curso.
-- CI Flutter para los cambios de refuerzo/cierre: run `51920126746` en cola.
+- CI Flutter para los cambios de refuerzo/cierre/rechazo: run `51920233739` en curso; incluye JDK 17 y build APK debug.
 - Sigue pendiente confirmar ambos workflows, build APK con JDK 17, prueba física Android con pantalla bloqueada/proceso terminado y configuración/validación iOS. No declarar la app ciudadana terminada hasta cerrar estas comprobaciones.
 - No hay evidencia de un despliegue backend conectado a un dispositivo real; las pruebas de CI no sustituyen esa validación.
 
