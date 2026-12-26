@@ -98,6 +98,32 @@ class FCMService {
     return data['message'] ?? data['body'] ?? 'Pulse para ver detalles';
   }
 
+  Future<bool> unregisterCurrentUserToken() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return true;
+
+    var removedFromFirestore = false;
+    var deletedFromMessaging = false;
+    try {
+      await _firestore.collection('users').doc(user.uid).set({
+        'fcmToken': FieldValue.delete(),
+        'lastTokenUpdate': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+      removedFromFirestore = true;
+    } catch (error) {
+      log('No se pudo retirar el token FCM de Firestore: $error');
+    }
+
+    try {
+      await _fcm.deleteToken();
+      deletedFromMessaging = true;
+    } catch (error) {
+      log('No se pudo invalidar el token FCM local: $error');
+    }
+
+    return removedFromFirestore || deletedFromMessaging;
+  }
+
   Future<void> updateTokenInFirestore() async {
     try {
       String? token = await _fcm.getToken();
