@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:vibration/vibration.dart';
 import 'storage_service.dart';
 import 'connectivity_service.dart';
 import 'shake_detector_service.dart';
@@ -297,7 +298,7 @@ Future<void> _handleBackgroundPanic(
         print('⚠️ [BG] No se pudo actualizar el widget; SOS continúa: $e');
       }
       service.invoke('panic_activated', {'emergencyId': emergencyId});
-      await connectivity.emitReliable('emergency_activated', {
+      final serverConfirmed = await connectivity.emitReliableAndWaitForAck('emergency_activated', {
         'emergencyId': emergencyId,
         'triggerType': triggerType,
         'userProfile': {
@@ -309,6 +310,13 @@ Future<void> _handleBackgroundPanic(
         'locationStatus': 'pending',
         'timestamp': DateTime.now().toUtc().toIso8601String(),
       });
+      if (serverConfirmed) {
+        if (await Vibration.hasVibrator() ?? false) {
+          await Vibration.vibrate(duration: 120);
+        }
+      } else {
+        print('⏳ [BG] SOS conservado en outbox; no se recibió ACK del servidor.');
+      }
 
       // 3. Intentar obtener ubicación después de encolar el SOS.
       Position? position;
