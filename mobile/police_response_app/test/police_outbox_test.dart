@@ -110,6 +110,39 @@ void main() {
     expect(success.pending, 0);
   });
 
+  test('no despacha un registro manipulado con UID o servidor ajeno', () async {
+    final agent = scope('agent-A');
+    store.values[agent.storageKey] = '''
+      [{"id":"forged","kind":"action","scopeUid":"agent-B",
+        "scopeServer":"$serverA","method":"POST","path":"/forged",
+        "body":{},"createdAt":"2026-12-26T00:00:00Z"}]
+    ''';
+
+    final sent = <Map<String, dynamic>>[];
+    final result = await outbox.flush(agent, (item) async {
+      sent.add(item);
+      return true;
+    });
+
+    expect(sent, isEmpty);
+    expect(result.sent, 0);
+    expect(result.pending, 0);
+  });
+
+  test('normaliza el origen HTTPS y elimina la barra raíz', () {
+    final normalized = PoliceOutboxScope(
+      uid: 'agent-A',
+      serverOrigin: 'https://API.ORION.EXAMPLE/',
+    );
+    expect(normalized.serverOrigin, 'https://api.orion.example');
+  });
+
+  test('genera claves de almacenamiento distintas para cada agente y servidor', () {
+    expect(scope('agent-A').storageKey, isNot(scope('agent-B').storageKey));
+    expect(scope('agent-A', serverA).storageKey,
+        isNot(scope('agent-A', serverB).storageKey));
+  });
+
   test('rechaza UID vacío y servidores que no sean origen HTTPS', () {
     expect(
       () => PoliceOutboxScope(uid: ' ', serverOrigin: serverA),
