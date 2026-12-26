@@ -86,7 +86,8 @@ class ConnectivityService {
       _startConnectionWatchdog();
       return;
     }
-    if (firebaseIdToken == null ||
+    if (_manualDisconnect ||
+        firebaseIdToken == null ||
         firebaseIdToken.isEmpty ||
         FirebaseAuth.instance.currentUser?.uid != user.uid) {
       _connectionController.add(false);
