@@ -194,7 +194,7 @@ Future<void> _initializeAsyncWork(ServiceInstance service) async {
       });
 
       // 4. Configurar el stream de ubicación
-      _setupLocationStream(service, storage, connectivity);
+      _setupLocationStream(storage, connectivity);
 
       // Actualizar el aviso incluso si el ACK llega después del timeout inicial.
       connectivity.messageStream.listen((data) async {
@@ -280,7 +280,6 @@ Future<void> _initializeAsyncWork(ServiceInstance service) async {
   }
 
 void _setupLocationStream(
-  ServiceInstance service,
   StorageService storage,
   ConnectivityService connectivity,
 ) {
