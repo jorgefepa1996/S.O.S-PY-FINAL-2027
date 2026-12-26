@@ -897,3 +897,24 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [ ] Confirmar artefacto descargable desde GitHub Actions y comprobar que el ZIP contiene `app-debug.apk`.
 - [ ] Preparar instalación física Android: descarga del artefacto, transferencia/instalación autorizada y lista de pruebas controladas (permisos, secuencia física, pantalla bloqueada y recepción SOS). No declarar prueba física realizada hasta recibir evidencia del dispositivo.
 - [!] El build exitoso anterior (run `51958494801`) no publicó artefactos; este cambio de workflow aún no está validado.
+
+
+## Corrección de ruta del artefacto APK — app ciudadana (2026-12-26)
+
+- [x] Logs del run `51961224281`: `flutter analyze`, `flutter test` y `flutter build apk --debug` terminaron SUCCESS.
+- [x] Causa del fallo de publicación confirmada: `actions/upload-artifact@v4` resolvía rutas relativas desde la raíz del repositorio, pero el APK se generó bajo `mobile/panic_button_flutter-master/build/app/outputs/flutter-apk/app-debug.apk`.
+- [x] Workflow corregido para publicar las rutas completas relativas a la raíz del repositorio, incluyendo la ruta Flutter y la salida Gradle fallback.
+- [ ] Nuevo CI disparado por el cambio del workflow: verificar análisis, tests, APK y publicación del artefacto. No descargar ni preparar instalación hasta que termine SUCCESS.
+- [ ] Descargar el ZIP del artefacto y comprobar que contiene `app-debug.apk`.
+- [ ] Instalación y prueba física Android, incluyendo permisos y activación física con pantalla bloqueada, en entorno controlado.
+- [!] El run `51961224281` no publicó artefacto. El cambio de ruta aún no está validado por un nuevo run.
+
+### Medición provisional del componente ciudadano
+
+- Build Android debug reproducible en CI: verificado (analyze, tests y APK SUCCESS en run `51961224281`).
+- Publicación/descarga del APK: pendiente por el fallo de ruta; corrección publicada, aún sin CI.
+- Instalación y prueba física Android: pendiente.
+- Entrega SOS extremo a extremo contra backend desplegado y host HTTPS autorizado: pendiente.
+- Cierre de plataforma iOS y configuración oficial correspondiente: pendiente.
+- Inventario y aceptación integral de todos los flujos ciudadanos: pendiente.
+- **Estimación provisional global: 65 %**. Es una estimación de avance del componente completo, no un porcentaje certificado por tests; el 100 % exige cerrar y evidenciar todos los puntos anteriores.
