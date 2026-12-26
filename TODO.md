@@ -687,5 +687,6 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 
 ## Cola offline policial — allowlist de contrato (2026-12-26)
 - [x] Implementar allowlist de ACK/status y revalidación de registros persistidos; se conserva la cola si detecta datos fuera del contrato.
-- [!] Run `52003091983` FALLÓ al compilar `police_outbox.dart`; se reconstruyó el archivo desde la versión limpia y se publicó la corrección en `8171613b8e41a1f0b96409763819b544d9368738`.
-- [ ] Confirmar CI posterior a la reparación; la tarea sigue implementada pero NO verificada.
+- [!] Los runs `52003091983` y `52003749184` fallaron por corrupción del bloque de validación en `police_outbox.dart`; causa identificada y corregida.
+- [x] Reconstruir el validador sin regex interpolada; commit `72823e9e2ac0427bcea3391f0dd290c518de4939`.
+- [ ] Run `52007412357` debe aprobar toda la suite; la cola sigue NO verificada hasta SUCCESS.
