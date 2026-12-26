@@ -8,6 +8,9 @@ on:
       - "dashboard/emergency-dashboard-master/package.json"
       - "dashboard/emergency-dashboard-master/package-lock.json"
       - "dashboard/emergency-dashboard-master/database.js"
+      - "dashboard/emergency-dashboard-master/server.js"
+      - "dashboard/emergency-dashboard-master/mobile_emergency_contract.js"
+      - "dashboard/emergency-dashboard-master/tests/mobile_emergency_contract.test.js"
       - "dashboard/emergency-dashboard-master/database_path.js"
       - "dashboard/emergency-dashboard-master/police_workflow.js"
       - "dashboard/emergency-dashboard-master/tests/database_path.test.js"
@@ -43,9 +46,14 @@ jobs:
           node --check database.js
           node --check database_path.js
           node --check police_workflow.js
+          node --check server.js
+          node --check mobile_emergency_contract.js
           node --check tests/database_path.test.js
+          node --check tests/mobile_emergency_contract.test.js
       - name: Verify SQLite persistence across close and reopen
         run: node tests/database_path.test.js
+      - name: Verify citizen mobile emergency message contract
+        run: node tests/mobile_emergency_contract.test.js
       - name: Audit dependency vulnerabilities
         continue-on-error: true
         run: |
