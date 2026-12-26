@@ -574,3 +574,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Las pruebas usan almacenamiento en memoria; no sustituyen pruebas de plugin `flutter_secure_storage` en dispositivos Android/iOS.
 
 - **CI pendiente:** run `51903323073` falló en `scripts/verify-police-scaffold.sh` porque el inventario fijo esperaba 12 archivos. Se corrigió el verificador en el branch de integración (13 archivos incluyendo la nueva suite), pero todavía no hay un run posterior que demuestre PASS de Flutter/tests.
+
+
+## Límites externos para desarrollo app policial — 2026-12-26
+- La lógica interna de sesión, cliente REST, cola offline y ciclo de recursos puede seguir desarrollándose con dependencias inyectables y contratos ya presentes.
+- No se puede activar autenticación real ni generar una app policial instalable para uso institucional sin configuración Firebase policial oficial, identificadores Android/iOS aprobados y hostname HTTPS institucional autorizado.
+- Estos datos no se inventarán. Su ausencia no justifica detener el desarrollo de componentes independientes ni habilita enviar tokens a servidores no autorizados.
