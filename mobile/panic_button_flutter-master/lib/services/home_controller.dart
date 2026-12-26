@@ -218,12 +218,18 @@ class HomeController {
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                _connectivity.emit('emergency_finalization_rejected', {
-                  'emergencyId': currentEmergencyId,
-                  'reason': 'Usuario rechazó la finalización',
-                });
+              onPressed: () async {
                 Navigator.pop(context);
+                final confirmed = await _connectivity.emitReliableAndWaitForAck(
+                  'emergency_finalization_rejected',
+                  {
+                    'emergencyId': currentEmergencyId,
+                    'reason': 'Usuario rechazó la finalización',
+                  },
+                );
+                if (!confirmed) {
+                  print('⚠️ El servidor no confirmó el rechazo de finalización; se conserva la emergencia activa.');
+                }
               },
               child: const Text(
                 'NO, CONTINUAR',
