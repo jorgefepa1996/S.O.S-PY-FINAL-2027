@@ -260,6 +260,8 @@ class AuthService {
         }
       }
       if (!stopped) {
+        await FCMService().initialize();
+        ConnectivityService().connect();
         throw StateError(
           'El servicio de emergencia sigue activo. No se cerró la sesión para evitar que continúe enviando mensajes bajo otra identidad.',
         );
