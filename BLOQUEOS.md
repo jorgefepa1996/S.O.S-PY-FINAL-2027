@@ -654,3 +654,10 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Los conectores de cámaras, audio y telecomunicaciones no están conectados. No activar remotamente cámaras/micrófonos ni realizar escucha continua; el módulo actual rechaza la activación de sensores como efecto de una autorización de búsqueda.
 - El enrolamiento facial con prueba de vida y la plantilla vocal siguen siendo requisitos del producto, pero no se consideran implementados por esta política.
 - La búsqueda debe ser dirigida a un expediente/sujeto concreto, con permisos, finalidad, vigencia, fuentes autorizadas, auditoría y revisión humana. No habilitar identificación masiva o vigilancia indiscriminada.
+
+
+## ORIÓN PY — app ciudadana (actualización 2026-12-26)
+- El código remoto contiene `lib/firebase_options.dart` y `android/app/google-services.json` asociados al proyecto Firebase `sos-py-final-2027`; esto no prueba conectividad real ni compilación.
+- La configuración Firebase iOS no está presente en `ios/Runner`; el Bundle Identifier iOS y el registro de esa plataforma deben confirmarse antes de declarar iOS operativo.
+- Se detectó PIN por defecto `1234` y controles de cuatro dígitos. La migración a seis dígitos está en curso; no considerar resuelto hasta publicar el cambio y validar el flujo.
+- La app no se considera lista para emergencias reales hasta validar activación SOS, entrega/confirmación del servidor, ubicación, permisos, persistencia offline, recuperación de sesión y compilación/instalación en dispositivos.
