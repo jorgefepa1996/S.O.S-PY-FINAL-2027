@@ -97,9 +97,10 @@ class HomeController {
       print('🔔 [MAIN] Notificación de pánico desde segundo plano recibida.');
       await _storage.reload();
       final id = _storage.activeEmergencyId;
-      if (id != null && id != currentEmergencyId) {
+      if (id != null) {
         currentEmergencyId = id;
         isActivated = true;
+        isDeliveryConfirmed = event?['deliveryConfirmed'] == true;
         onStateChanged?.call();
       }
     });
