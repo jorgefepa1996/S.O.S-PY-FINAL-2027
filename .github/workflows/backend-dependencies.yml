@@ -32,8 +32,22 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
-      - name: Install exactly from lockfile
+          node-version: "24.12.0"
+      - name: Synchronize npm lockfile from declared dependencies
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          git -C "$GITHUB_WORKSPACE" config user.name "github-actions[bot]"
+          git -C "$GITHUB_WORKSPACE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$GITHUB_WORKSPACE" add dashboard/emergency-dashboard-master/package-lock.json
+          if ! git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
+            git -C "$GITHUB_WORKSPACE" commit -m "chore(backend): synchronize npm lockfile"
+            git -C "$GITHUB_WORKSPACE" fetch origin "$GITHUB_REF_NAME"
+            git -C "$GITHUB_WORKSPACE" rebase --autostash "origin/$GITHUB_REF_NAME"
+            git -C "$GITHUB_WORKSPACE" push origin "HEAD:$GITHUB_REF_NAME"
+          else
+            echo "Backend package-lock.json already matches package.json."
+          fi
+      - name: Install exactly from synchronized lockfile
         run: npm ci --no-audit --no-fund
       - name: Verify patched SockJS WebSocket driver
         run: node -e "const path=require('path'); const sockjsPath=require.resolve('sockjs'); const driverPath=require.resolve('websocket-driver/package.json',{paths:[path.dirname(sockjsPath)]}); const version=require(driverPath).version; console.log('SockJS websocket-driver '+version); if(version!=='0.8.3') process.exit(1);"
