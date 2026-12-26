@@ -424,3 +424,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Capturar el ámbito de UID/servidor antes de solicitar GPS y no atribuir una ubicación tardía a otro agente.
 - [x] Volver a comprobar UID durante la solicitud de permisos y al completar el arranque del seguimiento Android.
 - [ ] Incluir escenarios de cambio de UID durante GPS, FCM y arranque de servicio en la validación integral final.
+
+## App policial — callbacks de tiempo real (2026-12-26)
+- [x] Aislar callbacks Socket.IO por instancia de socket y UID autenticado.
+- [x] Descartar eventos tardíos de sockets sustituidos o de sesiones anteriores.
+- [x] Vincular la lectura del estado del servicio de seguimiento al UID observado al iniciar la consulta.
+- [ ] Cubrir eventos tardíos tras logout/cambio de agente y reanudación de app en validación integral.
