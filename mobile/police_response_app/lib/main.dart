@@ -311,6 +311,11 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
           ),
         );
       }
+    } catch (e) {
+      debugPrint('Cola offline policial bloqueada para evitar pérdida de acciones: $e');
+      if (mounted && !_invalidatingSession && session.currentUser != null) {
+        setState(() => error = 'La cola de operaciones pendientes requiere revisión; no se eliminaron sus registros.');
+      }
     } finally {
       _flushing = false;
     }
