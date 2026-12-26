@@ -680,3 +680,9 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Se eliminó el borrado explícito de la cola offline que todavía existía en el botón de logout; las acciones pendientes permanecen aisladas bajo su UID/servidor.
 - [x] El contador de pendientes no exige UID cuando la sesión ya se cerró, evitando una excepción durante la reconstrucción de la pantalla.
 - [!] Publicado sin pruebas/CI en esta iteración.
+
+## Identidad visible ORIÓN PY en app policial — 2026-12-26
+- [x] Se actualizó el nombre visible de la aplicación policial y su identificación institucional a ORIÓN PY · 911 Policía Nacional del Paraguay.
+- [x] Se actualizaron los títulos de notificación persistente del servicio Android de patrullaje.
+- [x] README policial actualizado con la identidad institucional.
+- [!] Cambio de marca en código/documentación publicado; no implica aprobación formal de identidad gráfica ni validación de binarios.
