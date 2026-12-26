@@ -208,7 +208,7 @@ class StorageService {
         }
       }
       messages.add(message);
-      await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
+      await savePendingCriticalMessages(messages, ownerUid: ownerUid);
     });
   }
 
