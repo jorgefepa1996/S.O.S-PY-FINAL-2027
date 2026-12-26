@@ -1,5 +1,16 @@
 # PLAN — S.O.S-PY-FINAL-2027
 
+## Estado operativo vigente — 2026-12-26
+
+- **Componente activo:** aplicación ciudadana `mobile/panic_button_flutter-master/`, rama `integration/orionpy-unified-import`. No iniciar app policial hasta cerrar este componente.
+- **SOS:** ACK del backend verificado por `messageId + emergencyId`; outbox se conserva ante timeout/rechazo, la UI no afirma recepción sin ACK, y el ID confirmado queda persistido.
+- **Atajo físico Android:** canal MethodChannel corregido; gatillo nativo se guarda en FlutterSharedPreferences y lo consume el isolate de fondo. iOS no ofrece atajo de volumen en esta implementación.
+- **Validación:** run `51918588441` pasó `flutter analyze` y `flutter test` (19 pruebas). El APK no se pudo compilar porque el runner usó JDK 25.0.5.1, incompatible con el parser Kotlin; workflow fijado a JDK 17 y run `51918744616` está pendiente.
+- **No verificado aún:** build APK con JDK 17, prueba física con pantalla bloqueada, entrega real contra backend desplegado, iOS y cierre integral de la app ciudadana.
+- **Pendientes funcionales detectados:** el backend no maneja `mobile_reinforcements_request`; el cliente envía `emergency_finalization_confirmed` aunque el backend acepta `emergency_resolved` / `emergency_cancelled`. Resolver estos contratos antes de aceptar la app.
+- **Regla:** cada función de este componente debe implementarse, validarse y documentarse antes de pasar a la siguiente; no declarar 100 % sin evidencia.
+
+
 ## Objetivo
 Integrar las aplicaciones S.O.S.PY de forma segura y construir controles independientes en GitHub Actions para Dart, Flutter y Android.
 
