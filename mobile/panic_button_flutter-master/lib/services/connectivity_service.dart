@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'storage_service.dart';
 import 'config_service.dart';
+import 'dashboard_endpoint_policy.dart';
 import 'emergency_acknowledgement_registry.dart';
 
 class ConnectivityService {
@@ -52,6 +53,14 @@ class ConnectivityService {
     final primaryUrl = _storage.dashboardUrl;
     final fallbackUrl = _storage.localDashboardUrl;
     final currentUrl = isFallback ? fallbackUrl : primaryUrl;
+    final endpointAllowed = isFallback
+        ? DashboardEndpointPolicy.configured.isTrustedFallback(currentUrl)
+        : DashboardEndpointPolicy.configured.isTrustedPrimary(currentUrl);
+    if (currentUrl.trim().isEmpty || !endpointAllowed) {
+      print('🔒 Conexión bloqueada: no hay un endpoint ORIÓN PY autorizado configurado para este build.');
+      _connectionController.add(false);
+      return;
+    }
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       print('🔒 Conexión móvil aplazada: no hay sesión Firebase autenticada. El SOS local permanece en cola.');
@@ -154,8 +163,10 @@ class ConnectivityService {
     
     _connectTimer?.cancel();
     // Alternamos el modo y reintentamos
-    final nextIsFallback = !_isTryingFallback;
-    print('🔄 Cambiando estrategia a: ${nextIsFallback ? "FALLBACK LOCAL" : "PRODUCCIÓN RENDER"}');
+    final hasTrustedFallback = DashboardEndpointPolicy.configured
+        .isTrustedFallback(_storage.localDashboardUrl);
+    final nextIsFallback = !_isTryingFallback && hasTrustedFallback;
+    print('🔄 Cambiando estrategia a: ${nextIsFallback ? "SERVIDOR ALTERNATIVO AUTORIZADO" : "SERVIDOR PRINCIPAL AUTORIZADO"}');
     
     // Pequeño delay para no saturar si fallan ambos instantáneamente
     Future.delayed(const Duration(seconds: 2), () {
@@ -358,7 +369,14 @@ class ConnectivityService {
     }
   }
 
-  Future<bool> testConnection(String url) async {
+  Future<bool> testConnection(String url, {bool isFallback = false}) async {
+    final allowed = isFallback
+        ? DashboardEndpointPolicy.configured.isTrustedFallback(url)
+        : DashboardEndpointPolicy.configured.isTrustedPrimary(url);
+    if (!allowed) {
+      print('🔒 Prueba de conexión bloqueada: endpoint no autorizado.');
+      return false;
+    }
     final completer = Completer<bool>();
     io.Socket? testSocket;
 
