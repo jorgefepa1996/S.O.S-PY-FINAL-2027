@@ -13,6 +13,8 @@ class FCMService {
 
   final FirebaseMessaging _fcm = FirebaseMessaging.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  bool _messageListenersRegistered = false;
+  bool _tokenRefreshListenerRegistered = false;
 
   Future<void> initialize() async {
     // 1. Solicitar permisos
@@ -27,8 +29,12 @@ class FCMService {
       log('User granted permission');
     }
 
-    // 2. Actualizar Token
+    // 2. Actualizar Token y registrar listeners una sola vez aunque la
+    // sesión biométrica/login vuelva a inicializar FCM.
     await updateTokenInFirestore();
+    onTokenRefresh();
+    if (_messageListenersRegistered) return;
+    _messageListenersRegistered = true;
 
     // 3. Manejar mensajes en primer plano (Foreground)
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
@@ -110,12 +116,19 @@ class FCMService {
   }
 
   void onTokenRefresh() {
+    if (_tokenRefreshListenerRegistered) return;
+    _tokenRefreshListenerRegistered = true;
     _fcm.onTokenRefresh.listen((newToken) async {
       final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        await _firestore.collection('users').doc(user.uid).update({
+      if (user == null || newToken.isEmpty) return;
+      try {
+        await _firestore.collection('users').doc(user.uid).set({
           'fcmToken': newToken,
-        });
+          'lastTokenUpdate': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+        log('FCM token renovado y sincronizado');
+      } catch (error) {
+        log('No se pudo sincronizar el token FCM renovado: $error');
       }
     });
   }
