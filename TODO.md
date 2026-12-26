@@ -593,3 +593,11 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 
 - [x] Corrección de integridad de archivos de seguridad: se retiraron colas de código duplicadas/corruptas al final de `storage_service.dart` y `security_code_screen.dart`; validación de seis dígitos ahora muestra error explícito y el consejo ya no recomienda PIN de cuatro dígitos. Pruebas aún pendientes.
 - [ ] Próxima tarea: vincular confirmación/vibración SOS al ACK real del servidor; distinguir alerta guardada localmente de alerta recibida por 911.
+
+
+## ORIÓN PY — app ciudadana: corrección de build Android (2026-12-26)
+
+- [x] Diagnóstico del run `51922547392`: análisis Dart y tests pasaron; APK falló porque AGP 9.1.1 trata como errores las APIs DSL legacy `android {}` y `kotlinOptions`.
+- [x] Alineado el toolchain a AGP 8.13.2, Gradle 8.14.3 y Kotlin 2.2.21 sin modificar lógica funcional ni credenciales.
+- [ ] Confirmar run `51923174201` completo (analyze + tests + APK + enforce).
+- [ ] Tras build: seguir cerrando funciones ciudadanas independientes y sus pruebas; la prueba física Android/iOS y los datos institucionales se registran como validaciones externas, no se simulan.
