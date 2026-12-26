@@ -27,7 +27,7 @@ class StorageService {
   static const String _keyDashboardToken = 'dashboard_token';
   static const String _keyLocalDashboardUrl = 'local_dashboard_url';
 
-  Future<void> saveDashboardConfig(String url, [String? unusedLegacyToken]) async {
+  Future<void> saveDashboardConfig(String url) async {
     final normalized = url.trim();
     if (!DashboardEndpointPolicy.configured.isTrustedPrimary(normalized)) {
       throw ArgumentError(
