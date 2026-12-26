@@ -180,7 +180,9 @@ class ConnectivityService {
     
     // Pequeño delay para no saturar si fallan ambos instantáneamente
     Future.delayed(const Duration(seconds: 2), () {
+      if (!_manualDisconnect) {
         connect(isFallback: nextIsFallback);
+      }
     });
   }
 
