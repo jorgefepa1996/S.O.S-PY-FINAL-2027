@@ -505,3 +505,12 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 
 - [x] Ajustado el disparador para que el workflow se ejecute únicamente cuando se suba el ZIP exacto; dos ejecuciones iniciales (`51893739931`, `51893783788`) fallaron antes de la carga porque el archivo aún no existía. No hubo importación ni cambios de código de producto. El filtro ya está corregido y no se disparará por cambios documentales.
 - [x] Workflow de importación reforzado: Node 24.12.0, validación de sintaxis backend, npm ci, suite backend/SQLite, verificación scaffold y pruebas Flutter policiales.
+
+
+## Compatibilidad TypeScript del dashboard — 2026-12-26
+- [x] Identificado el origen: `date-fns@4.4.0` se resolvía con TypeScript `4.9.5`, causando que el compilador no reconociera `format`, `subDays`, `eachDayOfInterval` y el locale `es`.
+- [x] Preparado parche acotado del importador para fijar `date-fns` en `2.30.0` (compatible con TypeScript 4.9) y adaptar el label del gráfico Recharts al índice tipado del conjunto de datos.
+- [x] Workflow actualizado para regenerar el lockfile desde el manifiesto, instalar con `npm ci`, ejecutar pruebas del backend y compilar el dashboard con `npm run build` antes de validar Flutter.
+- [ ] Pendiente ejecutar CI remoto sobre los cambios; no declarar TypeScript/build corregidos hasta obtener PASS.
+- [ ] Después de PASS del backend y build, validar `flutter pub get` y `flutter test --no-pub` en `mobile/police_response_app`, y recién entonces permitir el commit de importación integral en esta rama.
+- `main` permanece fuera de esta iteración.
