@@ -80,12 +80,34 @@ class PoliceOutbox {
   static bool _isAllowedAction(String method, String path, Map body) {
     final segments = path.split('/');
     if (segments.length != 7 ||
-        segments[1] != 'api' ||
-        segments[2] != 'police' ||
-        segments[3] != 'mobile' ||
-        segments[4] != 'assignments' ||
+        segments[1] != 'api' || segments[2] != 'police' ||
+        segments[3] != 'mobile' || segments[4] != 'assignments' ||
         segments[5].isEmpty ||
-        !RegExp(r'^[A-Za-z0-9_-]+
+        !segments[5].codeUnits.every((unit) =>
+            (unit >= 48 && unit <= 57) ||
+            (unit >= 65 && unit <= 90) ||
+            (unit >= 97 && unit <= 122) || unit == 95 || unit == 45)) {
+      return false;
+    }
+    if (segments[6] == 'ack') {
+      return method == 'POST' && body.keys.every((key) => key == 'clientEventId');
+    }
+    if (segments[6] != 'status') return false;
+    final status = body['status'];
+    return method == 'PATCH' && status is String &&
+        (status == 'en_route' || status == 'on_scene') &&
+        body.keys.every((key) => key == 'status' || key == 'clientEventId');
+  }
+
+  static bool _isValidStoredItem(Map<String, dynamic> item) {
+    if (item['kind'] == 'action') {
+      return _isAllowedAction(item['method'] as String, item['path'] as String, item['body'] as Map);
+    }
+    return item['kind'] == 'location' && item['method'] == 'POST' &&
+        item['path'] == '/api/police/mobile/location';
+  }
+
+  final PoliceOutboxStore _store;
   PoliceOutbox({PoliceOutboxStore? store})
       : _store = store ?? const SecurePoliceOutboxStore();
 
@@ -156,154 +178,6 @@ class PoliceOutbox {
       'scopeUid': scope.uid,
       'scopeServer': scope.serverOrigin,
       'method': normalizedMethod,
-      'path': path,
-      'body': payload,
-      'createdAt': DateTime.now().toUtc().toIso8601String(),
-    });
-    await _write(scope, items);
-    return id;
-  }
-
-  Future<void> enqueueLatestLocation(
-      PoliceOutboxScope scope, Map<String, dynamic> body) async {
-    final items = await _read(scope);
-    items.removeWhere((item) => item['kind'] == 'location');
-    items.add({
-      'id': _newId(),
-      'kind': 'location',
-      'scopeUid': scope.uid,
-      'scopeServer': scope.serverOrigin,
-      'method': 'POST',
-      'path': '/api/police/mobile/location',
-      'body': body,
-      'createdAt': DateTime.now().toUtc().toIso8601String(),
-    });
-    await _write(scope, items);
-  }
-
-  Future<int> pendingCount(PoliceOutboxScope scope) async =>
-      (await _read(scope)).length;
-
-  /// Borra solo la cola del agente y servidor actuales.
-  Future<void> clear(PoliceOutboxScope scope) async => _write(scope, []);
-
-  Future<PoliceOutboxResult> flush(
-    PoliceOutboxScope scope,
-    Future<bool> Function(Map<String, dynamic>) send,
-  ) async {
-    var items = await _read(scope);
-    var sent = 0, discarded = 0;
-    while (items.isNotEmpty) {
-      final item = items.first;
-      try {
-        // Defensa adicional: nunca despachar registros de otro ámbito.
-        if (item['scopeUid'] != scope.uid ||
-            item['scopeServer'] != scope.serverOrigin) {
-          items.removeAt(0);
-          discarded++;
-          await _write(scope, items);
-          continue;
-        }
-        final accepted = await send(item);
-        items.removeAt(0);
-        if (accepted) {
-          sent++;
-        } else {
-          discarded++;
-        }
-        await _write(scope, items);
-      } catch (_) {
-        break; // Fallo de red/servidor: conservar FIFO para reintentar.
-      }
-    }
-    return PoliceOutboxResult(sent, discarded, items.length);
-  }
-}
-).hasMatch(segments[5])) {
-      return false;
-    }
-    if (segments[6] == 'ack') {
-      return method == 'POST' && body.keys.every((key) => key == 'clientEventId');
-    }
-    if (segments[6] != 'status') return false;
-    final status = body['status'];
-    return method == 'PATCH' && status is String &&
-        (status == 'en_route' || status == 'on_scene') &&
-        body.keys.every((key) => key == 'status' || key == 'clientEventId');
-  }
-
-  static bool _isValidStoredItem(Map<String, dynamic> item) {
-    if (item['kind'] == 'action') {
-      return _isAllowedAction(item['method'] as String, item['path'] as String, item['body'] as Map);
-    }
-    return item['kind'] == 'location' && item['method'] == 'POST' &&
-        item['path'] == '/api/police/mobile/location';
-  }
-
-  final PoliceOutboxStore _store;
-  PoliceOutbox({PoliceOutboxStore? store})
-      : _store = store ?? const SecurePoliceOutboxStore();
-
-  Future<List<Map<String, dynamic>>> _read(PoliceOutboxScope scope) async {
-    final raw = await _store.read(scope.storageKey);
-    if (raw == null || raw.isEmpty) return [];
-    dynamic decoded;
-    try {
-      decoded = jsonDecode(raw);
-    } on FormatException {
-      throw StateError('La cola offline policial está dañada; se conserva sin sobrescribir para evitar perder acciones pendientes.');
-    }
-    if (decoded is! List) {
-      throw StateError('El formato de la cola offline policial no es válido; se conserva sin sobrescribir.');
-    }
-    final items = <Map<String, dynamic>>[];
-    for (final value in decoded) {
-      if (value is! Map) {
-        throw StateError('La cola offline contiene un registro inválido; se conserva sin sobrescribir.');
-      }
-      final item = Map<String, dynamic>.from(value);
-      if (item['scopeUid'] != scope.uid ||
-          item['scopeServer'] != scope.serverOrigin) {
-        throw StateError('La cola offline no coincide con el agente y servidor actuales; se bloquea su uso.');
-      }
-      if (item['id'] is! String ||
-          item['method'] is! String ||
-          item['path'] is! String ||
-          item['body'] is! Map) {
-        throw StateError('La cola offline contiene una acción incompleta; se conserva sin sobrescribir.');
-      }
-      items.add(item);
-    }
-    return items;
-  }
-
-  Future<void> _write(
-      PoliceOutboxScope scope, List<Map<String, dynamic>> items) async {
-    if (items.isEmpty) {
-      await _store.delete(scope.storageKey);
-      return;
-    }
-    await _store.write(scope.storageKey, jsonEncode(items));
-  }
-
-  String _newId() =>
-      'pol_${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(1 << 32)}';
-
-  Future<String> enqueueAction(
-    PoliceOutboxScope scope,
-    String method,
-    String path,
-    Map<String, dynamic> body,
-  ) async {
-    final items = await _read(scope);
-    final id = _newId();
-    final payload = Map<String, dynamic>.from(body)..['clientEventId'] = id;
-    items.add({
-      'id': id,
-      'kind': 'action',
-      'scopeUid': scope.uid,
-      'scopeServer': scope.serverOrigin,
-      'method': method,
       'path': path,
       'body': payload,
       'createdAt': DateTime.now().toUtc().toIso8601String(),
