@@ -12,6 +12,7 @@ void main() {
 
   Map<String, dynamic> envelope(String id, String emergencyId, String type) => {
         'messageId': id,
+        'ownerUid': 'citizen-uid',
         'type': type,
         'data': {'emergencyId': emergencyId},
         'createdAt': DateTime.utc(2026, 12, 20).toIso8601String(),
@@ -23,17 +24,17 @@ void main() {
       storage.enqueueCriticalMessage(envelope('loc-1', 'EMG-1', 'location_update')),
     ]);
 
-    final pending = await storage.getPendingCriticalMessages();
+    final pending = await storage.getPendingCriticalMessages(ownerUid: 'citizen-uid');
     expect(pending.map((item) => item['messageId']).toSet(), {'sos-1', 'loc-1'});
   });
 
   test('ACK with a different emergencyId does not remove the pending message', () async {
     await storage.enqueueCriticalMessage(envelope('sos-2', 'EMG-2', 'emergency_activated'));
 
-    await storage.acknowledgeCriticalMessage('sos-2', emergencyId: 'EMG-OTHER');
+    await storage.acknowledgeCriticalMessage('sos-2', emergencyId: 'EMG-OTHER', ownerUid: 'citizen-uid');
     expect((await storage.getPendingCriticalMessages()), hasLength(1));
 
-    await storage.acknowledgeCriticalMessage('sos-2', emergencyId: 'EMG-2');
+    await storage.acknowledgeCriticalMessage('sos-2', emergencyId: 'EMG-2', ownerUid: 'citizen-uid');
     expect((await storage.getPendingCriticalMessages()), isEmpty);
   });
 
