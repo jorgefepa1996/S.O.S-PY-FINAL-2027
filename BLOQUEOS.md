@@ -529,3 +529,13 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - **Pendiente de evidencia:** el workflow actualizado aún no tiene un run asociado. Debe iniciarse desde GitHub Actions con `workflow_dispatch` en la rama `integration/orionpy-unified-import`. No declarar corrección validada, importación guardada ni Flutter PASS antes del resultado.
 - La auditoría de dependencias del dashboard continúa registrando 50 vulnerabilidades (1 crítica, 23 altas, 17 moderadas, 9 bajas) en el último `npm ci`; esta tarea no remedia esas vulnerabilidades.
 - `main` no se modificó.
+
+
+## Resultado de importación y validación — 2026-12-26
+- [x] Se resolvió la incompatibilidad TypeScript detectada en `date-fns`/Recharts. `date-fns` quedó fijado en `2.30.0`; TypeScript PASS y build de producción PASS.
+- [x] CI `51897187303` SUCCESS: backend y SQLite PASS, dashboard build PASS, app policial Flutter PASS.
+- [x] Importación remota completada en `integration/orionpy-unified-import`: 201 archivos nuevos, 1 colisión preservada, 0 rechazados. `main` no fue modificada.
+- [!] Colisión pendiente de revisión: `dashboard/emergency-dashboard-master/server/ENVIRONMENT.example`. La versión existente se preservó y no se sobrescribió.
+- [!] El build reporta advertencias ESLint preexistentes; se ejecutó con `CI=false` para permitir finalizar el bundle, manteniendo visibles las advertencias. No equivale a lint limpio.
+- [!] Auditoría de dependencias sigue con 50 vulnerabilidades: 1 crítica, 23 altas, 17 moderadas y 9 bajas. No aprobar producción ni despliegue.
+- [!] Para habilitar la app policial en un entorno institucional real siguen pendientes hostname HTTPS oficial (`POLICE_API_BASE_URL` / `POLICE_API_ALLOWED_HOSTS`), Firebase institucional y configuración nativa de plataforma. No inventar valores.
