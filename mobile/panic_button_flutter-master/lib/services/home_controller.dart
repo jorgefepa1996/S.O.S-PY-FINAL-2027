@@ -229,14 +229,12 @@ class HomeController {
                 backgroundColor: AppTheme.cyan400,
                 foregroundColor: AppTheme.slate950,
               ),
-              onPressed: () {
-                _connectivity.emit('emergency_finalization_confirmed', {
-                  'emergencyId': currentEmergencyId,
-                  'action': action,
-                  'notes': notes,
-                });
+              onPressed: () async {
                 Navigator.pop(context);
-                deactivateEmergency(type: action);
+                final confirmed = await deactivateEmergency(type: action);
+                if (!confirmed) {
+                  print('⚠️ El servidor no confirmó el cierre; la emergencia permanece activa en el teléfono.');
+                }
               },
               child: const Text('SÍ, ACEPTAR'),
             ),
@@ -606,24 +604,33 @@ class HomeController {
     }
 
     if (currentEmergencyId != null) {
-      if (type != null) {
-        _connectivity.emit('emergency_finalization_confirmed', {
-          'emergencyId': currentEmergencyId,
-          'action': type,
-          'notes': 'Finalizado por el usuario desde la app móvil',
-        });
-      } else {
-        _connectivity.emit('emergency_cancelled', {
-          'emergencyId': currentEmergencyId,
-          'reason': 'user_cancelled',
-        });
+      final emergencyId = currentEmergencyId!;
+      final cancellation = type == 'cancel' || type == 'cancelled';
+      final messageType = cancellation ? 'emergency_cancelled' : 'emergency_resolved';
+      final payload = cancellation
+          ? <String, dynamic>{
+              'emergencyId': emergencyId,
+              'reason': 'user_cancelled',
+            }
+          : <String, dynamic>{
+              'emergencyId': emergencyId,
+              'notes': 'Finalizado por el usuario desde la app móvil',
+            };
+
+      final serverConfirmed = await _connectivity.emitReliableAndWaitForAck(
+        messageType,
+        payload,
+      );
+      if (!serverConfirmed) {
+        print('⚠️ El servidor no confirmó el cierre. Se conserva la emergencia activa localmente.');
+        onStateChanged?.call();
+        return false;
       }
 
-      // Update Firestore History
       await _emergencyRepository.updateEmergencyStatus(
-        emergencyId: currentEmergencyId!,
-        status: type == 'resolve' ? 'resolved_by_user' : 'cancelled_by_user',
-        closureType: type,
+        emergencyId: emergencyId,
+        status: cancellation ? 'cancelled_by_user' : 'resolved_by_user',
+        closureType: cancellation ? 'cancel' : 'resolve',
       );
     }
 
