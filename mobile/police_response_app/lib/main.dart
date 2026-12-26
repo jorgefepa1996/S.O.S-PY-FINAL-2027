@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -49,7 +48,18 @@ class _PoliceLoginState extends State<PoliceLogin> {
     catch(e) { setState(()=>error='Error de autenticación: $e'); }
     finally { if(mounted) setState(()=>busy=false); }
   }
-  @override Widget build(BuildContext context){final hasSession=session.currentUser!=null;return Scaffold(appBar:AppBar(title:const Text('S.O.S.PY · Acceso policial')),body:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:440),child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.local_police,size:64),const SizedBox(height:18),if(PoliceServerConfig.configuredUri==null)const Text('Servidor institucional no configurado. Esta versión no permite introducir servidores manualmente.'),if(!hasSession)...[TextField(controller:email,decoration:const InputDecoration(labelText:'Correo institucional')),TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'Contraseña'))]else const Text('Sesión institucional conservada.'),if(error!=null) Padding(padding:const EdgeInsets.all(8),child:Text(error!,style:const TextStyle(color:Colors.redAccent))),const SizedBox(height:16),FilledButton(onPressed:busy||PoliceServerConfig.configuredUri==null?null:login,child:Text(busy?'Conectando…':hasSession?'Continuar con sesión':'Ingresar'))])))));}
+  Future<void> changeAgent() async {
+    setState(() { busy = true; error = null; });
+    try {
+      await session.signOut();
+      if (mounted) setState(() {});
+    } catch (e) {
+      if (mounted) setState(() => error = 'No se pudo cerrar la sesión actual: $e');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+  @override Widget build(BuildContext context){final hasSession=session.currentUser!=null;return Scaffold(appBar:AppBar(title:const Text('S.O.S.PY · Acceso policial')),body:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:440),child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.local_police,size:64),const SizedBox(height:18),if(PoliceServerConfig.configuredUri==null)const Text('Servidor institucional no configurado. Esta versión no permite introducir servidores manualmente.'),if(!hasSession)...[TextField(controller:email,decoration:const InputDecoration(labelText:'Correo institucional')),TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'Contraseña'))]else const Text('Sesión institucional conservada.'),if(error!=null) Padding(padding:const EdgeInsets.all(8),child:Text(error!,style:const TextStyle(color:Colors.redAccent))),const SizedBox(height:16),FilledButton(onPressed:busy||PoliceServerConfig.configuredUri==null?null:login,child:Text(busy?'Conectando…':hasSession?'Continuar con sesión':'Ingresar')),if(hasSession)TextButton(onPressed:busy?null:changeAgent,child:const Text('Cerrar sesión y cambiar de agente'))])))));}
 }
 
 class PoliceHome extends StatefulWidget { final String baseUrl; const PoliceHome({super.key,required this.baseUrl}); @override State<PoliceHome> createState()=>_PoliceHomeState(); }
