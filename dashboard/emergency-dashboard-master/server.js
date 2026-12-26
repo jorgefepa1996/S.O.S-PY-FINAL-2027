@@ -727,8 +727,14 @@ async function handleMobileMessage(data, socket) {
       socket.emit('message', { type: 'message_rejected', messageId: data.messageId, emergencyId: data.emergencyId, reason: 'EMERGENCY_NOT_OWNED' });
       return;
     }
-    if (data.type === 'mobile_reinforcements_request' && existing.status !== 'active') {
+    if (['emergency_resolved', 'emergency_cancelled', 'mobile_reinforcements_request'].includes(data.type) &&
+        (!existing.status || (data.type === 'mobile_reinforcements_request' && existing.status !== 'active'))) {
       socket.emit('message', { type: 'message_rejected', messageId: data.messageId, emergencyId: data.emergencyId, reason: 'EMERGENCY_NOT_ACTIVE' });
+      return;
+    }
+    if (['emergency_resolved', 'emergency_cancelled', 'mobile_reinforcements_request'].includes(data.type) &&
+        (typeof data.messageId !== 'string' || !data.messageId.trim())) {
+      socket.emit('message', { type: 'message_rejected', emergencyId: data.emergencyId, reason: 'MESSAGE_ID_REQUIRED' });
       return;
     }
     if (data.type === 'location_update') {
@@ -858,19 +864,22 @@ async function handleMobileMessage(data, socket) {
             trigger: data.trigger,
             location: data.location
           });
+          const alreadyRecorded = await db.hasEmergencyEvent(reinforcementEvent.id);
           await db.recordEmergencyEvent(reinforcementEvent);
-          const reinforcementNotification = {
-            type: 'citizen_reinforcement_requested',
-            title: 'SOLICITUD DE REFUERZO CIUDADANO',
-            message: 'El ciudadano solicita asistencia adicional para una emergencia activa.',
-            emergency: await db.getEmergencyById(data.emergencyId),
-            timestamp: new Date().toISOString()
-          };
-          await saveAndNotify(reinforcementNotification, {
-            type: 'citizen_reinforcement_requested',
-            emergencyId: data.emergencyId,
-            trigger: reinforcementEvent.details.triggerType
-          });
+          if (!alreadyRecorded) {
+            const reinforcementNotification = {
+              type: 'citizen_reinforcement_requested',
+              title: 'SOLICITUD DE REFUERZO CIUDADANO',
+              message: 'El ciudadano solicita asistencia adicional para una emergencia activa.',
+              emergency: await db.getEmergencyById(data.emergencyId),
+              timestamp: new Date().toISOString()
+            };
+            await saveAndNotify(reinforcementNotification, {
+              type: 'citizen_reinforcement_requested',
+              emergencyId: data.emergencyId,
+              trigger: reinforcementEvent.details.triggerType
+            });
+          }
           if (socket && data.messageId) {
             socket.emit('message', {
               type: 'emergency_received_ack',
