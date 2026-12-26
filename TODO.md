@@ -669,3 +669,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Confirmado que el agente móvil no puede resolver el expediente; completar la asignación no lo resuelve.
 - [x] Decisión institucional y datos de plataforma/servidor pendientes documentados en BLOQUEOS.md.
 - [ ] Continuar desarrollo autónomo sin inventar permisos, credenciales ni host institucional.
+
+
+## Cliente REST policial — pruebas automatizadas (2026-12-26)
+
+- [x] Crear `test/police_api_client_test.dart` con cobertura de autenticación, serialización, validación de método/ruta, errores y aislamiento de identidad.
+- [x] Ampliar el inventario del scaffold de 16 a 17 archivos sin retirar archivos fuente.
+- [ ] Confirmar CI completo del commit y corregir cualquier error de compilación/test antes de la siguiente tarea.
