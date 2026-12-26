@@ -14,8 +14,8 @@ ALLOWED_PREFIXES = (
     "mobile/police_response_app/",
     "scripts/",
     "docs/",
-    ".github/workflows/",
 )
+DEFERRED_PREFIXES = (".github/workflows/",)
 root = Path.cwd()
 if not ARCHIVE.is_file():
     raise SystemExit(f"ERROR: no existe {ARCHIVE}; cargá el paquete exacto en esta ruta.")
@@ -23,7 +23,7 @@ digest = hashlib.sha256(ARCHIVE.read_bytes()).hexdigest()
 if digest != EXPECTED_SHA256:
     raise SystemExit(f"ERROR: SHA-256 no coincide. Esperado {EXPECTED_SHA256}; recibido {digest}.")
 
-imported, identical, conflicts, rejected = [], [], [], []
+imported, identical, conflicts, rejected, deferred = [], [], [], [], []
 with zipfile.ZipFile(ARCHIVE) as bundle:
     for info in bundle.infolist():
         if info.is_dir():
@@ -33,6 +33,9 @@ with zipfile.ZipFile(ARCHIVE) as bundle:
         mode = (info.external_attr >> 16) & 0xFFFF
         if path.is_absolute() or ".." in path.parts or stat.S_ISLNK(mode):
             rejected.append(name)
+            continue
+        if any(name.startswith(prefix) for prefix in DEFERRED_PREFIXES):
+            deferred.append(name)
             continue
         if name != "IMPORT_PACKAGE_MANIFEST.json" and not any(name.startswith(prefix) for prefix in ALLOWED_PREFIXES):
             rejected.append(name)
@@ -80,6 +83,7 @@ report = [
     f"- Archivos idénticos ya existentes: **{len(identical)}**",
     f"- Colisiones preservadas sin sobrescritura: **{len(conflicts)}**",
     f"- Entradas rechazadas por ruta/alcance: **{len(rejected)}**",
+    f"- Workflows diferidos para creación vía API (permiso especial de GitHub): **{len(deferred)}**",
     "",
     "## Archivos importados",
     *[f"- `{p}`" for p in imported],
@@ -87,12 +91,15 @@ report = [
     "## Colisiones preservadas (requieren comparación; no se sobrescribieron)",
     *([f"- `{p}`" for p in conflicts] or ["- Ninguna."]),
     "",
+    "## Workflows diferidos para creación vía API",
+    *([f"- `{p}`" for p in deferred] or ["- Ninguno."]),
+    "",
     "## Entradas rechazadas",
     *([f"- `{p}`" for p in rejected] or ["- Ninguna."]),
     "",
     "El paquete fue verificado por SHA-256 y se importaron únicamente rutas permitidas. Ningún archivo existente fue sobrescrito.",
 ]
 (root / "IMPORTACION_INTEGRAL_RESULTADO.md").write_text("\n".join(report) + "\n", encoding="utf-8")
-print(f"Importación terminada: nuevos={len(imported)}, idénticos={len(identical)}, colisiones={len(conflicts)}, rechazados={len(rejected)}")
+print(f"Importación terminada: nuevos={len(imported)}, idénticos={len(identical)}, colisiones={len(conflicts)}, diferidos={len(deferred)}, rechazados={len(rejected)}")
 if not imported:
     print("WARNING: no se importaron archivos nuevos; revisar colisiones.")
