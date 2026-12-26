@@ -145,6 +145,35 @@ async function main() {
     assert.strictEqual(first.dbPath, configuredPath);
     assert.strictEqual(first.integrityCheckOk, true, 'clean database passes integrity verification');
     assert.strictEqual(first.foreignKeyViolations, 0, 'clean database has no foreign key violations');
+    await first.createEmergency({
+      id: 'EMG_REINFORCEMENT_TEST',
+      triggerType: 'manual',
+      status: 'active',
+      activatedAt: new Date().toISOString(),
+      ownerUid: 'citizen-test-uid',
+      userProfile: {},
+      medicalProfile: {},
+      contacts: [],
+      comments: []
+    });
+    assert.strictEqual(await first.hasEmergencyEvent('evt-reinforcement-test'), false);
+    const reinforcementAuditEvent = {
+      id: 'evt-reinforcement-test',
+      emergencyId: 'EMG_REINFORCEMENT_TEST',
+      type: 'citizen_reinforcement_requested',
+      actorType: 'citizen',
+      actorId: 'citizen-test-uid',
+      details: { notesCode: 'citizen_requested_additional_assistance', triggerType: 'shake' }
+    };
+    await first.recordEmergencyEvent(reinforcementAuditEvent);
+    assert.strictEqual(await first.hasEmergencyEvent('evt-reinforcement-test'), true);
+    await first.recordEmergencyEvent(reinforcementAuditEvent);
+    const reinforcementEvents = await first.getEmergencyEvents('EMG_REINFORCEMENT_TEST');
+    assert.strictEqual(
+      reinforcementEvents.filter(event => event.id === 'evt-reinforcement-test').length,
+      1,
+      'retries with the same message ID must not duplicate the audit event'
+    );
     await testSharedTransactionQueue(first);
     await run(first.db, 'CREATE TABLE IF NOT EXISTS persistence_probe (id TEXT PRIMARY KEY, value TEXT NOT NULL)');
     await run(first.db, 'INSERT INTO persistence_probe (id, value) VALUES (?, ?)', ['probe-1', 'survives restart']);
