@@ -608,3 +608,7 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Los callbacks de Socket.IO ahora ignoran eventos de sockets sustituidos o cuyo UID ya no coincide con la sesión autenticada.
 - La lectura asíncrona del estado del servicio de seguimiento no puede actualizar la pantalla después de un cambio de identidad.
 - No se ejecutó compilación ni CI en esta iteración; la validación integral sigue pendiente.
+
+## Reautenticación durante invalidación — 2026-12-26
+- Se corrigió la carrera en la que un login nuevo podía llegar mientras la limpieza anterior aún estaba activa: la activación operativa queda en cola y se aplica cuando termina la invalidación.
+- No se ejecutaron pruebas ni compilación; el comportamiento sigue pendiente de validación integral.
