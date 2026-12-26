@@ -99,12 +99,37 @@ class PoliceOutbox {
         body.keys.every((key) => key == 'status' || key == 'clientEventId');
   }
 
+  static bool _isAllowedLocation(Map body) {
+    if (body.length != 1 || !body.containsKey('location')) return false;
+    final location = body['location'];
+    if (location is! Map ||
+        !location.keys.every((key) =>
+            key == 'latitude' || key == 'longitude' || key == 'accuracy' ||
+            key == 'source' || key == 'capturedAt')) {
+      return false;
+    }
+    final latitude = location['latitude'];
+    final longitude = location['longitude'];
+    final accuracy = location['accuracy'];
+    final source = location['source'];
+    final capturedAt = location['capturedAt'];
+    return latitude is num && latitude.isFinite &&
+        latitude >= -90 && latitude <= 90 &&
+        longitude is num && longitude.isFinite &&
+        longitude >= -180 && longitude <= 180 &&
+        (accuracy == null || (accuracy is num && accuracy.isFinite && accuracy >= 0)) &&
+        source is String &&
+        const {'gps', 'network', 'fused', 'manual', 'unknown'}.contains(source) &&
+        capturedAt is String && DateTime.tryParse(capturedAt) != null;
+  }
+
   static bool _isValidStoredItem(Map<String, dynamic> item) {
     if (item['kind'] == 'action') {
       return _isAllowedAction(item['method'] as String, item['path'] as String, item['body'] as Map);
     }
     return item['kind'] == 'location' && item['method'] == 'POST' &&
-        item['path'] == '/api/police/mobile/location';
+        item['path'] == '/api/police/mobile/location' &&
+        _isAllowedLocation(item['body'] as Map);
   }
 
   final PoliceOutboxStore _store;
@@ -188,6 +213,9 @@ class PoliceOutbox {
 
   Future<void> enqueueLatestLocation(
       PoliceOutboxScope scope, Map<String, dynamic> body) async {
+    if (!_isAllowedLocation(body)) {
+      throw ArgumentError('Ubicación no admitida por el contrato móvil policial.');
+    }
     final items = await _read(scope);
     items.removeWhere((item) => item['kind'] == 'location');
     items.add({
