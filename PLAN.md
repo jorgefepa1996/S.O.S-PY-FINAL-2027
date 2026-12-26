@@ -573,3 +573,6 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] La cola antigua `sospy_police_outbox_v1` no se consulta ni se reenvía: no tiene identidad verificable.
 - [x] Añadidas pruebas con almacenamiento en memoria para separación por agente, separación por servidor, cola antigua, FIFO/reintento y rechazo de ámbito inválido.
 - [ ] Pendiente ejecutar el workflow Flutter y corregir cualquier error antes de marcar la tarea verificada.
+
+- [x] El primer CI detectó que `verify-police-scaffold.sh` fijaba el inventario en 12 archivos y no contemplaba la nueva prueba de cola; se actualizó a 13 e incluyó `test/police_outbox_test.dart`.
+- [ ] Reejecutar y obtener PASS del job completo: el run `51903323073` falló en el paso de inventario antes de instalar Flutter, por lo que aún no valida Dart ni los tests de cola.
