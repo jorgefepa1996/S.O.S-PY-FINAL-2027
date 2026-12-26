@@ -129,6 +129,14 @@ void main() {
     expect(result.pending, 0);
   });
 
+  test('normaliza el origen HTTPS y elimina la barra raíz', () {
+    final normalized = PoliceOutboxScope(
+      uid: 'agent-A',
+      serverOrigin: 'https://API.ORION.EXAMPLE/',
+    );
+    expect(normalized.serverOrigin, 'https://api.orion.example');
+  });
+
   test('rechaza UID vacío y servidores que no sean origen HTTPS', () {
     expect(
       () => PoliceOutboxScope(uid: ' ', serverOrigin: serverA),
