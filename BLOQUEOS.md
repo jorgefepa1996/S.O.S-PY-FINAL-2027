@@ -1,4 +1,5 @@
 ## Actualización vigente — 2026-12-26
+- **Compatibilidad Flutter/Android:** el run `51918744616` reveló que Flutter 3.50.4 requiere Gradle 9.3.1, AGP 9.1.1 y Kotlin Gradle Plugin 2.4.10 o posterior. Proyecto actualizado a Gradle 9.3.1, AGP 9.1.1, KGP 2.4.20, Google Services 4.6.0 y JDK 17. Run `51919093262` pendiente para confirmar build.
 
 - **Build Android:** CI ejecutó `flutter analyze` y `flutter test` con éxito, pero el build APK falló porque el runner tomó Temurin JDK `25.0.5.1`; Kotlin no puede parsear esa versión de Java. El workflow ya fuerza JDK 17; run `51918744616` pendiente para confirmar que el bloqueo queda resuelto.
 - **Atajo físico Android:** el flujo de código ahora persiste el gatillo desde el receiver nativo y lo consume el isolate de fondo. Falta validar en teléfono real con pantalla bloqueada y proceso terminado; las restricciones Android de inicio de foreground service deben probarse en dispositivo.
