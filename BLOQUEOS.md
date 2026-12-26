@@ -586,3 +586,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - La app ahora centraliza login, cierre de sesión, UID y Firebase ID token mediante `PoliceSession`.
 - El acceso sigue condicionado a la provisión de Firebase institucional y al hostname HTTPS autorizado; no se han creado valores de configuración ficticios.
 - La reacción automática a cambios de identidad mientras la pantalla operativa está abierta queda en desarrollo; el cambio de agente desde la pantalla de acceso ya cierra la sesión anterior explícitamente.
+
+
+## Ciclo de sesión policial — validación pendiente (2026-12-26)
+- Implementada la invalidación automática de recursos al cambiar/cerrar sesión: Socket.IO, timers, cola offline del UID anterior, datos de pantalla y seguimiento Android.
+- El servicio Android comprueba el UID autenticado antes de cada envío; el servicio se detiene si la identidad cambia.
+- Aún no se ha ejecutado validación integral en runner ni en dispositivo Android. No declarar probado el comportamiento ante cambios de sesión durante una solicitud HTTP o durante suspensión/reanudación del sistema.
