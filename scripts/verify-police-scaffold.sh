@@ -24,8 +24,8 @@ required=(
 for file in "${required[@]}"; do
   [[ -s "$APP/$file" ]] || { echo "FAIL: falta archivo requerido: $file" >&2; exit 1; }
 done
-[[ "$(find "$APP" -type f | wc -l | tr -d ' ')" == "17" ]] || {
-  echo "FAIL: el scaffold fuente debe conservar exactamente 17 archivos; revisar inventario." >&2; exit 1;
+[[ "$(find "$APP" -type f | wc -l | tr -d ' ')" == "18" ]] || {
+  echo "FAIL: el scaffold fuente debe conservar exactamente 18 archivos; revisar inventario." >&2; exit 1;
 }
 [[ -s "$ROOT/scripts/bootstrap-police-platforms.sh" ]] || {
   echo "FAIL: falta scripts/bootstrap-police-platforms.sh" >&2; exit 1;
@@ -47,7 +47,7 @@ grep -q 'POLICE_API_ALLOWED_HOSTS' "$APP/lib/police_server_config.dart"
 grep -q 'S.O.S-PY · 911 Policía Nacional del Paraguay' "$APP/lib/main.dart"
 ! grep -R -q 'ORIÓN PY' "$APP"
 grep -q 'PoliceServerConfig.validate' "$APP/test/police_server_config_test.dart"
-echo "PASS: inventario policial (17 archivos), pubspec básico y sintaxis del bootstrap."
+echo "PASS: inventario policial (18 archivos), pubspec básico y sintaxis del bootstrap."
 echo "INFO: no se valida build Flutter; Firebase, firma, plataformas e identificadores siguen ausentes por diseño."
 echo "PASS: no hay entrada manual de host; configuración HTTPS fail-closed por defines y allowlist exacta."
 echo "WARNING: el host institucional sigue sin provisionar; no hay autenticación ni envío de tokens hasta configurar y validar el dominio oficial."
