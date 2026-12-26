@@ -66,7 +66,7 @@ class AuthService {
 
       return userCredential;
     } catch (e) {
-      log("Error en login: $e");
+      log("Error en login: ${e.runtimeType}");
       rethrow;
     }
   }
@@ -149,7 +149,7 @@ class AuthService {
       );
       rethrow;
     } catch (e) {
-      log("Error inesperado en registro: $e");
+      log("Error inesperado en registro: ${e.runtimeType}");
       rethrow;
     }
   }
@@ -214,7 +214,7 @@ class AuthService {
         biometricOnly: true,
       );
     } catch (e) {
-      log("Error en biometría: $e");
+      log("Error en autenticación biométrica: ${e.runtimeType}");
       return false;
     }
   }
