@@ -537,3 +537,30 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] `main` permanece sin cambios en SHA `a909ee94ab455fcb1c875d2be401595cfb347868` según última verificación disponible.
 
 Esta sección prevalece sobre estados históricos anteriores que indiquen que la app policial no está importada o que el dashboard/backend no han sido validados. La importación sí está en la rama de integración; no equivale a producto completo ni a aptitud para emergencias reales.
+
+
+## ORIÓN PY — plan vigente de desarrollo policial (2026-12-26)
+La importación del scaffold policial está completada, pero el producto policial NO está completo. Esta sección prevalece sobre las notas históricas que describen el estado anterior a la importación.
+
+### Hechos verificados en el código remoto
+- `mobile/police_response_app/lib/main.dart` contiene login Firebase, pantalla de unidad/asignaciones, consultas REST periódicas, Socket.IO, FCM, acciones operativas, GPS, seguimiento Android, navegación y cola de reintentos.
+- `police_server_config.dart` bloquea el acceso si no se provisiona origen HTTPS y allowlist exacta.
+- `police_outbox.dart` implementa almacenamiento cifrado, FIFO y reintento; falta probar aislamiento de identidad/servidor y concurrencia.
+- `police_background_tracking.dart` implementa seguimiento Android; la rutina iOS de background solo inicializa el isolate y no implementa seguimiento equivalente.
+- `police_server_config_test.dart` cubre validación de host. CI previo informó 4 tests Flutter aprobados; no equivale a validar todas las funciones.
+- `README.md` confirma que faltan directorios nativos Android/iOS completos y `pubspec.lock` propio; no hay APK/IPA instalable validado.
+- `pubspec.yaml` declara Firebase, FCM, Socket.IO, GPS, background service, notificaciones y secure storage.
+
+### Orden de desarrollo (sin auditorías repetitivas)
+1. Completar base Flutter reproducible y pruebas, sin inventar IDs institucionales, Firebase ni host.
+2. Extraer lógica de `main.dart` en servicios tipados y testeables, comenzando por cliente HTTP/autenticación y manejo uniforme de errores.
+3. Definir y comprobar contratos REST/Socket.IO/FCM contra backend real; no crear rutas por suposición.
+4. Completar ciclo de asignaciones: recibir, aceptar, en camino, en lugar y resolver/rechazar según reglas autorizadas; estados idempotentes y auditables.
+5. Endurecer cola offline: ámbito por UID y servidor, idempotencia, expiración/errores permanentes y pruebas FIFO/reintento.
+6. Completar disponibilidad policial: estado, turno, unidad y permisos según contrato backend; GPS con consentimiento y visibilidad.
+7. Completar notificaciones y reconexión en primer/segundo plano, con pruebas Android y evaluación iOS separada.
+8. Integración end-to-end con dashboard/backend usando datos ficticios y entorno autorizado.
+9. Build e instalación en dispositivos de prueba; después revisión de seguridad y piloto controlado.
+
+### Regla de ejecución
+Cada iteración implementa una mejora funcional concreta con test asociado, corrige cualquier fallo y actualiza PLAN/TODO/BLOQUEOS. No se abre otra auditoría general salvo que un fallo o cambio de contrato lo exija. No se declara listo para producción ni emergencias reales sin pruebas integrales y autorización institucional.
