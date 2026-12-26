@@ -41,6 +41,8 @@ class HomeController {
   void init() {
     currentEmergencyId = _storage.activeEmergencyId;
     isActivated = currentEmergencyId != null;
+    isDeliveryConfirmed = currentEmergencyId != null &&
+        _storage.confirmedEmergencyId == currentEmergencyId;
     print(
       '🏠 HomeController inicializado: isActivated=$isActivated, id=$currentEmergencyId',
     );
