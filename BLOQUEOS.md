@@ -768,3 +768,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - **iOS:** faltan Bundle Identifier aprobado y archivo `GoogleService-Info.plist` oficial; no se generan valores ficticios.
 - **Consolidación de ramas:** `integration/sospy-unified-import` quedó 11 commits detrás de `integration/orionpy-unified-import`; PR #3 está abierto. No fusionar ni eliminar ramas hasta revisar la diferencia/historial.
 - **Cierre del producto:** el componente ciudadano no está cerrado; y el sistema completo requiere app policial, dashboard/backend integrados, despliegue y pruebas E2E/piloto. No es un bloqueo de código que pueda resolverse inventando credenciales, hardware o autorización institucional.
+
+
+## APK ciudadano — bloqueo actualizado (2026-12-26)
+- Run `51925496599` terminó FAILURE: análisis y tests PASS; APK FAIL por dependencias AndroidX que requieren compileSdk 34 en el módulo `geocoding_android` (API 33).
+- Corrección publicada en `integration/orionpy-unified-import`: fijar compileSdk 34 en subproyectos Android desde `android/build.gradle.kts`. Pendiente CI posterior; todavía no hay evidencia de APK instalable.
+- La prueba física no puede empezar hasta que CI genere el APK y se comparta el artefacto. Luego deben probarse atajo, pantalla bloqueada/segundo plano, ACK real y vibración posterior a confirmación.
