@@ -753,3 +753,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Run `51923174201` terminó FAILURE: analyze y tests PASS; el APK no compiló porque Flutter 3.50.4 exige Gradle 9.3.1 y AGP 9.1.1, mientras el proyecto usa plugins/DSL Android heredados incompatibles con AGP 9.
 - Se corrigió la causa de compatibilidad fijando Flutter CI en 3.41.4 (Dart 3.11.1), conservando AGP 8.13.2 / Gradle 8.14.3 / Kotlin 2.2.21 / JDK 17.
 - Run `51923551438` está en cola. Hasta que finalice, la compilación APK permanece NO VERIFICADA.
+
+
+## App ciudadana — listener de estado de emergencia (2026-12-26)
+- Se corrigió la retención de la suscripción a `ConnectivityService.statusStream`: ahora queda asociada al State y se cancela en `dispose()`.
+- La corrección está publicada en la rama de integración; analyze, tests y APK de este commit aún deben verificarse en CI.
+- El run anterior `51923551438` seguía ejecutando el paso de APK cuando se inspeccionó; el nuevo push puede cancelarlo por la política `cancel-in-progress` y generará una validación sobre el commit corregido.
