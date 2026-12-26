@@ -628,3 +628,7 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - La pantalla informa que requiere revisión; no despacha acciones si no pudo leer correctamente la cola.
 - Si falla el guardado local de una nueva acción, la aplicación informa que no se envió al servidor.
 - Pendiente: procedimiento institucional de recuperación, retención y depuración auditada; pruebas reales del almacenamiento seguro e idempotencia backend.
+
+## Renovación de token Firebase — 2026-12-26
+- El servicio de sesión comprueba que el UID autenticado siga siendo el mismo después de obtener el ID token; si cambió, no entrega el token al llamador.
+- Pendiente validar con Firebase institucional real y escenarios concurrentes en la etapa integral; no se han ejecutado pruebas en esta iteración.
