@@ -221,10 +221,20 @@ class AuthService {
 
   // Logout
   Future<void> logout() async {
+    final user = _auth.currentUser;
     final activeEmergencyId = _storage.activeEmergencyId;
-    if (activeEmergencyId != null) {
+    final pending = user == null
+        ? <Map<String, dynamic>>[]
+        : await _storage.getPendingCriticalMessages(ownerUid: user.uid);
+    final unresolvedCriticalMessage = pending.any((item) {
+      final type = item['type']?.toString();
+      return type == 'emergency_activated' ||
+          type == 'emergency_resolved' ||
+          type == 'emergency_cancelled';
+    });
+    if (activeEmergencyId != null || unresolvedCriticalMessage) {
       throw StateError(
-        'No se puede cerrar sesión mientras la emergencia $activeEmergencyId siga activa. Primero debe confirmarse su cierre por el servidor.',
+        'No se puede cerrar sesión mientras exista una emergencia o un mensaje crítico pendiente de confirmación del servidor.',
       );
     }
 
