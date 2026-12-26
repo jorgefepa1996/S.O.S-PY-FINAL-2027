@@ -149,8 +149,16 @@ class StorageService {
   // Outbox local de mensajes críticos: permite reintentar alertas SOS sin conexión.
   static const String _keyPendingMessages = 'pending_critical_messages';
 
-  Future<List<Map<String, dynamic>>> getPendingCriticalMessages() async {
-    final raw = _prefs.getString(_keyPendingMessages);
+  String _pendingMessagesKeyForUid(String ownerUid) =>
+      '${_keyPendingMessages}_${ownerUid.trim()}';
+
+  Future<List<Map<String, dynamic>>> getPendingCriticalMessages({
+    String? ownerUid,
+  }) async {
+    final key = ownerUid == null || ownerUid.trim().isEmpty
+        ? _keyPendingMessages
+        : _pendingMessagesKeyForUid(ownerUid);
+    final raw = _prefs.getString(key);
     if (raw == null || raw.isEmpty) return <Map<String, dynamic>>[];
     try {
       final decoded = jsonDecode(raw);
@@ -165,9 +173,13 @@ class StorageService {
   }
 
   Future<void> savePendingCriticalMessages(
-    List<Map<String, dynamic>> messages,
-  ) async {
-    await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
+    List<Map<String, dynamic>> messages, {
+    String? ownerUid,
+  }) async {
+    final key = ownerUid == null || ownerUid.trim().isEmpty
+        ? _keyPendingMessages
+        : _pendingMessagesKeyForUid(ownerUid);
+    await _prefs.setString(key, jsonEncode(messages));
   }
 
   Future<void> _serializePendingMessageMutation(Future<void> Function() action) {
@@ -178,7 +190,11 @@ class StorageService {
 
   Future<void> enqueueCriticalMessage(Map<String, dynamic> message) {
     return _serializePendingMessageMutation(() async {
-      final messages = await getPendingCriticalMessages();
+      final ownerUid = message['ownerUid']?.toString();
+      if (ownerUid == null || ownerUid.trim().isEmpty) {
+        throw ArgumentError('La cola crítica requiere ownerUid para aislar identidades');
+      }
+      final messages = await getPendingCriticalMessages(ownerUid: ownerUid);
       final id = message['messageId'];
       if (id != null) {
         final existingIndex = messages.indexWhere((item) => item['messageId'] == id);
@@ -186,7 +202,7 @@ class StorageService {
           // Ubicación: conservar el punto más reciente; activación SOS: el primero.
           if (message['type'] == 'location_update') {
             messages[existingIndex] = message;
-            await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
+            await savePendingCriticalMessages(messages, ownerUid: ownerUid);
           }
           return;
         }
@@ -197,17 +213,19 @@ class StorageService {
   }
 
   Future<void> acknowledgeCriticalMessage(
-    String messageId, {String? emergencyId}
-  ) {
+    String messageId, {
+    String? emergencyId,
+    String? ownerUid,
+  }) {
     return _serializePendingMessageMutation(() async {
-      final messages = await getPendingCriticalMessages();
+      final messages = await getPendingCriticalMessages(ownerUid: ownerUid);
       messages.removeWhere((item) {
         if (item['messageId'] != messageId) return false;
         if (emergencyId == null || emergencyId.isEmpty) return true;
         final payload = item['data'];
         return payload is Map && payload['emergencyId']?.toString() == emergencyId;
       });
-      await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
+      await savePendingCriticalMessages(messages, ownerUid: ownerUid);
     });
   }
 
