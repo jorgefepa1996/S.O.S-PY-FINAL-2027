@@ -686,3 +686,14 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Se actualizaron los títulos de notificación persistente del servicio Android de patrullaje.
 - [x] README policial actualizado con la identidad institucional.
 - [!] Cambio de marca en código/documentación publicado; no implica aprobación formal de identidad gráfica ni validación de binarios.
+
+
+## ORIÓN PY — desarrollo de búsquedas de identidad autorizadas (2026-12-26)
+- [x] Revisado el árbol remoto de la rama `integration/orionpy-unified-import`: app ciudadana, app policial y dashboard/backend están presentes; existen políticas iniciales de IA, audio, contexto y frescura de fuentes.
+- [x] Añadido `dashboard/emergency-dashboard-master/ai_authorized_identity_search.js`: validación estructurada por operador autenticado, expediente/caso, sujeto registrado, finalidad, referencia de autorización, permisos explícitos, fuentes permitidas y vencimiento.
+- [x] La política exige permisos `identity.search` y `identity.search.audit`, limita la vigencia de la autorización a 24 horas como máximo, deduplica fuentes y falla cerrada ante datos incompletos.
+- [x] La política devuelve revisión humana y auditoría obligatorias y prohíbe activar sensores desde esta autorización.
+- [x] Añadido `tests/ai_authorized_identity_search.test.js` con casos válidos, campos faltantes, permisos ausentes, fuentes desconocidas y autorizaciones vencidas/excesivas.
+- [ ] La prueba nueva aún no se ejecutó en Node/GitHub Actions. No marcarla como PASS.
+- [ ] La política aún no está conectada a una ruta/API del Dashboard; tampoco implementa reconocimiento biométrico ni conectores reales. Es la primera capa de autorización, no una función de búsqueda ya operativa.
+- Decisión: mantener la detección actual de consultas sensibles como protección general y encaminar las búsquedas de identidad únicamente por una ruta estructurada que valide esta política. No desbloquear consultas libres por lenguaje natural.
