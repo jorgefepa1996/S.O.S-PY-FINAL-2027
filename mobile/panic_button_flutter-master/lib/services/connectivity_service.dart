@@ -4,13 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'storage_service.dart';
 import 'config_service.dart';
-
-class _PendingEmergencyAcknowledgement {
-  _PendingEmergencyAcknowledgement(this.emergencyId);
-
-  final String emergencyId;
-  final Completer<bool> completer = Completer<bool>();
-}
+import 'emergency_acknowledgement_registry.dart';
 
 class ConnectivityService {
   static final ConnectivityService _instance = ConnectivityService._internal();
@@ -28,7 +22,7 @@ class ConnectivityService {
   bool _isConnecting = false;
   bool _manualDisconnect = false;
   StreamSubscription<User?>? _authSubscription;
-  final Map<String, _PendingEmergencyAcknowledgement> _pendingEmergencyAcknowledgements = {};
+  final EmergencyAcknowledgementRegistry _acknowledgements = EmergencyAcknowledgementRegistry();
 
   // Streams para notificar a la UI
   final _connectionController = StreamController<bool>.broadcast();
@@ -188,25 +182,15 @@ class ConnectivityService {
         messageId,
         emergencyId: emergencyId,
       );
-      final pending = _pendingEmergencyAcknowledgements[messageId];
-      if (pending != null &&
-          pending.emergencyId == emergencyId &&
-          !pending.completer.isCompleted) {
-        pending.completer.complete(true);
-      }
+      _acknowledgements.complete(messageId, emergencyId, accepted: true);
       print('✅ Servidor confirmó recepción SOS: $emergencyId');
     }
     if (type == 'message_rejected') {
       // Un rechazo informa al llamador, pero conserva el mensaje crítico en la outbox.
       final messageId = data['messageId']?.toString();
       final emergencyId = data['emergencyId']?.toString();
-      final pending = messageId == null
-          ? null
-          : _pendingEmergencyAcknowledgements[messageId];
-      if (pending != null &&
-          pending.emergencyId == emergencyId &&
-          !pending.completer.isCompleted) {
-        pending.completer.complete(false);
+      if (messageId != null && emergencyId != null) {
+        _acknowledgements.complete(messageId, emergencyId, accepted: false);
       }
       _statusController.add(data);
     }
@@ -321,23 +305,15 @@ class ConnectivityService {
     }
 
     final messageId = _reliableMessageId(type, data);
-    final pending = _pendingEmergencyAcknowledgements.putIfAbsent(
-      messageId,
-      () => _PendingEmergencyAcknowledgement(emergencyId),
+    return _acknowledgements.waitForAck(
+      messageId: messageId,
+      emergencyId: emergencyId,
+      timeout: timeout,
+      send: () async {
+        await _enqueueReliableMessage(type, data, messageId);
+        await _flushPendingCriticalMessages();
+      },
     );
-    if (pending.emergencyId != emergencyId) {
-      throw StateError('El identificador de emergencia no coincide con el ACK pendiente');
-    }
-
-    try {
-      await _enqueueReliableMessage(type, data, messageId);
-      await _flushPendingCriticalMessages();
-      return await pending.completer.future.timeout(timeout, onTimeout: () => false);
-    } finally {
-      if (identical(_pendingEmergencyAcknowledgements[messageId], pending)) {
-        _pendingEmergencyAcknowledgements.remove(messageId);
-      }
-    }
   }
 
   Future<void> _flushPendingCriticalMessages() async {
