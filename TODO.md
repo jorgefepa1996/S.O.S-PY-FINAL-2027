@@ -457,3 +457,8 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 ## Sesión policial — emisión de ID token (2026-12-26)
 - [x] Rechazar token si el UID cambia durante su obtención/renovación.
 - [ ] Validar renovación, expiración y cambio concurrente de identidad con Firebase institucional en cierre integral.
+
+## App policial — confirmación de acciones (2026-12-26)
+- [x] Propagar el resultado del vaciado de cola a la acción del operador.
+- [x] Evitar falsos mensajes de confirmación cuando el servidor rechaza acciones o el vaciado no pudo ejecutarse.
+- [ ] Validar respuestas 2xx/400/404/409, desconexión y reintento durante cierre integral.
