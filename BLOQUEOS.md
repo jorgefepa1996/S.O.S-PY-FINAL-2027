@@ -491,3 +491,5 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - Puntos de riesgo que la suite existente debe confirmar: `VACUUM INTO ?` con parámetros, `lastID/changes`, semántica de callback/contexto, PRAGMA busy_timeout, FIFO, rollback, cierre fallido/reintento y FK.
 - No se cambia el driver ni lockfile de integración. Si el contrato falla, corregir el shim o descartar libsql; nunca ocultar fallos con skip ni adaptar la aplicación a una prueba falsa.
 - La auditoría 0 del workspace libsql no representa auditoría completa del dashboard/backend.
+
+- Run `51892602190` todavía no ha terminado: Node 24.12.0 en configuración y Node 22.24.0 en cola al último sondeo. No hay aún resultado de contrato backend con libsql.
