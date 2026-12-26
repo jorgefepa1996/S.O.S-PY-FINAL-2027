@@ -856,3 +856,9 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Run `51925496599`: `flutter analyze` PASS y `flutter test` PASS; APK FAIL por dependencias AndroidX que requieren compileSdk 34 mientras el módulo `geocoding_android` se compila con API 33.
 - [x] En `android/build.gradle.kts`, se fija compileSdk 34 para subproyectos Android compatibles con `BaseExtension`; el cambio no modifica `minSdk` ni `targetSdk` de la app.
 - [ ] Validar el cambio con un nuevo run CI: analyze, tests y APK debug. No entregar APK ni declarar instalación posible hasta obtener el artefacto y comprobarlo.
+
+
+## Android citizen build — API 36 (2026-12-26)
+- [x] Run `51927541873`: `flutter analyze` PASS y `flutter test` PASS; Android build bloqueado por metadatos AAR: `androidx.browser:browser:1.9.0`, `androidx.activity:1.12.4` y `androidx.core:core:1.17.0` exigen compileSdk 36; la app seguía en API 34.
+- [x] Actualizar `android/app/build.gradle.kts` a `compileSdk = 36` y alinear subproyectos en `android/build.gradle.kts` con API 36. `minSdk` y `targetSdk` permanecen sin cambios.
+- [ ] CI posterior debe confirmar análisis, tests y APK; el workflow aún no publica el APK como artefacto descargable, por lo que esa mejora queda pendiente después de lograr la compilación.
