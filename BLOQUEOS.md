@@ -747,3 +747,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - El run `51922547392` terminó FAILURE: `flutter analyze` y `flutter test` fueron SUCCESS; `Build Android debug APK` falló en Gradle Kotlin DSL por tres APIs obsoletas al usar AGP 9.1.1. No fue un fallo de Dart ni de los tests.
 - Se publicó una corrección del toolchain en `integration/orionpy-unified-import`: AGP 8.13.2, Gradle 8.14.3, Kotlin 2.2.21. El run `51923174201` está en ejecución; hasta su resultado terminal, el build permanece NO VERIFICADO.
 - Bloqueos externos no resolubles desde CI: falta prueba en dispositivo Android físico del atajo Vol+/Vol− con pantalla bloqueada y proceso terminado; falta Bundle Identifier aprobado y `GoogleService-Info.plist` oficial para iOS; falta hostname HTTPS oficial para probar entrega real al backend. No inventar identificadores, hosts ni credenciales.
+
+
+## Toolchain Android ciudadano — 2026-12-26
+- Run `51923174201` terminó FAILURE: analyze y tests PASS; el APK no compiló porque Flutter 3.50.4 exige Gradle 9.3.1 y AGP 9.1.1, mientras el proyecto usa plugins/DSL Android heredados incompatibles con AGP 9.
+- Se corrigió la causa de compatibilidad fijando Flutter CI en 3.41.4 (Dart 3.11.1), conservando AGP 8.13.2 / Gradle 8.14.3 / Kotlin 2.2.21 / JDK 17.
+- Run `51923551438` está en cola. Hasta que finalice, la compilación APK permanece NO VERIFICADA.
