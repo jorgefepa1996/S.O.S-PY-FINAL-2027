@@ -250,13 +250,18 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
       if (_pushToken != null) await _registerPushToken(_pushToken!);
       _pushTokenSubscription = FirebaseMessaging.instance.onTokenRefresh.listen((token){_pushToken=token;_pushTokenRegistered=false;_registerPushToken(token);});
       _foregroundPushSubscription = FirebaseMessaging.onMessage.listen((message){
-        if(!mounted)return;
+        if(!mounted || _invalidatingSession || session.currentUser == null)return;
         _load(silent:true);
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('El centro de monitoreo envió una nueva comunicación operativa.')));
       });
-      _openedPushSubscription = FirebaseMessaging.onMessageOpenedApp.listen((message){_load(silent:true);});
+      _openedPushSubscription = FirebaseMessaging.onMessageOpenedApp.listen((message){
+        if (_invalidatingSession || session.currentUser == null) return;
+        _load(silent:true);
+      });
       final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
-      if(initialMessage!=null)_load(silent:true);
+      if(initialMessage!=null && mounted && !_invalidatingSession && session.currentUser!=null) {
+        _load(silent:true);
+      }
     } catch (e) { debugPrint('Notificaciones policiales no configuradas: $e'); }
   }
   Future<void> _registerPushToken(String token) async {
