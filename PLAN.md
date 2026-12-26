@@ -674,3 +674,9 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] El vaciado de la cola devuelve su resultado de envío/rechazo a la acción que lo inició.
 - [x] La interfaz ya no muestra «Acción confirmada» solo porque la cola quedó vacía: distingue rechazo del servidor, pendientes, sincronización no confirmada y envío aceptado.
 - [!] Cambio publicado; sin pruebas ni CI en esta iteración.
+
+## Logout operativo y cola offline — 2026-12-26
+- [x] El botón de cierre de sesión delega el cambio de identidad a `PoliceSession.changes`; evita duplicar manualmente la limpieza de sockets, timers, servicio y navegación.
+- [x] Se eliminó el borrado explícito de la cola offline que todavía existía en el botón de logout; las acciones pendientes permanecen aisladas bajo su UID/servidor.
+- [x] El contador de pendientes no exige UID cuando la sesión ya se cerró, evitando una excepción durante la reconstrucción de la pantalla.
+- [!] Publicado sin pruebas/CI en esta iteración.
