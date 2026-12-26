@@ -702,6 +702,6 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 ## ORIÓN PY — avance app ciudadana (2026-12-26)
 - [x] Revisado el estado remoto de la rama `integration/orionpy-unified-import`: app ciudadana en `mobile/panic_button_flutter-master/`, con fuentes Flutter, Android/iOS y configuración Firebase Android presente.
 - [x] Detectado PIN local inseguro por defecto `1234` y límite de cuatro dígitos.
-- [ ] Migración de seguridad a PIN de seis dígitos: eliminar fallback débil, rechazar PIN heredado de cuatro dígitos y exigir seis dígitos en configuración y confirmación.
+- [x] Implementada migración de PIN de seis dígitos: sin fallback 1234, PIN heredado de cuatro dígitos rechazado, validación de seis dígitos en almacenamiento/configuración/modal y prueba unitaria añadida (pendiente de ejecución).
 - [ ] Continuar el cierre funcional Android de la app ciudadana; iOS requiere configuración Firebase/identificador de plataforma y validación propia.
 - [ ] No declarar app terminada hasta completar flujos de emergencia, permisos, conectividad, compilación instalable y validación en dispositivos.
