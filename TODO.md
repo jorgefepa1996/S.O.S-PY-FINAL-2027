@@ -295,3 +295,12 @@ La integración está detenida porque las herramientas GitHub disponibles no ace
 - [ ] Excluir de la importación: `emergencies.db`, reportes/resultados Playwright, archivos de prueba generados y cualquier secreto/configuración privada.
 - [ ] Preparar y validar el paquete de importación al repositorio. La transferencia directa de ZIP a GitHub no está disponible desde las herramientas actuales de esta sesión; no declarar importación hasta que exista evidencia en el árbol remoto.
 - Fecha objetivo del piloto: 15-01-2027; priorizar integración funcional, seguridad, CI y demo verificable.
+
+
+## Importación unificada preparada — 2026-12-26
+- [x] Paquete saneado preparado: 204 archivos; SHA-256 `3ee16f9f770ca376eb4bf2b997dea4e1e263e82ded62dc809b480c2b338caf0c`.
+- [x] Automatización GitHub preparada en rama `integration/orionpy-unified-import`: verifica el hash, importa solo rutas permitidas, nunca sobrescribe archivos, crea informe de colisiones y corre pruebas.
+- [x] Eliminado de la rama de integración el shim y workflow temporales de libsql; permanecen en la rama de pruebas separada.
+- [ ] Cargar el paquete exacto en `imports/ORION_PY_IMPORT_PACKAGE_2026-12-26.zip` de `integration/orionpy-unified-import`.
+- [ ] Verificar ejecución del workflow, resultado `IMPORTACION_INTEGRAL_RESULTADO.md`, pruebas backend y scaffold policial.
+- [ ] Comparar y reconciliar colisiones sin sobrescribir el código SQLite actual.
