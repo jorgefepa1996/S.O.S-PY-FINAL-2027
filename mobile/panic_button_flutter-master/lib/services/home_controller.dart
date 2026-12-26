@@ -614,13 +614,19 @@ class HomeController {
     }
   }
 
-  Future<bool> deactivateEmergency({String? type}) async {
+  Future<bool> deactivateEmergency({
+    String? type,
+    Future<void> Function(Map<String, dynamic>? evidence)? onEvidenceStopped,
+  }) async {
     print('🛑 Intentando desactivar emergencia: $currentEmergencyId (Tipo: $type)');
 
     if (currentEmergencyId != null && type == null) {
       final selectedType = await showUserClosureDialog();
       if (selectedType == null) return false;
-      return await deactivateEmergency(type: selectedType);
+      return await deactivateEmergency(
+        type: selectedType,
+        onEvidenceStopped: onEvidenceStopped,
+      );
     }
 
     if (currentEmergencyId != null) {
@@ -654,8 +660,17 @@ class HomeController {
       );
     }
 
-    // Detener evidencia local antes de cerrar el expediente.
-    try { await EvidenceCaptureService.instance.stop(reason: 'emergency_closed'); } catch (_) {}
+    // La evidencia se detiene solo después del ACK del servidor. Si la
+    // confirmación no llega, la emergencia y su captura permanecen activas.
+    Map<String, dynamic>? stoppedEvidence;
+    try {
+      stoppedEvidence = await EvidenceCaptureService.instance.stop(reason: 'emergency_closed');
+    } catch (error) {
+      print('⚠️ No se pudo finalizar la captura de evidencia: $error');
+    }
+    if (onEvidenceStopped != null) {
+      await onEvidenceStopped(stoppedEvidence);
+    }
 
     // Cleanup
     FlutterBackgroundService().invoke('stopService');
