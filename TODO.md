@@ -613,3 +613,15 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Se conserva la suscripción `statusStream` en un `StreamSubscription` propio de `EmergencyActiveScreen`.
 - [x] `dispose()` cancela la suscripción junto con la del GPS, evitando callbacks y referencias a la pantalla después de cerrarla.
 - [ ] Validar con `flutter analyze`, suite Flutter y compilación APK en CI tras este cambio.
+
+
+## Cierre de la app ciudadana — estado verificable 2026-12-26
+- [x] Corregir el conflicto `android:exported` del servicio de fondo mediante `tools:replace`, conservando `exported=false`.
+- [x] Publicar commit `374883c0aae3f18cd7239911fd4ef0bb21d489ec`.
+- [x] `flutter analyze` PASS y `flutter test` PASS en run `51925496599`.
+- [ ] Esperar resultado final del build APK del run `51925496599`.
+- [ ] Ejecutar y registrar prueba física Android del atajo y del comportamiento en bloqueo/segundo plano.
+- [ ] Obtener host HTTPS aprobado y desplegado para probar autenticación Firebase y entrega ACK contra backend real; no inventar host ni credenciales.
+- [ ] Revisar y validar los flujos/pantallas ciudadanas restantes antes de declarar el componente cerrado.
+- [ ] Para iOS: obtener Bundle Identifier institucional y configuración Firebase iOS oficial; luego compilar y probar en dispositivo Apple.
+- [ ] Mantener la app ciudadana como componente activo hasta completar los puntos aplicables; no adelantar el cierre por pasar solamente los tests unitarios.
