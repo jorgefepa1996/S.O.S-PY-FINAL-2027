@@ -5,6 +5,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'storage_service.dart';
 import 'config_service.dart';
 
+class _PendingEmergencyAcknowledgement {
+  _PendingEmergencyAcknowledgement(this.emergencyId);
+
+  final String emergencyId;
+  final Completer<bool> completer = Completer<bool>();
+}
+
 class ConnectivityService {
   static final ConnectivityService _instance = ConnectivityService._internal();
   factory ConnectivityService() => _instance;
@@ -21,6 +28,7 @@ class ConnectivityService {
   bool _isConnecting = false;
   bool _manualDisconnect = false;
   StreamSubscription<User?>? _authSubscription;
+  final Map<String, _PendingEmergencyAcknowledgement> _pendingEmergencyAcknowledgements = {};
 
   // Streams para notificar a la UI
   final _connectionController = StreamController<bool>.broadcast();
@@ -170,17 +178,36 @@ class ConnectivityService {
   Future<void> _processData(Map<String, dynamic> data) async {
     final type = data['type'];
 
-    if (type == 'emergency_received_ack' && data['messageId'] != null) {
-      // Validar también emergencyId antes de retirar el mensaje de la outbox.
+    if (type == 'emergency_received_ack' &&
+        data['messageId'] != null &&
+        data['emergencyId'] != null) {
+      final messageId = data['messageId'].toString();
+      final emergencyId = data['emergencyId'].toString();
+      // Solo un ACK con ambos identificadores coincidentes puede retirar el SOS local.
       await _storage.acknowledgeCriticalMessage(
-        data['messageId'].toString(),
-        emergencyId: data['emergencyId']?.toString(),
+        messageId,
+        emergencyId: emergencyId,
       );
-      print('✅ Servidor confirmó recepción SOS: ${data['emergencyId']}');
+      final pending = _pendingEmergencyAcknowledgements[messageId];
+      if (pending != null &&
+          pending.emergencyId == emergencyId &&
+          !pending.completer.isCompleted) {
+        pending.completer.complete(true);
+      }
+      print('✅ Servidor confirmó recepción SOS: $emergencyId');
     }
     if (type == 'message_rejected') {
-      // No retirar automáticamente mensajes críticos rechazados: conservar evidencia
-      // local y mostrar el motivo para revisión/recuperación.
+      // Un rechazo informa al llamador, pero conserva el mensaje crítico en la outbox.
+      final messageId = data['messageId']?.toString();
+      final emergencyId = data['emergencyId']?.toString();
+      final pending = messageId == null
+          ? null
+          : _pendingEmergencyAcknowledgements[messageId];
+      if (pending != null &&
+          pending.emergencyId == emergencyId &&
+          !pending.completer.isCompleted) {
+        pending.completer.complete(false);
+      }
       _statusController.add(data);
     }
 
@@ -251,16 +278,20 @@ class ConnectivityService {
     _socket!.emit('message', message);
   }
 
-  /// Persiste primero el mensaje crítico y lo envía hasta recibir ACK del servidor.
-  Future<void> emitReliable(String type, Map<String, dynamic> data) async {
+  String _reliableMessageId(String type, Map<String, dynamic> data) {
     final emergencyId = data['emergencyId']?.toString() ??
         DateTime.now().millisecondsSinceEpoch.toString();
-    // Mantener un único mensaje pendiente por emergencia para la activación
-    // y otro para la última ubicación. Así el GPS no hace crecer la cola sin
-    // límite cuando el teléfono permanece sin conexión.
-    final messageId = (type == 'emergency_activated' || type == 'location_update')
+    // Mantener un único mensaje pendiente por emergencia para activación y ubicación.
+    return (type == 'emergency_activated' || type == 'location_update')
         ? '${type}_$emergencyId'
         : '${type}_${emergencyId}_${DateTime.now().microsecondsSinceEpoch}';
+  }
+
+  Future<void> _enqueueReliableMessage(
+    String type,
+    Map<String, dynamic> data,
+    String messageId,
+  ) async {
     final envelope = <String, dynamic>{
       'messageId': messageId,
       'type': type,
@@ -268,7 +299,45 @@ class ConnectivityService {
       'createdAt': DateTime.now().toUtc().toIso8601String(),
     };
     await _storage.enqueueCriticalMessage(envelope);
+  }
+
+  /// Persiste y transmite un mensaje crítico sin interpretar la cola como ACK.
+  Future<void> emitReliable(String type, Map<String, dynamic> data) async {
+    final messageId = _reliableMessageId(type, data);
+    await _enqueueReliableMessage(type, data, messageId);
     await _flushPendingCriticalMessages();
+  }
+
+  /// Espera confirmación del servidor para un SOS concreto.
+  /// Ante timeout/rechazo devuelve false y conserva el mensaje en la outbox.
+  Future<bool> emitReliableAndWaitForAck(
+    String type,
+    Map<String, dynamic> data, {
+    Duration timeout = const Duration(seconds: 15),
+  }) async {
+    final emergencyId = data['emergencyId']?.toString();
+    if (type != 'emergency_activated' || emergencyId == null || emergencyId.isEmpty) {
+      throw ArgumentError('La confirmación SOS requiere emergency_activated y emergencyId');
+    }
+
+    final messageId = _reliableMessageId(type, data);
+    final pending = _pendingEmergencyAcknowledgements.putIfAbsent(
+      messageId,
+      () => _PendingEmergencyAcknowledgement(emergencyId),
+    );
+    if (pending.emergencyId != emergencyId) {
+      throw StateError('El identificador de emergencia no coincide con el ACK pendiente');
+    }
+
+    try {
+      await _enqueueReliableMessage(type, data, messageId);
+      await _flushPendingCriticalMessages();
+      return await pending.completer.future.timeout(timeout, onTimeout: () => false);
+    } finally {
+      if (identical(_pendingEmergencyAcknowledgements[messageId], pending)) {
+        _pendingEmergencyAcknowledgements.remove(messageId);
+      }
+    }
   }
 
   Future<void> _flushPendingCriticalMessages() async {
