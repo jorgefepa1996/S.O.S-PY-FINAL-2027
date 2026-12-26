@@ -1,3 +1,17 @@
+## Avance funcional — contrato SOS, refuerzos y cierre (2026-12-26)
+
+- [x] El móvil espera ACK correlacionado por `messageId + emergencyId` para SOS, refuerzos, resolución y cancelación.
+- [x] Los refuerzos se validan contra el UID Firebase autenticado y una emergencia activa propiedad del mismo usuario.
+- [x] El backend registra `citizen_reinforcement_requested` en la bitácora SQLite con ID idempotente y detalles minimizados; no almacena coordenadas crudas en el evento.
+- [x] Los refuerzos generan notificación persistida y visible por el flujo de notificaciones existente del Dashboard.
+- [x] Resolución/cancelación del móvil usan los eventos que el backend realmente procesa (`emergency_resolved` / `emergency_cancelled`), y el teléfono no limpia el estado local hasta recibir ACK.
+- [x] El backend responde ACK solo tras persistir; reintentos de cierre ya finalizado se reconocen idempotentemente.
+- [x] Pruebas agregadas para contrato minimizado/idempotente de refuerzo y consulta de eventos SQLite.
+- [ ] CI backend run `51920103299` y CI Flutter run `51920126746` deben terminar PASS después de los cambios.
+- [ ] Prueba física Android con pantalla bloqueada/proceso terminado y prueba iOS siguen pendientes; no declarar la app ciudadana cerrada hasta validarlas.
+- [ ] Completar inventario de otros flujos ciudadanos y resolver lo que falte antes de iniciar el componente policial.
+
+
 # PLAN — S.O.S-PY-FINAL-2027
 
 ## Toolchain Android — corrección de compatibilidad (2026-12-26)
