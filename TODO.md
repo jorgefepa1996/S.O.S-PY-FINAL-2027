@@ -686,7 +686,6 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 
 
 ## Cola offline policial — allowlist de contrato (2026-12-26)
-- [x] Restringir acciones encoladas a `POST .../assignments/:id/ack` y `PATCH .../assignments/:id/status`.
-- [x] Admitir únicamente estados `en_route` y `on_scene`; no habilitar `resolved` ni `completed` desde móvil.
-- [x] Revalidar registros persistidos antes del despacho para bloquear operaciones antiguas/manipuladas sin borrar la cola.
-- [ ] Ejecutar Flutter analyze y tests en CI; corregir cualquier fallo antes de cerrar el bloque.
+- [x] Implementar allowlist de ACK/status y revalidación de registros persistidos; se conserva la cola si detecta datos fuera del contrato.
+- [!] Run `52003091983` FALLÓ al compilar `police_outbox.dart`; se reconstruyó el archivo desde la versión limpia y se publicó la corrección en `8171613b8e41a1f0b96409763819b544d9368738`.
+- [ ] Confirmar CI posterior a la reparación; la tarea sigue implementada pero NO verificada.
