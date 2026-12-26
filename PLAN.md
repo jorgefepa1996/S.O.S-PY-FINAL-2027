@@ -475,3 +475,5 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - **GitHub Actions run `51892602190`** iniciado; jobs Node 22.24.0 y Node 24.12.0. Al último sondeo, Node 24 estaba configurando el runtime y Node 22 en cola. Resultado del contrato aún pendiente.
 
 - Primer resultado del contrato (#51892602190): ambos Node fallaron en la primera aserción de reapertura porque libsql añade `_metadata` a cada fila y sqlite3 no lo hace. Es diferencia observable de API, no corrupción de datos. Se corrigió el shim de prueba para retirar metadatos internos y se dispara una nueva ejecución; no se tocó el backend.
+
+- Segunda ejecución `51892667095`: job Node 24.12.0 terminó SUCCESS. La suite real `database_path.test.js` pasó incluyendo respaldo previo, persistencia/reapertura, FIFO, cierre idempotente/reintento y detección FK; auditorías temporal completa y producción: 0 vulnerabilidades. Job Node 22.24.0 sigue ejecutándose.
