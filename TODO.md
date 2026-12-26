@@ -357,3 +357,10 @@ La importación y el scaffold existen en `integration/orionpy-unified-import`. L
 
 ### Regla
 Una sola tarea funcional por iteración. No crear mocks que aparenten integración real: los tests unitarios pueden usar dobles, pero el contrato debe contrastarse con rutas y middleware del backend.
+
+
+## Cola offline policial — actualización 2026-12-26
+- [x] Implementar partición por UID Firebase + origen HTTPS institucional.
+- [x] Vincular todos los puntos de uso de la cola al agente autenticado y servidor actual.
+- [x] Añadir pruebas de aislamiento multiagente, aislamiento entre servidores, no reproducción de cola heredada, FIFO/reintento y validación del ámbito.
+- [ ] Ejecutar `flutter pub get`, `flutter analyze` y `flutter test` en GitHub Actions; corregir errores antes de cerrar.
