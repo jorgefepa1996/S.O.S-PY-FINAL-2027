@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dashboard_endpoint_policy.dart';
 
 class StorageService {
   static final StorageService _instance = StorageService._internal();
@@ -26,18 +27,44 @@ class StorageService {
   static const String _keyDashboardToken = 'dashboard_token';
   static const String _keyLocalDashboardUrl = 'local_dashboard_url';
 
-  Future<void> saveDashboardConfig(String url, String token) async {
-    await _prefs.setString(_keyDashboardUrl, url);
-    await _prefs.setString(_keyDashboardToken, token);
+  Future<void> saveDashboardConfig(String url, [String? unusedLegacyToken]) async {
+    final normalized = url.trim();
+    if (!DashboardEndpointPolicy.configured.isTrustedPrimary(normalized)) {
+      throw ArgumentError(
+        'El servidor no está autorizado en esta compilación. Se requiere la URL HTTPS aprobada por ORIÓN PY.',
+      );
+    }
+    await _prefs.setString(_keyDashboardUrl, normalized);
+    // El cliente se autentica con Firebase ID token; no guardar API keys
+    // manuales ni credenciales de servidor en SharedPreferences.
+    await _prefs.remove(_keyDashboardToken);
   }
 
   Future<void> saveLocalDashboardUrl(String url) async {
-    await _prefs.setString(_keyLocalDashboardUrl, url);
+    final normalized = url.trim();
+    if (normalized.isEmpty) {
+      await _prefs.remove(_keyLocalDashboardUrl);
+      return;
+    }
+    if (!DashboardEndpointPolicy.configured.isTrustedFallback(normalized)) {
+      throw ArgumentError('El servidor alternativo no está autorizado para esta compilación.');
+    }
+    await _prefs.setString(_keyLocalDashboardUrl, normalized);
   }
 
-  String get dashboardUrl => _prefs.getString(_keyDashboardUrl) ?? 'https://emergency-dashboard-utyi.onrender.com';
-  String get localDashboardUrl => _prefs.getString(_keyLocalDashboardUrl) ?? 'http://10.0.2.2:3002';
-  String get dashboardToken => _prefs.getString(_keyDashboardToken) ?? '';
+  String get dashboardUrl {
+    final saved = _prefs.getString(_keyDashboardUrl) ?? '';
+    if (DashboardEndpointPolicy.configured.isTrustedPrimary(saved)) return saved;
+    return DashboardEndpointPolicy.configured.primaryBaseUrl;
+  }
+
+  String get localDashboardUrl {
+    final saved = _prefs.getString(_keyLocalDashboardUrl) ?? '';
+    if (DashboardEndpointPolicy.configured.isTrustedFallback(saved)) return saved;
+    return DashboardEndpointPolicy.configured.fallbackBaseUrl;
+  }
+
+  String get dashboardToken => '';
 
   // Security Code
   static const String _keySecurityCode = 'security_code';
