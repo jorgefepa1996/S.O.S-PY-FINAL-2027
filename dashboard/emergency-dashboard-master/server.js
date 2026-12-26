@@ -875,7 +875,8 @@ async function handleMobileMessage(data, socket) {
               timestamp: new Date().toISOString()
             };
             await saveAndNotify(reinforcementNotification, {
-              type: 'citizen_reinforcement_requested',
+              type: 'new_notification',
+              eventType: 'citizen_reinforcement_requested',
               emergencyId: data.emergencyId,
               trigger: reinforcementEvent.details.triggerType
             });
