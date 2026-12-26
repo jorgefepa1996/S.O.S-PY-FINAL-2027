@@ -662,3 +662,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [!] No hay acción móvil de resolución/completado; no confundir en el lugar con emergencia resuelta.
 - [!] No hay endpoint móvil específico para turno/disponibilidad del agente.
 - [ ] Siguiente: localizar y contrastar el flujo de cierre de emergencia del dashboard/backend, con autorización y auditoría, antes de implementar resolución desde la app policial.
+
+
+## App policial — bloqueos para el cierre (2026-12-26)
+- [x] Revisado el flujo de resolución del dashboard y autorización emergency.resolve.
+- [x] Confirmado que el agente móvil no puede resolver el expediente; completar la asignación no lo resuelve.
+- [x] Decisión institucional y datos de plataforma/servidor pendientes documentados en BLOQUEOS.md.
+- [ ] Continuar desarrollo autónomo sin inventar permisos, credenciales ni host institucional.
