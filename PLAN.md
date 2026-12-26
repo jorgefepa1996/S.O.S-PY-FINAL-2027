@@ -613,3 +613,11 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Eliminada la dependencia directa de `FirebaseAuth` dentro del cliente REST; la obtención del token pasa por `PoliceSession.requireIdToken`.
 - [x] Login, Socket.IO y REST comparten ahora la misma abstracción de sesión y el mismo usuario Firebase.
 - Esta modificación no configura ni habilita un servidor institucional; la validación del host HTTPS/allowlist continúa obligatoria.
+
+
+## Desarrollo continuo — invalidación coordinada de identidad (2026-12-26)
+- `PoliceHome` ahora observa `PoliceSession.changes` y compara el UID activo.
+- El cambio/cierre de identidad invalida Socket.IO, temporizadores de sincronización/reconexión, operaciones de cola y datos visibles; detiene GPS y limpia exclusivamente el ámbito offline del agente anterior.
+- El cierre redirige al acceso. Un cambio directo de UID reconstruye la sincronización con la identidad nueva.
+- El isolate Android del seguimiento recibe el UID esperado, comprueba identidad antes de consultar ubicación y antes de transmitir, y se detiene al detectar cambio/cierre de sesión.
+- Pendiente validación en runner y dispositivo; no se declara validado el comportamiento de background hasta completar esas comprobaciones.
