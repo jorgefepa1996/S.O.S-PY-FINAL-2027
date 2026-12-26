@@ -495,3 +495,5 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - Run `51892602190` todavía no ha terminado: Node 24.12.0 en configuración y Node 22.24.0 en cola al último sondeo. No hay aún resultado de contrato backend con libsql.
 
 - El primer run de contrato `51892602190` falló en ambos Node por diferencia concreta: libsql añade propiedad `_metadata` a los objetos de fila, mientras que sqlite3 devuelve solo columnas. Se corrigió el adaptador de CI para normalizar la salida. La suite no ha pasado aún; quedan por verificar backups, lastID/changes, FIFO y cierre.
+
+- Resultado parcial de run `51892667095`: Node 24.12.0 PASS para suite backend y auditoría temporal (0 vulnerabilidades full/production). Node 22.24.0 aún instala la dependencia; hasta que termine no se declara matriz completa.
