@@ -705,3 +705,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [!] Los runs `52003091983` y `52003749184` fallaron por corrupción del bloque de validación en `police_outbox.dart`; causa identificada y corregida.
 - [x] Reconstruir el validador sin regex interpolada; commit `72823e9e2ac0427bcea3391f0dd290c518de4939`.
 - [ ] Run `52007412357` debe aprobar toda la suite; la cola sigue NO verificada hasta SUCCESS.
+
+
+## App policial — pruebas de sesión (2026-12-26)
+- [x] Añadidas pruebas deterministas de las guardas de identidad de `PoliceSession`.
+- [x] Inventario del scaffold actualizado a 18 archivos.
+- [ ] Confirmar CI completo del commit; no marcar verificado hasta SUCCESS.
