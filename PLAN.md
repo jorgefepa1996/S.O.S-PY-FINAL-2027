@@ -236,3 +236,12 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [ ] Publicar los 7 archivos íntegros en rama de integración. Bloqueo: la API GitHub conectada no acepta una ruta local; su creación de blob exige el contenido completo como string/Base64. No reconstruir ni truncar el archivo grande.
 - [ ] Integrar los pasos de validación en el workflow existente sin perder generación de lockfile, `npm ci` ni comprobación Firebase Admin 13.x. No sustituirlo por la variante simplificada del ZIP.
 - [ ] Ejecutar sintaxis y prueba real Node/SQLite tras la transferencia. No desplegar.
+
+
+## Cambio de identidad del repositorio — 2026-12-25
+- [x] Confirmado por el propietario el nuevo nombre de producto: **ORIÓN PY**.
+- [x] Repositorio actual identificado: `jorgefepa1996/S.O.S-PY-FINAL-2027` (ID `1507691357`), rama predeterminada `main`, permisos administrativos disponibles.
+- [ ] Renombrar el repositorio a `ORION-PY` conservando historial, ramas, issues y configuración.
+- [ ] Después del renombrado, revisar y actualizar referencias internas (badges, URLs, workflows, documentación y remotos cuando corresponda) y validar CI.
+- **Estado:** no se ejecutó el renombrado en esta iteración porque las acciones GitHub conectadas disponibles no exponen una operación de actualización/renombrado de metadatos del repositorio. No se modificó código ni se creó un repositorio sustituto.
+- **Siguiente paso:** habilitar una sesión/acción GitHub con permiso de editar el nombre del repositorio; ejecutar el renombrado sobre el ID existente y verificar la URL resultante antes de tocar referencias.
