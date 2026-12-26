@@ -576,3 +576,11 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 
 - [x] El primer CI detectó que `verify-police-scaffold.sh` fijaba el inventario en 12 archivos y no contemplaba la nueva prueba de cola; se actualizó a 13 e incluyó `test/police_outbox_test.dart`.
 - [ ] Reejecutar y obtener PASS del job completo: el run `51903323073` falló en el paso de inventario antes de instalar Flutter, por lo que aún no valida Dart ni los tests de cola.
+
+
+## ORIÓN PY — desarrollo del cliente REST policial
+- [x] Separado el transporte HTTP autenticado de `main.dart` en `mobile/police_response_app/lib/police_api_client.dart`.
+- [x] Centralizada la obtención del Firebase ID token, encabezados JSON, timeout, serialización de solicitudes y manejo uniforme de errores HTTP.
+- [x] Restringidas las solicitudes a rutas internas del origen HTTPS institucional; el cliente rechaza métodos HTTP no admitidos y rutas que intenten cambiar de servidor.
+- [x] Integrado el cliente en la carga de perfil/asignaciones, registro FCM y envío de acciones pendientes.
+- [ ] Continuar con la extracción del canal Socket.IO autenticado y su ciclo de reconexión, manteniendo el mismo origen institucional.
