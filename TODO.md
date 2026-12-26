@@ -446,3 +446,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Bloquear actualización de interfaz por notificaciones FCM mientras se invalida una sesión o no hay agente autenticado.
 - [x] Aplicar la misma guarda a notificaciones abiertas y mensajes iniciales recuperados por Firebase.
 - [ ] Validar recepción, apertura y recuperación de notificaciones con cambio de agente en la etapa integral final.
+
+## Cola offline policial — integridad y persistencia (2026-12-26)
+- [x] No tratar datos corruptos o con ámbito incorrecto como cola vacía.
+- [x] Bloquear el envío de una acción si falla su persistencia local.
+- [x] Informar al operador cuando la cola queda bloqueada sin destruir sus registros.
+- [ ] Definir procedimiento institucional de recuperación/depuración de cola corrupta con auditoría.
+- [ ] Validar persistencia, corrupción controlada, reintentos e idempotencia en dispositivo y backend durante cierre integral.
