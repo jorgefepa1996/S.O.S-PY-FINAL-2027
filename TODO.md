@@ -643,7 +643,7 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 ## Estado vigente — app policial: identidad del producto (2026-12-26)
 - [x] Corregir el nombre visible de la app policial de “ORIÓN PY” a “S.O.S-PY · 911 Policía Nacional del Paraguay” en acceso, pantalla operativa y README.
 - [x] Incorporar una comprobación de regresión al verificador del scaffold para impedir que reaparezca “ORIÓN PY” en esos elementos.
-- [ ] Esperar CI de `police-scaffold-validation.yml` sobre el cambio y corregir cualquier fallo concreto antes de cerrar esta tarea.
+- [x] CI 51997078128 terminó SUCCESS; la corrección de inventario del scaffold queda verificada.
 - [ ] Próxima tarea funcional, después de CI: revisar contratos reales de recepción de asignaciones y acciones policiales contra rutas/middleware del backend; no asumir endpoints ni estados no implementados.
 - [!] App policial aún no genera APK/IPA: faltan plataformas nativas completas, identificadores institucionales aprobados, Firebase policial y host HTTPS autorizado.
 
@@ -651,5 +651,14 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 ## Estado vigente — corrección del inventario policial (2026-12-26)
 - [x] Identificada la causa del CI `51996317204`: el verificador esperaba 13 archivos, pero el scaffold versionado contiene 16.
 - [x] Incorporados al inventario explícito `lib/police_api_client.dart`, `lib/police_session.dart` y `pubspec.lock`; se conserva la validación de cantidad exacta (16).
-- [ ] Verificar el CI disparado por el cambio y corregir cualquier fallo real antes de avanzar.
+- [x] CI 51997078128 SUCCESS: inventario de 16 archivos validado.
 - [!] No borrar archivos para satisfacer un conteo desactualizado. La app policial no queda validada hasta que pase CI.
+
+
+## Contrato app policial ↔ backend — hallazgos verificados (2026-12-26)
+- [x] Coinciden rutas REST de perfil, asignaciones, registro FCM, ACK de recepción, cambios en_route/on_scene y GPS.
+- [x] Coinciden los campos de respuesta de perfil/asignaciones que consume la UI.
+- [x] Coincide autenticación REST Bearer Firebase y Socket.IO /police con firebaseIdToken.
+- [!] No hay acción móvil de resolución/completado; no confundir en el lugar con emergencia resuelta.
+- [!] No hay endpoint móvil específico para turno/disponibilidad del agente.
+- [ ] Siguiente: localizar y contrastar el flujo de cierre de emergencia del dashboard/backend, con autorización y auditoría, antes de implementar resolución desde la app policial.
