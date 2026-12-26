@@ -367,3 +367,11 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 
 - [x] Corregir el inventario del verificador: añadir `police_outbox_test.dart` y ajustar el total esperado a 13 archivos.
 - [ ] Obtener una ejecución CI posterior con `flutter pub get` y `flutter test --no-pub` aprobados; no cerrar la tarea todavía.
+
+
+## ORIÓN PY — desarrollo del cliente REST policial
+- [x] Separado el transporte HTTP autenticado de `main.dart` en `mobile/police_response_app/lib/police_api_client.dart`.
+- [x] Centralizada la obtención del Firebase ID token, encabezados JSON, timeout, serialización de solicitudes y manejo uniforme de errores HTTP.
+- [x] Restringidas las solicitudes a rutas internas del origen HTTPS institucional; el cliente rechaza métodos HTTP no admitidos y rutas que intenten cambiar de servidor.
+- [x] Integrado el cliente en la carga de perfil/asignaciones, registro FCM y envío de acciones pendientes.
+- [ ] Continuar con la extracción del canal Socket.IO autenticado y su ciclo de reconexión, manteniendo el mismo origen institucional.
