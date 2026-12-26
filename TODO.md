@@ -1,3 +1,9 @@
+## GPS policial — límite de timestamp (2026-12-26)
+
+- [x] Rechazar ubicaciones con captura a más de cinco minutos en el futuro, conforme a `location_quality.js` del backend.
+- [x] Cubrir con prueba timestamps a +6 y +4 minutos.
+- [ ] Ejecutar/verificar CI sobre el commit final que incluye código y prueba: `ddcb6b84635644807fd57af1c743c079d6ae3840`.
+
 ## App policial — cola offline y ubicación GPS (2026-12-26)
 
 - [x] Validar operaciones encoladas: solo POST ACK y PATCH de estado `en_route|on_scene`.
