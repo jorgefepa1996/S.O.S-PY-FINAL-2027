@@ -886,3 +886,14 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] El HTTP 429 de Maven Central observado en el intento anterior no se reprodujo; no fue necesario modificar código para ese fallo transitorio.
 - [!] Este resultado demuestra análisis, pruebas automatizadas y compilación APK debug para el commit indicado. No demuestra todavía instalación/prueba física, entrega SOS contra backend desplegado, ni validación iOS. Tampoco se confirma aquí la publicación del APK como artefacto descargable.
 - [ ] Próxima tarea dentro de la app ciudadana: comprobar si el workflow publicó un artefacto APK descargable y, después, planificar instalación/prueba física Android controlada. Mantener pendientes de iOS y validación E2E; no declarar la app ciudadana completa ni iniciar otro componente.
+
+
+## Publicación del APK debug — app ciudadana (2026-12-26)
+
+- [x] El workflow ciudadano incorpora `actions/upload-artifact@v4` después de compilar Android debug.
+- [x] Se contemplan las rutas de salida Flutter y Gradle; el paso falla si no encuentra ningún APK.
+- [x] La validación final exige tanto compilación como publicación del artefacto exitosas.
+- [ ] Run CI `51961224281`, commit `8fe69b86d176d6e56b7c470806d8050769dbb4c3`: pendiente de completar análisis, tests, APK y publicación.
+- [ ] Confirmar artefacto descargable desde GitHub Actions y comprobar que el ZIP contiene `app-debug.apk`.
+- [ ] Preparar instalación física Android: descarga del artefacto, transferencia/instalación autorizada y lista de pruebas controladas (permisos, secuencia física, pantalla bloqueada y recepción SOS). No declarar prueba física realizada hasta recibir evidencia del dispositivo.
+- [!] El build exitoso anterior (run `51958494801`) no publicó artefactos; este cambio de workflow aún no está validado.
