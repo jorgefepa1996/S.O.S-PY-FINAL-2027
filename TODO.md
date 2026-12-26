@@ -1,3 +1,19 @@
+## Actualización de ejecución — 2026-12-26
+
+- [x] Extender `emitReliableAndWaitForAck` a `emergency_resolved`, `emergency_cancelled` y `mobile_reinforcements_request`.
+- [x] Hacer que la pantalla principal y el servicio en segundo plano esperen ACK para solicitudes de refuerzo.
+- [x] Reemplazar `emergency_finalization_confirmed` por `emergency_resolved` / `emergency_cancelled` según la acción elegida.
+- [x] Mantener emergencia activa en el teléfono si el servidor rechaza o no confirma el cierre.
+- [x] Backend valida propiedad y estado activo antes de aceptar refuerzos; registra el evento con el UID autenticado y `messageId` idempotente.
+- [x] Backend persiste una notificación de refuerzo y la publica por `new_notification`, compatible con el listener existente del Dashboard.
+- [x] Backend envía ACK de resolución/cancelación después de persistencia y responde idempotentemente a reintentos.
+- [x] Añadida prueba de contrato seguro de refuerzo y ampliada prueba SQLite para idempotencia del evento.
+- [x] CI backend ampliado para analizar `server.js` y ejecutar pruebas de contrato; sincroniza `package-lock.json` antes de `npm ci`.
+- [ ] Confirmar CI backend `51920103299` y CI Flutter `51920126746`; corregir cualquier fallo.
+- [ ] Validar APK debug con JDK 17 y ejecutar prueba física de atajo Android.
+- [ ] Continuar inventario funcional ciudadano; no pasar al siguiente componente hasta cerrar sus pendientes reales.
+
+
 # TODO — S.O.S-PY-FINAL-2027
 
 ## Estado operativo vigente — 2026-12-26
