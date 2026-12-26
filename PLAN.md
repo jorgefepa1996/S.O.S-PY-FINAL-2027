@@ -471,3 +471,5 @@ Este orden gobierna el trabajo desde esta actualización. Las secciones históri
 - [x] Añadido workflow Node 22.24.0/24.12.0 que ejecuta el `tests/database_path.test.js` real del backend, incluyendo backups previos `VACUUM INTO`, cola FIFO, metadatos, cierre/reintento y rechazo de FK.
 - [!] Pendiente resultado de Actions del contrato real. Este adaptador no es código de producción y no se promueve automáticamente.
 - [ ] Si la suite pasa, extender el contrato con pruebas de `lastID/changes`, transacciones de asignación/estados y backup de base con contenido verificable; luego decidir migración y volver a la importación integral del dashboard/app policial.
+
+- **GitHub Actions run `51892602190`** iniciado; jobs Node 22.24.0 y Node 24.12.0. Al último sondeo, Node 24 estaba configurando el runtime y Node 22 en cola. Resultado del contrato aún pendiente.
