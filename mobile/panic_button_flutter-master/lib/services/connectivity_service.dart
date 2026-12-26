@@ -22,6 +22,7 @@ class ConnectivityService {
   Timer? _connectionWatchdogTimer;
   bool _isConnecting = false;
   bool _manualDisconnect = false;
+  String? _socketOwnerUid;
   StreamSubscription<User?>? _authSubscription;
   final EmergencyAcknowledgementRegistry _acknowledgements = EmergencyAcknowledgementRegistry();
 
@@ -62,6 +63,11 @@ class ConnectivityService {
       return;
     }
     final user = FirebaseAuth.instance.currentUser;
+    if (_socketOwnerUid != null && _socketOwnerUid != user?.uid) {
+      _socket?.disconnect();
+      _socket = null;
+      _socketOwnerUid = null;
+    }
     if (user == null) {
       print('🔒 Conexión móvil aplazada: no hay sesión Firebase autenticada. El SOS local permanece en cola.');
       _connectionController.add(false);
@@ -80,12 +86,15 @@ class ConnectivityService {
       _startConnectionWatchdog();
       return;
     }
-    if (firebaseIdToken == null || firebaseIdToken.isEmpty) {
+    if (firebaseIdToken == null ||
+        firebaseIdToken.isEmpty ||
+        FirebaseAuth.instance.currentUser?.uid != user.uid) {
       _connectionController.add(false);
       _startConnectionWatchdog();
       return;
     }
 
+    _socketOwnerUid = user.uid;
     print('🔌 [${isFallback ? "FALLBACK" : "PRIMARIO"}] Intentando conectar a: $currentUrl/mobile');
 
     _socket = io.io(
@@ -190,14 +199,14 @@ class ConnectivityService {
       final emergencyId = data['emergencyId'].toString();
       // Solo un ACK con ambos identificadores coincidentes puede retirar el SOS local.
       final ownerUid = FirebaseAuth.instance.currentUser?.uid;
-      if (ownerUid != null) {
+      if (ownerUid != null && ownerUid == _socketOwnerUid) {
         await _storage.acknowledgeCriticalMessage(
           messageId,
           emergencyId: emergencyId,
           ownerUid: ownerUid,
         );
       }
-      if (ownerUid != null && data['messageType'] == 'emergency_activated') {
+      if (ownerUid != null && ownerUid == _socketOwnerUid && data['messageType'] == 'emergency_activated') {
         await _storage.markEmergencyDeliveryConfirmed(emergencyId);
       }
       _acknowledgements.complete(messageId, emergencyId, accepted: true);
@@ -370,7 +379,7 @@ class ConnectivityService {
   Future<void> _flushPendingCriticalMessages() async {
     if (!isConnected) return;
     final ownerUid = FirebaseAuth.instance.currentUser?.uid;
-    if (ownerUid == null || ownerUid.isEmpty) return;
+    if (ownerUid == null || ownerUid.isEmpty || ownerUid != _socketOwnerUid) return;
     // La outbox se lee únicamente en el ámbito de la cuenta autenticada actual.
     // Los mensajes de otras cuentas nunca se transmiten con el token de esta sesión.
     // Si otro vaciado está en curso, esperar a que termine para no dejar un SOS
@@ -470,5 +479,6 @@ class ConnectivityService {
     _outboxRetryTimer?.cancel();
     _socket?.disconnect();
     _socket = null;
+    _socketOwnerUid = null;
   }
 }
