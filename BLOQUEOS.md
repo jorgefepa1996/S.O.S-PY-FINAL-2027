@@ -456,3 +456,11 @@ Decisión: no importar ni desplegar todavía. Próxima tarea: alinear manifiesto
 - Run `51890542906` disparado para revalidar SQLite, commit `ae9e22ae46095c71694352966082e69bcc99fc04`.
 - Último estado observado: `queued`; aún no existe resultado de `npm ci` ni de cierre/reapertura/persistencia. No declarar PASS.
 - No se avanzó a la remediación `tar`: queda condicionada al resultado de este workflow y a revisar cualquier fallo.
+
+
+## Estado tras CI SQLite — 2026-12-26
+- **Cerrada la validación funcional SQLite:** run 51890542906 SUCCESS en `ae9e22ae46095c71694352966082e69bcc99fc04`. La prueba confirmó persistencia real de un registro después de cerrar la primera instancia y reabrir la base desde una segunda instancia; también pasaron pruebas de cola transaccional, cierre público/reintento, rutas simbólicas y fail-closed ante FK huérfana.
+- **No significa auditoría limpia:** `npm audit` completo y `--omit=dev` reportaron ambos 50 vulnerabilidades: 1 crítica, 23 altas, 17 moderadas y 9 bajas. `tar@6.2.1` aparece como crítico (rango afectado hasta 8.0.1); npm propone como fix elevar `sqlite3` a `6.0.1` mediante salto major. No se aplicó ninguna actualización.
+- El workflow finalizó SUCCESS porque los pasos de audit usan `continue-on-error`; el resultado funcional no debe interpretarse como aprobación de seguridad.
+- Advertencia de engines: `@firebase/util@1.15.4` requiere Node `>=24.12.0`, pero CI corre Node 22.24.0; npm emitió EBADENGINE sin detener instalación. La compatibilidad global de dependencias sigue sin resolverse.
+- **Bloqueo de seguridad vigente:** no aprobar merge ni desplegar hasta investigar y remediar `tar` y el resto de vulnerabilidades críticas/altas, resolver engines Node y volver a ejecutar auditoría y pruebas. `main` intacta; PR #1 sigue en borrador.
