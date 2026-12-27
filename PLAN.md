@@ -1103,3 +1103,10 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Eliminar el estado `_lastRealtimeSignal` y las escrituras sin consumidor; los eventos Socket.IO conservan sus acciones funcionales de refresco.
 - [ ] CI `52068933847` sobre commit `441fe2bdd55a59bbbc13881d43d632e74fb18fef`: esperar analyze, tests y build APK.
 - [ ] Retener artefactos de plataformas generadas para inspeccionar manifiestos, Gradle, Info.plist y configuración de plugins antes de decidir su incorporación.
+
+
+## App policial — reproducibilidad del toolchain Flutter (2026-12-27)
+- [x] Cerrar run `52068933847`: bootstrap Android/iOS temporal y `flutter pub get` SUCCESS; `flutter analyze` FAIL por `deprecated_member_use` en `package:flutter/material.dart` con Flutter stable `3.50.4`.
+- [x] Confirmar que tests y build APK no se ejecutaron por el fallo del analyzer.
+- [x] Fijar el workflow policial a Flutter `3.41.4` (misma línea reproducible usada por el CI ciudadano) y registrar versiones Flutter/Dart en logs; no cambiar código de UI para ocultar el aviso de una versión móvil del SDK.
+- [ ] Validar CI nuevo completo. Solo tras SUCCESS añadir retención de artefactos y revisar los archivos nativos generados.
