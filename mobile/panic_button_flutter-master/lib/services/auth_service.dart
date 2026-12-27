@@ -311,14 +311,21 @@ class AuthService {
   Future<void> sendPasswordResetEmail({required String dni, required String email}) async {
     try {
       final cleanCI = normalizeParaguayanCi(dni);
+      final cleanEmail = normalizeCitizenEmail(email);
+      // Buscar primero por CI y comparar el correo de forma canónica en la app.
+      // Firestore compara strings literalmente; mayúsculas/espacios heredados
+      // podían provocar un falso "datos no coinciden".
       final querySnapshot = await _firestore
           .collection('users')
           .where('dni', isEqualTo: cleanCI)
-          .where('email', isEqualTo: email.trim())
-          .limit(1)
           .get();
+      final matchingProfile = querySnapshot.docs.any((document) {
+        final storedEmail = document.data()['email'];
+        return storedEmail is String &&
+            normalizeCitizenEmail(storedEmail) == cleanEmail;
+      });
 
-      if (querySnapshot.docs.isEmpty) {
+      if (!matchingProfile) {
         throw FirebaseAuthException(
           code: 'user-not-found',
           message:
@@ -329,7 +336,7 @@ class AuthService {
       // Llamada a la Cloud Function personalizada para enviar el email con la plantilla premium
       final result = await FirebaseFunctions.instance
           .httpsCallable('sendCustomPasswordReset')
-          .call({'email': email.trim()});
+          .call({'email': cleanEmail});
 
       if (result.data['success'] != true) {
         throw Exception(result.data['message'] ?? 'Error desconocido enviando el email.');
