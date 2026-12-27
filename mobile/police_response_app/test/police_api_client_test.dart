@@ -82,7 +82,7 @@ void main() {
       'fcmToken': 'test-token',
       'platform': 'android',
     });
-    await api.request('PATCH', '/api/police/mobile/assignments/7/status', body: {
+    await api.request('PATCH', '/api/police/mobile/assignments/asg_12345678901234567890/status', body: {
       'status': 'en_route',
     });
 
@@ -128,7 +128,7 @@ void main() {
     );
 
     await expectLater(
-      api.request('PATCH', '/api/police/mobile/assignments/7/status'),
+      api.request('PATCH', '/api/police/mobile/assignments/asg_12345678901234567890/status'),
       throwsA(
         isA<PoliceApiException>()
             .having((error) => error.status, 'status', 409)
