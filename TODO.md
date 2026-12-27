@@ -755,4 +755,5 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 ## Integración app policial — validación de ID de asignación (2026-12-27)
 - [x] Detectada discrepancia: la cola offline admitía IDs genéricos, pero el backend solo acepta `asg_` seguido de 20 a 50 caracteres alfanuméricos/guion.
 - [x] Alineado el validador local y actualizados los casos positivos de la suite.
-- [ ] Confirmar CI policial completo sobre el commit resultante; no marcar como verificado hasta SUCCESS.
+- [x] Reparar el validador truncado y retirar el fragmento duplicado que dejaba el archivo Dart sintácticamente inválido (commit `053ef46ffac24819b9d72f9a991e24375a702d66`).
+- [ ] Confirmar CI policial completo sobre el commit de reparación; no marcar como verificado hasta SUCCESS.
