@@ -759,3 +759,11 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] CI policial run `52068034394` SUCCESS para reparación del validador (commit `053ef46`).
 - [x] Alinear IDs de asignación en pruebas REST al patrón real `asg_` + 20–50 caracteres.
 - [ ] CI run `52068338292` del commit `008a06c` en cola; pendiente resultado.
+
+
+## App policial — bootstrap Android/iOS aislado en CI (2026-12-27)
+- [x] CI previo 52068338292 SUCCESS (commit 008a06c).
+- [x] El workflow ejecuta el verificador del scaffold original antes de generar plataformas nativas en el workspace temporal del runner.
+- [x] Incorporar flutter analyze, flutter test y flutter build apk --debug después del bootstrap.
+- [ ] Verificar CI nuevo y corregir errores antes de la siguiente tarea.
+- [ ] Revisar los archivos Android/iOS generados y las declaraciones de permisos/servicios antes de incorporarlos al repositorio.
