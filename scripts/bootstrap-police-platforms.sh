@@ -18,6 +18,8 @@ import sys
 app=Path(sys.argv[1])
 manifest=app/'android/app/src/main/AndroidManifest.xml'
 s=manifest.read_text()
+if 'xmlns:tools=' not in s:
+    s=s.replace('<manifest', '<manifest xmlns:tools="http://schemas.android.com/tools"', 1)
 perms='\n'.join([
 '    <uses-permission android:name="android.permission.INTERNET" />',
 '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
@@ -30,7 +32,7 @@ perms='\n'.join([
 s=s.replace('<application',perms+'    <application',1)
 s=s.replace('android:label="sospy_police_response"','android:label="S.O.S.PY Policía"')
 s=s.replace('<application\n','<application\n        android:allowBackup="false"\n        android:fullBackupContent="false"\n',1)
-service='\n        <service android:name="id.flutter.flutter_background_service.BackgroundService" android:enabled="true" android:exported="false" android:foregroundServiceType="location" />\n'
+service='\n        <service android:name="id.flutter.flutter_background_service.BackgroundService" android:enabled="true" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="location" tools:replace="android:exported" />\n'
 s=s.replace('</application>',service+'    </application>')
 manifest.write_text(s)
 plist=app/'ios/Runner/Info.plist'
