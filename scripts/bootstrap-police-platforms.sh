@@ -48,12 +48,12 @@ if gradle_kts.exists():
     s=gradle.read_text()
     if 'isCoreLibraryDesugaringEnabled' not in s:
         import re
-        s,n=re.subn(r'(compileOptions\\s*\\{)', r'\\1\\n        isCoreLibraryDesugaringEnabled = true', s, count=1)
+        s,n=re.subn(r'(compileOptions\s*\{)', r'\1\n        isCoreLibraryDesugaringEnabled = true', s, count=1)
         if n != 1:
             raise SystemExit('ERROR: No se encontró compileOptions en build.gradle.kts')
     if 'coreLibraryDesugaring(' not in s:
         import re
-        s,n=re.subn(r'(dependencies\\s*\\{)', r'\\1\\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")', s, count=1)
+        s,n=re.subn(r'(dependencies\s*\{)', r'\1\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")', s, count=1)
         if n != 1:
             raise SystemExit('ERROR: No se encontró dependencies en build.gradle.kts')
     gradle.write_text(s)
@@ -62,12 +62,12 @@ elif gradle_groovy.exists():
     s=gradle.read_text()
     if 'coreLibraryDesugaringEnabled' not in s:
         import re
-        s,n=re.subn(r'(compileOptions\\s*\\{)', r'\\1\\n        coreLibraryDesugaringEnabled true', s, count=1)
+        s,n=re.subn(r'(compileOptions\s*\{)', r'\1\n        coreLibraryDesugaringEnabled true', s, count=1)
         if n != 1:
             raise SystemExit('ERROR: No se encontró compileOptions en build.gradle')
     if 'coreLibraryDesugaring ' not in s:
         import re
-        s,n=re.subn(r'(dependencies\\s*\\{)', r'\\1\\n    coreLibraryDesugaring \'com.android.tools:desugar_jdk_libs:2.1.4\'', s, count=1)
+        s,n=re.subn(r'(dependencies\s*\{)', r'\1\n    coreLibraryDesugaring \'com.android.tools:desugar_jdk_libs:2.1.4\'', s, count=1)
         if n != 1:
             raise SystemExit('ERROR: No se encontró dependencies en build.gradle')
     gradle.write_text(s)
