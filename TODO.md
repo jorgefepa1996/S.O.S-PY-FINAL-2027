@@ -774,3 +774,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Retirado el campo no consumido y sus actualizaciones redundantes en callbacks Socket.IO.
 - [ ] CI `52068933847` debe completar `flutter analyze`, `flutter test` y build APK debug.
 - [ ] Publicar artefacto técnico temporal de plataformas generadas para revisión antes de incorporarlas al árbol fuente.
+
+
+## App policial — corrección de toolchain tras run 52068933847 (2026-12-27)
+- [x] Run `52068933847` cerrado como FAILURE: `flutter analyze` detectó importación Material obsoleta con Flutter `3.50.4`; tests y APK fueron omitidos.
+- [x] Workflow fijado a Flutter `3.41.4` con caché y reporte de versiones para evitar cambios inesperados de `stable`.
+- [ ] Confirmar analyze, tests y build APK en el siguiente CI.
+- [ ] Si CI pasa, agregar retención temporal de plataformas Android/iOS y APK para inspección; no incorporar plataformas hasta revisar manifiesto, Gradle, permisos, servicios y configuración de plugins.
