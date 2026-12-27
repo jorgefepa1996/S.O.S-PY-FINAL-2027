@@ -19,4 +19,15 @@ void main() {
       expect(normalizeParaguayanCi(' .  '), '');
     });
   });
+
+  group('normalizeCitizenEmail', () {
+    test('trims surrounding whitespace', () {
+      expect(normalizeCitizenEmail('  user@example.com  '), 'user@example.com');
+    });
+
+    test('matches email addresses without case differences', () {
+      expect(normalizeCitizenEmail('JorgeFele101012@GMAIL.COM'),
+          'jorgefele101012@gmail.com');
+    });
+  });
 }
