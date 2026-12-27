@@ -1,38 +1,35 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+import 'dart:developer' as dev;
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
-import 'dart:developer' as dev;
-import 'services/auth_service.dart';
-import 'services/storage_service.dart';
-import 'services/notification_service.dart';
-import 'services/connectivity_service.dart';
-import 'services/background_service.dart' as bg;
-import 'services/home_controller.dart';
-import 'firebase_options.dart';
-import 'services/fcm_service.dart';
-import 'services/config_service.dart';
-import 'app_navigator.dart'; // Importar la clave compartida
-import 'screens/login_screen.dart';
-import 'screens/register_screen.dart';
-import 'screens/profile_screen.dart';
-import 'theme.dart';
 
+import 'app_navigator.dart';
+import 'firebase_options.dart';
+import 'screens/login_screen.dart';
 import 'screens/panic_home_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/register_screen.dart';
 import 'screens/splash_screen.dart';
+import 'services/auth_service.dart';
+import 'services/background_service.dart' as bg;
+import 'services/config_service.dart';
+import 'services/connectivity_service.dart';
+import 'services/fcm_service.dart';
+import 'services/home_controller.dart';
+import 'services/notification_service.dart';
+import 'services/storage_service.dart';
+import 'theme.dart';
 
 final GlobalKey<ScaffoldMessengerState> messengerKey =
     GlobalKey<ScaffoldMessengerState>();
 
-// Handler para mensajes en segundo plano (debe ser una función top-level o static)
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // Asegurar que Firebase esté inicializado
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
-  // Si necesitamos mostrar una notificación manual desde el background (para data-only messages)
-  // podemos inicializar y usar NotificationService aquí.
   dev.log("Handling a background message: ${message.messageId}");
   if (message.notification != null) {
     debugPrint("Background notification: ${message.notification?.title}");
@@ -42,56 +39,82 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Inicializar Firebase
+  // Firebase y almacenamiento son requisitos para resolver la sesión y
+  // mostrar la pantalla correcta. Los servicios secundarios no deben
+  // impedir que Android reciba el primer frame de Flutter.
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
-
-    // Configurar el background handler de FCM
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  } catch (e) {
-    debugPrint("Firebase initialization error: $e");
-    // Si no está configurado, la app podría fallar pero intentamos continuar para desarrollo
+  } catch (error, stackTrace) {
+    debugPrint("Firebase initialization error: $error");
+    dev.log('Firebase initialization failed', error: error, stackTrace: stackTrace);
   }
 
-  // Inicializar Persistencia
   final storage = StorageService();
   await storage.init();
-
-  // Inicializar Configuración Global (Offline/Firebase)
   ConfigService().init();
 
-  // Inicializar Servicio de Notificaciones Locales (Crea canales en Android)
-  // Solo solicitamos permiso aquí si ya pasó el onboarding.
-  await NotificationService().init(requestPermission: !storage.isFirstRun);
-
-  // Inicializar Conectividad
-  ConnectivityService().connect();
-
-  // Inicializar Background Service
-  await bg.BackgroundService().initialize();
-
-  // Solo solicitar permisos automáticamente si el usuario ya completó el onboarding.
-  // Para usuarios nuevos, los permisos se piden paso a paso en el onboarding.
-  if (!storage.isFirstRun) {
-  }
-
-  // Inicializar HomeController global (también inicia el ShakeDetector)
-  HomeController().init();
-
-  // Los gatillos físicos llegan al servicio mediante PanicTriggerReceiver y la outbox nativa.
-
-  // Inicializar FCM y Sincronizar Perfil si el usuario ya está logueado
-  if (FirebaseAuth.instance.currentUser != null) {
-    FCMService().initialize();
-    // Iniciar el servicio de fondo para monitoreo de sacudidas constante
-    FlutterBackgroundService().startService();
-    // Sincronización silenciosa del perfil para asegurar datos actualizados (Drawer, etc)
-    AuthService().syncProfile();
-  }
-
   runApp(PanicButtonApp(storage: storage));
+
+  // Notificaciones, conectividad, servicio foreground, sensores y FCM se
+  // inicializan después de entregar la interfaz. Cada bloque falla de forma
+  // independiente para que un plugin no impida iniciar los demás.
+  unawaited(_initializeRuntimeServices(storage));
+}
+
+Future<void> _initializeRuntimeServices(StorageService storage) async {
+  try {
+    await NotificationService().init(requestPermission: !storage.isFirstRun);
+  } catch (error, stackTrace) {
+    debugPrint('Notification initialization failed: $error');
+    dev.log('Notification initialization failed', error: error, stackTrace: stackTrace);
+  }
+
+  try {
+    ConnectivityService().connect();
+  } catch (error, stackTrace) {
+    debugPrint('Connectivity initialization failed: $error');
+    dev.log('Connectivity initialization failed', error: error, stackTrace: stackTrace);
+  }
+
+  try {
+    await bg.BackgroundService().initialize();
+  } catch (error, stackTrace) {
+    debugPrint('Background service initialization failed: $error');
+    dev.log('Background service initialization failed', error: error, stackTrace: stackTrace);
+  }
+
+  try {
+    HomeController().init();
+  } catch (error, stackTrace) {
+    debugPrint('Home controller initialization failed: $error');
+    dev.log('Home controller initialization failed', error: error, stackTrace: stackTrace);
+  }
+
+  if (FirebaseAuth.instance.currentUser != null) {
+    try {
+      await FCMService().initialize();
+    } catch (error, stackTrace) {
+      debugPrint('FCM initialization failed: $error');
+      dev.log('FCM initialization failed', error: error, stackTrace: stackTrace);
+    }
+
+    try {
+      await FlutterBackgroundService().startService();
+    } catch (error, stackTrace) {
+      debugPrint('Background monitoring start failed: $error');
+      dev.log('Background monitoring start failed', error: error, stackTrace: stackTrace);
+    }
+
+    try {
+      await AuthService().syncProfile();
+    } catch (error, stackTrace) {
+      debugPrint('Profile synchronization failed: $error');
+      dev.log('Profile synchronization failed', error: error, stackTrace: stackTrace);
+    }
+  }
 }
 
 class PanicButtonApp extends StatelessWidget {
@@ -100,7 +123,6 @@ class PanicButtonApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return MaterialApp(
       navigatorKey: navigatorKey,
       scaffoldMessengerKey: messengerKey,
