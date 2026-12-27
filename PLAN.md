@@ -1123,3 +1123,9 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Cerrar run 52070075728 como FAILURE: Java 17, bootstrap, analyze y 27/27 tests SUCCESS; build APK falla en `:app:checkDebugAarMetadata` porque `flutter_local_notifications` requiere core library desugaring.
 - [x] Corregir el bootstrap para habilitar core library desugaring y añadir `com.android.tools:desugar_jdk_libs:2.1.4` en el Gradle Android generado (Kotlin DSL o Groovy); abortar si la plantilla no contiene los bloques esperados.
 - [ ] Ejecutar CI completo sobre este cambio; solo tras SUCCESS añadir retención temporal y descargar Android/iOS para inspección. No incorporar plataformas aún.
+
+
+## App policial — plantilla Kotlin DSL sin bloque dependencies (2026-12-27)
+- [x] Cerrar CI `52075469905`: bootstrap generó Android/iOS, pero falló antes de dependencias porque la plantilla Android de Flutter 3.41.4 no contiene un bloque `dependencies` en `android/app/build.gradle.kts`.
+- [x] Ajustar el bootstrap: insertar la dependencia de desugaring en un bloque existente o crear el bloque Kotlin DSL al final del archivo si la plantilla lo omite; conservar la activación de core library desugaring.
+- [ ] Confirmar CI completo (analyze, 27+ tests y APK debug). Solo tras SUCCESS añadir retención temporal y descargar para inspección; no incorporar plataformas todavía.
