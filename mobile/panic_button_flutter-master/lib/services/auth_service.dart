@@ -143,7 +143,19 @@ class AuthService {
 
         await _storage.saveUserProfile(jsonEncode(localProfileData));
         await _storage.saveContacts(jsonEncode(localProfileData['contacts']));
-        await FCMService().initialize();
+
+        // FCM es un servicio secundario: un fallo de permisos/token/notificaciones
+        // no debe convertir en fallido un registro ya guardado en Auth y Firestore.
+        try {
+          await FCMService().initialize();
+        } catch (error, stackTrace) {
+          log(
+            "Registro guardado; la inicialización de notificaciones FCM quedó pendiente.",
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+
         ConnectivityService().connect();
         log("Registro completado con éxito");
       }
