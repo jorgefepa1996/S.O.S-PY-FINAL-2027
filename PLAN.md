@@ -1096,3 +1096,10 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [ ] Confirmar el CI de este cambio; si falla, corregir la causa antes de avanzar.
 - [ ] Tras validar el bootstrap: revisar manifiesto Android/Info.plist y compatibilidad de plugin/servicio; separar bloqueos institucionales (Firebase, applicationId/bundleId, host HTTPS y firma).
 - [!] El APK de CI es artefacto de validación técnica, no entrega operativa ni producto terminado.
+
+
+## App policial — corrección de análisis tras bootstrap nativo (2026-12-27)
+- [x] CI `52068588976`: bootstrap Android/iOS temporal y `flutter pub get` SUCCESS; `flutter analyze` FAIL por campo `_lastRealtimeSignal` sin uso. Tests y build se omitieron por el fallo temprano.
+- [x] Eliminar el estado `_lastRealtimeSignal` y las escrituras sin consumidor; los eventos Socket.IO conservan sus acciones funcionales de refresco.
+- [ ] CI `52068933847` sobre commit `441fe2bdd55a59bbbc13881d43d632e74fb18fef`: esperar analyze, tests y build APK.
+- [ ] Retener artefactos de plataformas generadas para inspeccionar manifiestos, Gradle, Info.plist y configuración de plugins antes de decidir su incorporación.
