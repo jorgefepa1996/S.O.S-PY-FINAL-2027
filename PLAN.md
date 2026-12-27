@@ -1071,3 +1071,11 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Ajustado el cliente offline para aceptar únicamente el mismo formato; las operaciones históricas incompatibles quedan bloqueadas y conservadas, no despachadas ni borradas.
 - [x] Actualizadas las pruebas para usar identificadores válidos en los casos positivos y mantener casos inválidos explícitos.
 - [ ] CI `Police scaffold validation` del commit de esta tarea debe completar inventario, dependencias y suite Flutter antes de marcarla verificada.
+
+
+## App policial — reparación del validador de cola offline (2026-12-27)
+
+- [x] Corregir el bloque de validación de ID de asignación que estaba truncado y contenía un fragmento duplicado fuera de la clase, lo que impedía compilar el archivo.
+- [x] Mantener el contrato exacto del backend: `asg_` + 20 a 50 caracteres alfanuméricos o guiones, seguido de `/ack` o `/status`.
+- [ ] Ejecutar CI Flutter de la app policial sobre el commit `053ef46ffac24819b9d72f9a991e24375a702d66`; no marcar como verificado hasta que análisis y pruebas terminen en SUCCESS.
+- [ ] Si CI pasa, continuar con la siguiente incompatibilidad funcional comprobada entre app policial y backend; no entregar APK parcial.
