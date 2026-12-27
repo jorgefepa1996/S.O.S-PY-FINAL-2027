@@ -37,8 +37,8 @@ void main() {
     final agentA = scope('agent-A');
     final agentB = scope('agent-B');
 
-    await outbox.enqueueAction(agentA, 'POST', '/api/police/mobile/assignments/1/ack', {});
-    await outbox.enqueueAction(agentB, 'POST', '/api/police/mobile/assignments/2/ack', {});
+    await outbox.enqueueAction(agentA, 'POST', '/api/police/mobile/assignments/asg_12345678901234567890/ack', {});
+    await outbox.enqueueAction(agentB, 'POST', '/api/police/mobile/assignments/asg_abcdefghijabcdefghij/ack', {});
 
     expect(await outbox.pendingCount(agentA), 1);
     expect(await outbox.pendingCount(agentB), 1);
@@ -59,8 +59,8 @@ void main() {
     final production = scope('agent-A', serverA);
     final staging = scope('agent-A', serverB);
 
-    await outbox.enqueueAction(production, 'POST', '/api/police/mobile/assignments/1/ack', {});
-    await outbox.enqueueAction(staging, 'POST', '/api/police/mobile/assignments/2/ack', {});
+    await outbox.enqueueAction(production, 'POST', '/api/police/mobile/assignments/asg_12345678901234567890/ack', {});
+    await outbox.enqueueAction(staging, 'POST', '/api/police/mobile/assignments/asg_abcdefghijabcdefghij/ack', {});
 
     expect(await outbox.pendingCount(production), 1);
     expect(await outbox.pendingCount(staging), 1);
@@ -88,8 +88,8 @@ void main() {
 
   test('conserva FIFO y pendientes si el envío falla', () async {
     final agent = scope('agent-A');
-    await outbox.enqueueAction(agent, 'POST', '/api/police/mobile/assignments/1/ack', {});
-    await outbox.enqueueAction(agent, 'POST', '/api/police/mobile/assignments/2/ack', {});
+    await outbox.enqueueAction(agent, 'POST', '/api/police/mobile/assignments/asg_12345678901234567890/ack', {});
+    await outbox.enqueueAction(agent, 'POST', '/api/police/mobile/assignments/asg_abcdefghijabcdefghij/ack', {});
 
     final attempted = <String>[];
     final failed = await outbox.flush(agent, (item) async {
@@ -97,7 +97,7 @@ void main() {
       throw Exception('sin conexión');
     });
 
-    expect(attempted, ['/api/police/mobile/assignments/1/ack']);
+    expect(attempted, ['/api/police/mobile/assignments/asg_12345678901234567890/ack']);
     expect(failed.pending, 2);
 
     final retried = <String>[];
@@ -106,7 +106,7 @@ void main() {
       return true;
     });
 
-    expect(retried, ['/api/police/mobile/assignments/1/ack', '/api/police/mobile/assignments/2/ack']);
+    expect(retried, ['/api/police/mobile/assignments/asg_12345678901234567890/ack', '/api/police/mobile/assignments/asg_abcdefghijabcdefghij/ack']);
     expect(success.sent, 2);
     expect(success.pending, 0);
   });
@@ -114,14 +114,14 @@ void main() {
   test('solo encola ACK y cambios de estado admitidos por el backend', () async {
     final agent = scope('agent-A');
     await outbox.enqueueAction(
-      agent, 'POST', '/api/police/mobile/assignments/abc-123/ack', {},
+      agent, 'POST', '/api/police/mobile/assignments/asg_12345678901234567890/ack', {},
     );
     await outbox.enqueueAction(
-      agent, 'PATCH', '/api/police/mobile/assignments/abc-123/status',
+      agent, 'PATCH', '/api/police/mobile/assignments/asg_12345678901234567890/status',
       {'status': 'en_route'},
     );
     await outbox.enqueueAction(
-      agent, 'PATCH', '/api/police/mobile/assignments/abc-123/status',
+      agent, 'PATCH', '/api/police/mobile/assignments/asg_12345678901234567890/status',
       {'status': 'on_scene'},
     );
 
@@ -131,10 +131,10 @@ void main() {
   test('rechaza métodos, rutas, segmentos y estados fuera del contrato', () async {
     final agent = scope('agent-A');
     final invalid = <List<dynamic>>[
-      ['DELETE', '/api/police/mobile/assignments/1/ack', <String, dynamic>{}],
-      ['GET', '/api/police/mobile/assignments/1/ack', <String, dynamic>{}],
+      ['DELETE', '/api/police/mobile/assignments/asg_12345678901234567890/ack', <String, dynamic>{}],
+      ['GET', '/api/police/mobile/assignments/asg_12345678901234567890/ack', <String, dynamic>{}],
       ['POST', '/api/police/mobile/assignments/1/other', <String, dynamic>{}],
-      ['POST', '/api/police/mobile/assignments/1/ack/extra', <String, dynamic>{}],
+      ['POST', '/api/police/mobile/assignments/asg_12345678901234567890/ack/extra', <String, dynamic>{}],
       ['POST', '/api/police/mobile/assignments/../ack', <String, dynamic>{}],
       ['PATCH', '/api/police/mobile/assignments/1/status', <String, dynamic>{'status': 'resolved'}],
       ['PATCH', '/api/police/mobile/assignments/1/status', <String, dynamic>{'status': 'completed'}],
