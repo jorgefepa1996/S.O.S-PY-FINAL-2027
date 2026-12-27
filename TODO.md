@@ -767,3 +767,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Incorporar flutter analyze, flutter test y flutter build apk --debug después del bootstrap.
 - [ ] Verificar CI nuevo y corregir errores antes de la siguiente tarea.
 - [ ] Revisar los archivos Android/iOS generados y las declaraciones de permisos/servicios antes de incorporarlos al repositorio.
+
+
+## App policial — limpieza de analyzer y validación nativa (2026-12-27)
+- [x] Diagnóstico de `52068588976`: generación Android/iOS temporal y resolución de dependencias correctas; analyzer detectó `_lastRealtimeSignal` sin uso.
+- [x] Retirado el campo no consumido y sus actualizaciones redundantes en callbacks Socket.IO.
+- [ ] CI `52068933847` debe completar `flutter analyze`, `flutter test` y build APK debug.
+- [ ] Publicar artefacto técnico temporal de plataformas generadas para revisión antes de incorporarlas al árbol fuente.
