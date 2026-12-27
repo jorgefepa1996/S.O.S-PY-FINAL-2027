@@ -742,3 +742,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Confirmar CI del commit a014ed97cee57566f8d9ea3fad398dd0e81aade7.
 - [ ] Confirmar estado de la cuenta original en Firebase antes de eliminar o volver a registrar.
 - [ ] Descargar y verificar la APK solo después de CI SUCCESS.
+
+
+## Recuperación de contraseña — correo y CI (2026-12-27)
+- [x] Corregir comparación literal del correo en Firestore mediante normalización segura (trim + lowercase), manteniendo la coincidencia obligatoria con la CI.
+- [x] Añadir tests de normalización de correo.
+- [ ] Validar CI ciudadano y corregir cualquier fallo.
+- [ ] Si sigue sin coincidir, comprobar documento de perfil en Firebase para UID de la cuenta existente; no borrar ni duplicar usuario.
