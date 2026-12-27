@@ -76,7 +76,7 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
   String? _sessionUid;
   bool _invalidatingSession=false;
   Future<void> _sessionInvalidationQueue=Future<void>.value();
-  String base=''; String? _pushToken; bool _pushTokenRegistered=false; StreamSubscription<String>? _pushTokenSubscription; StreamSubscription<RemoteMessage>? _foregroundPushSubscription; StreamSubscription<RemoteMessage>? _openedPushSubscription; Map<String,dynamic>? unit; List<dynamic> assignments=[]; String? error; bool loading=false; Timer? timer; bool tracking=false; IO.Socket? _socket; Timer? _socketRefreshTimer; Timer? _socketReconnectTimer; bool realtimeConnected=false; bool _connectingRealtime=false; DateTime? _lastRealtimeSignal;
+  String base=''; String? _pushToken; bool _pushTokenRegistered=false; StreamSubscription<String>? _pushTokenSubscription; StreamSubscription<RemoteMessage>? _foregroundPushSubscription; StreamSubscription<RemoteMessage>? _openedPushSubscription; Map<String,dynamic>? unit; List<dynamic> assignments=[]; String? error; bool loading=false; Timer? timer; bool tracking=false; IO.Socket? _socket; Timer? _socketRefreshTimer; Timer? _socketReconnectTimer; bool realtimeConnected=false; bool _connectingRealtime=false; 
   @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);base=widget.baseUrl; api=PoliceApiClient(baseUrl:base, session:session); _sessionUid=session.currentUser?.uid; _sessionSubscription=session.changes.listen(_onSessionChanged); _load(); _flushOutbox(); _syncTrackingState(); _initPushNotifications(); _connectRealtime(); _socketRefreshTimer=Timer.periodic(const Duration(minutes:50),(_)=>_connectRealtime()); _socketReconnectTimer=Timer.periodic(const Duration(seconds:30),(_){if(!realtimeConnected&&_socket==null)_connectRealtime();}); timer=Timer.periodic(const Duration(seconds:20),(_){_load(silent:true);_flushOutbox();_syncTrackingState();if(_pushToken!=null&&!_pushTokenRegistered)_registerPushToken(_pushToken!);});}
   @override void dispose(){_sessionSubscription?.cancel();timer?.cancel();_socketRefreshTimer?.cancel();_socketReconnectTimer?.cancel();_socket?.disconnect();_socket?.dispose();_pushTokenSubscription?.cancel();_foregroundPushSubscription?.cancel();_openedPushSubscription?.cancel();api.close();WidgetsBinding.instance.removeObserver(this);super.dispose();}
   @override void didChangeAppLifecycleState(AppLifecycleState state){if(state==AppLifecycleState.resumed){_syncTrackingState();_load(silent:true);_connectRealtime();}}
@@ -220,22 +220,22 @@ class _PoliceHomeState extends State<PoliceHome> with WidgetsBindingObserver {
       });
       socket.on('police_connected', (data) {
         if (!isCurrentSocket()) return;
-        if(mounted)setState(()=>_lastRealtimeSignal=DateTime.now());
+
       });
       socket.on('police_assignment_created', (data) {
         if (!isCurrentSocket()) return;
-        if(mounted)setState(()=>_lastRealtimeSignal=DateTime.now());
+
         _load(silent:true);
         if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Nueva emergencia asignada al móvil.')));
       });
       socket.on('police_assignment_updated', (data) {
         if (!isCurrentSocket()) return;
-        if(mounted)setState(()=>_lastRealtimeSignal=DateTime.now());
+
         _load(silent:true);
       });
       socket.on('police_unit_status_updated', (data) {
         if (!isCurrentSocket()) return;
-        if(mounted)setState(()=>_lastRealtimeSignal=DateTime.now());
+
         _load(silent:true);
       });
       socket.connect();
