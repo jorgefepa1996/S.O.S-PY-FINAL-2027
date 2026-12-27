@@ -1028,3 +1028,5 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Añadidas pruebas unitarias para separadores de miles, espacios y entradas ya normalizadas.
 - [ ] CI ciudadano pendiente para validar el cambio y la suite completa.
 - [ ] Investigar ANR al arranque: se confirmó que `main()` espera Firebase, notificaciones y configuración de servicio de fondo antes de `runApp()`; no cambiar el orden de arranque sin una estrategia que preserve la disponibilidad de Firebase en las pantallas.
+
+- [ ] El run ciudadano `52048240562` fue cancelado y solo apuntaba al commit previo a la corrección de escapes del normalizador; requiere nuevo CI sobre HEAD `0d4b72314f01208777738c2e9f3a8f31c8fbc4d5`.
