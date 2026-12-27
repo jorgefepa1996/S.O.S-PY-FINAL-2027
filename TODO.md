@@ -787,3 +787,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] `52069552090`: analyzer SUCCESS; 27/27 tests SUCCESS; APK FAILURE con error `25.0.5.1` al ejecutar Gradle.
 - [x] Añadido JDK Temurin 17 al workflow para evitar usar el Java predeterminado del runner.
 - [ ] Confirmar nuevo CI completo; si pasa, retener plataformas y APK para inspección.
+
+
+## App policial — siguiente corrección de compilación (2026-12-27)
+- [x] Diagnóstico run 52070075728: build Android requiere core library desugaring por `flutter_local_notifications`; Java 17 y 27 tests pasaron.
+- [x] Bootstrap actualizado para configurar desugaring en Gradle Kotlin DSL/Groovy sin sobrescribir plataformas existentes.
+- [ ] CI nuevo debe confirmar analyze, tests y APK debug. No retener ni incorporar plataformas hasta SUCCESS y revisión manual.
