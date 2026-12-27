@@ -793,3 +793,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Diagnóstico run 52070075728: build Android requiere core library desugaring por `flutter_local_notifications`; Java 17 y 27 tests pasaron.
 - [x] Bootstrap actualizado para configurar desugaring en Gradle Kotlin DSL/Groovy sin sobrescribir plataformas existentes.
 - [ ] CI nuevo debe confirmar analyze, tests y APK debug. No retener ni incorporar plataformas hasta SUCCESS y revisión manual.
+
+
+## App policial — plantilla Gradle Kotlin DSL (2026-12-27)
+- [x] Run `52075469905` FAILURE: el template generado no tenía bloque `dependencies`; la etapa de bootstrap abortó, por lo que analyze/tests/build fueron omitidos.
+- [x] Corregido `scripts/bootstrap-police-platforms.sh`: ahora agrega el bloque `dependencies { coreLibraryDesugaring(...) }` cuando no existe, en vez de abortar.
+- [ ] Validar el nuevo CI completo. No retener ni incorporar Android/iOS hasta que el APK compile y el job termine SUCCESS.
