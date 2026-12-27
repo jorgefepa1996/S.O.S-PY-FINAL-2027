@@ -749,3 +749,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Añadir tests de normalización de correo.
 - [ ] Validar CI ciudadano y corregir cualquier fallo.
 - [ ] Si sigue sin coincidir, comprobar documento de perfil en Firebase para UID de la cuenta existente; no borrar ni duplicar usuario.
+
+
+
+## Integración app policial — validación de ID de asignación (2026-12-27)
+- [x] Detectada discrepancia: la cola offline admitía IDs genéricos, pero el backend solo acepta `asg_` seguido de 20 a 50 caracteres alfanuméricos/guion.
+- [x] Alineado el validador local y actualizados los casos positivos de la suite.
+- [ ] Confirmar CI policial completo sobre el commit resultante; no marcar como verificado hasta SUCCESS.
