@@ -1020,3 +1020,11 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Añadida suite `test/police_session_test.dart` para UID ausente/presente, credenciales vacías, token sin sesión y cierre de sesión.
 - [x] Inventario del scaffold actualizado de 17 a 18 archivos; no se añaden plataformas, credenciales ni endpoints.
 - [ ] CI del nuevo commit debe validar el inventario, dependencias y suite completa antes de cerrar esta tarea.
+
+
+## CI ciudadana — normalización de cédula (2026-12-27)
+- [x] CI policial `52011060184` SUCCESS sobre commit `7929daf837413977421d0b652fc1d215388081da`; verificador, instalación Flutter, dependencias y tests del scaffold completados.
+- [x] Añadida normalización compartida de CI para búsqueda en login, detección de duplicados al registrar, almacenamiento de perfil y recuperación de contraseña.
+- [x] Añadidas pruebas unitarias para separadores de miles, espacios y entradas ya normalizadas.
+- [ ] CI ciudadano pendiente para validar el cambio y la suite completa.
+- [ ] Investigar ANR al arranque: se confirmó que `main()` espera Firebase, notificaciones y configuración de servicio de fondo antes de `runApp()`; no cambiar el orden de arranque sin una estrategia que preserve la disponibilidad de Firebase en las pantallas.
