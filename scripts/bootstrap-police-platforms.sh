@@ -53,9 +53,11 @@ if gradle_kts.exists():
             raise SystemExit('ERROR: No se encontró compileOptions en build.gradle.kts')
     if 'coreLibraryDesugaring(' not in s:
         import re
-        s,n=re.subn(r'(dependencies\s*\{)', r'\1\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")', s, count=1)
-        if n != 1:
-            raise SystemExit('ERROR: No se encontró dependencies en build.gradle.kts')
+        dependency = '    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
+        s,n=re.subn(r'(dependencies\s*\{)', lambda m: m.group(1) + '\n' + dependency, s, count=1)
+        if n == 0:
+            # Algunas plantillas Flutter omiten por completo el bloque dependencies.
+            s = s.rstrip() + '\n\ndependencies {\n' + dependency + '\n}\n'
     gradle.write_text(s)
 elif gradle_groovy.exists():
     gradle=gradle_groovy
