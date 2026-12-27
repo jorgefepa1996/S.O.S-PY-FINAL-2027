@@ -1087,3 +1087,12 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Detectadas rutas de asignación con ID numérico ficticio en pruebas del cliente REST; reemplazadas por un ID con formato aceptado por el backend.
 - [ ] CI policial run `52068338292` para commit `008a06c6bc7349cb0437b890768e46bc711f8fc6` está QUEUED; no declarar la suite validada hasta resultado terminal.
 - [ ] Siguiente bloque, tras CI: generar plataformas Android/iOS nativas desde Flutter SDK en un entorno reproducible, revisar manifiestos/entitlements y ejecutar build Android; no incluir Firebase ni host institucional ficticios.
+
+
+## App policial — bootstrap nativo reproducible en CI (2026-12-27)
+- [x] CI anterior 52068338292 SUCCESS para commit 008a06c6bc7349cb0437b890768e46bc711f8fc6.
+- [x] El workflow verifica primero el scaffold fuente sin plataformas y luego genera Android/iOS únicamente en el workspace efímero del runner; no modifica ni sobrescribe el árbol versionado.
+- [x] Añadir análisis Dart, suite Flutter y build APK debug como validaciones del bootstrap generado.
+- [ ] Confirmar el CI de este cambio; si falla, corregir la causa antes de avanzar.
+- [ ] Tras validar el bootstrap: revisar manifiesto Android/Info.plist y compatibilidad de plugin/servicio; separar bloqueos institucionales (Firebase, applicationId/bundleId, host HTTPS y firma).
+- [!] El APK de CI es artefacto de validación técnica, no entrega operativa ni producto terminado.
