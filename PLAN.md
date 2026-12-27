@@ -1110,3 +1110,10 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Confirmar que tests y build APK no se ejecutaron por el fallo del analyzer.
 - [x] Fijar el workflow policial a Flutter `3.41.4` (misma línea reproducible usada por el CI ciudadano) y registrar versiones Flutter/Dart en logs; no cambiar código de UI para ocultar el aviso de una versión móvil del SDK.
 - [ ] Validar CI nuevo completo. Solo tras SUCCESS añadir retención de artefactos y revisar los archivos nativos generados.
+
+
+## App policial — compatibilidad Java/Gradle (2026-12-27)
+- [x] Run `52069552090`: bootstrap, `flutter analyze` y 27 tests SUCCESS; build APK FAILURE.
+- [x] Diagnóstico del build: Gradle recibió el runtime Java predeterminado del runner (versión reportada por el error como `25.0.5.1`), no se había fijado JDK compatible.
+- [x] Añadir `actions/setup-java@v4` con Temurin 17 antes del bootstrap/build, alineado con el CI Android ciudadano.
+- [ ] Validar nuevo build. No añadir retención de artefactos hasta obtener analyze + tests + APK SUCCESS.
