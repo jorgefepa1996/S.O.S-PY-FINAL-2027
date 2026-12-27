@@ -799,3 +799,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Run `52075469905` FAILURE: el template generado no tenía bloque `dependencies`; la etapa de bootstrap abortó, por lo que analyze/tests/build fueron omitidos.
 - [x] Corregido `scripts/bootstrap-police-platforms.sh`: ahora agrega el bloque `dependencies { coreLibraryDesugaring(...) }` cuando no existe, en vez de abortar.
 - [ ] Validar el nuevo CI completo. No retener ni incorporar Android/iOS hasta que el APK compile y el job termine SUCCESS.
+
+
+## App policial — conflicto de manifiesto Android (2026-12-27)
+- [x] CI `52164450612`: bootstrap SUCCESS, `flutter analyze` SUCCESS y 27/27 tests SUCCESS; APK falló por discrepancia `android:exported` entre el manifiesto generado y el plugin.
+- [x] Corregido el bootstrap y el fragmento de servicio con `tools:replace="android:exported"`, conservando el servicio no exportado.
+- [ ] Cerrar CI posterior; si APK compila, retener y descargar Android/iOS para inspección. Si falla, corregir antes de incorporar plataformas.
