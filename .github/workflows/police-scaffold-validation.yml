@@ -27,8 +27,14 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: "3.41.4"
+          cache: true
       - name: Generate Android and iOS platform files in CI workspace
         run: bash scripts/bootstrap-police-platforms.sh
+      - name: Report Flutter and Dart toolchain
+        run: |
+          flutter --version
+          dart --version
       - name: Resolve dependencies
         working-directory: mobile/police_response_app
         run: flutter pub get
