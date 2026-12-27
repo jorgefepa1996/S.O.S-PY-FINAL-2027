@@ -1079,3 +1079,11 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Mantener el contrato exacto del backend: `asg_` + 20 a 50 caracteres alfanuméricos o guiones, seguido de `/ack` o `/status`.
 - [ ] Ejecutar CI Flutter de la app policial sobre el commit `053ef46ffac24819b9d72f9a991e24375a702d66`; no marcar como verificado hasta que análisis y pruebas terminen en SUCCESS.
 - [ ] Si CI pasa, continuar con la siguiente incompatibilidad funcional comprobada entre app policial y backend; no entregar APK parcial.
+
+
+## Validación de asignaciones policiales — 2026-12-27
+
+- [x] Reparación del validador offline: commit `053ef46ffac24819b9d72f9a991e24375a702d66`; CI policial run `52068034394` terminó SUCCESS.
+- [x] Detectadas rutas de asignación con ID numérico ficticio en pruebas del cliente REST; reemplazadas por un ID con formato aceptado por el backend.
+- [ ] CI policial run `52068338292` para commit `008a06c6bc7349cb0437b890768e46bc711f8fc6` está QUEUED; no declarar la suite validada hasta resultado terminal.
+- [ ] Siguiente bloque, tras CI: generar plataformas Android/iOS nativas desde Flutter SDK en un entorno reproducible, revisar manifiestos/entitlements y ejecutar build Android; no incluir Firebase ni host institucional ficticios.
