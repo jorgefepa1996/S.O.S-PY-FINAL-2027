@@ -1037,3 +1037,13 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Añadida prueba determinista: si la identidad cambia mientras Firebase renueva el ID token, `PoliceSession.requireIdToken` debe rechazar el token de la sesión anterior.
 - [ ] CI policial run `52050287876`, commit `1908ffc26106f80352f7489fc403ef7cf0568edc`: pendiente de resultado terminal.
 - Criterio: ningún token de un agente anterior puede salir de la frontera de sesión tras un cambio de UID durante una operación asíncrona.
+
+## App ciudadana — arranque no bloqueante (2026-12-27)
+
+- [x] Revisado `main.dart`: antes de `runApp()` se esperaban Firebase, SharedPreferences, notificaciones y configuración del servicio foreground; también se iniciaba el controlador de sensores.
+- [x] Reordenado el arranque para mostrar la interfaz después de Firebase y almacenamiento, y ejecutar notificaciones, conectividad, servicio foreground, HomeController y FCM después de `runApp()`.
+- [x] Aislados los fallos de inicialización de servicios secundarios para que uno no impida intentar los demás.
+- [ ] CI ciudadano pendiente para análisis, pruebas y APK debug del commit `658f1e0a4431315659cdaa82d10bc212e0b61e69`.
+- [ ] Confirmar ANR real en Tecno Spark Go 1 mediante prueba física/registro Android; este cambio reduce trabajo previo al primer frame, pero no demuestra por sí solo la causa del ANR.
+- [ ] Revisar compatibilidad Android anterior/actual/futuro con minSdk efectivo, targetSdk y permisos/servicios por versión; no elevar minSdk sin justificación.
+- [ ] Verificar integración con backend/Dashboard desplegado cuando exista host HTTPS aprobado; no confundir conexión ausente con ANR.
