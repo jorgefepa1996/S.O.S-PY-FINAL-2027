@@ -1063,3 +1063,11 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Añadidas pruebas unitarias para normalización del correo.
 - [ ] CI ciudadano completo pendiente para la corrección de recuperación y el aislamiento FCM.
 - [!] No se ha consultado la base Firebase real del usuario; si no existe perfil o CI/correo no están asociados, requiere reparación/verificación administrativa, no crear otra cuenta a ciegas.
+
+
+
+## Integración app policial ↔ backend — identificador de asignación (2026-12-27)
+- [x] Comparado el validador de la cola offline con el contrato real de `server.js`: el backend exige `asg_[A-Za-z0-9-]{20,50}` para ACK y cambios de estado.
+- [x] Ajustado el cliente offline para aceptar únicamente el mismo formato; las operaciones históricas incompatibles quedan bloqueadas y conservadas, no despachadas ni borradas.
+- [x] Actualizadas las pruebas para usar identificadores válidos en los casos positivos y mantener casos inválidos explícitos.
+- [ ] CI `Police scaffold validation` del commit de esta tarea debe completar inventario, dependencias y suite Flutter antes de marcarla verificada.
