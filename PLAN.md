@@ -1047,3 +1047,11 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [ ] Confirmar ANR real en Tecno Spark Go 1 mediante prueba física/registro Android; este cambio reduce trabajo previo al primer frame, pero no demuestra por sí solo la causa del ANR.
 - [ ] Revisar compatibilidad Android anterior/actual/futuro con minSdk efectivo, targetSdk y permisos/servicios por versión; no elevar minSdk sin justificación.
 - [ ] Verificar integración con backend/Dashboard desplegado cuando exista host HTTPS aprobado; no confundir conexión ausente con ANR.
+
+
+## App ciudadana — registro independiente de FCM (2026-12-27)
+- [x] Confirmado en el flujo que Firebase Auth y Firestore/local se completan antes de inicializar FCM durante el registro.
+- [x] Aislada la inicialización FCM con captura de error: un fallo de permisos/token/notificaciones ya no invalida un registro cuyo perfil quedó guardado.
+- [ ] Ejecutar CI ciudadano completo (analyze, tests y APK debug) para commit a014ed97cee57566f8d9ea3fad398dd0e81aade7.
+- [ ] Verificar la cuenta existente en Firebase Auth/Firestore antes de cualquier decisión de eliminación o recreación; no borrar datos ni usuario a ciegas.
+- [!] Esta corrección no confirma que la cuenta anterior exista ni repara un perfil parcial; requiere comprobación de Firebase y prueba de acceso con el usuario.
