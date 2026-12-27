@@ -735,3 +735,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Probar apertura en Tecno Spark Go 1 Android 14.0.1 y obtener ANR trace si persiste.
 - [ ] Validar mínimo Android efectivo y compatibilidad con versiones anteriores y posteriores; revisar permisos foreground service por nivel API sin romper dispositivos antiguos.
 - [ ] Contrastar app con backend/Dashboard usando solo endpoint HTTPS aprobado; la falta de servidor puede causar fallos de conexión, pero no se considera causa del ANR sin evidencia.
+
+
+## App ciudadana — registro y fallo secundario FCM (2026-12-27)
+- [x] Aislar FCM del resultado principal del registro después de guardar Auth, Firestore y perfil local.
+- [ ] Confirmar CI del commit a014ed97cee57566f8d9ea3fad398dd0e81aade7.
+- [ ] Confirmar estado de la cuenta original en Firebase antes de eliminar o volver a registrar.
+- [ ] Descargar y verificar la APK solo después de CI SUCCESS.
