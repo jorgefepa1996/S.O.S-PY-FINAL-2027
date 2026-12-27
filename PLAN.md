@@ -1030,3 +1030,10 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [ ] Investigar ANR al arranque: se confirmó que `main()` espera Firebase, notificaciones y configuración de servicio de fondo antes de `runApp()`; no cambiar el orden de arranque sin una estrategia que preserve la disponibilidad de Firebase en las pantallas.
 
 - [ ] El run ciudadano `52048240562` fue cancelado y solo apuntaba al commit previo a la corrección de escapes del normalizador; requiere nuevo CI sobre HEAD `0d4b72314f01208777738c2e9f3a8f31c8fbc4d5`.
+
+
+## App policial — protección de token ante cambio de agente (2026-12-27)
+
+- [x] Añadida prueba determinista: si la identidad cambia mientras Firebase renueva el ID token, `PoliceSession.requireIdToken` debe rechazar el token de la sesión anterior.
+- [ ] CI policial run `52050287876`, commit `1908ffc26106f80352f7489fc403ef7cf0568edc`: pendiente de resultado terminal.
+- Criterio: ningún token de un agente anterior puede salir de la frontera de sesión tras un cambio de UID durante una operación asíncrona.
