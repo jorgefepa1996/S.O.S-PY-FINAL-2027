@@ -720,3 +720,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Diagnosticar y corregir el bloqueo al iniciar: el arranque espera inicialización Firebase, notificaciones y servicio de fondo antes de mostrar la primera pantalla. La corrección debe mantener Firebase inicializado antes de usar Auth/Firestore.
 
 - [ ] Reejecutar CI ciudadano sobre HEAD `0d4b72314f01208777738c2e9f3a8f31c8fbc4d5`; el run `52048240562` quedó cancelado antes de validar el cambio final.
+
+
+## App policial — carrera de renovación de token (2026-12-27)
+
+- [x] Prueba con Future controlado para cambiar UID mientras Firebase entrega el token del agente anterior.
+- [ ] Validar analyze/tests y verificador del scaffold en CI `52050287876` sobre commit `1908ffc26106f80352f7489fc403ef7cf0568edc`.
