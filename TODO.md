@@ -781,3 +781,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Workflow fijado a Flutter `3.41.4` con caché y reporte de versiones para evitar cambios inesperados de `stable`.
 - [ ] Confirmar analyze, tests y build APK en el siguiente CI.
 - [ ] Si CI pasa, agregar retención temporal de plataformas Android/iOS y APK para inspección; no incorporar plataformas hasta revisar manifiesto, Gradle, permisos, servicios y configuración de plugins.
+
+
+## App policial — build Android y Java (2026-12-27)
+- [x] `52069552090`: analyzer SUCCESS; 27/27 tests SUCCESS; APK FAILURE con error `25.0.5.1` al ejecutar Gradle.
+- [x] Añadido JDK Temurin 17 al workflow para evitar usar el Java predeterminado del runner.
+- [ ] Confirmar nuevo CI completo; si pasa, retener plataformas y APK para inspección.
