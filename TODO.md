@@ -718,3 +718,5 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Pruebas unitarias del normalizador añadidas.
 - [ ] CI ciudadano pendiente.
 - [ ] Diagnosticar y corregir el bloqueo al iniciar: el arranque espera inicialización Firebase, notificaciones y servicio de fondo antes de mostrar la primera pantalla. La corrección debe mantener Firebase inicializado antes de usar Auth/Firestore.
+
+- [ ] Reejecutar CI ciudadano sobre HEAD `0d4b72314f01208777738c2e9f3a8f31c8fbc4d5`; el run `52048240562` quedó cancelado antes de validar el cambio final.
