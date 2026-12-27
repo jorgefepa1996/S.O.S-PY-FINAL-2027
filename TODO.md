@@ -726,3 +726,12 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 
 - [x] Prueba con Future controlado para cambiar UID mientras Firebase entrega el token del agente anterior.
 - [ ] Validar analyze/tests y verificador del scaffold en CI `52050287876` sobre commit `1908ffc26106f80352f7489fc403ef7cf0568edc`.
+
+## App ciudadana — investigación ANR y compatibilidad Android (2026-12-27)
+
+- [x] Inspeccionar el arranque real en `main.dart`: las inicializaciones de notificaciones y servicio foreground estaban bloqueando la llamada a `runApp()`; HomeController y sensores también se iniciaban antes de mostrar UI.
+- [x] Mover servicios secundarios después de `runApp()` y aislar errores de cada inicialización.
+- [ ] Ejecutar CI ciudadano completo (analyze, tests, APK debug) para commit `658f1e0a4431315659cdaa82d10bc212e0b61e69`; corregir cualquier fallo antes de entregar APK.
+- [ ] Probar apertura en Tecno Spark Go 1 Android 14.0.1 y obtener ANR trace si persiste.
+- [ ] Validar mínimo Android efectivo y compatibilidad con versiones anteriores y posteriores; revisar permisos foreground service por nivel API sin romper dispositivos antiguos.
+- [ ] Contrastar app con backend/Dashboard usando solo endpoint HTTPS aprobado; la falta de servidor puede causar fallos de conexión, pero no se considera causa del ANR sin evidencia.
