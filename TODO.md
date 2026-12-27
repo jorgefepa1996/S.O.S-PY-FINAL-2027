@@ -711,3 +711,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Añadidas pruebas deterministas de las guardas de identidad de `PoliceSession`.
 - [x] Inventario del scaffold actualizado a 18 archivos.
 - [ ] Confirmar CI completo del commit; no marcar verificado hasta SUCCESS.
+
+
+## App ciudadana — normalización CI y ANR de arranque (2026-12-27)
+- [x] Normalizador común de CI aplicado en login, registro, persistencia de perfil y recuperación de contraseña.
+- [x] Pruebas unitarias del normalizador añadidas.
+- [ ] CI ciudadano pendiente.
+- [ ] Diagnosticar y corregir el bloqueo al iniciar: el arranque espera inicialización Firebase, notificaciones y servicio de fondo antes de mostrar la primera pantalla. La corrección debe mantener Firebase inicializado antes de usar Auth/Firestore.
