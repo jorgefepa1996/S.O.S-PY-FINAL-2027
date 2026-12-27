@@ -12,23 +12,32 @@ on:
       - 'mobile/police_response_app/**'
       - 'scripts/bootstrap-police-platforms.sh'
       - 'scripts/verify-police-scaffold.sh'
+      - '.github/workflows/police-scaffold-validation.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  inventory-and-shell:
+  native-bootstrap-and-validation:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate hardened police scaffold
+      - name: Validate original scaffold before generation
         run: bash scripts/verify-police-scaffold.sh
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Generate Android and iOS platform files in CI workspace
+        run: bash scripts/bootstrap-police-platforms.sh
       - name: Resolve dependencies
         working-directory: mobile/police_response_app
         run: flutter pub get
-      - name: Run server allowlist tests
+      - name: Analyze Dart
+        working-directory: mobile/police_response_app
+        run: flutter analyze
+      - name: Run Flutter tests
         working-directory: mobile/police_response_app
         run: flutter test --no-pub
+      - name: Build Android debug APK (validation only)
+        working-directory: mobile/police_response_app
+        run: flutter build apk --debug --no-pub
