@@ -1055,3 +1055,11 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [ ] Ejecutar CI ciudadano completo (analyze, tests y APK debug) para commit a014ed97cee57566f8d9ea3fad398dd0e81aade7.
 - [ ] Verificar la cuenta existente en Firebase Auth/Firestore antes de cualquier decisión de eliminación o recreación; no borrar datos ni usuario a ciegas.
 - [!] Esta corrección no confirma que la cuenta anterior exista ni repara un perfil parcial; requiere comprobación de Firebase y prueba de acceso con el usuario.
+
+
+## Recuperación de contraseña ciudadana — normalización de correo (2026-12-27)
+- [x] Detectado que la recuperación consultaba Firestore con igualdad literal simultánea de CI y correo.
+- [x] La búsqueda ahora localiza el perfil por CI normalizada y compara el correo con espacios externos eliminados y minúsculas; no se elimina la validación CI-correo.
+- [x] Añadidas pruebas unitarias para normalización del correo.
+- [ ] CI ciudadano completo pendiente para la corrección de recuperación y el aislamiento FCM.
+- [!] No se ha consultado la base Firebase real del usuario; si no existe perfil o CI/correo no están asociados, requiere reparación/verificación administrativa, no crear otra cuenta a ciegas.
