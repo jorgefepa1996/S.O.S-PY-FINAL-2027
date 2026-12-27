@@ -1117,3 +1117,9 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Diagnóstico del build: Gradle recibió el runtime Java predeterminado del runner (versión reportada por el error como `25.0.5.1`), no se había fijado JDK compatible.
 - [x] Añadir `actions/setup-java@v4` con Temurin 17 antes del bootstrap/build, alineado con el CI Android ciudadano.
 - [ ] Validar nuevo build. No añadir retención de artefactos hasta obtener analyze + tests + APK SUCCESS.
+
+
+## App policial — corrección Gradle desugaring (2026-12-27)
+- [x] Cerrar run 52070075728 como FAILURE: Java 17, bootstrap, analyze y 27/27 tests SUCCESS; build APK falla en `:app:checkDebugAarMetadata` porque `flutter_local_notifications` requiere core library desugaring.
+- [x] Corregir el bootstrap para habilitar core library desugaring y añadir `com.android.tools:desugar_jdk_libs:2.1.4` en el Gradle Android generado (Kotlin DSL o Groovy); abortar si la plantilla no contiene los bloques esperados.
+- [ ] Ejecutar CI completo sobre este cambio; solo tras SUCCESS añadir retención temporal y descargar Android/iOS para inspección. No incorporar plataformas aún.
