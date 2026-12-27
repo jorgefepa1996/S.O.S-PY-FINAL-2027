@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sospy_police_response/police_session.dart';
@@ -11,6 +13,20 @@ class FakePoliceUser implements User {
   @override
   Future<String?> getIdToken([bool forceRefresh = false]) async =>
       'token-$uid';
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class DelayedPoliceUser implements User {
+  DelayedPoliceUser(this.uid, this.token);
+
+  @override
+  final String uid;
+  final Future<String?> token;
+
+  @override
+  Future<String?> getIdToken([bool forceRefresh = false]) => token;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -67,6 +83,20 @@ void main() {
       final session = PoliceSession(auth: FakePoliceAuth(null));
 
       await expectLater(session.requireIdToken(), throwsStateError);
+    });
+
+    test('requireIdToken rejects a token if the agent changes during refresh', () async {
+      final tokenCompleter = Completer<String?>();
+      final auth = FakePoliceAuth(
+        DelayedPoliceUser('agent-1', tokenCompleter.future),
+      );
+      final session = PoliceSession(auth: auth);
+
+      final pendingToken = session.requireIdToken(forceRefresh: true);
+      auth.currentUser = FakePoliceUser('agent-2');
+      tokenCompleter.complete('token-agent-1');
+
+      await expectLater(pendingToken, throwsStateError);
     });
 
     test('signOut delegates to Firebase and clears the active identity', () async {
