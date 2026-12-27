@@ -39,4 +39,38 @@ entries='\t<key>NSLocationWhenInUseUsageDescription</key>\n\t<string>La ubicaci�
 s=s.replace('</dict>\n</plist>',entries+'</dict>\n</plist>')
 s=s.replace('<string>sospy_police_response</string>','<string>S.O.S.PY Policía</string>',1)
 plist.write_text(s)
+
+# flutter_local_notifications requiere Java core library desugaring en Android.
+gradle_kts=app/'android/app/build.gradle.kts'
+gradle_groovy=app/'android/app/build.gradle'
+if gradle_kts.exists():
+    gradle=gradle_kts
+    s=gradle.read_text()
+    if 'isCoreLibraryDesugaringEnabled' not in s:
+        import re
+        s,n=re.subn(r'(compileOptions\\s*\\{)', r'\\1\\n        isCoreLibraryDesugaringEnabled = true', s, count=1)
+        if n != 1:
+            raise SystemExit('ERROR: No se encontró compileOptions en build.gradle.kts')
+    if 'coreLibraryDesugaring(' not in s:
+        import re
+        s,n=re.subn(r'(dependencies\\s*\\{)', r'\\1\\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")', s, count=1)
+        if n != 1:
+            raise SystemExit('ERROR: No se encontró dependencies en build.gradle.kts')
+    gradle.write_text(s)
+elif gradle_groovy.exists():
+    gradle=gradle_groovy
+    s=gradle.read_text()
+    if 'coreLibraryDesugaringEnabled' not in s:
+        import re
+        s,n=re.subn(r'(compileOptions\\s*\\{)', r'\\1\\n        coreLibraryDesugaringEnabled true', s, count=1)
+        if n != 1:
+            raise SystemExit('ERROR: No se encontró compileOptions en build.gradle')
+    if 'coreLibraryDesugaring ' not in s:
+        import re
+        s,n=re.subn(r'(dependencies\\s*\\{)', r'\\1\\n    coreLibraryDesugaring \'com.android.tools:desugar_jdk_libs:2.1.4\'', s, count=1)
+        if n != 1:
+            raise SystemExit('ERROR: No se encontró dependencies en build.gradle')
+    gradle.write_text(s)
+else:
+    raise SystemExit('ERROR: No se encontró android/app/build.gradle(.kts) generado')
 PYCODE
