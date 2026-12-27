@@ -1129,3 +1129,9 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Cerrar CI `52075469905`: bootstrap generó Android/iOS, pero falló antes de dependencias porque la plantilla Android de Flutter 3.41.4 no contiene un bloque `dependencies` en `android/app/build.gradle.kts`.
 - [x] Ajustar el bootstrap: insertar la dependencia de desugaring en un bloque existente o crear el bloque Kotlin DSL al final del archivo si la plantilla lo omite; conservar la activación de core library desugaring.
 - [ ] Confirmar CI completo (analyze, 27+ tests y APK debug). Solo tras SUCCESS añadir retención temporal y descargar para inspección; no incorporar plataformas todavía.
+
+
+## App policial — conflicto de manifiesto Android (2026-12-27)
+- [x] Cerrar CI `52164450612`: bootstrap, `flutter analyze` y 27/27 tests SUCCESS; build APK FAILURE por conflicto `android:exported` del servicio `flutter_background_service`.
+- [x] Ajustar el servicio declarado por S.O.S-PY con `tools:replace="android:exported"`, manteniendo `exported=false` y `stopWithTask=false`; declarar el namespace `tools` en el manifiesto raíz generado.
+- [ ] Validar nuevo CI completo y confirmar APK debug. Solo tras SUCCESS retener y descargar Android/iOS para inspección; no incorporar plataformas hasta revisión.
