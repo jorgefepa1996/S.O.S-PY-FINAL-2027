@@ -1135,3 +1135,11 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Cerrar CI `52164450612`: bootstrap, `flutter analyze` y 27/27 tests SUCCESS; build APK FAILURE por conflicto `android:exported` del servicio `flutter_background_service`.
 - [x] Ajustar el servicio declarado por S.O.S-PY con `tools:replace="android:exported"`, manteniendo `exported=false` y `stopWithTask=false`; declarar el namespace `tools` en el manifiesto raíz generado.
 - [ ] Validar nuevo CI completo y confirmar APK debug. Solo tras SUCCESS retener y descargar Android/iOS para inspección; no incorporar plataformas hasta revisión.
+
+## App policial — retención e inspección de plataformas nativas (2026-12-28)
+
+- [x] CI `52170340336` cerrado como SUCCESS: bootstrap Android/iOS, `flutter analyze`, suite Flutter y build APK debug aprobados.
+- [x] Añadida retención de siete días para Android, iOS y APK únicamente si todos los pasos anteriores terminan correctamente.
+- [ ] Nuevo CI del commit `23a3bae35cd1d261b9c327598c7e8611a6a16932`: confirmar ejecución y descarga del artefacto `police-native-platforms-review`.
+- [ ] Inspeccionar AndroidManifest, Gradle, permisos, servicio background, Info.plist, proyecto Xcode, entitlements y configuración de plugins antes de incorporar plataformas al árbol fuente.
+- [!] APK generado es validación técnica; no es build institucional listo para producción.
