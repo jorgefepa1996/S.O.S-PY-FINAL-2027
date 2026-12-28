@@ -805,3 +805,12 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] CI `52164450612`: bootstrap SUCCESS, `flutter analyze` SUCCESS y 27/27 tests SUCCESS; APK falló por discrepancia `android:exported` entre el manifiesto generado y el plugin.
 - [x] Corregido el bootstrap y el fragmento de servicio con `tools:replace="android:exported"`, conservando el servicio no exportado.
 - [ ] Cerrar CI posterior; si APK compila, retener y descargar Android/iOS para inspección. Si falla, corregir antes de incorporar plataformas.
+
+## App policial — artefacto nativo para revisión (2026-12-28)
+
+- [x] Run `52170340336` SUCCESS: bootstrap Android/iOS, analyzer, tests y APK debug pasaron.
+- [x] Añadido `actions/upload-artifact@v4` con `retention-days: 7`, condicionado a `success()`, incluyendo Android, iOS y APK.
+- [ ] Verificar nuevo CI y descargar el artefacto `police-native-platforms-review`.
+- [ ] Inspeccionar manifiestos, Gradle, permisos, servicios y configuración nativa/plugin; no incorporar plataformas hasta completar revisión.
+- [ ] Después continuar con la siguiente integración policial autónoma que coincida con contratos reales del backend.
+
