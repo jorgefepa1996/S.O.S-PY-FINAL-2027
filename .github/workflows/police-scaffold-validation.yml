@@ -52,3 +52,14 @@ jobs:
       - name: Build Android debug APK (validation only)
         working-directory: mobile/police_response_app
         run: flutter build apk --debug --no-pub
+      - name: Retain generated native platforms and validation APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: police-native-platforms-review
+          path: |
+            mobile/police_response_app/android/
+            mobile/police_response_app/ios/
+            mobile/police_response_app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
