@@ -1181,3 +1181,11 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 
 ### Decisión
 No aplicar todavía una corrección funcional. La primera corrección debe aislar el alta de cuenta y garantizar un resultado coherente cuando falla la persistencia del perfil. Antes de ello, confirmar reglas Firebase desplegadas y definir entorno demo aislado. Mantener una corrección y una validación por iteración.
+
+
+### Flujo E2E verificado estáticamente — precisión del despacho
+- La app ciudadana transmite `emergency_activated` por Socket.IO `/mobile`; el backend verifica UID del Firebase ID token, persiste SQLite y devuelve ACK correlacionado.
+- El backend publica `emergency_activated` al namespace `/dashboard`; el dashboard escucha ese evento. La visualización no equivale a asignación policial.
+- La app policial consulta `GET /api/police/mobile/assignments` y requiere agente Firebase autenticado vinculado a una unidad.
+- La asignación de una emergencia a una unidad se realiza mediante `POST /api/emergencies/:id/assign-unit`, autorizado para un usuario del dashboard. Por tanto, el flujo actual es ciudadano → backend → dashboard → despacho de unidad → app policial; no se encontró asignación automática al activar el SOS.
+- La app policial solo puede recibir asignaciones reales de prueba cuando existen Firebase de pruebas, agente/unidad sembrados en la base de datos y backend HTTPS permitido por su allowlist.
