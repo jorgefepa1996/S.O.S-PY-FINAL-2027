@@ -12,47 +12,126 @@ import 'police_api_client.dart';
 import 'police_background_tracking.dart';
 import 'police_server_config.dart';
 import 'police_session.dart';
+import 'police_demo_screens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  String? startupError;
-  try {
-    await Firebase.initializeApp();
-  } catch (error) {
-    startupError = 'Firebase institucional no está configurado. Se requiere el archivo oficial de la aplicación policial antes de iniciar sesión.';
-    debugPrint('Inicialización Firebase policial pendiente: $error');
-  }
-
-  if (startupError == null) {
-    try {
-      await PoliceBackgroundTracking.initialize();
-    } catch (error) {
-      // Un fallo del servicio de ubicación no debe impedir mostrar el acceso.
-      debugPrint('Inicialización del seguimiento policial pendiente: $error');
-    }
-  }
-
-  runApp(PoliceApp(startupError: startupError));
+  // El arranque no inicializa Firebase, FCM, GPS ni Socket.IO.
+  // Esos servicios solo se preparan cuando el usuario elige acceso institucional.
+  runApp(const PoliceApp());
 }
 
 class PoliceApp extends StatelessWidget {
   const PoliceApp({super.key, this.startupError});
-
   final String? startupError;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'S.O.S-PY · 911 Policía Nacional del Paraguay', debugShowCheckedModeBanner: false,
-    theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff123b5d), brightness: Brightness.dark), useMaterial3: true),
+    title: 'S.O.S-PY · 911 Policía Nacional del Paraguay',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xff123b5d),
+        brightness: Brightness.dark,
+      ),
+      useMaterial3: true,
+    ),
     home: startupError == null
-        ? const PoliceLogin()
+        ? const PoliceEntryScreen()
         : PoliceStartupBlocked(message: startupError!),
+  );
+}
+
+class PoliceEntryScreen extends StatefulWidget {
+  const PoliceEntryScreen({super.key});
+  @override
+  State<PoliceEntryScreen> createState() => _PoliceEntryScreenState();
+}
+
+class _PoliceEntryScreenState extends State<PoliceEntryScreen> {
+  bool _openingInstitutional = false;
+  String? _error;
+
+  Future<void> _openInstitutionalAccess() async {
+    setState(() { _openingInstitutional = true; _error = null; });
+    try {
+      await Firebase.initializeApp();
+      await PoliceBackgroundTracking.initialize();
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const PoliceLogin()),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PoliceStartupBlocked(
+            message: 'Firebase institucional no está configurado. Se requiere la configuración oficial antes de iniciar sesión.',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _openingInstitutional = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('S.O.S-PY · 911 Policía Nacional del Paraguay')),
+    body: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.local_police, size: 72),
+              const SizedBox(height: 20),
+              Text('Acceso a S.O.S-PY', style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 12),
+              const Text(
+                'Elija un entorno. La demostración utiliza cuentas ficticias locales y no se conecta a los servicios institucionales.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _openingInstitutional ? null : () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => PoliceDemoAuthScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.science_outlined),
+                  label: const Text('ENTRAR EN MODO DEMOSTRACIÓN'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _openingInstitutional ? null : _openInstitutionalAccess,
+                  icon: const Icon(Icons.lock_outline),
+                  label: Text(_openingInstitutional ? 'Preparando acceso…' : 'ACCESO INSTITUCIONAL'),
+                ),
+              ),
+              if (_error != null) Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
   );
 }
 
 class PoliceStartupBlocked extends StatelessWidget {
   const PoliceStartupBlocked({super.key, required this.message});
-
   final String message;
 
   @override
@@ -68,18 +147,14 @@ class PoliceStartupBlocked extends StatelessWidget {
             children: [
               const Icon(Icons.lock_outline, size: 64),
               const SizedBox(height: 18),
-              Text(
-                'Configuración institucional pendiente',
+              Text('Configuración institucional pendiente',
                 style: Theme.of(context).textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
+                textAlign: TextAlign.center),
               const SizedBox(height: 12),
               Text(message, textAlign: TextAlign.center),
               const SizedBox(height: 12),
               const Text(
-                'Esta compilación permite comprobar la apertura de la aplicación, '
-                'pero no iniciar sesión ni operar hasta recibir la configuración '
-                'Firebase oficial. No se utilizan credenciales de prueba.',
+                'El acceso institucional permanece bloqueado hasta recibir la configuración oficial. El modo demo funciona por separado y no utiliza credenciales institucionales.',
                 textAlign: TextAlign.center,
               ),
             ],
