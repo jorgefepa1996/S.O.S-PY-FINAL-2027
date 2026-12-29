@@ -1,4 +1,5 @@
 'use strict';
+// This test launches only a loopback HTTP server backed by a temporary SQLite database.
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
