@@ -191,9 +191,14 @@ class DemoCitizenAuthService {
     final accounts = _readAccounts(store);
     final normalizedEmail = _normalizeEmail(value);
     final normalizedCi = _normalizeCi(value);
-    final account = accounts.where((item) =>
-        item['email'] == normalizedEmail ||
-        (normalizedCi.isNotEmpty && item['dni'] == normalizedCi)).firstOrNull;
+    Map<String, dynamic>? account;
+    for (final candidate in accounts) {
+      if (candidate['email'] == normalizedEmail ||
+          (normalizedCi.isNotEmpty && candidate['dni'] == normalizedCi)) {
+        account = candidate;
+        break;
+      }
+    }
     if (account == null) throw StateError('demo-user-not-found');
 
     final salt = _fromHex(account['passwordSalt'] as String);
