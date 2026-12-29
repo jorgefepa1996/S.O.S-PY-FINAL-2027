@@ -904,3 +904,11 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Añadir pruebas de máquina de estados para recorrido válido, saltos inválidos, ausencia de asignación y reset.
 - [ ] Validar el nuevo commit con CI completo (analyze, tests y APK).
 - [ ] Luego implementar el entorno backend/dashboard de simulación con datos ficticios y contratos existentes.
+
+
+## App policial demo — CI de operaciones locales aprobado (2026-12-29)
+- Workflow run 52555218102 terminó SUCCESS para el commit 1ff13e9a5f1cff6f26c2e9ffebf85d34d1b4dfc0.
+- Scaffold original, bootstrap Android/iOS en workspace CI, resolución de dependencias, flutter analyze, suite flutter test y build Android debug APK: SUCCESS.
+- Artifact publicado: police-native-platforms-review (ID 18159007603), 80.686.803 bytes, SHA-256 3291c21fc966bda49e87efa7f1026c549bfd83508736aaf128ed4ded97025c2e; expiración 2027-01-05.
+- Esto valida compilación Android debug y operaciones demo locales cubiertas por tests; no valida Firebase policial, servidor institucional, despacho real, GPS/FCM, iOS compilado ni flujo E2E ciudadano→Dashboard→policía.
+- El artefacto es de validación debug, no release firmada ni entregable para operación.
