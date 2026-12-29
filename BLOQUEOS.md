@@ -853,3 +853,10 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - CI run 52552322282: scaffold PASS, Flutter deps PASS, analyze PASS; 35 tests PASS y 1 test preexistente falló porque esperaba el texto anterior de la pantalla de bloqueo institucional. La aserción se actualizó en commit 874adb9784b1679e4c8b02fe62bb3a2f808734af.
 - CI run 52552581322: scaffold, dependencias, analyze y tests SUCCESS; build Android debug permanece IN_PROGRESS al último chequeo. No declarar APK compilada ni entregar artefacto hasta resultado terminal. No declarar esta tarea verificada ni generar APK hasta resultado terminal.
 - El digest SHA-256 con sal implementado es exclusivo para las cuentas ficticias de demo y no constituye autenticación de producción. Firebase institucional continúa siendo la vía productiva.
+
+
+## App policial demo — estado de operaciones locales (2026-12-29)
+- La APK debug del commit 4d6e9da965e8d2eab11622d54d80cf7e7e935ba3 compiló y el artefacto CI se publicó; es una build de validación, no una APK release para distribución.
+- La pantalla policial demo ahora presenta una asignación enteramente ficticia y transiciones locales. Esto no equivale a recibir un despacho del Dashboard.
+- La nueva implementación aún debe pasar CI. No entregar el artefacto anterior como prueba de operaciones, porque no contiene esta última iteración.
+- La integración compartida continúa bloqueada por falta de backend/host HTTPS de pruebas autorizado y Firebase policial de pruebas. Mantener el modo institucional fail-closed; no inventar host, credenciales ni identidades.
