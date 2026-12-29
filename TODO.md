@@ -858,3 +858,15 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Cerrar CI run `52543779049` (analyze, tests y APK).
 - [ ] Añadir entrada visible y explícita al modo demo sin afectar modo institucional.
 - [ ] Verificar que home y acciones SOS permanecen simuladas y no contactan backend.
+
+
+## Siguiente bloque — demo integrada y expediente de identidad (actualizado 2026-12-29)
+
+- [x] Añadir selector explícito de modo demo en Login ciudadano.
+- [x] Mostrar advertencia MODO DEMOSTRACIÓN en acceso y registro.
+- [x] Evitar recuperación por correo y arranque del servicio SOS de fondo en modo demo.
+- [ ] Confirmar CI del selector demo (analyze, tests, APK).
+- [ ] Integrar cédula/documento, selfie, prueba de vida y plantilla facial, y huella de voz en el mismo expediente; con consentimiento, minimización, cifrado, control de acceso y auditoría.
+- [ ] Crear entorno E2E aislado con datos ficticios: app ciudadana → backend/dashboard → asignación → app policial → ACK/estados.
+- [ ] Verificar que ninguna emergencia demo sale a servicios 911 ni a endpoints institucionales.
+- [ ] Completar demo equivalente en app policial y dashboard antes de empaquetar entregables.
