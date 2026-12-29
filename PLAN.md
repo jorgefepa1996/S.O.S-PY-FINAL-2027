@@ -1316,3 +1316,13 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - [ ] Sigue pendiente la integración real de red del canal ciudadano Socket.IO `/mobile`, autenticación Firebase de prueba/emulador y canal policial `/police`; no declarar E2E completa. El backend aún no tiene un seam de inyección para el verificador Firebase, por lo que el próximo paso es diseñar una inyección exclusiva de pruebas, fail-closed y sin alterar la verificación productiva.
 - [ ] Aún no se ha probado el flujo desde las APK ni la recepción en pantallas móviles.
 - Sin cambios en `main`, sin despliegue y sin tráfico al 911 real.
+
+## Autenticación Socket.IO móvil/policial — 2026-12-29
+- [x] Extraído `socket_auth.js` con middlewares reutilizables `createMobileSocketAuthMiddleware` y `createPoliceSocketAuthMiddleware`. Las dependencias de verificación Firebase y resolución de unidad se inyectan explícitamente; no se lee ninguna variable de entorno para aceptar tokens de prueba.
+- [x] `server.js` usa esos mismos middlewares con `createFirebaseTokenVerifier()` productivo y la consulta SQLite real `db.getPoliceUnitForAgent(uid)`. No hay bypass ni modo test de autenticación en el servidor productivo.
+- [x] Añadida `tests/socket_auth.integration.test.js`: levanta un Socket.IO efímero en loopback y prueba aceptación de identidad móvil, rechazo de token móvil ausente/inválido, aceptación de agente con unidad activa y rechazo de unidad `out_of_service`. El verificador ficticio solo vive en el proceso del test.
+- [x] Comando `npm run test:socket-auth` y workflow CI actualizado con paths, `node --check` y ejecución del test.
+- [x] CI run `52559436580`, commit `4d362964a33269aaeee0c7f1b09d83b773f30b83`: SUCCESS. Instalación, sintaxis, SQLite, despacho persistente, HTTP Dashboard, Socket.IO auth mobile/police, contrato móvil y ambos pasos de auditoría: SUCCESS.
+- [ ] Alcance aún limitado a los middlewares reales reutilizados por el servidor; el test usa un Socket.IO aislado, no arranca `server.js` con Firebase Auth Emulator ni simula el envío completo `emergency_activated` por el namespace `/mobile` y recepción de asignación por `/police`.
+- [ ] Próximo paso: harness de integración que arranque el servidor real y conecte clientes Socket.IO con identidad de prueba respaldada por Firebase Auth Emulator o un seam de verificación estrictamente inyectado al proceso de pruebas, fail-closed y sin configuración accesible en producción.
+- No se conectó Firebase real, FCM, dispositivos ni servidor institucional; no hubo despliegue ni cambios en `main`.
