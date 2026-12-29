@@ -1275,3 +1275,13 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - [ ] CI run 52552581322 (commit de validación 874adb9784b1679e4c8b02fe62bb3a2f808734af): scaffold PASS, dependencias PASS, flutter analyze PASS y flutter test PASS. Build Android debug sigue en ejecución al último chequeo; el artefacto no está disponible y no se declara APK compilada en este corte., commit 874adb9784b1679e4c8b02fe62bb3a2f808734af. Run anterior 52552322282 tuvo analyze SUCCESS y 35 tests SUCCESS, pero 1 test preexistente falló por una expectativa textual desactualizada; se actualizó esa aserción y se lanzó nueva ejecución.
 - [ ] Inspeccionar resultado de analyze/tests/build Android del run final antes de cerrar la tarea.
 - Límite deliberado: la contraseña se almacena como digest con sal en el almacenamiento seguro y solo para identidades ficticias demo. No reutilizar este mecanismo para autenticación de producción; producción seguirá usando Firebase institucional.
+
+
+## Operaciones policiales demo locales — 2026-12-29
+
+- [x] La validación CI del acceso policial demo quedó SUCCESS en run 52553138150, commit 4d6e9da965e8d2eab11622d54d80cf7e7e935ba3: scaffold, dependencias, analyze, tests, build APK debug y carga del artefacto.
+- [x] Se añadió una máquina de estados local con asignación ficticia y transiciones estrictas: asignada → aceptada → en camino → en escena.
+- [x] La pantalla policial demo muestra la asignación ficticia y habilita únicamente la siguiente transición permitida.
+- [x] La simulación no usa ni invoca backend, Dashboard, Firebase, FCM, GPS o Socket.IO; no representa recepción real de despacho.
+- [ ] Ejecutar CI sobre la nueva implementación y corregir cualquier fallo antes de avanzar.
+- [ ] Después, diseñar el contrato y entorno aislado compartido ciudadano/backend/Dashboard/policía; no reutilizar el escenario local como si fuese integración de red.
