@@ -1285,3 +1285,11 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - [x] La simulación no usa ni invoca backend, Dashboard, Firebase, FCM, GPS o Socket.IO; no representa recepción real de despacho.
 - [ ] Ejecutar CI sobre la nueva implementación y corregir cualquier fallo antes de avanzar.
 - [ ] Después, diseñar el contrato y entorno aislado compartido ciudadano/backend/Dashboard/policía; no reutilizar el escenario local como si fuese integración de red.
+
+
+## App policial demo — CI de operaciones locales aprobado (2026-12-29)
+- Workflow run 52555218102 terminó SUCCESS para el commit 1ff13e9a5f1cff6f26c2e9ffebf85d34d1b4dfc0.
+- Scaffold original, bootstrap Android/iOS en workspace CI, resolución de dependencias, flutter analyze, suite flutter test y build Android debug APK: SUCCESS.
+- Artifact publicado: police-native-platforms-review (ID 18159007603), 80.686.803 bytes, SHA-256 3291c21fc966bda49e87efa7f1026c549bfd83508736aaf128ed4ded97025c2e; expiración 2027-01-05.
+- Esto valida compilación Android debug y operaciones demo locales cubiertas por tests; no valida Firebase policial, servidor institucional, despacho real, GPS/FCM, iOS compilado ni flujo E2E ciudadano→Dashboard→policía.
+- El artefacto es de validación debug, no release firmada ni entregable para operación.
