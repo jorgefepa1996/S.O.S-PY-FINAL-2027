@@ -7,6 +7,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const EmergencyDatabase = require('./database');
 const { createFirebaseTokenVerifier } = require('./mobile_auth');
+const { createMobileSocketAuthMiddleware, createPoliceSocketAuthMiddleware } = require('./socket_auth');
 const { normalizeLocation } = require('./location_quality');
 const { enqueueMobileMessage } = require('./mobile_message_queue');
 const { buildCitizenReinforcementEvent, buildCitizenFinalizationRejectionEvent } = require('./mobile_emergency_contract');
@@ -597,37 +598,15 @@ dashboardNamespace.on('connection', (socket) => {
   });
 });
 
-// Identidad móvil: Firebase ID token verificado en servidor. Sin credenciales, se rechaza.
-mobileNamespace.use(async (socket, next) => {
-  try {
-    const token = socket.handshake.auth && socket.handshake.auth.firebaseIdToken;
-    const identity = await verifyFirebaseIdToken(token);
-    if (!identity || !identity.uid) return next(new Error('MOBILE_AUTH_REQUIRED'));
-    socket.data.mobileUser = { uid: identity.uid, email: identity.email || null };
-    socket.data.mobileTokenExpiresAt = Number(identity.exp) || null;
-    next();
-  } catch (error) {
-    console.error('Autenticación móvil rechazada:', error.code || error.message);
-    next(new Error('MOBILE_AUTH_INVALID'));
-  }
-});
+// Identidad móvil y policial: Firebase ID token verificado en servidor.
+// El mismo middleware se ejercita en pruebas con un verificador inyectado; producción
+// siempre usa createFirebaseTokenVerifier() y la consulta real de unidad SQLite.
+mobileNamespace.use(createMobileSocketAuthMiddleware({ verifyFirebaseIdToken }));
 
-// Canal en tiempo real exclusivo de agentes policiales vinculados a un móvil activo.
-policeNamespace.use(async (socket, next) => {
-  try {
-    const token = socket.handshake.auth && socket.handshake.auth.firebaseIdToken;
-    const identity = await verifyFirebaseIdToken(token);
-    if (!identity || !identity.uid) return next(new Error('POLICE_AUTH_REQUIRED'));
-    const unit = await db.getPoliceUnitForAgent(identity.uid);
-    if (!unit || unit.status === 'out_of_service') return next(new Error('POLICE_UNIT_NOT_ACTIVE'));
-    socket.data.policeAgent = { uid: identity.uid, unitId: unit.id };
-    socket.data.policeTokenExpiresAt = Number(identity.exp) || null;
-    next();
-  } catch (error) {
-    console.error('Socket policial rechazado:', error.code || error.message);
-    next(new Error('POLICE_AUTH_INVALID'));
-  }
-});
+policeNamespace.use(createPoliceSocketAuthMiddleware({
+  verifyFirebaseIdToken,
+  getPoliceUnitForAgent: (uid) => db.getPoliceUnitForAgent(uid)
+}));
 
 policeNamespace.on('connection', (socket) => {
   const { uid, unitId } = socket.data.policeAgent;
