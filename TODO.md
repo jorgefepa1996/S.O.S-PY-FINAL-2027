@@ -846,3 +846,15 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Confirmar estáticamente el evento SOS ciudadano, autenticación Firebase, persistencia SQLite, ACK y difusión al dashboard.
 - [x] Confirmar que la asignación policial actual requiere acción autorizada del dashboard; no es automática.
 - [ ] Preparar una unidad/agente ficticios en entorno aislado y verificar que la asignación aparece en la app policial.
+
+
+## Flujo de autenticación demo ciudadana — 2026-12-29
+
+- [x] Crear servicio local independiente de Firebase Auth/Firestore.
+- [x] Persistir cuentas y sesión localmente; guardar contraseña solo como derivación con salt.
+- [x] Integrar registro/login/logout en AuthService cuando `isSimulationMode` está activo.
+- [x] Evitar iniciar conectividad, FCM, sensores y servicios de fondo en modo demo.
+- [x] Añadir pruebas de alta, persistencia, login CI/correo, duplicados y contraseña incorrecta.
+- [ ] Cerrar CI run `52543779049` (analyze, tests y APK).
+- [ ] Añadir entrada visible y explícita al modo demo sin afectar modo institucional.
+- [ ] Verificar que home y acciones SOS permanecen simuladas y no contactan backend.
