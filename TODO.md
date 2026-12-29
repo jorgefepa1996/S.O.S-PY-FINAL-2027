@@ -870,3 +870,15 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Crear entorno E2E aislado con datos ficticios: app ciudadana → backend/dashboard → asignación → app policial → ACK/estados.
 - [ ] Verificar que ninguna emergencia demo sale a servicios 911 ni a endpoints institucionales.
 - [ ] Completar demo equivalente en app policial y dashboard antes de empaquetar entregables.
+
+
+## Verificación de demo — 2026-12-29
+
+- [x] Comprobar que el selector de MODO DEMOSTRACIÓN y el formulario de registro ficticio están presentes en la app ciudadana.
+- [x] Confirmar CI ciudadano run 52544617470: analyze, tests y build APK debug SUCCESS; artifact publicado, aún no inspeccionado/entregado.
+- [x] Confirmar que run 52543779049 terminó CANCELLED y no usarlo como evidencia.
+- [x] Auditar entrada policial: Firebase obligatorio y host HTTPS institucional obligatorio; no existe acceso demo offline.
+- [ ] Implementar acceso demo policial local y aislado con pruebas; no usar Firebase ni host institucional.
+- [ ] Implementar y validar simulación SOS ciudadana → Dashboard → asignación → app policial.
+- [ ] Completar expediente ficticio de identidad/documento/selfie/prueba de vida/voz y sus pruebas.
+- [ ] Inspeccionar APKs y entregar solo tras E2E completo y verificación de aislamiento.
