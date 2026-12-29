@@ -65,6 +65,10 @@ void main() async {
 }
 
 Future<void> _initializeRuntimeServices(StorageService storage) async {
+  // En modo demo no iniciar conectividad, FCM, sensores ni servicios de fondo:
+  // la cuenta y sus acciones permanecen locales y aisladas.
+  if (storage.isSimulationMode) return;
+
   try {
     await NotificationService().init(requestPermission: !storage.isFirstRun);
   } catch (error, stackTrace) {
