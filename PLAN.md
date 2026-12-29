@@ -1252,3 +1252,13 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - La salida del modo demo cierra la sesión demo y limpia el perfil local antes de volver al modo institucional.
 - Requisito de aceptación global antes de entregar APKs/dashboard: registro de cédula, captura de documento, selfie con mapeo facial y prueba de vida, huella de voz asociada al mismo expediente; y simulación E2E aislada ciudadano → dashboard → app policial con confirmación y cambios de estado. Ningún flujo de demo puede contactar al 911 ni transmitir a infraestructura institucional.
 - Estos requisitos son criterios de entrega, no se declaran implementados por esta iteración.
+
+
+## Corte de verificación — demo ciudadana y auditoría de acceso policial (2026-12-29)
+
+- Rama comprobada: integration/orionpy-unified-import, HEAD 32d8510deaf92ab4604724b71c08ed4bcf5e27e4; main no se modificó.
+- App ciudadana: existe acceso visible a MODO DEMOSTRACIÓN, registro local ficticio, login por CI/correo, logout y pruebas unitarias del servicio demo.
+- CI ciudadano run 52544617470 (commit 503b28ed7cd6da8767f7a3d39626f5bbc1032ee3) terminó SUCCESS: analyze, tests, build APK debug y publicación de artifact. El artifact no se considera entregado ni inspeccionado todavía. Run anterior 52543779049 terminó CANCELLED; no se usa como evidencia de éxito.
+- Auditoría app policial: main.dart bloquea el acceso si Firebase no inicializa; PoliceLogin exige host HTTPS autorizado y Firebase Auth. No hay ruta demo local, alta ficticia ni operaciones simuladas. La APK de validación previa no satisface el requisito de demo autónoma.
+- Siguiente tarea atómica: diseñar e implementar el punto de entrada de demo policial, aislado de Firebase, FCM, Socket.IO, GPS y endpoints reales, con pruebas de autenticación local ficticia. No habilitar cuentas demo para despacho real.
+- Pendiente después: demo SOS ciudadano, backend/dashboard de simulación, asignación y estados policiales, E2E aislado, expediente ficticio con cédula/documento/selfie/prueba de vida/voz, inspección de APKs y entrega.
