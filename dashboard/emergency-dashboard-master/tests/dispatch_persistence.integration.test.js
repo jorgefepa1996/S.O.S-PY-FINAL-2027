@@ -101,9 +101,9 @@ async function main() {
     assert.strictEqual(finalPoliceInbox[0].status, 'on_scene');
 
     const timeline = await database.getEmergencyEvents(emergencyId);
-    assert.ok(timeline.some(event => event.type === 'police_unit_assigned'));
-    assert.ok(timeline.some(event => event.type === 'police_unit_en_route'));
-    assert.ok(timeline.some(event => event.type === 'police_unit_on_scene'));
+    assert.ok(timeline.some(event => event.event_type === 'police_unit_assigned'));
+    assert.ok(timeline.some(event => event.event_type === 'police_unit_en_route'));
+    assert.ok(timeline.some(event => event.event_type === 'police_unit_on_scene'));
 
     console.log('PASS: ciudadano → SQLite → consulta Dashboard → asignación → bandeja policial → ACK auditado → en_route → on_scene → Dashboard actualizado');
   } finally {
