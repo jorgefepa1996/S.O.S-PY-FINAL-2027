@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'police_demo_auth_service.dart';
+import 'police_demo_operations.dart';
 
 class PoliceDemoAuthScreen extends StatefulWidget {
   PoliceDemoAuthScreen({super.key, PoliceDemoAuthService? service})
@@ -52,7 +53,6 @@ class _PoliceDemoAuthScreenState extends State<PoliceDemoAuthScreen> {
             TextFormField(controller: _badge, decoration: const InputDecoration(labelText: 'Código ficticio (DEMO-001)'),
               validator: (v) => !(v?.trim().toUpperCase().startsWith('DEMO-') ?? false) ? 'El código debe comenzar con DEMO-.' : null),
             TextFormField(controller: _email, decoration: const InputDecoration(labelText: 'Correo ficticio (@demo.invalid)'),
-              keyboardType: TextInputType.emailAddress,
               validator: (v) => !(v?.trim().toLowerCase().endsWith('@demo.invalid') ?? false) ? 'Use un correo @demo.invalid.' : null),
           ] else TextFormField(controller: _identifier, decoration: const InputDecoration(labelText: 'Código DEMO o correo ficticio'),
             validator: (v) => v == null || v.trim().isEmpty ? 'Ingrese su código o correo.' : null),
@@ -70,29 +70,82 @@ class _PoliceDemoAuthScreenState extends State<PoliceDemoAuthScreen> {
   );
 }
 
-class PoliceDemoHomeScreen extends StatelessWidget {
-  const PoliceDemoHomeScreen({super.key, required this.service, required this.account});
+class PoliceDemoHomeScreen extends StatefulWidget {
+  const PoliceDemoHomeScreen({super.key, required this.service, required this.account, this.operations});
   final PoliceDemoAuthService service;
   final PoliceDemoAccount account;
-  Future<void> _logout(BuildContext context) async {
-    await service.signOut();
-    if (!context.mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute<void>(
-      builder: (_) => PoliceDemoAuthScreen(service: service)), (_) => false);
+  final PoliceDemoOperationsService? operations;
+  @override State<PoliceDemoHomeScreen> createState() => _PoliceDemoHomeScreenState();
+}
+
+class _PoliceDemoHomeScreenState extends State<PoliceDemoHomeScreen> {
+  late final PoliceDemoOperationsService _operations;
+  @override void initState() {
+    super.initState();
+    _operations = widget.operations ?? PoliceDemoOperationsService();
+    _operations.createSampleAssignment();
   }
-  @override Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('S.O.S-PY · Panel policial demo'),
-      actions: [IconButton(tooltip: 'Cerrar sesión demo', onPressed: () => _logout(context), icon: const Icon(Icons.logout))]),
-    body: ListView(padding: const EdgeInsets.all(24), children: [
-      const Chip(avatar: Icon(Icons.shield_outlined), label: Text('MODO DEMOSTRACIÓN · OFFLINE')),
-      const Icon(Icons.local_police, size: 64),
-      Text('Bienvenido, ${account.name}', style: Theme.of(context).textTheme.headlineSmall),
-      ListTile(title: const Text('Identificador ficticio'), subtitle: Text(account.badgeCode)),
-      ListTile(title: const Text('Correo local ficticio'), subtitle: Text(account.email)),
-      const Divider(),
-      const Text('Sesión local iniciada. En esta etapa no se consultan asignaciones ni se activa GPS, FCM, Socket.IO o ningún servidor. La simulación de emergencias y estados se conectará en la siguiente tarea.', textAlign: TextAlign.center),
-      const SizedBox(height: 16),
-      OutlinedButton.icon(onPressed: () => _logout(context), icon: const Icon(Icons.logout), label: const Text('Cerrar sesión')),
-    ]),
-  );
+
+  Future<void> _logout() async {
+    await widget.service.signOut();
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute<void>(
+      builder: (_) => PoliceDemoAuthScreen(service: widget.service)), (_) => false);
+  }
+
+  void _advance(PoliceDemoAssignment Function() action) {
+    try { setState(action); }
+    on StateError catch (error) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
+    }
+  }
+
+  String get _statusLabel {
+    switch (_operations.assignment?.status) {
+      case PoliceDemoAssignmentStatus.assigned: return 'Asignada · pendiente de aceptación';
+      case PoliceDemoAssignmentStatus.accepted: return 'Aceptada';
+      case PoliceDemoAssignmentStatus.enRoute: return 'En camino';
+      case PoliceDemoAssignmentStatus.onScene: return 'En escena';
+      case null: return 'Sin asignación demo';
+    }
+  }
+
+  @override Widget build(BuildContext context) {
+    final assignment = _operations.assignment;
+    final status = assignment?.status;
+    return Scaffold(
+      appBar: AppBar(title: const Text('S.O.S-PY · Panel policial demo'),
+        actions: [IconButton(tooltip: 'Cerrar sesión demo', onPressed: _logout, icon: const Icon(Icons.logout))]),
+      body: ListView(padding: const EdgeInsets.all(24), children: [
+        const Chip(avatar: Icon(Icons.shield_outlined), label: Text('MODO DEMOSTRACIÓN · OFFLINE')),
+        const Icon(Icons.local_police, size: 64),
+        Text('Bienvenido, ' + widget.account.name, style: Theme.of(context).textTheme.headlineSmall),
+        ListTile(title: const Text('Identificador ficticio'), subtitle: Text(widget.account.badgeCode)),
+        ListTile(title: const Text('Correo local ficticio'), subtitle: Text(widget.account.email)),
+        const Divider(),
+        Text('Asignación de prueba', style: Theme.of(context).textTheme.titleLarge),
+        if (assignment != null) ...[
+          ListTile(leading: const Icon(Icons.assignment_outlined), title: Text(assignment.title),
+            subtitle: Text(assignment.id + ' · ' + assignment.location)),
+          ListTile(leading: const Icon(Icons.flag_outlined), title: const Text('Estado de la unidad'),
+            subtitle: Text(_statusLabel)),
+          if (status == PoliceDemoAssignmentStatus.assigned)
+            FilledButton.icon(onPressed: () => _advance(_operations.accept),
+              icon: const Icon(Icons.check), label: const Text('Aceptar asignación')),
+          if (status == PoliceDemoAssignmentStatus.accepted)
+            FilledButton.icon(onPressed: () => _advance(_operations.markEnRoute),
+              icon: const Icon(Icons.directions_car), label: const Text('Marcar EN CAMINO')),
+          if (status == PoliceDemoAssignmentStatus.enRoute)
+            FilledButton.icon(onPressed: () => _advance(_operations.markOnScene),
+              icon: const Icon(Icons.place), label: const Text('Marcar EN ESCENA')),
+          if (status == PoliceDemoAssignmentStatus.onScene)
+            const ListTile(leading: Icon(Icons.verified_outlined), title: Text('Secuencia demo completada')),
+        ],
+        const SizedBox(height: 12),
+        const Text('Esta asignación y sus cambios de estado son ficticios y locales a esta sesión. No se envían al Dashboard ni al backend; no se activa GPS, FCM, Socket.IO ni ningún servidor.', textAlign: TextAlign.center),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(onPressed: _logout, icon: const Icon(Icons.logout), label: const Text('Cerrar sesión')),
+      ]),
+    );
+  }
 }
