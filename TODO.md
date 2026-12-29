@@ -827,3 +827,16 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 ## Corrección puntual del test de arranque policial — 2026-12-29
 - [x] Añadir import Material para `TextField` en `police_server_config_test.dart`.
 - [ ] Confirmar CI completo en el nuevo commit antes de entregar APK para inspección.
+
+
+## Auditoría de alta ciudadana — 2026-12-29
+
+- [x] Revisar `AuthService.register`, formulario, login, recuperación, inicialización Firebase, almacenamiento y normalizadores.
+- [x] Identificar la lectura Firestore previa a Auth y la posible cuenta huérfana si falla la escritura posterior del perfil.
+- [x] Identificar dependencia del login CI→email en Firestore, validación de TLD limitada y recuperación Resend no verificada.
+- [x] Confirmar que el flag de simulación existe en almacenamiento pero no gobierna el flujo de autenticación/registro.
+- [ ] Obtener reglas Firestore realmente desplegadas y logs de un intento fallido; no inventar la causa runtime.
+- [ ] Diseñar y probar la primera corrección atómica del alta, con test que cubra fallo de persistencia y estado de cuenta.
+- [ ] Implementar modo demo separado para app ciudadana y app policial, sin tokens ni mensajes a servicios reales.
+- [ ] Configurar entorno E2E aislado (Firebase de prueba, backend HTTPS de prueba, dashboard de prueba).
+- [ ] Verificar evento ciudadano, ACK backend, visualización dashboard y recepción/asignación policial antes de generar APKs para prueba del usuario.
