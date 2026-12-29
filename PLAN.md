@@ -1226,3 +1226,16 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - La app policial consulta `GET /api/police/mobile/assignments` y requiere agente Firebase autenticado vinculado a una unidad.
 - La asignación de una emergencia a una unidad se realiza mediante `POST /api/emergencies/:id/assign-unit`, autorizado para un usuario del dashboard. Por tanto, el flujo actual es ciudadano → backend → dashboard → despacho de unidad → app policial; no se encontró asignación automática al activar el SOS.
 - La app policial solo puede recibir asignaciones reales de prueba cuando existen Firebase de pruebas, agente/unidad sembrados en la base de datos y backend HTTPS permitido por su allowlist.
+
+
+## Primera iteración — autenticación ciudadana local de demostración (2026-12-29)
+
+**Estado: implementada en rama; CI en ejecución, aún no verificada.**
+
+- Se añadió `DemoCitizenAuthService`: alta local con CI/correo únicos, login por CI o correo, cierre de sesión y restauración persistente.
+- Las cuentas se guardan en SharedPreferences; la contraseña no se guarda en texto plano: se deriva con salt aleatorio y HMAC-SHA256 iterado.
+- `AuthService` enruta registro/login/logout al servicio local cuando `StorageService.isSimulationMode` está activado. En esa ruta no se consulta Firebase Auth ni Firestore y no se inicializan FCM ni conectividad.
+- El arranque runtime ciudadano se detiene antes de servicios de red, sensores y fondo en modo demo.
+- Se añadieron pruebas automatizadas de persistencia, login por CI/correo, duplicados, contraseña incorrecta y ausencia de contraseña en claro.
+- Limitación de esta iteración: falta un control visible para activar el modo demo en la interfaz y completar el aislamiento de acciones SOS dentro de las pantallas operativas. No se declara APK demo lista.
+- CI run `52543779049` está en ejecución; el cierre depende de analyze, tests y build APK.
