@@ -1152,3 +1152,9 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Añadida prueba widget que verifica mensaje de bloqueo y ausencia de campos de login cuando Firebase no está configurado.
 - [ ] CI policial posterior a los cambios debe aprobar analyzer, pruebas y APK debug antes de considerar validada esta corrección.
 - [!] La APK de este CI permitiría solo prueba de apertura/pantalla de bloqueo; para login y pruebas funcionales siguen faltando Firebase policial oficial y host HTTPS autorizado.
+
+
+## Corrección CI app policial — 2026-12-29
+- [x] Run `52538420151` identificó un único error de análisis: `TextField` no estaba importado en `test/police_server_config_test.dart`.
+- [x] Añadido `package:flutter/material.dart` al test para resolver el símbolo del widget.
+- [ ] Ejecutar CI posterior al commit `1330b71812b015e6a3475ea02b835db52d9de641`; analyze, tests y APK aún no están verificados.
