@@ -9,20 +9,31 @@ import 'fcm_service.dart';
 import 'dart:convert';
 import 'dart:developer';
 import 'ci_normalizer.dart';
+import 'demo_citizen_auth_service.dart';
 
 class AuthService {
   static final AuthService _instance = AuthService._internal();
   factory AuthService() => _instance;
   AuthService._internal();
 
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  FirebaseAuth get _auth => FirebaseAuth.instance;
+  FirebaseFirestore get _firestore => FirebaseFirestore.instance;
+  final DemoCitizenAuthService _demoAuth = DemoCitizenAuthService();
   final LocalAuthentication _localAuth = LocalAuthentication();
   final _storage = StorageService();
 
   // Login con CI o Email y Password
   Future<UserCredential?> login(String identifier, String password) async {
     try {
+      if (_storage.isSimulationMode) {
+        final profile = await _demoAuth.login(
+          identifier: identifier,
+          password: password,
+        );
+        await _storage.saveUserProfile(jsonEncode(profile));
+        await _storage.saveContacts(jsonEncode(profile['contacts']));
+        return null;
+      }
       String email = identifier;
 
       // Si parece una CI (solo números y puntos), intentamos resolver el correo real desde Firestore
@@ -83,6 +94,20 @@ class AuthService {
     required String password,
   }) async {
     try {
+      if (_storage.isSimulationMode) {
+        final profile = await _demoAuth.register(
+          ci: ci,
+          fullName: fullName,
+          email: email,
+          phone: phone,
+          emergencyName: emergencyName,
+          emergencyPhone: emergencyPhone,
+          password: password,
+        );
+        await _storage.saveUserProfile(jsonEncode(profile));
+        await _storage.saveContacts(jsonEncode(profile['contacts']));
+        return null;
+      }
       final normalizedCi = normalizeParaguayanCi(ci);
       if (normalizedCi.isEmpty ||
           !normalizedCi.codeUnits.every((unit) => unit >= 48 && unit <= 57)) {
@@ -173,6 +198,7 @@ class AuthService {
   }
 
   Future<void> syncProfile() async {
+    if (_storage.isSimulationMode) return;
     final uid = _auth.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -202,12 +228,15 @@ class AuthService {
   }
 
   // Verificar si hay una sesión activa
-  bool get isLoggedIn => _auth.currentUser != null;
+  bool get isLoggedIn => _storage.isSimulationMode
+      ? _storage.userProfile != null
+      : _auth.currentUser != null;
 
   // Reanuda únicamente una sesión Firebase ya existente tras autenticación local.
   // Si Firebase no conserva una sesión válida, el usuario debe iniciar sesión
   // manualmente; nunca se recupera ni se almacena una contraseña.
   Future<bool> resumeSessionAfterBiometric() async {
+    if (_storage.isSimulationMode) return false;
     if (!await authenticateBiometric()) return false;
     if (_auth.currentUser == null) return false;
     await syncProfile();
@@ -239,6 +268,11 @@ class AuthService {
 
   // Logout
   Future<void> logout() async {
+    if (_storage.isSimulationMode) {
+      await _demoAuth.signOut();
+      await _storage.clearUserData();
+      return;
+    }
     final user = _auth.currentUser;
     final activeEmergencyId = _storage.activeEmergencyId;
     final pending = user == null
