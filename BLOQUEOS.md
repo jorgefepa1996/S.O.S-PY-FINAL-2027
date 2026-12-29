@@ -811,3 +811,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - **Reglas Firebase:** no se encontró archivo de reglas Firestore en esta rama. Se requiere consultar las reglas desplegadas desde la consola del proyecto; no inventarlas.
 - **Prueba integral:** no hay evidencia aún de un backend HTTPS de pruebas ni de un proyecto Firebase de pruebas separado. Se necesita ese entorno para verificar ciudadano → backend → dashboard → asignación/recepción policial sin tocar 911 real.
 - **Estado:** no se modificó código ni se generó APK en esta auditoría. Continuar con una corrección atómica después de obtener la evidencia de reglas/entorno.
+
+
+### Bloqueo de recepción policial en E2E demo
+- El backend ya persiste y difunde el SOS al dashboard, pero la app policial consulta asignaciones por unidad; la emergencia no se asigna automáticamente al móvil al recibirse.
+- Para probar recepción policial se requiere crear un agente y una unidad ficticios en la base de datos del entorno demo, autenticarlo con Firebase de pruebas y asignarle el SOS desde el dashboard.
+- No hay hostname HTTPS de pruebas aprobado ni Firebase policial de pruebas configurado. La APK policial debe seguir bloqueando conexiones sin allowlist; no se debe desactivar esa protección para facilitar la demo.
