@@ -893,5 +893,5 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Añadir pruebas de registro, rechazo de identidad real, login, contraseña incorrecta, logout y ausencia de contraseña en claro.
 - [x] Añadir pruebas widget para entrada demo sin Firebase.
 - [x] Corregir el validador de scaffold para admitir nuevos archivos de código/pruebas sin perder los archivos originales.
-- [ ] Confirmar CI run 52552581322: analyze/tests/build APK.
+- [ ] CI run 52552581322: scaffold, dependencias, analyze y tests SUCCESS; build Android debug continúa IN_PROGRESS. Pendiente resultado terminal del build/artifact.
 - [ ] Después de cerrar esta tarea, implementar el panel de operaciones policiales simuladas y conectarlo al Dashboard de pruebas.
