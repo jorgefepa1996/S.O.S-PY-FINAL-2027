@@ -47,7 +47,8 @@
     "test:mobile-auth": "node tests/mobile_auth.test.js",
     "test:location-quality": "node tests/location_quality.test.js",
     "test:dispatch-integration": "node tests/dispatch_persistence.integration.test.js",
-    "test:dashboard-http": "node tests/dashboard_http_dispatch.integration.test.js"
+    "test:dashboard-http": "node tests/dashboard_http_dispatch.integration.test.js",
+    "test:socket-auth": "node tests/socket_auth.integration.test.js"
   },
   "eslintConfig": {
     "extends": [
