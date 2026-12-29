@@ -815,3 +815,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Después continuar con la siguiente integración policial autónoma que coincida con contratos reales del backend.
 
 \n\n## App policial — cierre de CI e inspección nativa (2026-12-28)\n\n- [x] Cerrar run `52388879958` como SUCCESS; job `162048036177` y sus 12 pasos completados, incluidos APK debug y carga del artefacto.\n- [x] Descargar artefacto ID `18089248440` y revisar estructura Android/iOS y APK generado.\n- [x] Registrar hallazgos: Android scaffold compila; iOS scaffold solo generado y no compilado; Bundle IDs provisionales y distintos; no hay entitlements ni evidencia APNs; el servicio iOS de tracking solo inicializa y retorna, no implementa ciclo de ubicación.\n- [x] Estimar desarrollo del componente APK policial en **70 %** (estimación de software, no readiness institucional).\n- [ ] Siguiente tarea: comparar rutas y payloads móviles con el backend actual y completar solo una brecha que tenga endpoint/permiso real. No inventar cierre de emergencia móvil.\n- [ ] No copiar plataformas generadas ni distribuir el APK de CI como release; esperar IDs aprobados, Firebase, host, firma y validación de seguridad.\n
+
+## App policial — hacer verificable el arranque sin Firebase (2026-12-29)
+- [x] Capturar fallo de inicialización Firebase antes de `runApp()` y mostrar pantalla de bloqueo informativa.
+- [x] Evitar que un fallo de inicialización del servicio de seguimiento impida abrir la app.
+- [x] Añadir prueba widget para la pantalla bloqueada sin Firebase.
+- [ ] Validar el cambio con CI completo (analyze, tests y APK debug); no distribuir antes del resultado.
+- [ ] Para prueba funcional real: incorporar Firebase policial y host HTTPS aprobados, luego generar nuevo APK configurado.
