@@ -843,3 +843,13 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Dashboard/E2E: no hay evidencia de entorno de simulación conectado que complete ciudadano → Dashboard → unidad policial. No declarar probado.
 - Identidad/biometría: cédula, imágenes de documento, selfie, prueba de vida y voz deben representarse con datos ficticios y estados simulados en la demo; no recolectar biometría real. El expediente único completo sigue pendiente.
 - Entrega: no entregar APKs como demo integrada hasta que ambas apps y Dashboard superen pruebas E2E aisladas y se inspeccione que no transmiten datos a servicios institucionales.
+
+
+## Acceso policial demo local — verificación pendiente 2026-12-29
+
+- Código y pantallas ya añadidos en la rama integration/orionpy-unified-import. El arranque inicial no inicializa Firebase; el acceso institucional solo lo hace tras selección explícita.
+- El registro restringe códigos a DEMO-* y correos a @demo.invalid para evitar confundir identidades ficticias con agentes reales.
+- El modo demo usa almacenamiento local seguro; no invoca FCM, GPS, Socket.IO, PoliceApiClient ni servidor. La pantalla de inicio demo indica que la simulación de asignaciones/estados todavía no está conectada.
+- CI run 52552322282: scaffold PASS, Flutter deps PASS, analyze PASS; 35 tests PASS y 1 test preexistente falló porque esperaba el texto anterior de la pantalla de bloqueo institucional. La aserción se actualizó en commit 874adb9784b1679e4c8b02fe62bb3a2f808734af.
+- CI run 52552581322 está en curso para validar el estado corregido. No declarar esta tarea verificada ni generar APK hasta resultado terminal.
+- El digest SHA-256 con sal implementado es exclusivo para las cuentas ficticias de demo y no constituye autenticación de producción. Firebase institucional continúa siendo la vía productiva.
