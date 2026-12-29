@@ -860,3 +860,11 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - La pantalla policial demo ahora presenta una asignación enteramente ficticia y transiciones locales. Esto no equivale a recibir un despacho del Dashboard.
 - La nueva implementación aún debe pasar CI. No entregar el artefacto anterior como prueba de operaciones, porque no contiene esta última iteración.
 - La integración compartida continúa bloqueada por falta de backend/host HTTPS de pruebas autorizado y Firebase policial de pruebas. Mantener el modo institucional fail-closed; no inventar host, credenciales ni identidades.
+
+
+## App policial demo — CI de operaciones locales aprobado (2026-12-29)
+- Workflow run 52555218102 terminó SUCCESS para el commit 1ff13e9a5f1cff6f26c2e9ffebf85d34d1b4dfc0.
+- Scaffold original, bootstrap Android/iOS en workspace CI, resolución de dependencias, flutter analyze, suite flutter test y build Android debug APK: SUCCESS.
+- Artifact publicado: police-native-platforms-review (ID 18159007603), 80.686.803 bytes, SHA-256 3291c21fc966bda49e87efa7f1026c549bfd83508736aaf128ed4ded97025c2e; expiración 2027-01-05.
+- Esto valida compilación Android debug y operaciones demo locales cubiertas por tests; no valida Firebase policial, servidor institucional, despacho real, GPS/FCM, iOS compilado ni flujo E2E ciudadano→Dashboard→policía.
+- El artefacto es de validación debug, no release firmada ni entregable para operación.
