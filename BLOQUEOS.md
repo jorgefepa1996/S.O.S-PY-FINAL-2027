@@ -799,3 +799,15 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Run `52538420151` terminó FAILURE en `flutter analyze`: `Undefined name 'TextField'` en `test/police_server_config_test.dart:48`; por `set -e`, tests, APK y artefacto quedaron omitidos.
 - Se corrigió añadiendo el import de `package:flutter/material.dart` en commit `1330b71812b015e6a3475ea02b835db52d9de641`.
 - Pendiente un nuevo CI terminal. No hay APK nueva aprobada por este cambio; Firebase policial y host HTTPS institucional siguen siendo bloqueos para login/operación.
+
+
+## Registro ciudadano y APK E2E de demostración — 2026-12-29
+
+- **Causa técnica probable confirmada en código:** el registro depende de una lectura Firestore previa a crear Firebase Auth. Un rechazo de reglas o fallo de red impide crear la cuenta. Si falla la escritura del perfil después de crear Auth, queda una cuenta Auth sin perfil y el siguiente intento puede chocar con correo ya utilizado.
+- **Causa runtime exacta aún no demostrada:** no hay logs del dispositivo/Firebase ni reglas Firestore desplegadas disponibles en el repositorio. No afirmar que una de las dos ramas sea el fallo observado hasta obtener esa evidencia.
+- **Login:** la pantalla permite CI, no correo visible; el servicio busca el email en Firestore y recurre a `<CI>@panicbutton.com` si la consulta falla. Esto puede impedir acceso a cuentas registradas con correo distinto al legacy.
+- **Recuperación:** `sendCustomPasswordReset` usa `re_placeholder` como fallback y remitente `onboarding@resend.dev`; no se considera lista para recuperación real.
+- **Modo demo:** existe un booleano local de simulación, pero no está conectado a Auth/registro ni a la transmisión. No generar APK demo hasta aislar explícitamente Firebase, Socket.IO, FCM y eventos SOS.
+- **Reglas Firebase:** no se encontró archivo de reglas Firestore en esta rama. Se requiere consultar las reglas desplegadas desde la consola del proyecto; no inventarlas.
+- **Prueba integral:** no hay evidencia aún de un backend HTTPS de pruebas ni de un proyecto Firebase de pruebas separado. Se necesita ese entorno para verificar ciudadano → backend → dashboard → asignación/recepción policial sin tocar 911 real.
+- **Estado:** no se modificó código ni se generó APK en esta auditoría. Continuar con una corrección atómica después de obtener la evidencia de reglas/entorno.
