@@ -825,3 +825,12 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - No se considera validada hasta que analyze, tests y build APK terminen SUCCESS.
 - El modo demo aún depende del flag local `isSimulationMode`; esta iteración no añadió todavía un control visible para activarlo desde la app.
 - No instalar ni distribuir APK de esta iteración como demo integral: el aislamiento de las acciones SOS/home y la recepción extremo a extremo aún no se han validado.
+
+
+## Condiciones de entrega demo — identidad y simulación E2E (2026-12-29)
+
+- La selección visible de modo demo se añadió a la app ciudadana; su validación CI está pendiente.
+- No entregar todavía APKs ni dashboard como paquete de prueba integral.
+- Requisitos pendientes de implementación y validación: captura de cédula/documento, selfie con mapeo facial y prueba de vida, huella de voz asociada al expediente único; flujo E2E simulado y aislado entre app ciudadana, dashboard/backend y app policial.
+- No existe en este momento evidencia de que estas funciones biométricas estén implementadas en el flujo demo ni de que el E2E completo funcione.
+- La demostración debe usar datos sintéticos y almacenamiento/servidor aislado, sin notificar al 911 ni utilizar cuentas o endpoints institucionales reales.
