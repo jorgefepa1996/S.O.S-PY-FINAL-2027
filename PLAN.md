@@ -1262,3 +1262,16 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - Auditoría app policial: main.dart bloquea el acceso si Firebase no inicializa; PoliceLogin exige host HTTPS autorizado y Firebase Auth. No hay ruta demo local, alta ficticia ni operaciones simuladas. La APK de validación previa no satisface el requisito de demo autónoma.
 - Siguiente tarea atómica: diseñar e implementar el punto de entrada de demo policial, aislado de Firebase, FCM, Socket.IO, GPS y endpoints reales, con pruebas de autenticación local ficticia. No habilitar cuentas demo para despacho real.
 - Pendiente después: demo SOS ciudadano, backend/dashboard de simulación, asignación y estados policiales, E2E aislado, expediente ficticio con cédula/documento/selfie/prueba de vida/voz, inspección de APKs y entrega.
+
+
+## Acceso policial demo local — 2026-12-29
+
+- [x] Separar el arranque: abrir S.O.S-PY no inicializa Firebase, FCM, GPS ni Socket.IO.
+- [x] Agregar selector entre MODO DEMOSTRACIÓN y ACCESO INSTITUCIONAL; Firebase y seguimiento se inicializan únicamente al elegir el acceso institucional.
+- [x] Crear servicio de cuenta demo local con almacenamiento seguro del dispositivo, código DEMO-, correo @demo.invalid, validación de contraseña, login por código/correo y logout.
+- [x] Crear pantallas de registro, ingreso y panel local demo. La pantalla declara que todavía no hay asignaciones ni despacho; no simula que recibió una emergencia.
+- [x] Agregar pruebas unitarias del servicio y pruebas widget de entrada/aislamiento.
+- [x] Ajustar el validador del scaffold: conserva los 18 archivos originales requeridos y permite archivos nuevos únicamente en lib/ y test/.
+- [ ] Validación CI final pendiente: run 52552581322, commit 874adb9784b1679e4c8b02fe62bb3a2f808734af. Run anterior 52552322282 tuvo analyze SUCCESS y 35 tests SUCCESS, pero 1 test preexistente falló por una expectativa textual desactualizada; se actualizó esa aserción y se lanzó nueva ejecución.
+- [ ] Inspeccionar resultado de analyze/tests/build Android del run final antes de cerrar la tarea.
+- Límite deliberado: la contraseña se almacena como digest con sal en el almacenamiento seguro y solo para identidades ficticias demo. No reutilizar este mecanismo para autenticación de producción; producción seguirá usando Firebase institucional.
