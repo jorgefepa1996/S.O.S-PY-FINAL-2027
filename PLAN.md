@@ -1293,3 +1293,12 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - Artifact publicado: police-native-platforms-review (ID 18159007603), 80.686.803 bytes, SHA-256 3291c21fc966bda49e87efa7f1026c549bfd83508736aaf128ed4ded97025c2e; expiración 2027-01-05.
 - Esto valida compilación Android debug y operaciones demo locales cubiertas por tests; no valida Firebase policial, servidor institucional, despacho real, GPS/FCM, iOS compilado ni flujo E2E ciudadano→Dashboard→policía.
 - El artefacto es de validación debug, no release firmada ni entregable para operación.
+
+
+## Prueba de persistencia del despacho ciudadano→policía — 2026-12-29
+- Se añadió `dashboard/emergency-dashboard-master/tests/dispatch_persistence.integration.test.js` con base SQLite temporal y datos ficticios: persistencia de SOS, lectura tipo Dashboard, alta/vinculación de unidad, asignación, bandeja policial, ACK auditado, transiciones `en_route` y `on_scene`, rechazo de regresión y lectura final del Dashboard.
+- Se añadió el comando `npm run test:dispatch-integration` y se incorporó al workflow `.github/workflows/backend-dependencies.yml`, incluyendo path trigger y `node --check`.
+- Primer CI con la nueva prueba: run 52557114476 FAILURE en una aserción de test, no en la base ni en las transiciones. La prueba leyó `event.type`, pero el contrato real de `getEmergencyEvents` devuelve `event.event_type`. Se corrigió la aserción en commit 88ca255f007abb32e7c238e9c79d89c3e3259b7f.
+- Segundo CI para la corrección: run 52557316806 en curso al registrar esta nota. No marcar la prueba como verificada hasta que este run confirme SUCCESS.
+- Alcance exacto: integración de persistencia SQLite entre operaciones de emergencia, asignación policial y estados. Aún NO prueba HTTP/Socket.IO real, autenticación Firebase real, FCM, ni las pantallas móviles; la E2E de extremo a extremo sigue pendiente.
+- Sin despliegue, sin contacto con 911 real, sin cambios en `main`.
