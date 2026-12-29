@@ -793,3 +793,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - En la rama de integración se corrigió el arranque: ahora presenta pantalla de configuración institucional pendiente y bloquea login/operación cuando Firebase no inicializa. Se añadió test widget; pendiente CI.
 - Una vez aprobado el nuevo CI, solo se podrá realizar prueba de apertura y visualización de la pantalla de bloqueo mientras falte Firebase.
 - Login, asignaciones, Socket.IO, FCM y GPS contra backend no se pueden probar funcionalmente hasta recibir Firebase policial oficial, host HTTPS autorizado y una cuenta institucional de prueba.
+
+
+## CI app policial — fallo puntual corregido (2026-12-29)
+- Run `52538420151` terminó FAILURE en `flutter analyze`: `Undefined name 'TextField'` en `test/police_server_config_test.dart:48`; por `set -e`, tests, APK y artefacto quedaron omitidos.
+- Se corrigió añadiendo el import de `package:flutter/material.dart` en commit `1330b71812b015e6a3475ea02b835db52d9de641`.
+- Pendiente un nuevo CI terminal. No hay APK nueva aprobada por este cambio; Firebase policial y host HTTPS institucional siguen siendo bloqueos para login/operación.
