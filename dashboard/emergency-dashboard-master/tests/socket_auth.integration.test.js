@@ -51,7 +51,12 @@ async function main() {
     ['inactive-test-token-0123456789', { uid: 'inactive-police-uid', exp: 1900000000 }]
   ]);
   const verifyFirebaseIdToken = async token => {
-    if (typeof token !== 'string' || !identities.has(token)) {
+    if (typeof token !== 'string' || !token.trim()) {
+      const error = new Error('Firebase token missing');
+      error.code = 'auth/argument-error';
+      throw error;
+    }
+    if (!identities.has(token)) {
       const error = new Error('Firebase token rejected');
       error.code = 'auth/invalid-token';
       throw error;
@@ -66,11 +71,11 @@ async function main() {
 
   io.of('/mobile').use(createMobileSocketAuthMiddleware({ verifyFirebaseIdToken }));
   io.of('/mobile').on('connection', socket => {
-    socket.emit('authenticated_identity', socket.data.mobileUser);
+    socket.on('request_identity', () => socket.emit('authenticated_identity', socket.data.mobileUser));
   });
   io.of('/police').use(createPoliceSocketAuthMiddleware({ verifyFirebaseIdToken, getPoliceUnitForAgent }));
   io.of('/police').on('connection', socket => {
-    socket.emit('authenticated_identity', socket.data.policeAgent);
+    socket.on('request_identity', () => socket.emit('authenticated_identity', socket.data.policeAgent));
   });
 
   try {
@@ -79,15 +84,21 @@ async function main() {
 
     await expectConnectionError(url, '/mobile', null, 'MOBILE_AUTH_REQUIRED');
     await expectConnectionError(url, '/mobile', 'untrusted-token-0123456789', 'MOBILE_AUTH_INVALID');
-    const citizen = await connect(url, '/mobile', 'citizen-test-token-0123456789');
-    const citizenIdentity = await new Promise(resolve => citizen.once('authenticated_identity', resolve));
+    const citizen = createClient(url + '/mobile', { auth: { firebaseIdToken: 'citizen-test-token-0123456789' }, transports: ['websocket'], reconnection: false });
+    const citizenIdentityPromise = new Promise(resolve => citizen.once('authenticated_identity', resolve));
+    await new Promise((resolve, reject) => { citizen.once('connect', resolve); citizen.once('connect_error', reject); });
+    citizen.emit('request_identity');
+    const citizenIdentity = await citizenIdentityPromise;
     assert.deepEqual(citizenIdentity, { uid: 'citizen-test-uid', email: 'citizen@example.test' });
     citizen.close();
 
     await expectConnectionError(url, '/police', null, 'POLICE_AUTH_INVALID');
     await expectConnectionError(url, '/police', 'inactive-test-token-0123456789', 'POLICE_UNIT_NOT_ACTIVE');
-    const police = await connect(url, '/police', 'police-test-token-0123456789');
-    const policeIdentity = await new Promise(resolve => police.once('authenticated_identity', resolve));
+    const police = createClient(url + '/police', { auth: { firebaseIdToken: 'police-test-token-0123456789' }, transports: ['websocket'], reconnection: false });
+    const policeIdentityPromise = new Promise(resolve => police.once('authenticated_identity', resolve));
+    await new Promise((resolve, reject) => { police.once('connect', resolve); police.once('connect_error', reject); });
+    police.emit('request_identity');
+    const policeIdentity = await policeIdentityPromise;
     assert.deepEqual(policeIdentity, { uid: 'police-test-uid', unitId: 'unit-demo-001' });
     police.close();
 
