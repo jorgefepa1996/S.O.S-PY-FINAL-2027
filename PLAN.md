@@ -1158,3 +1158,26 @@ Cada iteración implementa una mejora funcional concreta con test asociado, corr
 - [x] Run `52538420151` identificó un único error de análisis: `TextField` no estaba importado en `test/police_server_config_test.dart`.
 - [x] Añadido `package:flutter/material.dart` al test para resolver el símbolo del widget.
 - [ ] Ejecutar CI posterior al commit `1330b71812b015e6a3475ea02b835db52d9de641`; analyze, tests y APK aún no están verificados.
+
+
+## Auditoría técnica del registro ciudadano y preparación E2E demo — 2026-12-29
+
+**Estado:** auditoría estática completada; no se modificó código ni se probó contra Firebase desplegado.
+
+### Hallazgos confirmados en el código
+- El registro consulta primero `users` en Firestore por `dni`. Si esa lectura falla por reglas, red o configuración, la ejecución se detiene antes de crear Firebase Auth.
+- Después crea la cuenta en Firebase Auth y escribe el perfil en `users/{uid}`. Si la escritura Firestore falla, la cuenta Auth ya existe pero el formulario muestra error: queda una cuenta huérfana y el reintento puede responder `email-already-in-use`.
+- El registro local no activa el modo demo. `StorageService.isSimulationMode` existe, pero el flujo de registro/autenticación no lo consulta. `firebaseEnabled=false` tampoco evita las llamadas a Firebase Auth/Firestore.
+- La pantalla de login pide CI; el servicio resuelve el correo mediante una consulta Firestore. Si esa consulta falla, intenta el correo legacy `<CI>@panicbutton.com`, que no corresponde necesariamente al correo introducido al registrarse.
+- La validación de email de la pantalla limita el TLD a 2–4 caracteres; direcciones válidas con TLD más largo pueden ser rechazadas.
+- La recuperación depende de consulta Firestore CI+email y de la Callable `sendCustomPasswordReset`. La Cloud Function contiene fallback `re_placeholder` y remitente de prueba `onboarding@resend.dev`; no hay evidencia de secreto/remitente de producción configurado.
+- La inicialización Firebase en `main.dart` captura errores, pero servicios posteriores siguen accediendo a Firebase; no existe un arranque demo autónomo probado.
+
+### Evidencia faltante / límites
+- No se encontró archivo de reglas Firestore versionado en el árbol de esta rama; las reglas realmente desplegadas deben inspeccionarse en Firebase Console.
+- No se ejecutó alta real, ni se dispone de logs de Firebase para identificar cuál de las causas explica el fallo observado en el dispositivo.
+- La integración E2E ciudadano → backend → app policial → dashboard aún requiere entorno de pruebas aislado, identidad Firebase de prueba, backend HTTPS de pruebas y configuración de la app policial. No se conectará a 911 real.
+- El backend ya contiene namespace móvil autenticado por Firebase, persistencia del evento `emergency_activated`, ACK correlacionado y notificación al dashboard. La app policial usa contratos autenticados distintos para recibir asignaciones; la ruta completa de asignación debe validarse en una prueba integrada, no inferirse de los tests unitarios.
+
+### Decisión
+No aplicar todavía una corrección funcional. La primera corrección debe aislar el alta de cuenta y garantizar un resultado coherente cuando falla la persistencia del perfil. Antes de ello, confirmar reglas Firebase desplegadas y definir entorno demo aislado. Mantener una corrección y una validación por iteración.
