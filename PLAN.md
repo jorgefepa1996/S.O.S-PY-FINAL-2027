@@ -1,3 +1,40 @@
+# PRIORIDAD MAESTRA VIGENTE — SIMULACIÓN INTEGRAL S.O.S-PY (2026-12-29)
+
+Esta sección prevalece sobre cualquier nota histórica que indique otro componente activo o contradiga el alcance de demostración solicitado.
+
+## Alcance y conteo correcto
+- 4 componentes principales de software: (1) app ciudadana, (2) app policial, (3) backend, (4) Dashboard.
+- 7 líneas transversales: (5) ORIÓN IA/asistencia operativa, (6) seguridad y ciberseguridad, (7) identidad documental y biometría, (8) infraestructura/servidores, (9) integración institucional, (10) comunicaciones y geolocalización, (11) pruebas/auditoría/despliegue.
+- Total: 11 líneas de trabajo, no 11 aplicaciones independientes. Identidad documental y biometría son parte de la base del registro y del expediente único; no son un agregado opcional ni una etapa para dejar al final.
+
+## Objetivo inmediato obligatorio: demostración funcional integrada
+Entregar dos APK de demostración (ciudadana y policial) y un Dashboard conectado a un entorno backend de simulación, usando exclusivamente datos ficticios:
+- Crear cuenta, iniciar/cerrar sesión y recuperar acceso en modo demo sin depender de Firebase institucional, SMS, correo real ni host 911.
+- Mostrar explícitamente MODO DEMOSTRACIÓN y separar almacenamiento, sesiones, tokens, notificaciones y endpoints del entorno institucional.
+- Permitir recorrer las pantallas y funciones existentes; las operaciones que no puedan ejecutarse localmente deben mostrarse como simulaciones explícitas, no como acciones reales.
+- Crear emergencias ficticias desde la app ciudadana y comprobar su recepción en Dashboard; simular asignación y estados de unidad desde la app policial/Dashboard conforme a contratos reales existentes.
+- Prohibido enviar SOS, coordenadas, FCM, Socket.IO o credenciales a servicios reales desde el modo demo. Nunca presentar cuentas ficticias como agentes o identidades verificadas.
+- El expediente demo debe contemplar los campos y etapas de identidad documental, rostro/prueba de vida y voz como datos ficticios o resultados simulados. No recolectar biometría real de personas para la demo.
+
+## Orden de ejecución
+1. Auditar y corregir la ruta ciudadana de registro/login/recuperación, y diseñar el aislamiento demo reutilizando dependencias presentes. Añadir pruebas unitarias antes de integrar pantallas.
+2. Integrar registro/login/recuperación demo en la app ciudadana y bloquear en modo demo cualquier transporte a Firebase, FCM, Socket.IO y backend real. Validar tests/analyze.
+3. Implementar modo demo aislado en la app policial: alta/login local ficticio, navegación y acciones operativas simuladas, sin exigir Firebase ni host institucional. Validar tests/analyze/build.
+4. Implementar/activar entorno backend de simulación y contratos de eventos compatibles con el Dashboard; sin exponer el backend institucional ni reutilizar credenciales reales.
+5. Conectar Dashboard al entorno demo y demostrar ciclo completo: alta/entrada ciudadana → emergencia ficticia → recepción Dashboard → asignación simulada → aceptación/en camino/en escena → cierre simulado.
+6. Ejecutar pruebas de integración/E2E, análisis y builds; inspeccionar ambas APK y verificar aislamiento de red y datos. Corregir todos los fallos antes de entregar.
+7. Incorporar la identidad visual acordada y completar las líneas transversales según dependencias y evidencias.
+8. Solo después de superar validaciones, entregar ambas APK y guía de ejecución de la simulación.
+
+## Reglas de avance
+- Una tarea atómica por iteración; revisar estado real antes de modificar; pruebas mínimas en cada cambio; actualizar PLAN/TODO/BLOQUEOS.
+- Mantener `main` intacta y trabajar en `integration/orionpy-unified-import`.
+- No afirmar función implementada/verificada por documentación o scaffold solamente. Estados: definida, en desarrollo, implementada, verificada.
+- No generar APK de entrega hasta que ambas apps y el Dashboard completen el flujo de simulación y se inspeccione el aislamiento.
+- La demo no reemplaza ni habilita el entorno institucional. Credenciales, host, Firebase, permisos y aprobaciones oficiales siguen siendo requisitos separados para producción.
+
+---
+
 ## Seguimiento adicional GPS policial — 2026-12-26
 
 - [x] Alinear la validación local del timestamp GPS con el backend: no admitir capturas a más de cinco minutos en el futuro.
