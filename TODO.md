@@ -921,3 +921,7 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - Segundo CI para la corrección: run 52557316806 en curso al registrar esta nota. No marcar la prueba como verificada hasta que este run confirme SUCCESS.
 - Alcance exacto: integración de persistencia SQLite entre operaciones de emergencia, asignación policial y estados. Aún NO prueba HTTP/Socket.IO real, autenticación Firebase real, FCM, ni las pantallas móviles; la E2E de extremo a extremo sigue pendiente.
 - Sin despliegue, sin contacto con 911 real, sin cambios en `main`.
+
+- [x] CI final run 52557316806 SUCCESS (commit de la prueba 88ca255f007abb32e7c238e9c79d89c3e3259b7f): `npm ci`, verificación SockJS, Firebase Admin 13.10.0, sintaxis JS, persistencia SQLite cierre/reapertura, nueva prueba de despacho persistente y contrato de mensajes móviles: SUCCESS.
+- [x] La aserción corregida usa `event.event_type`, campo real del contrato SQLite. La primera ejecución fallida se conserva como evidencia del defecto de test detectado y corregido.
+- [ ] Próximo alcance: prueba de integración HTTP/Socket.IO del servidor real con identidad Firebase de prueba/emulador y aislamiento total; no confundir la prueba SQLite ya aprobada con E2E de red.
