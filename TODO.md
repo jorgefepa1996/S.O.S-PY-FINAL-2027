@@ -895,3 +895,12 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Corregir el validador de scaffold para admitir nuevos archivos de código/pruebas sin perder los archivos originales.
 - [ ] CI run 52552581322: scaffold, dependencias, analyze y tests SUCCESS; build Android debug continúa IN_PROGRESS. Pendiente resultado terminal del build/artifact.
 - [ ] Después de cerrar esta tarea, implementar el panel de operaciones policiales simuladas y conectarlo al Dashboard de pruebas.
+
+
+## Operaciones policiales demo locales — 2026-12-29
+- [x] Cerrar run 52553138150 sobre commit 4d6e9da965e8d2eab11622d54d80cf7e7e935ba3: SUCCESS en scaffold, dependencias, analyze, pruebas, build Android debug y artefacto.
+- [x] Crear servicio local de asignación ficticia y transiciones ordenadas assigned → accepted → enRoute → onScene.
+- [x] Incorporar controles de aceptación, en camino y en escena en el panel policial demo.
+- [x] Añadir pruebas de máquina de estados para recorrido válido, saltos inválidos, ausencia de asignación y reset.
+- [ ] Validar el nuevo commit con CI completo (analyze, tests y APK).
+- [ ] Luego implementar el entorno backend/dashboard de simulación con datos ficticios y contratos existentes.
