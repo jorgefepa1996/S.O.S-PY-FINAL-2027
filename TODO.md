@@ -882,3 +882,16 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Implementar y validar simulación SOS ciudadana → Dashboard → asignación → app policial.
 - [ ] Completar expediente ficticio de identidad/documento/selfie/prueba de vida/voz y sus pruebas.
 - [ ] Inspeccionar APKs y entregar solo tras E2E completo y verificación de aislamiento.
+
+
+## Tarea: acceso policial demo local — seguimiento 2026-12-29
+
+- [x] Añadir selector de entorno demo/institucional.
+- [x] No inicializar Firebase ni servicios operativos durante el arranque ni al entrar en demo.
+- [x] Crear registro local con identificador DEMO- y correo @demo.invalid.
+- [x] Crear login por código o correo, logout y persistencia local del perfil demo.
+- [x] Añadir pruebas de registro, rechazo de identidad real, login, contraseña incorrecta, logout y ausencia de contraseña en claro.
+- [x] Añadir pruebas widget para entrada demo sin Firebase.
+- [x] Corregir el validador de scaffold para admitir nuevos archivos de código/pruebas sin perder los archivos originales.
+- [ ] Confirmar CI run 52552581322: analyze/tests/build APK.
+- [ ] Después de cerrar esta tarea, implementar el panel de operaciones policiales simuladas y conectarlo al Dashboard de pruebas.
