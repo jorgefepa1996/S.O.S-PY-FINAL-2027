@@ -44,3 +44,9 @@ La compilación permanece inoperativa hasta que la institución proporcione el d
 - Si falta el host oficial o no coincide con la allowlist, el acceso queda bloqueado antes de autenticar al agente. No se envía ningún Firebase ID token a un host ingresado por el usuario.
 - La validación exacta de host es una barrera de configuración del cliente, no sustituye la validación TLS del sistema operativo, la seguridad del backend ni la aprobación del pipeline que genera el binario.
 - Los tests de `PoliceServerConfig` cubren HTTP, host no autorizado, userinfo, puertos alternativos, rutas, query y fragmentos.
+
+
+## Arranque seguro sin Firebase institucional
+- Si `Firebase.initializeApp()` falla porque falta la configuración oficial, la app muestra una pantalla de bloqueo informativa en lugar de cerrarse antes de `runApp()`.
+- Esa pantalla solo permite validar apertura y renderizado; no habilita login, asignaciones ni operación sin Firebase y host HTTPS institucionales.
+- Los errores de inicialización del servicio de seguimiento se registran sin impedir mostrar la pantalla de acceso; el seguimiento debe validarse por separado.
