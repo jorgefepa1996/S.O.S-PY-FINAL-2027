@@ -45,7 +45,7 @@ void main() {
     ));
 
     expect(find.text('Configuración institucional pendiente'), findsOneWidget);
-    expect(find.textContaining('no iniciar sesión ni operar'), findsOneWidget);
+    expect(find.textContaining('El acceso institucional permanece bloqueado'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
   });
 }
