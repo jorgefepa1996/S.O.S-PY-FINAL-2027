@@ -817,3 +817,11 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - El backend ya persiste y difunde el SOS al dashboard, pero la app policial consulta asignaciones por unidad; la emergencia no se asigna automáticamente al móvil al recibirse.
 - Para probar recepción policial se requiere crear un agente y una unidad ficticios en la base de datos del entorno demo, autenticarlo con Firebase de pruebas y asignarle el SOS desde el dashboard.
 - No hay hostname HTTPS de pruebas aprobado ni Firebase policial de pruebas configurado. La APK policial debe seguir bloqueando conexiones sin allowlist; no se debe desactivar esa protección para facilitar la demo.
+
+
+## Autenticación demo ciudadana — validación y límites (2026-12-29)
+
+- Implementación publicada en rama `integration/orionpy-unified-import`; CI `52543779049` está en ejecución.
+- No se considera validada hasta que analyze, tests y build APK terminen SUCCESS.
+- El modo demo aún depende del flag local `isSimulationMode`; esta iteración no añadió todavía un control visible para activarlo desde la app.
+- No instalar ni distribuir APK de esta iteración como demo integral: el aislamiento de las acciones SOS/home y la recepción extremo a extremo aún no se han validado.
