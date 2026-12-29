@@ -1306,3 +1306,13 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - [x] CI final run 52557316806 SUCCESS (commit de la prueba 88ca255f007abb32e7c238e9c79d89c3e3259b7f): `npm ci`, verificación SockJS, Firebase Admin 13.10.0, sintaxis JS, persistencia SQLite cierre/reapertura, nueva prueba de despacho persistente y contrato de mensajes móviles: SUCCESS.
 - [x] La aserción corregida usa `event.event_type`, campo real del contrato SQLite. La primera ejecución fallida se conserva como evidencia del defecto de test detectado y corregido.
 - [ ] Próximo alcance: prueba de integración HTTP/Socket.IO del servidor real con identidad Firebase de prueba/emulador y aislamiento total; no confundir la prueba SQLite ya aprobada con E2E de red.
+
+
+## Validación HTTP real del Dashboard — 2026-12-29
+- [x] Añadida `tests/dashboard_http_dispatch.integration.test.js`: crea SQLite temporal, inicia `server.js` real en loopback, verifica rechazo HTTP 401 sin sesión, autentica administrador de prueba, asigna una unidad por `POST /api/emergencies/:id/assign-unit` y comprueba la asignación mediante `GET /api/emergencies/:id/units`.
+- [x] Añadido comando `npm run test:dashboard-http` y paso dedicado al workflow `.github/workflows/backend-dependencies.yml`.
+- [x] GitHub Actions run `52558703064`, commit `d199966b188ef42452880bac1ef411db12dd0c39`: SUCCESS. Instalación reproducible, sintaxis, persistencia SQLite, prueba de despacho persistente, nueva prueba HTTP autenticada, contrato móvil y pasos de auditoría de dependencias: SUCCESS.
+- [x] La prueba HTTP usa solo loopback y datos/credenciales ficticios; no contacta Firebase, FCM, dispositivos ni servidor institucional.
+- [ ] Sigue pendiente la integración real de red del canal ciudadano Socket.IO `/mobile`, autenticación Firebase de prueba/emulador y canal policial `/police`; no declarar E2E completa. El backend aún no tiene un seam de inyección para el verificador Firebase, por lo que el próximo paso es diseñar una inyección exclusiva de pruebas, fail-closed y sin alterar la verificación productiva.
+- [ ] Aún no se ha probado el flujo desde las APK ni la recepción en pantallas móviles.
+- Sin cambios en `main`, sin despliegue y sin tráfico al 911 real.
