@@ -96,7 +96,7 @@ class _PoliceDemoHomeScreenState extends State<PoliceDemoHomeScreen> {
   void _advance(PoliceDemoAssignment Function() action) {
     try { setState(action); }
     on StateError catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message.toString())));
     }
   }
 
