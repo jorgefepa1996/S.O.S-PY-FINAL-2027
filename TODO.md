@@ -822,3 +822,8 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Añadir prueba widget para la pantalla bloqueada sin Firebase.
 - [ ] Validar el cambio con CI completo (analyze, tests y APK debug); no distribuir antes del resultado.
 - [ ] Para prueba funcional real: incorporar Firebase policial y host HTTPS aprobados, luego generar nuevo APK configurado.
+
+
+## Corrección puntual del test de arranque policial — 2026-12-29
+- [x] Añadir import Material para `TextField` en `police_server_config_test.dart`.
+- [ ] Confirmar CI completo en el nuevo commit antes de entregar APK para inspección.
