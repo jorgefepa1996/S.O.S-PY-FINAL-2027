@@ -1239,3 +1239,16 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - Se añadieron pruebas automatizadas de persistencia, login por CI/correo, duplicados, contraseña incorrecta y ausencia de contraseña en claro.
 - Limitación de esta iteración: falta un control visible para activar el modo demo en la interfaz y completar el aislamiento de acciones SOS dentro de las pantallas operativas. No se declara APK demo lista.
 - CI run `52543779049` está en ejecución; el cierre depende de analyze, tests y build APK.
+
+
+## Segunda iteración — entrada visible al modo demo ciudadano (2026-12-29)
+
+**Estado: implementada en rama; pendiente CI.**
+
+- La pantalla de acceso ahora permite activar/desactivar explícitamente el modo demostración.
+- Al activar, muestra una advertencia visible de uso exclusivo de datos ficticios.
+- El registro indica que la cédula es ficticia y no se consulta contra bases oficiales.
+- En modo demo, recuperación por correo queda desactivada y el login no inicia el servicio de fondo SOS.
+- La salida del modo demo cierra la sesión demo y limpia el perfil local antes de volver al modo institucional.
+- Requisito de aceptación global antes de entregar APKs/dashboard: registro de cédula, captura de documento, selfie con mapeo facial y prueba de vida, huella de voz asociada al mismo expediente; y simulación E2E aislada ciudadano → dashboard → app policial con confirmación y cambios de estado. Ningún flujo de demo puede contactar al 911 ni transmitir a infraestructura institucional.
+- Estos requisitos son criterios de entrega, no se declaran implementados por esta iteración.
