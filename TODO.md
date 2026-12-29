@@ -840,3 +840,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Implementar modo demo separado para app ciudadana y app policial, sin tokens ni mensajes a servicios reales.
 - [ ] Configurar entorno E2E aislado (Firebase de prueba, backend HTTPS de prueba, dashboard de prueba).
 - [ ] Verificar evento ciudadano, ACK backend, visualización dashboard y recepción/asignación policial antes de generar APKs para prueba del usuario.
+
+
+### Cierre de auditoría del recorrido ciudadano–policía–dashboard
+- [x] Confirmar estáticamente el evento SOS ciudadano, autenticación Firebase, persistencia SQLite, ACK y difusión al dashboard.
+- [x] Confirmar que la asignación policial actual requiere acción autorizada del dashboard; no es automática.
+- [ ] Preparar una unidad/agente ficticios en entorno aislado y verificar que la asignación aparece en la app policial.
