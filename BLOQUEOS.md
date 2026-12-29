@@ -834,3 +834,12 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Requisitos pendientes de implementación y validación: captura de cédula/documento, selfie con mapeo facial y prueba de vida, huella de voz asociada al expediente único; flujo E2E simulado y aislado entre app ciudadana, dashboard/backend y app policial.
 - No existe en este momento evidencia de que estas funciones biométricas estén implementadas en el flujo demo ni de que el E2E completo funcione.
 - La demostración debe usar datos sintéticos y almacenamiento/servidor aislado, sin notificar al 911 ni utilizar cuentas o endpoints institucionales reales.
+
+
+## Bloqueos vigentes para entregar demo integral — 2026-12-29
+
+- Ciudadana: CI run 52544617470 terminó SUCCESS, incluyendo analyze, tests, build Android debug y publicación del artifact. El artifact todavía no se inspeccionó ni se entrega como APK aprobada. El servicio demo usa almacenamiento local; su mecanismo de derivación de contraseña es específico de demo y no debe reutilizarse en producción.
+- Policial: no existe modo demo. Si Firebase institucional no inicializa, main.dart presenta PoliceStartupBlocked; si inicializa, el acceso sigue exigiendo Firebase Auth y host HTTPS autorizado. No crear credenciales ni host ficticios para saltar ese control institucional.
+- Dashboard/E2E: no hay evidencia de entorno de simulación conectado que complete ciudadano → Dashboard → unidad policial. No declarar probado.
+- Identidad/biometría: cédula, imágenes de documento, selfie, prueba de vida y voz deben representarse con datos ficticios y estados simulados en la demo; no recolectar biometría real. El expediente único completo sigue pendiente.
+- Entrega: no entregar APKs como demo integrada hasta que ambas apps y Dashboard superen pruebas E2E aisladas y se inspeccione que no transmiten datos a servicios institucionales.
