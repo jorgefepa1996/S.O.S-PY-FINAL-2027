@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import '../lib/main.dart';
 import 'package:sospy_police_response/police_server_config.dart';
 
 void main() {
@@ -35,5 +36,15 @@ void main() {
         expect(PoliceServerConfig.validate(value, allowlist), isNull, reason: value);
       }
     });
+  });
+
+  testWidgets('muestra una pantalla segura cuando falta Firebase institucional', (tester) async {
+    await tester.pumpWidget(const PoliceApp(
+      startupError: 'Firebase institucional no está configurado.',
+    ));
+
+    expect(find.text('Configuración institucional pendiente'), findsOneWidget);
+    expect(find.textContaining('no iniciar sesión ni operar'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 }
