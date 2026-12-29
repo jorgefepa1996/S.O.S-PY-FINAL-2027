@@ -15,18 +15,78 @@ import 'police_session.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  await PoliceBackgroundTracking.initialize();
-  runApp(const PoliceApp());
+  String? startupError;
+  try {
+    await Firebase.initializeApp();
+  } catch (error) {
+    startupError = 'Firebase institucional no está configurado. Se requiere el archivo oficial de la aplicación policial antes de iniciar sesión.';
+    debugPrint('Inicialización Firebase policial pendiente: $error');
+  }
+
+  if (startupError == null) {
+    try {
+      await PoliceBackgroundTracking.initialize();
+    } catch (error) {
+      // Un fallo del servicio de ubicación no debe impedir mostrar el acceso.
+      debugPrint('Inicialización del seguimiento policial pendiente: $error');
+    }
+  }
+
+  runApp(PoliceApp(startupError: startupError));
 }
 
 class PoliceApp extends StatelessWidget {
-  const PoliceApp({super.key});
+  const PoliceApp({super.key, this.startupError});
+
+  final String? startupError;
+
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'S.O.S-PY · 911 Policía Nacional del Paraguay', debugShowCheckedModeBanner: false,
     theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff123b5d), brightness: Brightness.dark), useMaterial3: true),
-    home: const PoliceLogin(),
+    home: startupError == null
+        ? const PoliceLogin()
+        : PoliceStartupBlocked(message: startupError!),
+  );
+}
+
+class PoliceStartupBlocked extends StatelessWidget {
+  const PoliceStartupBlocked({super.key, required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('S.O.S-PY · 911 Policía Nacional del Paraguay')),
+    body: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.lock_outline, size: 64),
+              const SizedBox(height: 18),
+              Text(
+                'Configuración institucional pendiente',
+                style: Theme.of(context).textTheme.titleLarge,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              Text(message, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              const Text(
+                'Esta compilación permite comprobar la apertura de la aplicación, '
+                'pero no iniciar sesión ni operar hasta recibir la configuración '
+                'Firebase oficial. No se utilizan credenciales de prueba.',
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
   );
 }
 
