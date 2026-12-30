@@ -32,14 +32,18 @@ void main() {
       MaterialApp(home: PoliceDemoAuthScreen(service: service)),
     );
 
+    // Cambia explícitamente de ingreso a registro antes de completar el formulario.
     await tester.tap(find.text('Crear una cuenta policial ficticia'));
     await tester.pumpAndSettle();
+    expect(find.text('Crear agente ficticio'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNWidgets(4));
 
     await tester.enterText(find.byType(TextFormField).at(0), 'Agente Prueba');
     await tester.enterText(find.byType(TextFormField).at(1), 'DEMO-101');
     await tester.enterText(find.byType(TextFormField).at(2), 'agente101@demo.invalid');
     await tester.enterText(find.byType(TextFormField).at(3), 'clave123');
-    await tester.tap(find.text('Crear cuenta ficticia'));
+    await tester.ensureVisible(find.byType(FilledButton));
+    await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
 
     expect(find.text('MODO DEMOSTRACIÓN · OFFLINE'), findsOneWidget);
