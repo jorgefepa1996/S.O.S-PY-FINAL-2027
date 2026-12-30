@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 
 type Backup = { filename: string; sizeBytes: number; createdAt: string };
@@ -16,7 +16,7 @@ const BackupManager: React.FC = () => {
   const [evidenceCreating,setEvidenceCreating] = useState(false);
   const [manifestText,setManifestText] = useState('');
   const headers = () => ({ Authorization:`Bearer ${localStorage.getItem('sospyToken') || ''}`, 'Content-Type':'application/json' });
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true); setError('');
     try {
       const [dbResponse,evidenceResponse]=await Promise.all([fetch('/api/system/backups',{headers:headers()}),fetch('/api/system/backups/evidence',{headers:headers()})]);
@@ -27,8 +27,8 @@ const BackupManager: React.FC = () => {
     }
     catch(err){setError(err instanceof Error?err.message:'Error consultando respaldos');}
     finally{setLoading(false);}
-  };
-  useEffect(()=>{void load();},[]);
+  }, []);
+  useEffect(()=>{void load();},[load]);
   const createBackup = async () => {
     if(creating)return; setCreating(true); setError(''); setNotice('');
     try { const response=await fetch('/api/system/backups',{method:'POST',headers:headers(),body:JSON.stringify({})}); const data=await response.json().catch(()=>({})); if(!response.ok)throw new Error(data.error||'No se pudo crear el respaldo'); setNotice(`Respaldo creado: ${data.filename}`); await load(); }
