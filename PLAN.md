@@ -1369,3 +1369,10 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - [x] Run `52696359021` finalizó FAILURE; los logs identificaron una inserción corrupta de `resetPassword()` dentro de la clase `DemoCitizenAuthService`, con código de `currentProfile()`/ `signOut()` intercalado en la expresión de validación.
 - [x] Se reconstruyó la estructura del método de recuperación y se mantuvieron sus validaciones CI/correo, cambio de salt/hash y cierre de sesión anterior.
 - [ ] Pendiente CI posterior al arreglo: `flutter analyze`, `flutter test`, compilación Android y publicación/inspección del artefacto APK. No conectar todavía la recuperación a la pantalla de login.
+
+
+## Validación de recuperación demo — 2026-12-30 (iteración siguiente)
+- [x] Run `52697206769`: análisis SUCCESS, compilación Android SUCCESS y publicación del artefacto SUCCESS; tests FAILURE (40 pasaron, 1 falló).
+- [x] Se identificó que el test esperaba incorrectamente que la contraseña original dejara de funcionar tras rechazar una recuperación con CI/correo no coincidentes. La expectativa correcta es conservar la contraseña original y rechazar la nueva.
+- [x] Corregida únicamente la prueba para verificar ambos comportamientos.
+- [ ] Pendiente nuevo CI: análisis, 41 pruebas, compilación APK, publicación y validación final. No conectar recuperación a la UI hasta que todo esté SUCCESS.
