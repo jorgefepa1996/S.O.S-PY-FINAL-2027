@@ -1,3 +1,11 @@
+## Dashboard — validación y captura visual pendientes (2026-12-30)
+- El nuevo workflow `Dashboard web validation` (run `52784747870`) está en cola; hasta que termine no se declara aprobada la instalación, los tests ni el build.
+- El script heredado `capture-dashboard-screenshot.js` requiere `puppeteer`, pero `package.json` no declara esa dependencia. No ejecutarlo ni añadir dependencia a ciegas; preferir la infraestructura Playwright ya declarada o corregir el mecanismo con evidencia.
+- El README heredado menciona credenciales `admin/admin123` como ejemplo de acceso. No utilizarlas en un entorno expuesto ni tratarlas como credenciales institucionales; la demostración visual debe usar un entorno aislado y datos ficticios.
+- La IA ya tiene componente frontend y módulos de política/pruebas en el repositorio. Su conexión operacional y sus fuentes autorizadas deben auditarse por separado; no afirmar que una IA productiva está conectada solo por existir la pantalla.
+
+---
+
 ## App policial — bloqueos de CI resueltos / límites vigentes (2026-12-30)
 - [x] Los fallos de widget test registrados en runs `52773692460`, `52774139746` y `52774587404` quedaron corregidos en iteraciones sucesivas.
 - [x] Run `52775020699` SUCCESS: análisis, 41 tests, compilación Android debug y publicación de artefacto.
