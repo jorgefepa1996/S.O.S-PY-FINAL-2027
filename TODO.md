@@ -966,3 +966,5 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] CI run `52691153641`, commit `508fd73b0e7db26a369400faccc641e0c81cb687`: SUCCESS. `npm ci`, versiones, sintaxis, SQLite, despacho persistente, HTTP Dashboard, autenticación Socket.IO, E2E real, contrato móvil y ambas auditorías completaron correctamente.
 - [ ] El E2E valida servidor, API, Socket.IO y persistencia con datos/identidades ficticias; no prueba APK en dispositivos, Firebase Auth real, FCM, GPS real, UI del Dashboard en navegador ni despliegue institucional.
 - No se usó Firebase productivo, FCM ni 911 real; no se desplegó; `main` no fue modificada.
+
+- Actualización de validación: tras ajustar los callbacks del test para que respeten `Future<void>`/`void`, el commit final de código es `eca2a244f5a6309a15fe3d8ab75dfca1d669aead`. CI `52691979594` está **pending** para ese commit; los runs previos de commits intermedios fueron cancelados por los nuevos pushes y no cuentan como validación.
