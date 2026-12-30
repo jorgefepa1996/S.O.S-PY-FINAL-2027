@@ -19,6 +19,7 @@ import 'services/background_service.dart' as bg;
 import 'services/config_service.dart';
 import 'services/connectivity_service.dart';
 import 'services/fcm_service.dart';
+import 'services/firebase_startup_policy.dart';
 import 'services/home_controller.dart';
 import 'services/notification_service.dart';
 import 'services/storage_service.dart';
@@ -39,21 +40,28 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Firebase y almacenamiento son requisitos para resolver la sesión y
-  // mostrar la pantalla correcta. Los servicios secundarios no deben
-  // impedir que Android reciba el primer frame de Flutter.
+  // Cargar primero la preferencia persistida para decidir si corresponde
+  // inicializar Firebase. La demo debe arrancar sin depender del proyecto
+  // Firebase institucional ni registrar su handler de notificaciones.
+  final storage = StorageService();
+  await storage.init();
+
   try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
+    await initializeFirebaseForCitizenMode(
+      isSimulationMode: storage.isSimulationMode,
+      initialize: () async {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+      },
+      registerBackgroundHandler: () =>
+          FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler),
     );
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   } catch (error, stackTrace) {
     debugPrint("Firebase initialization error: $error");
     dev.log('Firebase initialization failed', error: error, stackTrace: stackTrace);
   }
 
-  final storage = StorageService();
-  await storage.init();
   ConfigService().init();
 
   runApp(PanicButtonApp(storage: storage));
