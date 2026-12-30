@@ -10,6 +10,7 @@ const path = require('node:path');
 const net = require('node:net');
 const { io: createClient } = require('socket.io-client');
 const Database = require('../database');
+const { sanitizePoliceRealtimeEvent } = require('../police_realtime_policy');
 
 const CITIZEN_TOKEN = 'sospy-test-citizen-token-2026-0001';
 const POLICE_TOKEN = 'sospy-test-police-token-2026-0001';
@@ -190,6 +191,8 @@ async function main() {
     assert.equal(assignmentResponse.status, 201, 'dashboard assignment: ' + JSON.stringify(assignmentResponse.body));
     const assignmentId = assignmentResponse.body.assignment.assignmentId || assignmentResponse.body.assignment.id;
     assert.match(assignmentId, /^asg_[A-Za-z0-9-]{20,50}$/);
+    const sanitizedAssignmentEvent = sanitizePoliceRealtimeEvent(UNIT_ID, 'police_assignment_created', { assignmentId, emergencyId: EMERGENCY_ID });
+    assert.ok(sanitizedAssignmentEvent, 'assignment realtime payload must satisfy the production allowlist: ' + JSON.stringify({ unitId: UNIT_ID, assignmentId, emergencyId: EMERGENCY_ID, assignment: assignmentResponse.body.assignment }));
 
     const policeAssignment = await policeAssignmentPromise;
     assert.equal(policeAssignment.assignmentId, assignmentId);
