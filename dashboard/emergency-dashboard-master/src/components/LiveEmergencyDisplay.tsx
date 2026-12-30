@@ -2,7 +2,6 @@
 import { webSocketService, Emergency, PoliceUnit } from '../services/WebSocketService';
 import { notificationService } from '../services/NotificationService';
 import EmergencyDetailsModal from './EmergencyDetailsModal';
-import EmergencyActions from './EmergencyActions';
 import EmergencyMap from './EmergencyMap';
 import { useTheme } from '../contexts/ThemeContext';
 import { useNotifications } from '../contexts/NotificationContext';
@@ -30,7 +29,7 @@ const LiveEmergencyDisplay: React.FC<LiveEmergencyDisplayProps> = ({ className =
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newEmergencyCount, setNewEmergencyCount] = useState(0);
   const [isPanelExpanded, setIsPanelExpanded] = useState(false);
-  const [isMapExpanded, setIsMapExpanded] = useState(true);
+  const [, setIsMapExpanded] = useState(true);
   const [localFocusTrigger, setLocalFocusTrigger] = useState(0);
   const [isMapInteracting, setIsMapInteracting] = useState(false);
   const [stats, setStats] = useState({
@@ -265,7 +264,7 @@ const LiveEmergencyDisplay: React.FC<LiveEmergencyDisplayProps> = ({ className =
       webSocketService.off('comment_added', handleCommentAdded);
       webSocketService.off('new_notification', handleNewNotification);
     };
-  }, []); // [] para que solo se ejecute una vez al montar
+  }, [addToast, emergencies, onEmergenciesUpdate, selectedEmergency, setNotificationsHistory]);
 
   // Sincronización de enfoque hacia una emergencia específica (Foco Externo)
   useEffect(() => {
@@ -464,23 +463,6 @@ const LiveEmergencyDisplay: React.FC<LiveEmergencyDisplayProps> = ({ className =
       case 'cancelled': return <span className="w-2 h-2 rounded-full bg-slate-500" />;
       default: return <span className="w-2 h-2 rounded-full bg-blue-500" />;
     }
-  };
-
-  const formatTime = (timestamp: string) => {
-    return new Date(timestamp).toLocaleTimeString('es-ES', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
-    });
-  };
-
-  const getElapsedTime = (activatedAt: string) => {
-    const now = new Date();
-    const activated = new Date(activatedAt);
-    const diff = now.getTime() - activated.getTime();
-    const minutes = Math.floor(diff / 60000);
-    const seconds = Math.floor((diff % 60000) / 1000);
-    return `${minutes}:${seconds.toString().padStart(2, '0')} `;
   };
 
   return (
