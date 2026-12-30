@@ -1061,3 +1061,12 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - [ ] CI `52828557479` pendiente; no afirmar que la prueba de navegador pasó hasta revisar su resultado y logs.
 - [ ] Recepción de emergencia, mapa y cambios de estado aún no validados en navegador en esta iteración.
 - No se modificó `main`, no se desplegó y no se usaron credenciales ni servicios institucionales.
+
+## Dashboard — corrección de ciclo de solicitudes WebSocket (2026-12-30)
+- [x] Prueba Playwright confirmó login real: servidor HTTP/SQLite y cuenta de prueba iniciaron correctamente; el Dashboard llegó a Command Center.
+- [x] Se corrigió el selector de logout para usar el atributo `title` real del botón.
+- [x] Diagnóstico del run `52829221239`: `LiveEmergencyDisplay` registraba repetidamente listeners y volvía a pedir `request_initial_data` porque el efecto dependía de `emergencies` y `selectedEmergency`. El servidor recibió solicitudes repetidas en bucle.
+- [x] Corrección en `LiveEmergencyDisplay.tsx`: referencias actualizadas para leer el estado vigente sin re-registrar listeners en cada cambio de emergencia/selección.
+- [ ] Validación CI/browser de esta corrección pendiente. No marcar el login/logout Playwright como aprobado hasta que la prueba completa termine SUCCESS.
+- [ ] Recepción de emergencia, mapa y cambios de estado siguen pendientes de prueba visual integrada.
+- El primer intento de Playwright falló por binding HOST de CRA; se corrigió quitando el HOST explícito y usando localhost. No se usaron servicios institucionales ni se modificó `main`.
