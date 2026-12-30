@@ -1,3 +1,13 @@
+## App policial — build y artefacto debug verificados (2026-12-30)
+- [x] Run `52775020699` SUCCESS: `flutter analyze`, 41 tests, build APK debug y artifact publicados.
+- [x] Artifact `18252205636` descargado; ZIP íntegro; SHA-256 ZIP `9be8dce4d10ec62293d6c7566fb49d024288f5fe5f71342a5e8b1338b3b8a179`.
+- [x] APK extraída e íntegra: 151 MB; SHA-256 `b1511ad06a11e1d16d8bd3010411f1845513ae46c98527872ff2260b09fe4160`.
+- [ ] Instalar y recorrer la app en un Android físico; verificar pantallas, navegación y límites del modo demo.
+- [ ] Revisar y validar visualmente el Dashboard existente.
+- [ ] En paralelo, diseñar la primera integración de IA asistiva sobre contratos existentes; sin dependencias/API inventadas ni consultas biométricas/cámaras reales en demo.
+
+---
+
 ## App policial — CI widget demo (2026-12-30)
 - [x] Diagnosticar run 52773692460: 40 tests passed, 1 widget flow test failed en la comprobación del nombre del agente tras registro; analyze pasó y build quedó skipped.
 - [x] Añadir unfocus del teclado antes del scroll/tap de registro; commit `212face48babfbf5b3fafdce7eb3bb36ff85ec25`.
