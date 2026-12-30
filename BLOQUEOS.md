@@ -994,3 +994,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Run `52792063164` terminó FAILURE: instalación y tests SUCCESS; build FAILURE por advertencias ESLint. El primer aviso reportado fue `AuditLogs.tsx` (`applyFilters` omitida en dependencias del efecto).
 - Se corrigió con `useCallback([filters, getAuditLogs])` y el efecto ahora depende de `[applyFilters]`. Commit `dea161f21c481ce9a883847f26d7c279ca965874`.
 - Nuevo CI pendiente. Permanecen otros avisos listados en los logs del run; no se consideran corregidos hasta validación incremental.
+
+
+## Dashboard web CI — estado 2026-12-30 (run 52794776823)
+- `npm ci` y tests Jest finalizaron SUCCESS; el build falló porque CI trata advertencias ESLint como errores.
+- Primera advertencia pendiente: `BackupManager.tsx`, dependencia `load` ausente en `useEffect`. Corregida en commit `ae619a944efdf3162dce50cb76357e611f047f69` mediante `useCallback([])` y dependencia `[load]`.
+- Nuevo CI pendiente. Los avisos posteriores del mismo log no se abordan hasta confirmar el resultado de esta corrección.
