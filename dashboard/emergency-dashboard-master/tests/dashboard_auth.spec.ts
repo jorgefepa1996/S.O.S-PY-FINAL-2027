@@ -11,6 +11,6 @@ test('operador inicia y cierra sesión contra el servidor HTTP real', async ({ p
   await expect(page.getByRole('heading', { name: 'Command Center' })).toBeVisible();
   await expect(page.getByTitle('Cerrar sesión')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await page.getByTitle('Cerrar sesión').click();
   await expect(page.getByRole('heading', { name: /bienvenido, operador/i })).toBeVisible();
 });
