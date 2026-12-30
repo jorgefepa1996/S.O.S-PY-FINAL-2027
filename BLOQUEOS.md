@@ -1027,3 +1027,7 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - [x] Primer componente del bloque siguiente: `EmergencyMap.tsx`. Se añadió `setLockedClusterId` a dependencias de `MapController`; se eliminó estado local de emergencia que no se consumía, manteniendo `onEmergencySelect`; centro/zoom iniciales pasaron a constantes; se retiraron helpers/imports sin uso; se eliminó dependencia innecesaria de `isDarkMode` del memo de iconos de cluster y se añadió `mapRef` a las dependencias de sincronización.
 - [ ] Verificar CI del commit `5c31c15967ea8dbcf7ddc2399be5fa80032d91dd`. La consulta inicial de runs por commit no devolvió una ejecución; comprobar si el workflow se disparó antes de declarar validación.
 - [ ] No corregir `LiveEmergencyDisplay.tsx`, `Login.tsx`, `NotificationBell.tsx` ni `Toast.tsx` hasta validar esta iteración.
+
+
+## Control de ejecución Dashboard CI (2026-12-30)
+La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de dos horas; el endpoint de logs devolvió 404, por lo que no se pudo identificar el proceso interno que la mantenía activa. Se ajustó el workflow en `96bb6338753ef80255b4e7f843522ab6617358c7`: concurrencia con cancelación de runs anteriores de la misma rama y timeout de 15 minutos. Pendiente comprobar el efecto en CI; no afirmar que el build está corregido hasta resultado SUCCESS.
