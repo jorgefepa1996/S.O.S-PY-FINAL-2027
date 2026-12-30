@@ -11,7 +11,6 @@ const NotificationBell: React.FC = () => {
   const classes = getThemeClasses(isDarkMode);
 
   const [isVisualEnabled, setIsVisualEnabled] = useState(true);
-  const [isNotificationEnabled, setIsNotificationEnabled] = useState(true);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'alerts' | 'settings'>('alerts');
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -23,10 +22,7 @@ const NotificationBell: React.FC = () => {
   useEffect(() => {
     // Cargar configuración guardada
     const savedVisual = localStorage.getItem('notification-visual-enabled');
-    const savedNotification = localStorage.getItem('notification-browser-enabled');
-
     if (savedVisual !== null) setIsVisualEnabled(savedVisual === 'true');
-    if (savedNotification !== null) setIsNotificationEnabled(savedNotification === 'true');
   }, []);
 
   // Cerrar dropdown al hacer click fuera
@@ -58,22 +54,10 @@ const NotificationBell: React.FC = () => {
     localStorage.setItem('notification-visual-enabled', newValue.toString());
   };
 
-  const handleNotificationToggle = () => {
-    const newValue = !isNotificationEnabled;
-    setIsNotificationEnabled(newValue);
-    notificationService.setNotificationEnabled(newValue);
-    localStorage.setItem('notification-browser-enabled', newValue.toString());
-  };
-
   const testNotification = () => {
     // Listas de datos para aleatorización
     const names = ["Carlos Mendoza", "Elena Villalba", "Rodrigo Espínola", "Sofía Duarte", "Miguel Angel Benítez", "Lucía Ortega"];
     const types = ["panic_button", "medical", "accident"];
-    const typeLabels: Record<string, string> = {
-      "panic_button": "🚨 Botón de Pánico (Móvil)",
-      "medical": "🚑 Emergencia Médica",
-      "accident": "🚗 Accidente de Tránsito"
-    };
     const neighborhoods = [
       { name: "Villa Morra", lat: -25.2965, lng: -57.5794, street: "Avda. Mcal. López" },
       { name: "Sajonia", lat: -25.2825, lng: -57.6562, street: "Avda. Carlos A. López" },
@@ -129,11 +113,6 @@ const NotificationBell: React.FC = () => {
     }, 3000);
 
     setIsDropdownOpen(false);
-  };
-
-  const getNotificationStatus = () => {
-    const activeCount = [isSoundEnabled, isVisualEnabled, isNotificationEnabled].filter(Boolean).length;
-    return activeCount;
   };
 
   return (
