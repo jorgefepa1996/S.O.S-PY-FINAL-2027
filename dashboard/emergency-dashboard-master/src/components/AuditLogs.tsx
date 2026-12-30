@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useTheme } from '../contexts/ThemeContext';
@@ -38,11 +38,7 @@ const AuditLogs: React.FC<AuditLogsProps> = ({ onBack }) => {
     'authentication', 'users', 'emergency', 'dashboard', 'system', 'settings'
   ];
 
-  useEffect(() => {
-    applyFilters();
-  }, [auditLogs, filters]);
-
-  const applyFilters = () => {
+  const applyFilters = useCallback(() => {
     let logs = getAuditLogs({
       userId: filters.userId || undefined,
       dateFrom: filters.dateFrom || undefined,
@@ -65,7 +61,11 @@ const AuditLogs: React.FC<AuditLogsProps> = ({ onBack }) => {
     }
 
     setFilteredLogs(logs);
-  };
+  }, [filters, getAuditLogs]);
+
+  useEffect(() => {
+    applyFilters();
+  }, [applyFilters]);
 
   const getActionIcon = (action: string) => {
     const actionIcons: { [key: string]: string } = {
