@@ -1111,3 +1111,12 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Bloqueadores ESLint identificados en `LiveEmergencyDisplay.tsx`, `Login.tsx`, `NotificationBell.tsx` y `Toast.tsx` corregidos; validación del workflow completa.
 - [ ] Pendiente: inspección visual/funcional del Dashboard en navegador y validación de integración con las APK; este CI solo certifica instalación, tests y compilación web.
 - No se modificó `main` ni se desplegó el Dashboard.
+
+## Dashboard — primera validación en navegador (2026-12-30)
+- [x] Auditoría: el test Jest existente sustituye `EmergencyDashboard` por un mock; por sí solo no valida la ejecución real de la interfaz.
+- [x] Se configuró Playwright para levantar el servidor HTTP real con SQLite temporal y credenciales exclusivas de prueba, más el frontend React en loopback.
+- [x] Añadida prueba de navegador de inicio y cierre de sesión; se limita explícitamente a credenciales ficticias y entorno aislado.
+- [x] Añadido el paso de instalación Chromium y ejecución Playwright al workflow Dashboard.
+- [ ] CI `52828557479` pendiente; no afirmar que la prueba de navegador pasó hasta revisar su resultado y logs.
+- [ ] Recepción de emergencia, mapa y cambios de estado aún no validados en navegador en esta iteración.
+- No se modificó `main`, no se desplegó y no se usaron credenciales ni servicios institucionales.
