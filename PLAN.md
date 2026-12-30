@@ -1469,3 +1469,9 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - [x] Run `52795186740`: instalación `npm ci` y tests Jest SUCCESS; build FAILURE por advertencias ESLint.
 - [x] Primera advertencia del siguiente componente corregida en `EmergencyDashboard.tsx`: eliminados el import `EmergencyMap`, el estado `selectedEmergency` y el callback `handleEmergencySelect`, todos sin uso en el JSX actual.
 - [ ] Esperar CI del commit `af1e8dedab53efd26351634b4f8f0f5b13f91359`; no abordar avisos de otros componentes hasta validar esta iteración.
+
+
+## Iteración Dashboard CI — EmergencyDetailsModal (2026-12-30)
+- [x] Run `52795512664`: `npm ci` y tests Jest SUCCESS; build FAILURE por advertencias ESLint.
+- [x] Corregido el primer archivo señalado (`EmergencyDetailsModal.tsx`): permisos derivados de `currentUserRole`, efectos dependientes de `canManageDispatch`/rol y eliminación de `getStatusColor` sin uso.
+- [ ] Validar el commit `76f445f0f043dd42ce4c220b88ce9152f0620a92` con CI completo antes de abordar otro componente.
