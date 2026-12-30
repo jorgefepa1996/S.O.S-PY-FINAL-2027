@@ -1142,3 +1142,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Pendiente CI posterior a la corrección. La autenticación sí alcanzó Command Center, pero el flujo completo login/logout aún no está aprobado.
 - [ ] Socket.IO browser smoke mostró `TransportError: websocket error`; la causa no está determinada y debe investigarse tras desbloquear la prueba de auth.
 - [ ] Recepción de emergencia, mapa y cambios de estado en navegador; después recorrido integrado con APK ciudadana y APK policial.
+
+
+## Dashboard — validación operativa en navegador (2026-12-30)
+- [ ] Confirmar CI de la prueba Playwright de SOS ciudadano → ACK → Dashboard → marcador de mapa → estado `attending`.
+- [ ] Si falla, inspeccionar logs y corregir únicamente el primer defecto reproducible.
+- [ ] Añadir validación de resolución/cancelación y consistencia del estado persistido después de la transición `attending`.
+- [ ] Ejecutar recorrido integrado de las interfaces ciudadana, Dashboard y policial; no confundirlo con el E2E de backend/socket ya aprobado.
