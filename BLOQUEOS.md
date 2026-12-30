@@ -1070,3 +1070,8 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - [ ] Validación CI/browser de esta corrección pendiente. No marcar el login/logout Playwright como aprobado hasta que la prueba completa termine SUCCESS.
 - [ ] Recepción de emergencia, mapa y cambios de estado siguen pendientes de prueba visual integrada.
 - El primer intento de Playwright falló por binding HOST de CRA; se corrigió quitando el HOST explícito y usando localhost. No se usaron servicios institucionales ni se modificó `main`.
+
+## Dashboard — ajuste de dependencias del listener WebSocket (2026-12-30)
+- [x] CI `52830262677` detectó que dos ramas del handler aún capturaban directamente `emergencies` y `selectedEmergency`, por lo que ESLint rechazó el efecto al retirar esas dependencias.
+- [x] Corregidas las referencias restantes: los handlers leen `emergenciesRef.current` y `selectedEmergencyRef.current`; la dependencia del efecto queda limitada a callbacks estables.
+- [ ] Revalidar build y prueba Playwright login/logout en el siguiente CI. La prueba de navegador anterior sí demostró login y llegada a Command Center, pero no completó el cierre de sesión.
