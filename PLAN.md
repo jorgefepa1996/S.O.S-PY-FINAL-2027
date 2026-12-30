@@ -1463,3 +1463,9 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - [x] Run `52794776823`: `npm ci` y tests Jest SUCCESS; build FAILURE por advertencias ESLint.
 - [x] Primera advertencia restante corregida en `BackupManager.tsx`: `load` ahora usa `useCallback([])` y el efecto declara `[load]`; las llamadas manuales a `load` reutilizan la misma función estable.
 - [ ] Esperar CI del commit `ae619a944efdf3162dce50cb76357e611f047f69`; no corregir otra advertencia hasta validar este cambio.
+
+
+## Iteración Dashboard CI — EmergencyDashboard (2026-12-30)
+- [x] Run `52795186740`: instalación `npm ci` y tests Jest SUCCESS; build FAILURE por advertencias ESLint.
+- [x] Primera advertencia del siguiente componente corregida en `EmergencyDashboard.tsx`: eliminados el import `EmergencyMap`, el estado `selectedEmergency` y el callback `handleEmergencySelect`, todos sin uso en el JSX actual.
+- [ ] Esperar CI del commit `af1e8dedab53efd26351634b4f8f0f5b13f91359`; no abordar avisos de otros componentes hasta validar esta iteración.
