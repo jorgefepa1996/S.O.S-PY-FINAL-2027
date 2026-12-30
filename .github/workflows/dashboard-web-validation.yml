@@ -44,6 +44,10 @@ jobs:
         run: npm test -- --watchAll=false --runInBand
       - name: Build Dashboard frontend
         run: npm run build
+      - name: Install Chromium for browser validation
+        run: npx playwright install --with-deps chromium
+      - name: Run Dashboard browser authentication test
+        run: npm run test:e2e
       - name: Preserve reconciled lockfile for review
         if: always()
         uses: actions/upload-artifact@v4
