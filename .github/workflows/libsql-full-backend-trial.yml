@@ -1,0 +1,72 @@
+name: Isolated libsql full backend trial
+on:
+  push:
+    branches: [gpt/libsql-full-backend-trial]
+    paths:
+      - '.github/workflows/libsql-full-backend-trial.yml'
+      - 'dashboard/emergency-dashboard-master/tests/libsql-full-trial/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-backend-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.24.0', '24.12.0']
+    defaults:
+      run:
+        working-directory: dashboard/emergency-dashboard-master
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Replace SQLite dependency only in runner workspace
+        run: |
+          npm pkg delete dependencies.sqlite3
+          npm pkg set dependencies.libsql=0.5.29
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --no-audit --no-fund
+          node -e "const l=require('./package-lock.json'); const assert=require('node:assert/strict'); assert(!Object.keys(l.packages).some(p=>p.endsWith('/sqlite3'))); assert(!Object.keys(l.packages).some(p=>p.endsWith('/tar'))); console.log('Candidate has no sqlite3 or tar dependency');"
+      - name: Exercise full backend through isolated adapter
+        env:
+          SOSPY_LIBSQL_TRIAL: '1'
+          LIBSQL_MODULE_PATH: ${{ github.workspace }}/dashboard/emergency-dashboard-master/node_modules/libsql
+          NODE_OPTIONS: --require=${{ github.workspace }}/dashboard/emergency-dashboard-master/tests/libsql-full-trial/preload.cjs
+        run: |
+          node tests/libsql-full-trial/constraint-contract.cjs
+          node tests/database_path.test.js
+          npm run test:dispatch-integration
+          npm run test:dashboard-http
+          npm run test:socket-auth
+          npm run test:server-socket-e2e
+          node tests/mobile_emergency_contract.test.js
+      - name: Verify critical audit gate for candidate only
+        run: |
+          npm audit --json > trial-audit.json || true
+          npm audit --omit=dev --json > trial-audit-production.json || true
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          for (const name of ['trial-audit.json', 'trial-audit-production.json']) {
+            const report = require('./' + name);
+            assert.ok(report.metadata?.vulnerabilities, 'Audit report must be valid');
+            console.log(name, report.metadata.vulnerabilities);
+            assert.equal(report.metadata.vulnerabilities.critical, 0);
+            assert.ok(!report.vulnerabilities?.tar, 'tar finding must be removed');
+          }
+          NODE
+      - name: Retain candidate manifests and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: libsql-trial-${{ matrix.node }}
+          path: |
+            dashboard/emergency-dashboard-master/package.json
+            dashboard/emergency-dashboard-master/package-lock.json
+            dashboard/emergency-dashboard-master/trial-audit*.json
+          retention-days: 7
