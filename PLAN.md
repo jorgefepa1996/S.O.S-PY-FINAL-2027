@@ -1489,3 +1489,7 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - [x] Primer componente del bloque siguiente: `EmergencyMap.tsx`. Se añadió `setLockedClusterId` a dependencias de `MapController`; se eliminó estado local de emergencia que no se consumía, manteniendo `onEmergencySelect`; centro/zoom iniciales pasaron a constantes; se retiraron helpers/imports sin uso; se eliminó dependencia innecesaria de `isDarkMode` del memo de iconos de cluster y se añadió `mapRef` a las dependencias de sincronización.
 - [ ] Verificar CI del commit `5c31c15967ea8dbcf7ddc2399be5fa80032d91dd`. La consulta inicial de runs por commit no devolvió una ejecución; comprobar si el workflow se disparó antes de declarar validación.
 - [ ] No corregir `LiveEmergencyDisplay.tsx`, `Login.tsx`, `NotificationBell.tsx` ni `Toast.tsx` hasta validar esta iteración.
+
+
+## Control de ejecución Dashboard CI (2026-12-30)
+Se añadió `concurrency` por workflow/rama con `cancel-in-progress: true` y `timeout-minutes: 15` al job `dashboard-web`. El nuevo commit debe disparar CI y cancelar la ejecución anterior de la misma rama cuando el nuevo run entre en ejecución. La compilación no se considera validada hasta obtener un resultado terminal SUCCESS.
