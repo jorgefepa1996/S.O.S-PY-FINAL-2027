@@ -1,3 +1,14 @@
+S.O.S-PY — actualización de ejecución (2026-12-30)
+
+- [x] Auditoría inicial de arranque ciudadano: se detectó que `main.dart` inicializaba Firebase y registraba el handler FCM antes de leer `is_simulation_mode`.
+- [x] Corrección atómica: cargar primero `StorageService`; en modo demostración omitir `Firebase.initializeApp` y el registro del handler de mensajes en segundo plano. El modo institucional conserva ambos pasos.
+- [x] Añadida política de arranque aislada y pruebas para demo, modo institucional y fallo de inicialización.
+- [ ] CI Flutter pendiente para confirmar `flutter analyze`, `flutter test` y build Android debug.
+- Hallazgo adicional de auditoría: recuperación de contraseña está desactivada en demo (la pantalla informa que no está disponible). El requisito del plan exige recuperación local demo; queda como tarea separada, sin mezclar con esta corrección.
+- Alcance aún no auditado completamente: integridad del registro, perfil/expediente demo y recuperación institucional mediante Cloud Function.
+
+---
+
 # PRIORIDAD MAESTRA VIGENTE — SIMULACIÓN INTEGRAL S.O.S-PY (2026-12-29)
 
 Esta sección prevalece sobre cualquier nota histórica que indique otro componente activo o contradiga el alcance de demostración solicitado.
