@@ -1013,3 +1013,10 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Primer archivo reportado: `EmergencyDetailsModal.tsx` (dependencias omitidas en tres efectos y `getStatusColor` sin uso). Corregido en commit `76f445f0f043dd42ce4c220b88ce9152f0620a92`.
 - El log también enumera advertencias posteriores en `EmergencyHistory.tsx`, `EmergencyMap.tsx`, `LiveEmergencyDisplay.tsx`, `Login.tsx`, `NotificationBell.tsx` y `Toast.tsx`; quedan pendientes y no se abordan hasta validar esta iteración.
 - No marcar Dashboard web como aprobado hasta que tests y build terminen SUCCESS.
+
+
+## Iteración Dashboard CI — EmergencyHistory (2026-12-30)
+- [x] Run `52795987202` terminó FAILURE: `npm ci` y Jest SUCCESS; el build falló por avisos ESLint.
+- [x] Primer archivo señalado en el siguiente bloque del log: `EmergencyHistory.tsx`. Se retiraron `getThemeColors` y `getStatusIcon` sin uso; `applyFilters` se estabilizó con `useCallback([allEmergencies, filters])` y el efecto depende de `[applyFilters]`.
+- [x] El efecto se ubicó después de la declaración del callback para evitar una referencia temporal antes de inicializarlo.
+- [ ] Validar el commit de esta corrección con Dashboard CI; no abordar `EmergencyMap.tsx` ni otros componentes hasta resultado terminal.
