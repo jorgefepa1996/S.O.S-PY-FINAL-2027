@@ -1457,3 +1457,9 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 ## Iteración Dashboard CI — continuación 2026-12-30
 - [x] Corregido un aviso adicional de `react-hooks/exhaustive-deps` en `AuditLogs.tsx`: `applyFilters` ahora es estable con `useCallback` y el efecto depende de esa función.
 - [ ] Esperar CI del commit `dea161f21c481ce9a883847f26d7c279ca965874` antes de abordar otro aviso.
+
+
+## Iteración Dashboard CI — BackupManager (2026-12-30)
+- [x] Run `52794776823`: `npm ci` y tests Jest SUCCESS; build FAILURE por advertencias ESLint.
+- [x] Primera advertencia restante corregida en `BackupManager.tsx`: `load` ahora usa `useCallback([])` y el efecto declara `[load]`; las llamadas manuales a `load` reutilizan la misma función estable.
+- [ ] Esperar CI del commit `ae619a944efdf3162dce50cb76357e611f047f69`; no corregir otra advertencia hasta validar este cambio.
