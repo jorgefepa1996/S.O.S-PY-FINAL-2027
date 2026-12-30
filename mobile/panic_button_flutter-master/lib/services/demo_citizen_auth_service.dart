@@ -213,6 +213,58 @@ class DemoCitizenAuthService {
     return _publicProfile(account);
   }
 
+  /// Restablece una contraseña de una cuenta ficticia local.
+  /// La validación CI+correo solo es apropiada para cuentas de demostración;
+  /// no equivale a verificar identidad para una cuenta institucional.
+  Future<void> resetPassword({
+    required String ci,
+    required String email,
+    required String newPassword,
+  }) async {
+    final normalizedCi = _normalizeCi(ci);
+    final normalizedEmail = _normalizeEmail(email);
+    if (normalizedCi.isEmpty || normalizedEmail.isEmpty) {
+      throw ArgumentError('Ingresa CI y correo electrónico.');
+    }
+    if (!RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}
+    final store = await _store;
+    final uid = store.getString(_sessionKey);
+    if (uid == null) return null;
+    for (final account in _readAccounts(store)) {
+      if (account['uid'] == uid) return _publicProfile(account);
+    }
+    await store.remove(_sessionKey);
+    return null;
+  }
+
+  Future<void> signOut() async {
+    final store = await _store;
+    await store.remove(_sessionKey);
+  }
+}
+).hasMatch(normalizedEmail)) {
+      throw ArgumentError('El correo electrónico no es válido.');
+    }
+    if (newPassword.length < 6) {
+      throw ArgumentError('La nueva contraseña debe tener al menos 6 caracteres.');
+    }
+
+    final store = await _store;
+    final accounts = _readAccounts(store);
+    final index = accounts.indexWhere((account) =>
+        account['dni'] == normalizedCi && account['email'] == normalizedEmail);
+    if (index < 0) throw StateError('demo-recovery-account-not-found');
+
+    final salt = _randomBytes(16);
+    accounts[index] = {
+      ...accounts[index],
+      'passwordSalt': _toHex(salt),
+      'passwordHash': _toHex(_derivePassword(newPassword, salt)),
+    };
+    await _writeAccounts(store, accounts);
+    await store.remove(_sessionKey);
+  }
+
   Future<Map<String, dynamic>?> currentProfile() async {
     final store = await _store;
     final uid = store.getString(_sessionKey);
