@@ -1,4 +1,4 @@
-/*  */import React, { useState, useEffect } from 'react';
+/*  */import React, { useState, useEffect, useRef } from 'react';
 import { webSocketService, Emergency, PoliceUnit } from '../services/WebSocketService';
 import { notificationService } from '../services/NotificationService';
 import EmergencyDetailsModal from './EmergencyDetailsModal';
@@ -26,6 +26,10 @@ const LiveEmergencyDisplay: React.FC<LiveEmergencyDisplayProps> = ({ className =
   const [isConnected, setIsConnected] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string | null>(null); // Added statusFilter state
   const [selectedEmergency, setSelectedEmergency] = useState<Emergency | null>(null);
+  const emergenciesRef = useRef(emergencies);
+  const selectedEmergencyRef = useRef(selectedEmergency);
+  emergenciesRef.current = emergencies;
+  selectedEmergencyRef.current = selectedEmergency;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newEmergencyCount, setNewEmergencyCount] = useState(0);
   const [isPanelExpanded, setIsPanelExpanded] = useState(false);
@@ -130,12 +134,12 @@ const LiveEmergencyDisplay: React.FC<LiveEmergencyDisplayProps> = ({ className =
 
         // Propagar actualización de analíticas si viene en el mensaje
         if (data.analyticsUpdate && onEmergenciesUpdate) {
-          (emergencies as any)._analyticsUpdate = data.analyticsUpdate;
-          onEmergenciesUpdate([...emergencies]);
+          (emergenciesRef.current as any)._analyticsUpdate = data.analyticsUpdate;
+          onEmergenciesUpdate([...emergenciesRef.current]);
         }
 
         // Sincronizar modal de detalles si está abierto para esta emergencia
-        if (selectedEmergency && selectedEmergency.id === data.emergency.id) {
+        if (selectedEmergencyRef.current && selectedEmergencyRef.current.id === data.emergency.id) {
           setSelectedEmergency(data.emergency);
         }
       }
@@ -264,7 +268,7 @@ const LiveEmergencyDisplay: React.FC<LiveEmergencyDisplayProps> = ({ className =
       webSocketService.off('comment_added', handleCommentAdded);
       webSocketService.off('new_notification', handleNewNotification);
     };
-  }, [addToast, emergencies, onEmergenciesUpdate, selectedEmergency, setNotificationsHistory]);
+  }, [addToast, onEmergenciesUpdate, setNotificationsHistory]);
 
   // Sincronización de enfoque hacia una emergencia específica (Foco Externo)
   useEffect(() => {
