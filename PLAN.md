@@ -1424,3 +1424,10 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - [x] `App.test.tsx` ahora aísla `EmergencyDashboard` mediante mock; el test se limita a verificar la pantalla de login y no altera el mapa productivo.
 - [ ] Repetir CI; solo si tests pasan se ejecutará build de producción.
 - [ ] Lockfile reconciliado disponible como artifact `18256045817`, pendiente de incorporar de forma revisada al repositorio.
+
+
+## Dashboard CI — compatibilidad de jsdom (2026-12-30)
+- [x] Run `52785560588`: lockfile reconciliation y `npm ci` SUCCESS; el test carga la aplicación tras aislar el mapa.
+- [x] Error real restante: `window.matchMedia is not a function` al inicializar `ThemeContext` en jsdom.
+- [x] `src/setupTests.ts` ahora aporta un mock mínimo de `matchMedia`; no cambia el código de producción.
+- [ ] Reejecutar CI y confirmar test + build.
