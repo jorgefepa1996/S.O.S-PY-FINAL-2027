@@ -1551,3 +1551,10 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] CI `52831341433` SUCCESS: instalación, tests frontend, build React, Chromium y Playwright login/logout.
 - [ ] Prueba Playwright de recepción SOS en vivo, marcador del mapa y actualización de estado pendiente.
 - [ ] Prueba integrada de las tres interfaces móvil ciudadana → Dashboard → app policial pendiente; el E2E anterior valida backend/socket/SQLite, no las interfaces móviles.
+
+
+## Dashboard — prueba de navegador en vivo (2026-12-30)
+- [x] CI `52831341433` SUCCESS: Playwright confirmó login/logout real contra backend de prueba.
+- [x] Se amplió el test Playwright para emitir un SOS con identidad ciudadana sintética, comprobar ACK, recepción en el Dashboard, marcador Leaflet y transición a `attending`.
+- [x] El backend del entorno Playwright carga el verificador Firebase exclusivamente de pruebas mediante `server_firebase_verifier_preload.js`; no se incorpora al arranque de producción.
+- [ ] Ejecutar y revisar CI de la nueva prueba antes de declarar recepción/mapa/estado verificados.
