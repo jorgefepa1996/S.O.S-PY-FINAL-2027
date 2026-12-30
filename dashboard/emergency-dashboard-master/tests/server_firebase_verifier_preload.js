@@ -7,9 +7,10 @@ const Module = require('node:module');
 const path = require('node:path');
 const originalLoad = Module._load;
 console.log('[TEST-ONLY] Firebase verifier preload active');
+const testTokenExpiry = Math.floor(Date.now() / 1000) + 3600;
 const identities = new Map([
-  ['sospy-test-citizen-token-2026-0001', { uid: 'sospy-test-citizen-uid-001', email: 'citizen@example.test', exp: 4102444800 }],
-  ['sospy-test-police-token-2026-0001', { uid: 'sospy-test-police-uid-001', email: 'police@example.test', exp: 4102444800 }]
+  ['sospy-test-citizen-token-2026-0001', { uid: 'sospy-test-citizen-uid-001', email: 'citizen@example.test', exp: testTokenExpiry }],
+  ['sospy-test-police-token-2026-0001', { uid: 'sospy-test-police-uid-001', email: 'police@example.test', exp: testTokenExpiry }]
 ]);
 
 Module._load = function(request, parent, isMain) {
