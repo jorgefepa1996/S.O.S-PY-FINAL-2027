@@ -1363,3 +1363,9 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - [x] Añadidas pruebas de recuperación correcta y rechazo de CI/correo no coincidentes.
 - [ ] Pendiente CI Flutter y conexión de esta operación con la pantalla de login; no está disponible aún desde la interfaz.
 - Límite: CI+correo es una comprobación de demo, no verificación de identidad adecuada para cuentas reales.
+
+
+## Corrección recuperación demo — 2026-12-30
+- [x] Run `52696359021` finalizó FAILURE; los logs identificaron una inserción corrupta de `resetPassword()` dentro de la clase `DemoCitizenAuthService`, con código de `currentProfile()`/ `signOut()` intercalado en la expresión de validación.
+- [x] Se reconstruyó la estructura del método de recuperación y se mantuvieron sus validaciones CI/correo, cambio de salt/hash y cierre de sesión anterior.
+- [ ] Pendiente CI posterior al arreglo: `flutter analyze`, `flutter test`, compilación Android y publicación/inspección del artefacto APK. No conectar todavía la recuperación a la pantalla de login.
