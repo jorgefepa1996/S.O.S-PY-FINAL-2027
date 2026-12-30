@@ -1,3 +1,12 @@
+## App policial — corrección de prueba de flujo demo (2026-12-30)
+- [x] CI run 52773692460 diagnosticado: scaffold, bootstrap y `flutter analyze` SUCCESS; 40 tests SUCCESS y 1 widget test FAILED; por eso APK build y artifact fueron omitidos.
+- [x] Causa inmediata observada: tras pulsar registro, el test no encontraba el agente en la pantalla siguiente. Se ajustó el test para quitar el foco/teclado antes de desplazar y pulsar el botón.
+- [x] Cambio publicado en commit `212face48babfbf5b3fafdce7eb3bb36ff85ec25`.
+- [ ] CI run 52774139746 sigue IN_PROGRESS al registrar esta nota. No marcar prueba ni APK verificadas hasta que tests, build APK y publicación de artifact finalicen SUCCESS.
+- [ ] Tras CI: inspeccionar artifact, extraer APK y verificar integridad/hash. Es APK debug de validación, no release firmada ni prueba física.
+
+---
+
 ## APK ciudadana — compilación y artefacto verificados (2026-12-30)
 - [x] CI run 52698569337 SUCCESS para commit 530a52d2f15b4008fd3898a8187e4254a4aaf292: análisis, 41 pruebas, build Android debug, publicación y enforcement.
 - [x] Artefacto GitHub 18219306585 descargado; ZIP íntegro (testzip=None).
