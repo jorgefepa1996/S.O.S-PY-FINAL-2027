@@ -1030,3 +1030,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 ## Dashboard web — siguiente validación
 - [ ] Ejecutar CI tras fallback defensivo de `matchMedia`; confirmar suite Jest y build de producción.
 - [ ] Si vuelve a fallar, corregir únicamente el siguiente error demostrado por logs.
+
+
+## Dashboard web — siguiente validación tras corrección (2026-12-30)
+- [x] Diagnosticar run `52787096280`: instalación `npm ci` pasó; test falló porque `matchMedia` devolvió `undefined` y `ThemeContext` accedió a `.matches`.
+- [x] Aplicar guard defensivo en `ThemeContext.tsx` (commit `abebe5a2d58bc45df112240215a789b9107f058c`).
+- [ ] Repetir CI: tests React y build producción deben terminar SUCCESS.
+- [ ] Después revisar lockfile artifact `18255557360` antes de versionarlo.
