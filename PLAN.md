@@ -1349,3 +1349,10 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - No se usó Firebase productivo, FCM ni 911 real; no se desplegó; `main` no fue modificada.
 
 - Actualización de validación: tras ajustar los callbacks del test para que respeten `Future<void>`/`void`, el commit final de código es `eca2a244f5a6309a15fe3d8ab75dfca1d669aead`. CI `52691979594` está **pending** para ese commit; los runs previos de commits intermedios fueron cancelados por los nuevos pushes y no cuentan como validación.
+
+
+## Recuperación local de cuenta demo — 2026-12-30
+- [x] Añadido restablecimiento local de contraseña para cuentas ficticias, validando coincidencia CI+correo, nueva contraseña mínima de seis caracteres, salt aleatorio y hash derivado; invalida la sesión actual.
+- [x] Añadidas pruebas de recuperación correcta y rechazo de CI/correo no coincidentes.
+- [ ] Pendiente CI Flutter y conexión de esta operación con la pantalla de login; no está disponible aún desde la interfaz.
+- Límite: CI+correo es una comprobación de demo, no verificación de identidad adecuada para cuentas reales.
