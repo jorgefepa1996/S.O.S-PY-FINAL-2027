@@ -1,3 +1,12 @@
+## App policial — bloqueos de CI resueltos / límites vigentes (2026-12-30)
+- [x] Los fallos de widget test registrados en runs `52773692460`, `52774139746` y `52774587404` quedaron corregidos en iteraciones sucesivas.
+- [x] Run `52775020699` SUCCESS: análisis, 41 tests, compilación Android debug y publicación de artefacto.
+- [x] Artefacto descargado e íntegro; APK debug extraída y hash calculado. ZIP SHA-256 `9be8dce4d10ec62293d6c7566fb49d024288f5fe5f71342a5e8b1338b3b8a179`; APK SHA-256 `b1511ad06a11e1d16d8bd3010411f1845513ae46c98527872ff2260b09fe4160`.
+- [ ] Pendiente validar instalación y ejecución en dispositivo Android real. No es release firmada ni prueba de conexión institucional.
+- Bloqueos institucionales vigentes: falta Firebase policial oficial, host HTTPS aprobado, allowlist institucional, credenciales de prueba y firma release. No inventar ni desactivar el fail-closed.
+
+---
+
 ## App policial — widget test y compilación pendiente (2026-12-30)
 - Run 52773692460 FAILURE: 40 tests pasaron y falló el widget test `police_demo_flow_test.dart` al no encontrar “Agente Prueba” tras el registro; analyze pasó. El build Android y artifact se omitieron por el fallo de tests.
 - Commit `212face48babfbf5b3fafdce7eb3bb36ff85ec25` añade unfocus explícito del teclado antes de desplazar y tocar el botón de registro.
