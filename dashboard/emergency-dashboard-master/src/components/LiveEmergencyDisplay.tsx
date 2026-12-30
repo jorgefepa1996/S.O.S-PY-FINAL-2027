@@ -1,4 +1,4 @@
-/*  */import React, { useState, useEffect, useRef } from 'react';
+/*  */import React, { useState, useEffect } from 'react';
 import { webSocketService, Emergency, PoliceUnit } from '../services/WebSocketService';
 import { notificationService } from '../services/NotificationService';
 import EmergencyDetailsModal from './EmergencyDetailsModal';
@@ -14,7 +14,7 @@ interface LiveEmergencyDisplayProps {
   onEmergenciesUpdate?: (emergencies: Emergency[]) => void;
 }
 
-const LiveEmergencyDisplay: React.FC<LiveEmergencyDisplayProps> = ({ className = '', onViewHistory, onEmergenciesUpdate }) => {
+const LiveEmergencyDisplay: React.FC<LiveEmergencyDisplayProps> = ({ className = '', onEmergenciesUpdate }) => {
   const { isDarkMode } = useTheme();
   const {
     addToast, focusedEmergencyId, focusTrigger, setFocusedEmergencyId,
@@ -283,9 +283,6 @@ const LiveEmergencyDisplay: React.FC<LiveEmergencyDisplayProps> = ({ className =
       }
     }
   }, [focusedEmergencyId, focusTrigger, emergencies, setFocusedEmergencyId]);
-
-  // Ref de seguimiento para notificaciones persistentes (si es necesario en el futuro)
-  const lastReminderTimeRef = useRef<{ [key: string]: number }>({});
 
   // Las notificaciones de recordatorio y alertas de tiempo excedido ahora se manejan
   // de forma centralizada desde el servidor para evitar duplicados y saturación.
