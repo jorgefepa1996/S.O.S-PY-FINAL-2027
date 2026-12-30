@@ -1475,3 +1475,10 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - [x] Run `52795512664`: `npm ci` y tests Jest SUCCESS; build FAILURE por advertencias ESLint.
 - [x] Corregido el primer archivo señalado (`EmergencyDetailsModal.tsx`): permisos derivados de `currentUserRole`, efectos dependientes de `canManageDispatch`/rol y eliminación de `getStatusColor` sin uso.
 - [ ] Validar el commit `76f445f0f043dd42ce4c220b88ce9152f0620a92` con CI completo antes de abordar otro componente.
+
+
+## Iteración Dashboard CI — EmergencyHistory (2026-12-30)
+- [x] Run `52795987202` terminó FAILURE: `npm ci` y Jest SUCCESS; el build falló por avisos ESLint.
+- [x] Primer archivo señalado en el siguiente bloque del log: `EmergencyHistory.tsx`. Se retiraron `getThemeColors` y `getStatusIcon` sin uso; `applyFilters` se estabilizó con `useCallback([allEmergencies, filters])` y el efecto depende de `[applyFilters]`.
+- [x] El efecto se ubicó después de la declaración del callback para evitar una referencia temporal antes de inicializarlo.
+- [ ] Validar el commit de esta corrección con Dashboard CI; no abordar `EmergencyMap.tsx` ni otros componentes hasta resultado terminal.
