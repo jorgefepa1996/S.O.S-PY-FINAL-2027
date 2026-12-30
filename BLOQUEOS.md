@@ -972,3 +972,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Run `52786046100` falló en `ThemeContext.tsx:30` porque el entorno de Jest entregó `window.matchMedia` como no disponible. La suite falló (1 test) y el build no se ejecutó.
 - Commit `b0a3d912f5be04f62629bd8bc2dba1eb66eb500c` añade fallback seguro a tema claro cuando `matchMedia` no existe. La corrección está publicada en `integration/orionpy-unified-import`; validación CI aún pendiente.
 - El log también registra un intento de Socket.IO contra `localhost:3001` con `ECONNREFUSED`; no fue la aserción que hizo fallar el test, pero debe revisarse si persiste después de resolver el fallo principal.
+
+
+## Dashboard web — bloqueo actualizado (2026-12-30)
+- Run `52787096280` terminó FAILURE en el único test de login: aunque `setupTests.ts` define un mock, la ejecución observó `window.matchMedia(...)` sin objeto de retorno; `ThemeContext.tsx` falló al leer `.matches`. `npm ci` pasó y el lockfile reconciliado se publicó como artifact `18255557360`; el build no se ejecutó.
+- Commit `abebe5a2d58bc45df112240215a789b9107f058c` añade protección frente a una función `matchMedia` que retorne `undefined`. Pendiente CI posterior.
+- El log también muestra un intento de conexión Socket.IO a `localhost:3001` rechazado durante el test. No fue la aserción principal; si persiste tras corregir el test, aislar el servicio en el test sin desactivar funcionalidad de producción.
