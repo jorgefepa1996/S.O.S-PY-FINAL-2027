@@ -1,3 +1,14 @@
+## App ciudadana — aislamiento de inicio Firebase (2026-12-30)
+
+- [x] Leer `is_simulation_mode` antes de inicializar Firebase.
+- [x] Omitir `Firebase.initializeApp` y `FirebaseMessaging.onBackgroundMessage` en modo demo.
+- [x] Mantener inicialización Firebase y registro del handler en modo institucional.
+- [x] Añadir pruebas unitarias de la política de arranque: demo, institucional y fallo de inicialización.
+- [ ] Confirmar CI Flutter de esta revisión: analyze, tests y APK debug.
+- [ ] Auditar y resolver la recuperación local de contraseña en modo demo; actualmente la UI informa que está desactivada.
+
+---
+
 ## GPS policial — límite de timestamp (2026-12-26)
 
 - [x] Rechazar ubicaciones con captura a más de cinco minutos en el futuro, conforme a `location_quality.js` del backend.
