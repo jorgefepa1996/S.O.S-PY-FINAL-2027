@@ -35,6 +35,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -42,14 +44,10 @@ jobs:
       - name: Synchronize npm lockfile from declared dependencies
         run: |
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          git -C "$GITHUB_WORKSPACE" config user.name "github-actions[bot]"
-          git -C "$GITHUB_WORKSPACE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C "$GITHUB_WORKSPACE" add dashboard/emergency-dashboard-master/package-lock.json
-          if ! git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
-            git -C "$GITHUB_WORKSPACE" commit -m "chore(backend): synchronize npm lockfile"
-            git -C "$GITHUB_WORKSPACE" fetch origin "$GITHUB_REF_NAME"
-            git -C "$GITHUB_WORKSPACE" rebase --autostash "origin/$GITHUB_REF_NAME"
-            git -C "$GITHUB_WORKSPACE" push origin "HEAD:$GITHUB_REF_NAME"
+          # Reconcile in the runner only. CI must not write to the source branch.
+          git diff --stat -- package-lock.json
+          if ! git diff --quiet -- package-lock.json; then
+            echo "::notice::The reconciled lockfile differs from the committed version; review the retained artifact."
           else
             echo "Backend package-lock.json already matches package.json."
           fi
@@ -99,3 +97,11 @@ jobs:
         run: |
           npm audit --omit=dev --json > npm-audit-production.json || true
           node -e "const fs=require('fs'); const report=JSON.parse(fs.readFileSync('npm-audit-production.json','utf8')); const counts=report.metadata && report.metadata.vulnerabilities || {}; console.log('npm audit --omit=dev summary:', JSON.stringify(counts)); for (const item of Object.values(report.vulnerabilities || {})) console.log(JSON.stringify({name:item.name,severity:item.severity,isDirect:item.isDirect,range:item.range,fixAvailable:item.fixAvailable})); if (report.error) console.log('npm audit error:', JSON.stringify(report.error));"
+      - name: Preserve reconciled backend lockfile for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-package-lock-${{ github.sha }}
+          path: dashboard/emergency-dashboard-master/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
