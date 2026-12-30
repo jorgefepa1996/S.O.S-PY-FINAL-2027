@@ -18,6 +18,8 @@ on:
       - "dashboard/emergency-dashboard-master/tests/dispatch_persistence.integration.test.js"
       - "dashboard/emergency-dashboard-master/tests/dashboard_http_dispatch.integration.test.js"
       - "dashboard/emergency-dashboard-master/tests/socket_auth.integration.test.js"
+      - "dashboard/emergency-dashboard-master/tests/server_socket_e2e.integration.test.js"
+      - "dashboard/emergency-dashboard-master/tests/server_firebase_verifier_preload.js"
       - "dashboard/emergency-dashboard-master/server/ENVIRONMENT.example"
       - ".github/workflows/backend-dependencies.yml"
   workflow_dispatch:
@@ -71,6 +73,8 @@ jobs:
           node --check tests/dispatch_persistence.integration.test.js
           node --check tests/dashboard_http_dispatch.integration.test.js
           node --check tests/socket_auth.integration.test.js
+          node --check tests/server_socket_e2e.integration.test.js
+          node --check tests/server_firebase_verifier_preload.js
           node --check tests/mobile_emergency_contract.test.js
       - name: Verify SQLite persistence across close and reopen
         run: node tests/database_path.test.js
@@ -80,6 +84,8 @@ jobs:
         run: npm run test:dashboard-http
       - name: Verify Socket.IO mobile and police authentication middleware
         run: npm run test:socket-auth
+      - name: Verify real-server citizen-to-police Socket.IO E2E
+        run: npm run test:server-socket-e2e
       - name: Verify citizen mobile emergency message contract
         run: node tests/mobile_emergency_contract.test.js
       - name: Audit dependency vulnerabilities
