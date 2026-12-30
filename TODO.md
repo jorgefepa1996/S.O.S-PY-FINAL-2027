@@ -1089,3 +1089,8 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Limitar Dashboard CI: cancelar ejecuciones anteriores de la misma rama al iniciar una nueva y establecer timeout de 15 minutos (commit `96bb6338753ef80255b4e7f843522ab6617358c7`).
 - [ ] Comprobar que el nuevo run se inicia, que el run `52798823157` queda cancelado/sustituido y que el build termina dentro del límite.
 - [ ] Si vuelve a atascarse, capturar logs del build y diagnosticar el comando/proceso concreto antes de tocar código.
+
+
+## Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30)
+- [x] Limpiar referencias sin uso en `LiveEmergencyDisplay.tsx` (commit `6ce07dc312ee3993c2088fbf0d8b081b9540873a`).
+- [ ] Validar build Dashboard en CI; si falla, atender el siguiente error real.
