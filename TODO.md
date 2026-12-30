@@ -1051,3 +1051,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 ## Dashboard — siguiente comprobación
 - [x] `AuditLogs.tsx`: estabilizar `applyFilters` con `useCallback` y declarar dependencias del efecto.
 - [ ] Revisar CI disparado por `dea161f21c481ce9a883847f26d7c279ca965874`.
+
+
+## Dashboard — iteración CI BackupManager (2026-12-30)
+- [x] Confirmar run `52794776823`: instalación y tests SUCCESS; build FAILURE por `BackupManager.tsx` (`load` omitida en dependencias del efecto).
+- [x] Estabilizar `load` con `useCallback([])` y actualizar el efecto a `[load]`.
+- [ ] Verificar el nuevo CI del commit `ae619a944efdf3162dce50cb76357e611f047f69` antes de tocar el siguiente aviso.
