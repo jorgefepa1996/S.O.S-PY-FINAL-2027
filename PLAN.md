@@ -1431,3 +1431,9 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - [x] Error real restante: `window.matchMedia is not a function` al inicializar `ThemeContext` en jsdom.
 - [x] `src/setupTests.ts` ahora aporta un mock mínimo de `matchMedia`; no cambia el código de producción.
 - [ ] Reejecutar CI y confirmar test + build.
+
+
+## Dashboard — corrección de compatibilidad matchMedia (2026-12-30)
+- [x] Run `52786046100` confirmó que `ThemeContext` accedía a `.matches` sobre un `window.matchMedia()` inexistente en el entorno Jest, pese al setup de prueba.
+- [x] Corrección defensiva en `src/contexts/ThemeContext.tsx`: si `matchMedia` no existe, se usa tema claro como fallback; los navegadores compatibles mantienen su preferencia del sistema.
+- [ ] Pendiente CI nuevo para confirmar tests y build. No marcar Dashboard web como verificado hasta resultado terminal SUCCESS.
