@@ -1020,3 +1020,8 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Identificar import ESM de `react-leaflet` como causa del fallo Jest.
 - [x] Aislar la prueba de login del componente de mapa.
 - [ ] Reejecutar tests y build; revisar el lockfile generado antes de consolidarlo.
+
+
+## Dashboard — entorno de pruebas
+- [x] Añadir implementación mínima de `window.matchMedia` en `src/setupTests.ts` para jsdom.
+- [ ] Confirmar en CI el test de login y la compilación de producción.
