@@ -1,3 +1,12 @@
+## App policial — APK debug compilada y artefacto verificado (2026-12-30)
+- [x] CI `52775020699` SUCCESS para commit `359dcbe72ad30433bc7dced66d2e02c7987afcb9`: bootstrap Android/iOS, dependencias, `flutter analyze`, 41 tests, build Android debug y publicación del artefacto.
+- [x] Artefacto `18252205636` descargado; ZIP íntegro; SHA-256 del ZIP `9be8dce4d10ec62293d6c7566fb49d024288f5fe5f71342a5e8b1338b3b8a179`.
+- [x] APK extraído: `/mnt/data/sospy-police-debug.apk`, 151 MB; SHA-256 `b1511ad06a11e1d16d8bd3010411f1845513ae46c98527872ff2260b09fe4160`; integridad ZIP interna correcta.
+- [ ] Pendiente instalación y recorrido visual en dispositivo Android físico. APK debug, no release firmada ni validación institucional.
+- [ ] Próxima tarea: revisar Dashboard existente y preparar una vista/recorrido visual verificable; en paralelo, definir contratos y límites de la primera capacidad de IA asistiva sin inventar servicios ni dependencias.
+
+---
+
 ## App policial — corrección de prueba de flujo demo (2026-12-30)
 - [x] CI run 52773692460 diagnosticado: scaffold, bootstrap y `flutter analyze` SUCCESS; 40 tests SUCCESS y 1 widget test FAILED; por eso APK build y artifact fueron omitidos.
 - [x] Causa inmediata observada: tras pulsar registro, el test no encontraba el agente en la pantalla siguiente. Se ajustó el test para quitar el foco/teclado antes de desplazar y pulsar el botón.
