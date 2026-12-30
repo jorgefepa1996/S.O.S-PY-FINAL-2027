@@ -86,7 +86,7 @@ jobs:
 
       - name: Build Android debug APK
         id: android_build
-        if: always() && steps.pub_get.outcome == 'success' && steps.analyze.outcome == 'success' && steps.tests.outcome == 'success'
+        if: always() && steps.pub_get.outcome == 'success' && steps.analyze.conclusion == 'success' && steps.tests.conclusion == 'success'
         continue-on-error: true
         run: |
           flutter build apk --debug --verbose || (cd android && ./gradlew assembleDebug --stacktrace --info)
