@@ -1042,3 +1042,8 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Aplicar guard defensivo en `ThemeContext.tsx` (commit `abebe5a2d58bc45df112240215a789b9107f058c`).
 - [ ] Repetir CI: tests React y build producción deben terminar SUCCESS.
 - [ ] Después revisar lockfile artifact `18255557360` antes de versionarlo.
+
+## Siguiente validación Dashboard — 2026-12-30
+- [x] Primera advertencia `react-hooks/exhaustive-deps` de `AnalyticsDashboard.tsx` corregida de forma acotada.
+- [ ] Revisar el CI disparado por el commit `f2bfb5a820977422bdfa53ce0afec07da89bc172`.
+- [ ] Si falla por otra advertencia, abordar solo la siguiente advertencia y repetir validación.
