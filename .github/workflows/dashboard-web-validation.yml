@@ -1,4 +1,5 @@
 name: Dashboard web validation
+# Browser runtime validation uses the isolated Playwright config and fake admin account.
 
 on:
   push:
