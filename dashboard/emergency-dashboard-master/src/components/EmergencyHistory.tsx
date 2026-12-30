@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Emergency } from '../services/WebSocketService';
 import { useTheme } from '../contexts/ThemeContext';
-import { getThemeColors, getThemeClasses } from '../utils/themeUtils';
+import { getThemeClasses } from '../utils/themeUtils';
 import EmergencyDetailsModal from './EmergencyDetailsModal';
 
 interface EmergencyHistoryProps {
@@ -57,7 +57,7 @@ const EmergencyHistory: React.FC<EmergencyHistoryProps> = ({ className = '', ini
   useEffect(() => {
     console.log('🔄 Aplicando filtros...');
     applyFilters();
-  }, [allEmergencies, filters]);
+  }, [applyFilters]);
 
   const loadAllEmergencies = async () => {
     setIsLoading(true);
@@ -90,7 +90,7 @@ const EmergencyHistory: React.FC<EmergencyHistoryProps> = ({ className = '', ini
     }
   };
 
-  const applyFilters = () => {
+  const applyFilters = useCallback(() => {
     console.log('🔍 Aplicando filtros...');
     console.log('📊 Total emergencias:', allEmergencies.length);
     console.log('⚙️ Filtros actuales:', filters);
@@ -165,7 +165,7 @@ const EmergencyHistory: React.FC<EmergencyHistoryProps> = ({ className = '', ini
 
     console.log('✅ Emergencias filtradas finales:', filtered.length);
     setFilteredEmergencies(filtered);
-  };
+  }, [allEmergencies, filters]);
 
   const handleFilterChange = (key: keyof FilterOptions, value: string) => {
     setFilters(prev => ({
@@ -211,10 +211,6 @@ const EmergencyHistory: React.FC<EmergencyHistoryProps> = ({ className = '', ini
       case 'attending': return isDarkMode ? 'text-orange-400 bg-orange-500/10 border-orange-500/20' : 'text-orange-600 bg-orange-50 border-orange-200';
       default: return isDarkMode ? 'text-slate-300 bg-slate-500/10 border-slate-500/20' : 'text-slate-600 bg-slate-50 border-slate-200';
     }
-  };
-
-  const getStatusIcon = (status: string) => {
-    return null; // Icons removed as per user request
   };
 
   const formatDate = (timestamp: string) => {
