@@ -1,3 +1,12 @@
+## APK ciudadana — compilación y artefacto verificados (2026-12-30)
+- [x] CI run 52698569337 SUCCESS para commit 530a52d2f15b4008fd3898a8187e4254a4aaf292: análisis, 41 pruebas, build Android debug, publicación y enforcement.
+- [x] Artefacto GitHub 18219306585 descargado; ZIP íntegro (testzip=None).
+- [x] APK extraído e inspeccionado: flutter-apk/app-debug.apk; 171886673 bytes; SHA-256 add1c5f03c66834b97c79b5b4c14607a80b33aacebd3f2de202e0c2088a029e1; archivo ZIP íntegro, AndroidManifest.xml presente, 24 DEX y 13 bibliotecas .so.
+- [ ] Pendiente: prueba de instalación/ejecución en dispositivo Android real. Es APK debug, no release firmada; no equivale a validación integral del producto.
+- Próxima tarea atómica: conectar la recuperación local de contraseña demo a la interfaz de login, manteniendo aislamiento de Firebase/servicios reales y añadiendo validación automatizada.
+
+---
+
 ## Corrección CI ciudadano — 2026-12-30
 - [x] Causa del APK omitido identificada en el run 52694930318: los pasos `analyze` y `tests` usan `continue-on-error: true`; la condición del build consultaba `steps.*.outcome`, que puede ser `failure` aunque la conclusión final del paso sea `success`.
 - [x] Workflow corregido para condicionar el build con `steps.analyze.conclusion` y `steps.tests.conclusion`; se conserva el resultado `outcome` para detectar fallos reales en la etapa de compilación y publicación.
