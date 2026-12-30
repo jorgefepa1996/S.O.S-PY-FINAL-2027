@@ -108,13 +108,12 @@ async function main() {
     await database.close();
     database = null;
 
-    child = spawn(process.execPath, ['server.js'], {
+    child = spawn(process.execPath, ['--require', preloadPath, 'server.js'], {
       cwd: path.resolve(__dirname, '..'),
       env: {
         ...process.env,
         PORT: String(port),
         NODE_ENV: 'test',
-        NODE_OPTIONS: '--require=' + preloadPath,
         SOSPY_JWT_SECRET: jwtSecret,
         SOSPY_ADMIN_USERNAME: adminUsername,
         SOSPY_ADMIN_PASSWORD: adminPassword,
