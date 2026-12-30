@@ -1006,3 +1006,10 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - `npm ci` y tests Jest terminaron SUCCESS; compilación falló por advertencias ESLint.
 - Primera advertencia del siguiente componente: `EmergencyDashboard.tsx` tenía import `EmergencyMap`, estado `selectedEmergency` y callback `handleEmergencySelect` sin uso. Corregido en commit `af1e8dedab53efd26351634b4f8f0f5b13f91359`.
 - El mismo log reporta avisos en componentes posteriores; quedan pendientes y no se corrigen hasta validar este cambio incremental.
+
+
+## Dashboard web CI — bloqueo actualizado (2026-12-30, run 52795512664)
+- `npm ci` y tests Jest terminaron SUCCESS; build FAILURE porque CI trata advertencias ESLint como errores.
+- Primer archivo reportado: `EmergencyDetailsModal.tsx` (dependencias omitidas en tres efectos y `getStatusColor` sin uso). Corregido en commit `76f445f0f043dd42ce4c220b88ce9152f0620a92`.
+- El log también enumera advertencias posteriores en `EmergencyHistory.tsx`, `EmergencyMap.tsx`, `LiveEmergencyDisplay.tsx`, `Login.tsx`, `NotificationBell.tsx` y `Toast.tsx`; quedan pendientes y no se abordan hasta validar esta iteración.
+- No marcar Dashboard web como aprobado hasta que tests y build terminen SUCCESS.
