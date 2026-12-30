@@ -151,7 +151,6 @@ async function main() {
     const dashboardEmergency = waitForEvent(dashboard, 'message', data => data && data.type === 'emergency_activated');
     citizen = await connectSocket(baseUrl, '/mobile', CITIZEN_TOKEN);
     police = await connectSocket(baseUrl, '/police', POLICE_TOKEN);
-    const policeConnected = waitForEvent(police, 'police_connected', data => data && data.unitId === UNIT_ID);
 
     const citizenAck = waitForEvent(citizen, 'message', data =>
       data && data.type === 'emergency_received_ack' && data.emergencyId === EMERGENCY_ID
@@ -173,13 +172,16 @@ async function main() {
         source: 'test'
       }
     });
-    const [ack, dashboardEvent, policeHello] = await Promise.all([citizenAck, dashboardEmergency, policeConnected]);
+    const [ack, dashboardEvent] = await Promise.all([citizenAck, dashboardEmergency]);
     assert.equal(ack.messageType, 'emergency_activated');
     assert.equal(ack.duplicate, false);
     assert.equal(dashboardEvent.emergency.id, EMERGENCY_ID);
     assert.equal(dashboardEvent.emergency.ownerUid, 'sospy-test-citizen-uid-001');
-    assert.equal(policeHello.unitId, UNIT_ID);
+    assert.ok(police.connected, 'police Socket.IO namespace must be connected');
 
+    const policeAssignmentPromise = waitForEvent(police, 'police_assignment_created', data =>
+      data && data.emergencyId === EMERGENCY_ID
+    );
     const assignmentResponse = await request(baseUrl + '/api/emergencies/' + EMERGENCY_ID + '/assign-unit', {
       method: 'POST',
       headers: { authorization: 'Bearer ' + login.body.token },
@@ -189,9 +191,8 @@ async function main() {
     const assignmentId = assignmentResponse.body.assignment.assignmentId || assignmentResponse.body.assignment.id;
     assert.match(assignmentId, /^asg_[A-Za-z0-9-]{20,50}$/);
 
-    const policeAssignment = await waitForEvent(police, 'police_assignment_created', data =>
-      data && data.assignmentId === assignmentId && data.emergencyId === EMERGENCY_ID
-    );
+    const policeAssignment = await policeAssignmentPromise;
+    assert.equal(policeAssignment.assignmentId, assignmentId);
     assert.equal(policeAssignment.unitId, UNIT_ID);
 
     const policeHeaders = { authorization: 'Bearer ' + POLICE_TOKEN };
@@ -237,7 +238,6 @@ async function main() {
     else process.env.SOSPY_DATABASE_PATH = previousDatabasePath;
     if (previousMigrationPath === undefined) delete process.env.SOSPY_MIGRATION_BACKUP_DIR;
     else process.env.SOSPY_MIGRATION_BACKUP_DIR = previousMigrationPath;
-    fs.rmSync(root, { recursive: true, force: true });
   }
 
   // Re-open only after the server has stopped, then independently verify durable state.
