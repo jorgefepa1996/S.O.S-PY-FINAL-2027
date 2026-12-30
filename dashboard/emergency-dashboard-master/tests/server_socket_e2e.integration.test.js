@@ -43,10 +43,10 @@ async function connectSocket(url, namespace, token, options = {}) {
     auth: options.dashboard ? { token } : { firebaseIdToken: token },
     transports: ['websocket'],
     reconnection: false,
-    timeout: 5000
+    timeout: 12000
   });
   await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('Connection timeout: ' + namespace)), 6000);
+    const timer = setTimeout(() => reject(new Error('Connection timeout: ' + namespace)), 13000);
     socket.once('connect', () => { clearTimeout(timer); resolve(); });
     socket.once('connect_error', error => { clearTimeout(timer); reject(error); });
   });
