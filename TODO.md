@@ -1014,3 +1014,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Generar salt nuevo, derivar hash de contraseña y cerrar la sesión anterior.
 - [x] Añadir tests de recuperación válida y rechazo de datos no coincidentes.
 - [ ] Confirmar CI; conectar la función a la UI de recuperación en la siguiente tarea.
+
+
+## Dashboard — siguiente corrección CI (2026-12-30)
+- [x] Identificar import ESM de `react-leaflet` como causa del fallo Jest.
+- [x] Aislar la prueba de login del componente de mapa.
+- [ ] Reejecutar tests y build; revisar el lockfile generado antes de consolidarlo.
