@@ -45,10 +45,12 @@ const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({ emergencies = [
   const [error, setError] = useState<string | null>(null);
   const [dataSource, setDataSource] = useState<'real' | 'example' | 'local'>('example');
 
-  // Cargar datos de analíticas
+  // Cargar datos cuando cambian el rango o las emergencias recibidas.
   useEffect(() => {
     loadAnalyticsData();
-  }, [timeRange]);
+    // La función se recrea en cada render; sus entradas reales están declaradas abajo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeRange, emergencies]);
 
   // Escuchar actualizaciones en tiempo real desde WebSocket (vía props inyectadas en LiveEmergencyDisplay)
   useEffect(() => {
