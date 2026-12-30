@@ -1,5 +1,5 @@
 name: Dashboard web validation
-# Browser runtime validation uses the isolated Playwright config and fake admin account.
+# Browser runtime validation uses the isolated Playwright config and fake admin account; CRA binds its default localhost host.
 
 on:
   push:
