@@ -1,3 +1,12 @@
+## App ciudadana — validación de aislamiento Firebase (2026-12-30)
+
+- Corrección subida a `integration/orionpy-unified-import`: el arranque consulta primero la preferencia persistida `is_simulation_mode`; en demo no ejecuta `Firebase.initializeApp` ni registra el handler FCM.
+- Se añadieron pruebas unitarias de la decisión de arranque. **Pendiente CI**: hasta que el workflow termine, no se declara validado ni compilado este cambio.
+- No bloquea esta corrección: en modo institucional, Firebase sigue siendo requisito. La disponibilidad real de recuperación institucional depende de la Cloud Function y de sus secretos/configuración; no se ha probado en entorno real.
+- Requisito demo pendiente: la recuperación local de acceso está actualmente desactivada en `login_screen.dart`; debe implementarse de forma local y sin correo/SMS externo en una tarea posterior.
+
+---
+
 ## Corrección de CI Flutter — 2026-12-26
 
 - El run anterior detectó una llave de cierre faltante en `AuthService` y una comprobación null redundante en `ConnectivityService`; ambos defectos fueron corregidos.
