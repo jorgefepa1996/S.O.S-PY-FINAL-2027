@@ -1493,3 +1493,7 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 
 ## Control de ejecución Dashboard CI (2026-12-30)
 Se añadió `concurrency` por workflow/rama con `cancel-in-progress: true` y `timeout-minutes: 15` al job `dashboard-web`. El nuevo commit debe disparar CI y cancelar la ejecución anterior de la misma rama cuando el nuevo run entre en ejecución. La compilación no se considera validada hasta obtener un resultado terminal SUCCESS.
+
+
+## Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30)
+Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron referencias sin uso (`useRef`, `lastReminderTimeRef` y `onViewHistory` del destructuring), conservando la prop pública. Commit de código: `6ce07dc312ee3993c2088fbf0d8b081b9540873a`. Pendiente CI.
