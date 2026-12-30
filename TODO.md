@@ -1083,3 +1083,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Primer componente del bloque siguiente: `EmergencyMap.tsx`. Se añadió `setLockedClusterId` a dependencias de `MapController`; se eliminó estado local de emergencia que no se consumía, manteniendo `onEmergencySelect`; centro/zoom iniciales pasaron a constantes; se retiraron helpers/imports sin uso; se eliminó dependencia innecesaria de `isDarkMode` del memo de iconos de cluster y se añadió `mapRef` a las dependencias de sincronización.
 - [ ] Verificar CI del commit `5c31c15967ea8dbcf7ddc2399be5fa80032d91dd`. La consulta inicial de runs por commit no devolvió una ejecución; comprobar si el workflow se disparó antes de declarar validación.
 - [ ] No corregir `LiveEmergencyDisplay.tsx`, `Login.tsx`, `NotificationBell.tsx` ni `Toast.tsx` hasta validar esta iteración.
+
+
+## Control de ejecución Dashboard CI (2026-12-30)
+- [x] Limitar Dashboard CI: cancelar ejecuciones anteriores de la misma rama al iniciar una nueva y establecer timeout de 15 minutos (commit `96bb6338753ef80255b4e7f843522ab6617358c7`).
+- [ ] Comprobar que el nuevo run se inicia, que el run `52798823157` queda cancelado/sustituido y que el build termina dentro del límite.
+- [ ] Si vuelve a atascarse, capturar logs del build y diagnosticar el comando/proceso concreto antes de tocar código.
