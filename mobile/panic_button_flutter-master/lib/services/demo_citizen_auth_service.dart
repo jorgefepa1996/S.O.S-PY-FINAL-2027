@@ -213,6 +213,7 @@ class DemoCitizenAuthService {
     return _publicProfile(account);
   }
 
+
   /// Restablece una contraseña de una cuenta ficticia local.
   /// La validación CI+correo solo es apropiada para cuentas de demostración;
   /// no equivale a verificar identidad para una cuenta institucional.
@@ -226,23 +227,8 @@ class DemoCitizenAuthService {
     if (normalizedCi.isEmpty || normalizedEmail.isEmpty) {
       throw ArgumentError('Ingresa CI y correo electrónico.');
     }
-    if (!RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}
-    final store = await _store;
-    final uid = store.getString(_sessionKey);
-    if (uid == null) return null;
-    for (final account in _readAccounts(store)) {
-      if (account['uid'] == uid) return _publicProfile(account);
-    }
-    await store.remove(_sessionKey);
-    return null;
-  }
-
-  Future<void> signOut() async {
-    final store = await _store;
-    await store.remove(_sessionKey);
-  }
-}
-).hasMatch(normalizedEmail)) {
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$')
+        .hasMatch(normalizedEmail)) {
       throw ArgumentError('El correo electrónico no es válido.');
     }
     if (newPassword.length < 6) {
