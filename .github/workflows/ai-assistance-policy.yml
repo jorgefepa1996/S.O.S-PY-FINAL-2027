@@ -1,0 +1,36 @@
+name: AI assistant response safety
+on:
+  push:
+    paths:
+      - 'dashboard/emergency-dashboard-master/ai_assistant_policy.js'
+      - 'dashboard/emergency-dashboard-master/ai_context_policy.js'
+      - 'dashboard/emergency-dashboard-master/ai_source_freshness.js'
+      - 'dashboard/emergency-dashboard-master/ai_audio_policy.js'
+      - 'dashboard/emergency-dashboard-master/tests/ai_assistant_policy.test.js'
+      - 'dashboard/emergency-dashboard-master/tests/ai_context_policy.test.js'
+      - 'dashboard/emergency-dashboard-master/tests/ai_source_freshness.test.js'
+      - 'dashboard/emergency-dashboard-master/tests/ai_audio_policy.test.js'
+      - '.github/workflows/ai-assistance-policy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: dashboard/emergency-dashboard-master
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+      - name: Test operator assistance policies with synthetic data and no provider credentials
+        run: |
+          node tests/ai_assistant_policy.test.js
+          node tests/ai_context_policy.test.js
+          node tests/ai_source_freshness.test.js
+          node tests/ai_audio_policy.test.js
