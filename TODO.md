@@ -1025,3 +1025,8 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 ## Dashboard — entorno de pruebas
 - [x] Añadir implementación mínima de `window.matchMedia` en `src/setupTests.ts` para jsdom.
 - [ ] Confirmar en CI el test de login y la compilación de producción.
+
+
+## Dashboard web — siguiente validación
+- [ ] Ejecutar CI tras fallback defensivo de `matchMedia`; confirmar suite Jest y build de producción.
+- [ ] Si vuelve a fallar, corregir únicamente el siguiente error demostrado por logs.
