@@ -989,3 +989,8 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Se identificó el primer aviso de la lista: `AnalyticsDashboard.tsx` tenía dependencia omitida `loadAnalyticsData` en un `useEffect`. El efecto ahora depende de `timeRange` y `emergencies`, con excepción localizada para la identidad inestable de la función.
 - Commit de corrección: `f2bfb5a820977422bdfa53ce0afec07da89bc172`. La validación del nuevo commit está pendiente; no declarar el build aprobado.
 - El log también muestra avisos pendientes en otros componentes. Se corregirán uno por uno, guiados por cada resultado CI; no se harán limpiezas masivas.
+
+## Dashboard web CI — resultado 52792063164 y siguiente corrección
+- Run `52792063164` terminó FAILURE: instalación y tests SUCCESS; build FAILURE por advertencias ESLint. El primer aviso reportado fue `AuditLogs.tsx` (`applyFilters` omitida en dependencias del efecto).
+- Se corrigió con `useCallback([filters, getAuditLogs])` y el efecto ahora depende de `[applyFilters]`. Commit `dea161f21c481ce9a883847f26d7c279ca965874`.
+- Nuevo CI pendiente. Permanecen otros avisos listados en los logs del run; no se consideran corregidos hasta validación incremental.
