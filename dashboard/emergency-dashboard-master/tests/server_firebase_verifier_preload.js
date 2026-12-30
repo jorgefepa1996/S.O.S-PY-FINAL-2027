@@ -16,6 +16,7 @@ Module._load = function(request, parent, isMain) {
   if (request === './mobile_auth' && parent && path.resolve(parent.filename) === serverPath) {
     return {
       createFirebaseTokenVerifier: () => async token => {
+        console.log('[TEST-ONLY] Firebase token verifier invoked for', token === 'sospy-test-citizen-token-2026-0001' ? 'citizen' : token === 'sospy-test-police-token-2026-0001' ? 'police' : 'unknown');
         if (typeof token !== 'string' || token.length < 20) {
           const error = new Error('Test token missing');
           error.code = 'auth/argument-error';
