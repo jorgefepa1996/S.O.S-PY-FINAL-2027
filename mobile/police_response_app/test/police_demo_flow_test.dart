@@ -71,8 +71,13 @@ void main() {
     expect(find.text('En escena'), findsOneWidget);
     expect(find.text('Secuencia demo completada'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.textContaining('Esta asignación y sus cambios de estado son ficticios'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(
-      find.textContaining('No se envían al Dashboard ni al backend'),
+      find.textContaining('Esta asignación y sus cambios de estado son ficticios'),
       findsOneWidget,
     );
   });
