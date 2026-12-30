@@ -53,12 +53,6 @@ const EmergencyHistory: React.FC<EmergencyHistoryProps> = ({ className = '', ini
     }
   }, [initialStatus]);
 
-  // Aplicar filtros cuando cambien
-  useEffect(() => {
-    console.log('🔄 Aplicando filtros...');
-    applyFilters();
-  }, [applyFilters]);
-
   const loadAllEmergencies = async () => {
     setIsLoading(true);
     try {
@@ -166,6 +160,13 @@ const EmergencyHistory: React.FC<EmergencyHistoryProps> = ({ className = '', ini
     console.log('✅ Emergencias filtradas finales:', filtered.length);
     setFilteredEmergencies(filtered);
   }, [allEmergencies, filters]);
+
+  // Aplicar filtros cuando cambien
+  useEffect(() => {
+    console.log('🔄 Aplicando filtros...');
+    applyFilters();
+  }, [applyFilters]);
+
 
   const handleFilterChange = (key: keyof FilterOptions, value: string) => {
     setFilters(prev => ({
