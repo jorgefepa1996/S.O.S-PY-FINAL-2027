@@ -42,6 +42,9 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), 'DEMO-101');
     await tester.enterText(find.byType(TextFormField).at(2), 'agente101@demo.invalid');
     await tester.enterText(find.byType(TextFormField).at(3), 'clave123');
+    // Cierra el teclado antes de desplazar y pulsar el botón de registro.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Crear cuenta ficticia'),
       200,
