@@ -1031,3 +1031,7 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 
 ## Control de ejecución Dashboard CI (2026-12-30)
 La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de dos horas; el endpoint de logs devolvió 404, por lo que no se pudo identificar el proceso interno que la mantenía activa. Se ajustó el workflow en `96bb6338753ef80255b4e7f843522ab6617358c7`: concurrencia con cancelación de runs anteriores de la misma rama y timeout de 15 minutos. Pendiente comprobar el efecto en CI; no afirmar que el build está corregido hasta resultado SUCCESS.
+
+
+## Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30)
+`LiveEmergencyDisplay.tsx`: limpieza mínima de referencias sin uso enviada en `6ce07dc312ee3993c2088fbf0d8b081b9540873a`. El build de CI de este commit está pendiente; no se afirma resuelto hasta resultado SUCCESS.
