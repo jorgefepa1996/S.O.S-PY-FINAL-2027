@@ -1416,3 +1416,11 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - [x] Se identificó que el test esperaba incorrectamente que la contraseña original dejara de funcionar tras rechazar una recuperación con CI/correo no coincidentes. La expectativa correcta es conservar la contraseña original y rechazar la nueva.
 - [x] Corregida únicamente la prueba para verificar ambos comportamientos.
 - [ ] Pendiente nuevo CI: análisis, 41 pruebas, compilación APK, publicación y validación final. No conectar recuperación a la UI hasta que todo esté SUCCESS.
+
+
+## Dashboard web CI — diagnóstico y corrección (2026-12-30)
+- [x] Run `52784933845`: Node `24.12.0`, reconciliación temporal del lockfile y `npm ci` SUCCESS.
+- [x] El test no llegó a ejecutar aserciones: Jest intentó interpretar `react-leaflet` ESM (`export`) al importar el Dashboard completo desde el test de login.
+- [x] `App.test.tsx` ahora aísla `EmergencyDashboard` mediante mock; el test se limita a verificar la pantalla de login y no altera el mapa productivo.
+- [ ] Repetir CI; solo si tests pasan se ejecutará build de producción.
+- [ ] Lockfile reconciliado disponible como artifact `18256045817`, pendiente de incorporar de forma revisada al repositorio.
