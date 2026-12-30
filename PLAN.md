@@ -1,3 +1,6 @@
+- [!] Primera ejecución `52784747870` detectó lockfile desincronizado (`yaml@2.9.1` ausente) y requerimiento de motor Node `>=24.12.0` en dependencia Firebase transitiva. Se ajustó workflow a Node `24.12.0`, regeneración controlada de lockfile y publicación del lock reconciliado como artifact para revisión.
+- [ ] Nueva ejecución `52784933845` pendiente; no declarar build aprobada.
+
 ## Dashboard — primera validación web automatizada (2026-12-30)
 - [x] Revisar árbol real del Dashboard: React/TypeScript, pantalla de login, centro de emergencias, mapa, historial, analítica, auditoría, gestión de usuarios y componente `SospyAIAssistant`.
 - [x] Confirmar que el repositorio ya contiene políticas y pruebas de IA (`ai_assistant_policy`, `ai_audio_policy`, `ai_authorized_identity_search`, contexto y frescura de fuentes); no se debe recrear la IA desde cero.
