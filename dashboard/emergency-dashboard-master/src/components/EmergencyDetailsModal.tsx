@@ -72,6 +72,7 @@ const EmergencyDetailsModal: React.FC<EmergencyDetailsModalProps> = ({
 }) => {
   const { isDarkMode } = useTheme();
   const { currentUser } = useUser();
+  const currentUserRole = currentUser?.role;
   const classes = getThemeClasses(isDarkMode);
 
   const [showAnimation, setShowAnimation] = useState(false);
@@ -134,7 +135,7 @@ const EmergencyDetailsModal: React.FC<EmergencyDetailsModalProps> = ({
   const [dispatchRefreshKey, setDispatchRefreshKey] = useState(0);
 
   useEffect(() => {
-    const canReadTimeline = currentUser && ['admin', 'supervisor', 'operator'].includes(currentUser.role);
+    const canReadTimeline = ['admin', 'supervisor', 'operator'].includes(currentUserRole ?? '');
     if (!isOpen || !incomingEmergency?.id || !canReadTimeline) {
       setServerTimeline([]);
       setTimelineError('');
@@ -160,9 +161,9 @@ const EmergencyDetailsModal: React.FC<EmergencyDetailsModalProps> = ({
     };
     void loadTimeline();
     return () => controller.abort();
-  }, [isOpen, incomingEmergency?.id, currentUser?.role]);
+  }, [isOpen, incomingEmergency?.id, currentUserRole]);
 
-  const canManageDispatch = !!currentUser && ['admin', 'supervisor', 'operator'].includes(currentUser.role);
+  const canManageDispatch = ['admin', 'supervisor', 'operator'].includes(currentUserRole ?? '');
 
   useEffect(() => {
     if (!isOpen || !incomingEmergency?.id || !canManageDispatch) {
@@ -196,7 +197,7 @@ const EmergencyDetailsModal: React.FC<EmergencyDetailsModalProps> = ({
     };
     void loadDispatch();
     return () => controller.abort();
-  }, [isOpen, incomingEmergency?.id, currentUser?.role, dispatchRefreshKey]);
+  }, [isOpen, incomingEmergency?.id, canManageDispatch, dispatchRefreshKey]);
 
   useEffect(() => {
     if (!isOpen || !incomingEmergency?.id || !canManageDispatch) { setEvidenceFiles([]); setEvidenceError(''); setPreviewEvidence(null); return; }
@@ -215,7 +216,7 @@ const EmergencyDetailsModal: React.FC<EmergencyDetailsModalProps> = ({
     };
     void loadEvidence();
     return () => controller.abort();
-  }, [isOpen, incomingEmergency?.id, currentUser?.role]);
+  }, [isOpen, incomingEmergency?.id, canManageDispatch]);
 
   const playEvidence = async (evidence: any) => {
     try {
@@ -334,16 +335,6 @@ const EmergencyDetailsModal: React.FC<EmergencyDetailsModalProps> = ({
     const seconds = date.getSeconds().toString().padStart(2, '0');
 
     return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'active': return 'text-red-500';
-      case 'attending': return 'text-orange-500';
-      case 'resolved': return 'text-green-500';
-      case 'cancelled': return 'text-gray-500';
-      default: return 'text-gray-500';
-    }
   };
 
   const getStatusIcon = (status: string) => {
