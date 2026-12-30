@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -32,7 +33,7 @@ class FakeFirebaseAuth implements FirebaseAuth {
   Stream<User?> authStateChanges() => const Stream<User?>.empty();
 
   @override
-  Future<void> signOut() async {}
+  Future<void> signOut() async { currentUser = null; }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -185,6 +186,27 @@ void main() {
       throwsStateError,
     );
     identityApi.close();
+  });
+
+  test('descarta respuesta anterior tras cerrar sesión y volver con el mismo UID', () async {
+    final started = Completer<void>();
+    final result = Completer<http.Response>();
+    final api = PoliceApiClient(
+      baseUrl: 'https://api.institucion.example',
+      session: session,
+      client: MockClient((_) {
+        started.complete();
+        return result.future;
+      }),
+    );
+    final pending = api.request('GET', '/api/police/mobile/me');
+    final expected = expectLater(pending, throwsStateError);
+    await started.future;
+    await PoliceSession(auth: auth).signOut();
+    auth.currentUser = FakeUser('agent-1');
+    result.complete(http.Response('{"old":true}', 200));
+    await expected;
+    api.close();
   });
 
   test('GET, POST y PATCH rechazan redirecciones antes de leer JSON', () async {

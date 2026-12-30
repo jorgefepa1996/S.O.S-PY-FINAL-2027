@@ -59,12 +59,10 @@ class PoliceApiClient {
     return endpoint;
   }
 
-  Future<Map<String, String>> _headers() async {
-    final requestUid = _session.requireUid();
+  Future<Map<String, String>> _headers(PoliceSessionIdentity identity) async {
+    _session.requireUnchanged(identity);
     final token = await _session.requireIdToken(forceRefresh: true);
-    if (_session.currentUser?.uid != requestUid) {
-      throw StateError('La identidad del agente cambió antes de enviar la solicitud.');
-    }
+    _session.requireUnchanged(identity);
     return {
       'Authorization': 'Bearer $token',
       'Content-Type': 'application/json',
@@ -82,11 +80,9 @@ class PoliceApiClient {
       throw ArgumentError.value(method, 'method', 'Método HTTP no admitido por el cliente policial.');
     }
 
-    final requestUid = _session.requireUid();
-    final headers = await _headers();
-    if (_session.currentUser?.uid != requestUid) {
-      throw StateError('La identidad del agente cambió antes de enviar la solicitud.');
-    }
+    final identity = _session.captureIdentity();
+    final headers = await _headers(identity);
+    _session.requireUnchanged(identity);
     final uri = _endpoint(path);
     final response = await sendPoliceJsonRequest(
       _client,
@@ -96,9 +92,7 @@ class PoliceApiClient {
       body: normalizedMethod == 'GET' ? null : (body ?? const {}),
     ).timeout(timeout);
 
-    if (_session.currentUser?.uid != requestUid) {
-      throw StateError('La identidad del agente cambió mientras se procesaba la solicitud.');
-    }
+    _session.requireUnchanged(identity);
     // Las rutas autorizadas deben contestar directamente. No revelar el
     // destino de una redirección ni interpretar su cuerpo como éxito.
     if (response.statusCode >= 300 && response.statusCode < 400) {
