@@ -983,3 +983,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Run `52787096280` terminó FAILURE en el único test de login: aunque `setupTests.ts` define un mock, la ejecución observó `window.matchMedia(...)` sin objeto de retorno; `ThemeContext.tsx` falló al leer `.matches`. `npm ci` pasó y el lockfile reconciliado se publicó como artifact `18255557360`; el build no se ejecutó.
 - Commit `abebe5a2d58bc45df112240215a789b9107f058c` añade protección frente a una función `matchMedia` que retorne `undefined`. Pendiente CI posterior.
 - El log también muestra un intento de conexión Socket.IO a `localhost:3001` rechazado durante el test. No fue la aserción principal; si persiste tras corregir el test, aislar el servicio en el test sin desactivar funcionalidad de producción.
+
+## Dashboard web CI — actualización 2026-12-30
+- Run `52790570692` terminó FAILURE: `npm ci` y tests SUCCESS; el build falla porque CI trata avisos ESLint como errores.
+- Se identificó el primer aviso de la lista: `AnalyticsDashboard.tsx` tenía dependencia omitida `loadAnalyticsData` en un `useEffect`. El efecto ahora depende de `timeRange` y `emergencies`, con excepción localizada para la identidad inestable de la función.
+- Commit de corrección: `f2bfb5a820977422bdfa53ce0afec07da89bc172`. La validación del nuevo commit está pendiente; no declarar el build aprobado.
+- El log también muestra avisos pendientes en otros componentes. Se corregirán uno por uno, guiados por cada resultado CI; no se harán limpiezas masivas.
