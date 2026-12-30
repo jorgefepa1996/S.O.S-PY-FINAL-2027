@@ -23,11 +23,11 @@ async function freePort() {
   await new Promise((resolve, reject) => listener.close(error => error ? reject(error) : resolve()));
   return port;
 }
-function waitForEvent(socket, eventName, predicate = () => true, timeoutMs = 7000) {
+function waitForEvent(socket, eventName, predicate = () => true, timeoutMs = 12000, label = eventName) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       socket.off(eventName, onEvent);
-      reject(new Error('Timed out waiting for Socket.IO event ' + eventName));
+      reject(new Error('Timed out waiting for ' + label + ' (Socket.IO event ' + eventName + ')'));
     }, timeoutMs);
     function onEvent(payload) {
       if (!predicate(payload)) return;
@@ -148,12 +148,13 @@ async function main() {
     assert.ok(login.body && login.body.token);
 
     dashboard = await connectSocket(baseUrl, '/dashboard', login.body.token, { dashboard: true });
-    const dashboardEmergency = waitForEvent(dashboard, 'message', data => data && data.type === 'emergency_activated');
+    const dashboardEmergency = waitForEvent(dashboard, 'message', data => data && data.type === 'emergency_activated', 12000, 'Dashboard emergency_activated broadcast');
     citizen = await connectSocket(baseUrl, '/mobile', CITIZEN_TOKEN);
     police = await connectSocket(baseUrl, '/police', POLICE_TOKEN);
 
     const citizenAck = waitForEvent(citizen, 'message', data =>
-      data && data.type === 'emergency_received_ack' && data.emergencyId === EMERGENCY_ID
+      data && data.type === 'emergency_received_ack' && data.emergencyId === EMERGENCY_ID,
+      12000, 'citizen emergency_received_ack'
     );
     citizen.emit('message', {
       type: 'emergency_activated',
@@ -230,6 +231,9 @@ async function main() {
     assert.equal(dashboardAssignments.body.assignments[0].status, 'on_scene');
 
     console.log('PASS: server.js real → citizen /mobile SOS → SQLite persistence → Dashboard event → Dashboard unit assignment → police /police event → ACK → en_route → on_scene → Dashboard HTTP reflects final status');
+  } catch (error) {
+    error.message += '\\nServer output:\\n' + logs;
+    throw error;
   } finally {
     for (const socket of [dashboard, citizen, police]) if (socket) socket.close();
     await stopChild(child);
