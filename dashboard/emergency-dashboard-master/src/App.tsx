@@ -8,7 +8,6 @@ import AuditLogs from './components/AuditLogs';
 import SospyAIAssistant from './components/SospyAIAssistant';
 import BackupManager from './components/BackupManager';
 import NotificationBell from './components/NotificationBell';
-import ConnectionStatus from './components/ConnectionStatus';
 import Login from './components/Login';
 import { NotificationProvider, useNotifications } from './contexts/NotificationContext';
 import { ToastContainer } from './components/Toast';
