@@ -1020,3 +1020,10 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - [x] Primer archivo señalado en el siguiente bloque del log: `EmergencyHistory.tsx`. Se retiraron `getThemeColors` y `getStatusIcon` sin uso; `applyFilters` se estabilizó con `useCallback([allEmergencies, filters])` y el efecto depende de `[applyFilters]`.
 - [x] El efecto se ubicó después de la declaración del callback para evitar una referencia temporal antes de inicializarlo.
 - [ ] Validar el commit de esta corrección con Dashboard CI; no abordar `EmergencyMap.tsx` ni otros componentes hasta resultado terminal.
+
+
+## Iteración Dashboard CI — EmergencyMap (2026-12-30)
+- [x] Run `52797988157`: `npm ci` y Jest SUCCESS; build FAILURE por avisos ESLint.
+- [x] Primer componente del bloque siguiente: `EmergencyMap.tsx`. Se añadió `setLockedClusterId` a dependencias de `MapController`; se eliminó estado local de emergencia que no se consumía, manteniendo `onEmergencySelect`; centro/zoom iniciales pasaron a constantes; se retiraron helpers/imports sin uso; se eliminó dependencia innecesaria de `isDarkMode` del memo de iconos de cluster y se añadió `mapRef` a las dependencias de sincronización.
+- [ ] Verificar CI del commit `5c31c15967ea8dbcf7ddc2399be5fa80032d91dd`. La consulta inicial de runs por commit no devolvió una ejecución; comprobar si el workflow se disparó antes de declarar validación.
+- [ ] No corregir `LiveEmergencyDisplay.tsx`, `Login.tsx`, `NotificationBell.tsx` ni `Toast.tsx` hasta validar esta iteración.
