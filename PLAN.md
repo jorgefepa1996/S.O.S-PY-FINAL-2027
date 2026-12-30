@@ -1537,3 +1537,11 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] CI `52830262677` detectó que dos ramas del handler aún capturaban directamente `emergencies` y `selectedEmergency`, por lo que ESLint rechazó el efecto al retirar esas dependencias.
 - [x] Corregidas las referencias restantes: los handlers leen `emergenciesRef.current` y `selectedEmergencyRef.current`; la dependencia del efecto queda limitada a callbacks estables.
 - [ ] Revalidar build y prueba Playwright login/logout en el siguiente CI. La prueba de navegador anterior sí demostró login y llegada a Command Center, pero no completó el cierre de sesión.
+
+## Dashboard — estado de la prueba de navegador (2026-12-30)
+- [x] Run `52830630595`: npm ci, tests frontend, build React e instalación Chromium SUCCESS.
+- [x] El test de navegador falló por un selector incorrecto: el botón de cierre tiene `title="Cerrar sesión"` y no tiene nombre accesible "Cerrar sesión" porque solo contiene un icono.
+- [x] Corregido el click de logout para usar `getByTitle('Cerrar sesión')` (commit `0599c55308ca13fe0cd5cc5faec781d59f31c5b9`).
+- [ ] Pendiente CI posterior a la corrección. La autenticación sí alcanzó Command Center, pero el flujo completo login/logout aún no está aprobado.
+- [ ] Socket.IO browser smoke mostró `TransportError: websocket error`; la causa no está determinada y debe investigarse tras desbloquear la prueba de auth.
+- [ ] Recepción de emergencia, mapa y cambios de estado en navegador; después recorrido integrado con APK ciudadana y APK policial.
