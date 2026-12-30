@@ -8,8 +8,8 @@ void main() {
 
     await initializeFirebaseForCitizenMode(
       isSimulationMode: true,
-      initialize: () async => initializeCalls++,
-      registerBackgroundHandler: () => handlerCalls++,
+      initialize: () async { initializeCalls++; },
+      registerBackgroundHandler: () { handlerCalls++; },
     );
 
     expect(initializeCalls, 0);
@@ -21,8 +21,8 @@ void main() {
 
     await initializeFirebaseForCitizenMode(
       isSimulationMode: false,
-      initialize: () async => events.add('initialized'),
-      registerBackgroundHandler: () => events.add('handler-registered'),
+      initialize: () async { events.add('initialized'); },
+      registerBackgroundHandler: () { events.add('handler-registered'); },
     );
 
     expect(events, ['initialized', 'handler-registered']);
