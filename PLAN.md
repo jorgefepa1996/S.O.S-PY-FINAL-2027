@@ -1507,3 +1507,10 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] `Toast.tsx`: retirado import `SetStateAction` sin uso.
 - [ ] Validar instalación, Jest y build de esta corrección en CI. No marcar Dashboard web aprobado hasta SUCCESS.
 - [ ] Los avisos de consola de AudioContext y Socket.IO observados durante Jest no hicieron fallar la suite; quedan fuera de este bloqueo de compilación y requieren diagnóstico separado si afectan la prueba funcional.
+
+## Dashboard web CI — validación aprobada (2026-12-30)
+- [x] Run `52823401568`, commit `085991d4e5c78c2514324977af2ccdd93f42db9c`: SUCCESS.
+- [x] Pasos confirmados: reconciliación de lockfile, instalación `npm ci`, tests Jest, build de producción y conservación del lockfile: SUCCESS.
+- [x] Bloqueadores ESLint identificados en `LiveEmergencyDisplay.tsx`, `Login.tsx`, `NotificationBell.tsx` y `Toast.tsx` corregidos; validación del workflow completa.
+- [ ] Pendiente: inspección visual/funcional del Dashboard en navegador y validación de integración con las APK; este CI solo certifica instalación, tests y compilación web.
+- No se modificó `main` ni se desplegó el Dashboard.
