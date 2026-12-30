@@ -1,3 +1,7 @@
+- [x] Diagnosticar fallo `52784747870`: `npm ci` se detuvo antes de tests/build porque faltaba `yaml@2.9.1` en lockfile; además una dependencia exige Node `>=24.12.0`.
+- [x] Ajustar workflow a Node `24.12.0`, regenerar lockfile desde `package.json`, ejecutar `npm ci` y publicar lockfile reconciliado como artifact temporal.
+- [ ] Confirmar run `52784933845`; revisar y aplicar el lockfile reconciliado a la rama si tests y build pasan.
+
 ## Dashboard — validación web y revisión visual (2026-12-30)
 - [x] Inspeccionar el Dashboard existente y confirmar las vistas/componentes: emergencias en vivo, mapa, historial, analítica, usuarios, auditoría, backups y asistente S.O.S.PY AI.
 - [x] Reemplazar el test CRA obsoleto por una comprobación de la pantalla real de login del operador.
