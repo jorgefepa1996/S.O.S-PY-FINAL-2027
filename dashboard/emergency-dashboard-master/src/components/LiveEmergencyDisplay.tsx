@@ -156,12 +156,12 @@ const LiveEmergencyDisplay: React.FC<LiveEmergencyDisplayProps> = ({ className =
         );
 
         if (data.analyticsUpdate && onEmergenciesUpdate) {
-          (emergencies as any)._analyticsUpdate = data.analyticsUpdate;
-          onEmergenciesUpdate([...emergencies]);
+          (emergenciesRef.current as any)._analyticsUpdate = data.analyticsUpdate;
+          onEmergenciesUpdate([...emergenciesRef.current]);
         }
 
         // Sincronizar modal
-        if (selectedEmergency && selectedEmergency.id === data.emergency.id) {
+        if (selectedEmergencyRef.current && selectedEmergencyRef.current.id === data.emergency.id) {
           setSelectedEmergency(data.emergency);
         }
 
@@ -193,11 +193,11 @@ const LiveEmergencyDisplay: React.FC<LiveEmergencyDisplayProps> = ({ className =
         );
 
         if (data.analyticsUpdate && onEmergenciesUpdate) {
-          (emergencies as any)._analyticsUpdate = data.analyticsUpdate;
-          onEmergenciesUpdate([...emergencies]);
+          (emergenciesRef.current as any)._analyticsUpdate = data.analyticsUpdate;
+          onEmergenciesUpdate([...emergenciesRef.current]);
         }
 
-        if (selectedEmergency && selectedEmergency.id === data.emergency.id) {
+        if (selectedEmergencyRef.current && selectedEmergencyRef.current.id === data.emergency.id) {
           setSelectedEmergency(data.emergency);
         }
 
@@ -219,7 +219,7 @@ const LiveEmergencyDisplay: React.FC<LiveEmergencyDisplayProps> = ({ className =
         );
 
         // Sincronizar modal de detalles para ver movimiento en tiempo real
-        if (selectedEmergency && selectedEmergency.id === data.emergency.id) {
+        if (selectedEmergencyRef.current && selectedEmergencyRef.current.id === data.emergency.id) {
           setSelectedEmergency(prev => prev ? { ...prev, location: data.emergency.location } : null);
         }
       }
@@ -235,7 +235,7 @@ const LiveEmergencyDisplay: React.FC<LiveEmergencyDisplayProps> = ({ className =
           )
         );
 
-        if (selectedEmergency && selectedEmergency.id === data.emergency.id) {
+        if (selectedEmergencyRef.current && selectedEmergencyRef.current.id === data.emergency.id) {
           setSelectedEmergency(data.emergency);
         }
       }
