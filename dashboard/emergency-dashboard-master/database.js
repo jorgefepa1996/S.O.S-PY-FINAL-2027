@@ -2,6 +2,7 @@ const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 const fs = require('fs');
 const { canTransitionAssignment } = require('./police_workflow');
+const { ConnectionGate } = require('./database_connection_gate');
 const { resolveDatabasePath, prepareDatabaseDirectory } = require('./database_path');
 
 class EmergencyDatabase {
@@ -12,8 +13,8 @@ class EmergencyDatabase {
     this.integrityCheckOk = false;
     this.foreignKeyViolations = 0;
     this.db = null;
-    // Every BEGIN/COMMIT/ROLLBACK transaction on this connection shares one FIFO queue.
-    this.transactionQueue = Promise.resolve();
+    // Every statement and full transaction shares one connection gate.
+    this.connectionGate = new ConnectionGate();
     this.closing = false;
     this.closePromise = null;
     this.authReady = new Promise((resolve, reject) => { this.resolveAuthReady = resolve; this.rejectAuthReady = reject; });
@@ -106,10 +107,11 @@ class EmergencyDatabase {
       return;
     }
 
-    this.db = new sqlite3.Database(this.dbPath, (err) => {
+    this.db = this.connectionGate.wrap(new sqlite3.Database(this.dbPath, (err) => {
       if (err) {
         console.error('❌ Error conectando a la base de datos:', err.message);
         if (this.rejectAuthReady) this.rejectAuthReady(err);
+        if (this.rejectSchemaReady) this.rejectSchemaReady(err);
       } else {
         try {
           fs.chmodSync(this.dbPath, 0o600);
@@ -137,7 +139,7 @@ class EmergencyDatabase {
             });
         });
       }
-    });
+    }));
   }
 
   createTables() {
@@ -614,10 +616,7 @@ class EmergencyDatabase {
   // Ejecutar una transacción completa sin solaparla con otra en esta conexión.
   _runSerializedTransaction(execute) {
     if (this.closing) return Promise.reject(new Error('La conexión SQLite se está cerrando o ya fue cerrada'));
-    const operation = this.transactionQueue.then(execute, execute);
-    // Un fallo no envenena la cola; la promesa original conserva el error para el llamador.
-    this.transactionQueue = operation.then(() => undefined, () => undefined);
-    return operation;
+    return this.connectionGate.transaction(execute);
   }
 
   assignPoliceUnit(emergencyId, unitId, actorId) {
@@ -742,52 +741,72 @@ class EmergencyDatabase {
 
   // Crear nueva emergencia
   createEmergency(emergency) {
-    const self = this;
-    return this.ensureOwnerUidColumn().then(() => this.ensureLocationMetadataColumns()).then(() => new Promise((resolve, reject) => {
-      const sql = `
-        INSERT INTO emergencies (
-          id, trigger_type, status, activated_at, latitude, longitude, 
-          accuracy, location_source, location_captured_at, location_quality, address, user_profile, medical_profile, contacts, comments, owner_uid
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(id) DO NOTHING
-      `;
+    return this.ensureOwnerUidColumn().then(() => this.ensureLocationMetadataColumns())
+      .then(() => this.ensureEmergencyEventsTable())
+      .then(() => this._runSerializedTransaction(async () => {
+        const sql = `
+          INSERT INTO emergencies (
+            id, trigger_type, status, activated_at, latitude, longitude,
+            accuracy, location_source, location_captured_at, location_quality, address, user_profile, medical_profile, contacts, comments, owner_uid
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(id) DO NOTHING
+        `;
 
-      const params = [
-        emergency.id,
-        emergency.triggerType,
-        emergency.status,
-        emergency.activatedAt,
-        emergency.location?.latitude,
-        emergency.location?.longitude,
-        emergency.location?.accuracy,
-        emergency.location?.source || null,
-        emergency.location?.capturedAt || null,
-        emergency.location?.quality || null,
-        JSON.stringify(emergency.location?.address),
-        JSON.stringify(emergency.userProfile),
-        JSON.stringify(emergency.medicalProfile),
-        JSON.stringify(emergency.contacts),
-        JSON.stringify(emergency.comments || []),
-        emergency.ownerUid || null
-      ];
-
-      this.db.run(sql, params, function (err) {
-        if (err) {
-          console.error('❌ Error creando emergencia:', err.message);
-          reject(err);
-        } else {
-          const changes = this.changes;
+        const params = [
+          emergency.id,
+          emergency.triggerType,
+          emergency.status,
+          emergency.activatedAt,
+          emergency.location?.latitude,
+          emergency.location?.longitude,
+          emergency.location?.accuracy,
+          emergency.location?.source || null,
+          emergency.location?.capturedAt || null,
+          emergency.location?.quality || null,
+          JSON.stringify(emergency.location?.address),
+          JSON.stringify(emergency.userProfile),
+          JSON.stringify(emergency.medicalProfile),
+          JSON.stringify(emergency.contacts),
+          JSON.stringify(emergency.comments || []),
+          emergency.ownerUid || null
+        ];
+        const run = (statement, args = []) => new Promise((resolve, reject) => {
+          this.db.run(statement, args, function (error) {
+            if (error) reject(error);
+            else resolve(this.changes);
+          });
+        });
+        await run('BEGIN IMMEDIATE');
+        try {
+          const changes = await run(sql, params);
           if (changes > 0) {
-            self.recordEmergencyEvent({ emergencyId: emergency.id, type: 'emergency_created', at: emergency.activatedAt, actorType: 'citizen', actorId: emergency.ownerUid, details: { status: emergency.status, triggerType: emergency.triggerType, locationQuality: emergency.location?.quality || 'unknown', locationSource: emergency.location?.source || 'unknown', accuracyMeters: emergency.location?.accuracy ?? null } })
-              .then(() => { console.log('✅ Emergencia y evento inicial guardados:', emergency.id); resolve(changes); })
-              .catch(reject);
-          } else {
-            console.log('ℹ️ Emergencia duplicada, sin nuevo evento:', emergency.id);
-            resolve(changes);
+            const details = JSON.stringify({
+              status: emergency.status, triggerType: emergency.triggerType,
+              locationQuality: emergency.location?.quality || 'unknown',
+              locationSource: emergency.location?.source || 'unknown',
+              accuracyMeters: emergency.location?.accuracy ?? null
+            });
+            const eventRows = await run(
+              `INSERT INTO emergency_events (id, emergency_id, event_type, event_at, actor_type, actor_id, details)
+                VALUES (?, ?, 'emergency_created', ?, 'citizen', ?, ?)`,
+              [`evt_${require('crypto').randomUUID()}`, emergency.id, emergency.activatedAt, emergency.ownerUid || null, details]
+            );
+            if (eventRows !== 1) throw new Error('No se pudo persistir el evento inicial del SOS');
           }
+          // An acknowledgement is returned only after both rows are durable.
+          await run('COMMIT');
+          if (changes > 0) console.log('✅ Emergencia y evento inicial guardados:', emergency.id);
+          return changes;
+        } catch (error) {
+          try { await run('ROLLBACK'); }
+          catch (rollbackError) {
+            const failure = new AggregateError([error, rollbackError], 'No se pudo revertir la transacción SOS');
+            this.connectionGate.stop(failure);
+            throw failure;
+          }
+          throw error;
         }
-      });
-    }));
+      }));
   }
 
   // Actualizar emergencia
@@ -1530,7 +1549,8 @@ class EmergencyDatabase {
     this.closePromise = (async () => {
       // Una inicialización fallida también debe permitir cerrar el handle abierto.
       await this.schemaReady.catch(() => undefined);
-      await this.transactionQueue;
+      this.connectionGate.stop();
+      await this.connectionGate.drain();
       await new Promise((resolve, reject) => {
         connection.close((error) => error ? reject(error) : resolve());
       });
@@ -1540,6 +1560,7 @@ class EmergencyDatabase {
       // Si SQLite rechaza el cierre, se permite reintentar y se propaga el error original.
       this.closePromise = null;
       this.closing = false;
+      this.connectionGate.reopenAfterCloseError();
       console.error('❌ Error cerrando base de datos:', error.message);
       throw error;
     });

@@ -8,6 +8,8 @@ on:
       - "dashboard/emergency-dashboard-master/package.json"
       - "dashboard/emergency-dashboard-master/package-lock.json"
       - "dashboard/emergency-dashboard-master/database.js"
+      - "dashboard/emergency-dashboard-master/database_connection_gate.js"
+      - "dashboard/emergency-dashboard-master/tests/concurrent_sos_recovery.integration.test.js"
       - "dashboard/emergency-dashboard-master/server.js"
       - "dashboard/emergency-dashboard-master/socket_auth.js"
       - "dashboard/emergency-dashboard-master/mobile_emergency_contract.js"
@@ -62,6 +64,8 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check database.js
+          node --check database_connection_gate.js
+          node --check tests/concurrent_sos_recovery.integration.test.js
           node --check database_path.js
           node --check police_workflow.js
           node --check server.js
@@ -76,6 +80,8 @@ jobs:
           node --check tests/mobile_emergency_contract.test.js
       - name: Verify SQLite persistence across close and reopen
         run: node tests/database_path.test.js
+      - name: Verify concurrent SOS durability and recovery
+        run: node tests/concurrent_sos_recovery.integration.test.js
       - name: Verify persisted citizen-to-police dispatch workflow
         run: npm run test:dispatch-integration
       - name: Verify authenticated Dashboard HTTP dispatch workflow
