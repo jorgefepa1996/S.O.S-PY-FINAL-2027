@@ -1057,3 +1057,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Confirmar run `52794776823`: instalación y tests SUCCESS; build FAILURE por `BackupManager.tsx` (`load` omitida en dependencias del efecto).
 - [x] Estabilizar `load` con `useCallback([])` y actualizar el efecto a `[load]`.
 - [ ] Verificar el nuevo CI del commit `ae619a944efdf3162dce50cb76357e611f047f69` antes de tocar el siguiente aviso.
+
+
+## Dashboard — iteración CI EmergencyDashboard (2026-12-30)
+- [x] Confirmar run `52795186740`: `npm ci` y tests SUCCESS; build FAILURE.
+- [x] Eliminar declaraciones/importaciones sin uso señaladas en `EmergencyDashboard.tsx`.
+- [ ] Verificar el nuevo CI del commit `af1e8dedab53efd26351634b4f8f0f5b13f91359` antes de tocar el siguiente componente.
