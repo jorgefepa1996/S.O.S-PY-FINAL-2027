@@ -23,7 +23,7 @@ export default defineConfig({
   webServer: [
     {
       name: 'S.O.S-PY backend',
-      command: 'node server.js',
+      command: 'node --require ./tests/server_firebase_verifier_preload.js server.js',
       url: 'http://127.0.0.1:3001/health/live',
       reuseExistingServer: !process.env.CI,
       stdout: 'pipe',
