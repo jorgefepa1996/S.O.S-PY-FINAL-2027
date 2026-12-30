@@ -1,3 +1,13 @@
+## Dashboard — validación web y revisión visual (2026-12-30)
+- [x] Inspeccionar el Dashboard existente y confirmar las vistas/componentes: emergencias en vivo, mapa, historial, analítica, usuarios, auditoría, backups y asistente S.O.S.PY AI.
+- [x] Reemplazar el test CRA obsoleto por una comprobación de la pantalla real de login del operador.
+- [x] Crear workflow `.github/workflows/dashboard-web-validation.yml` con instalación reproducible, tests y build.
+- [ ] Revisar resultado del run `52784747870` y corregir fallos antes de avanzar.
+- [ ] Capturar y revisar visualmente la interfaz web real con datos ficticios.
+- [ ] Auditar la conexión real del asistente IA: endpoints `/api/ai/assist` y `/api/ai/transcribe`, políticas, permisos, fuentes y validación humana.
+
+---
+
 ## App policial — build y artefacto debug verificados (2026-12-30)
 - [x] Run `52775020699` SUCCESS: `flutter analyze`, 41 tests, build APK debug y artifact publicados.
 - [x] Artifact `18252205636` descargado; ZIP íntegro; SHA-256 ZIP `9be8dce4d10ec62293d6c7566fb49d024288f5fe5f71342a5e8b1338b3b8a179`.
