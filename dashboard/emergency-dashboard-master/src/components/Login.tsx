@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useUser } from '../contexts/UserContext';
-import { getThemeClasses } from '../utils/themeUtils';
 
 const Login: React.FC = () => {
   const { isDarkMode } = useTheme();
