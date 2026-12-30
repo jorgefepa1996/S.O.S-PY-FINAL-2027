@@ -102,4 +102,45 @@ void main() {
     expect(serialized.contains('demo123456'), isFalse);
     expect(serialized.contains('passwordHash'), isTrue);
   });
+
+  test('restablece contraseña demo con CI y correo coincidentes', () async {
+    final service = createService();
+    await register(service);
+
+    await service.resetPassword(
+      ci: '1.234.567',
+      email: ' DEMO@EXAMPLE.COM ',
+      newPassword: 'nuevaClave789',
+    );
+
+    expect(await service.currentProfile(), isNull);
+    final profile = await service.login(
+      identifier: '1234567',
+      password: 'nuevaClave789',
+    );
+    expect(profile['dni'], '1234567');
+  });
+
+  test('rechaza recuperación demo si CI y correo no coinciden', () async {
+    final service = createService();
+    await register(service);
+
+    await expectLater(
+      service.resetPassword(
+        ci: '1234567',
+        email: 'otra@example.com',
+        newPassword: 'nuevaClave789',
+      ),
+      throwsA(isA<StateError>().having(
+        (error) => error.message,
+        'message',
+        'demo-recovery-account-not-found',
+      )),
+    );
+    await service.signOut();
+    await expectLater(
+      service.login(identifier: '1234567', password: 'demo123456'),
+      throwsA(isA<StateError>()),
+    );
+  });
 }
