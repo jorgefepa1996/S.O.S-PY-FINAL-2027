@@ -147,9 +147,9 @@ async function main() {
     assert.ok(login.body && login.body.token);
 
     dashboard = await connectSocket(baseUrl, '/dashboard', login.body.token, { dashboard: true });
-    const dashboardEmergency = waitForEvent(dashboard, 'message', data => data && data.type === 'emergency_activated', 12000, 'Dashboard emergency_activated broadcast');
     citizen = await connectSocket(baseUrl, '/mobile', CITIZEN_TOKEN);
     police = await connectSocket(baseUrl, '/police', POLICE_TOKEN);
+    const dashboardEmergency = waitForEvent(dashboard, 'message', data => data && data.type === 'emergency_activated', 12000, 'Dashboard emergency_activated broadcast');
 
     const citizenAck = waitForEvent(citizen, 'message', data =>
       data && data.type === 'emergency_received_ack' && data.emergencyId === EMERGENCY_ID,
