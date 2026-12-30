@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sospy_police_response/police_api_client.dart';
+import 'package:sospy_police_response/police_http_transport.dart';
 import 'package:sospy_police_response/police_session.dart';
 
 class FakeUser implements User {
@@ -34,6 +36,26 @@ class FakeFirebaseAuth implements FirebaseAuth {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Observa la solicitud entregada al transporte, sin red ni credenciales reales.
+class RecordingRedirectClient extends http.BaseClient {
+  RecordingRedirectClient(this.status, this.location);
+
+  final int status;
+  final String location;
+  final requests = <http.BaseRequest>[];
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    requests.add(request);
+    return http.StreamedResponse(
+      Stream.value(utf8.encode('<html>Redirección</html>')),
+      status,
+      headers: {'location': location, 'content-type': 'text/html'},
+      request: request,
+    );
+  }
 }
 
 void main() {
@@ -163,6 +185,103 @@ void main() {
       throwsStateError,
     );
     identityApi.close();
+  });
+
+  test('GET, POST y PATCH rechazan redirecciones antes de leer JSON', () async {
+    for (final method in ['GET', 'POST', 'PATCH']) {
+      for (final status in [301, 302, 303, 307, 308]) {
+        for (final location in [
+          'https://otro.example/recepcion',
+          'https://api.institucion.example/otra-ruta',
+          '/otra-ruta',
+        ]) {
+          final client = RecordingRedirectClient(status, location);
+          final api = PoliceApiClient(
+            baseUrl: 'https://api.institucion.example',
+            session: session,
+            client: client,
+          );
+          try {
+            await expectLater(
+              api.request(method, '/api/police/mobile/me', body: {'test': true}),
+              throwsA(isA<PoliceApiException>()
+                  .having((error) => error.status, 'status', status)
+                  .having((error) => error.message, 'message',
+                      'El servidor institucional devolvió una redirección no permitida.')),
+            );
+            expect(client.requests, hasLength(1));
+            final request = client.requests.single;
+            expect(request.method, method);
+            expect(request.url.origin, 'https://api.institucion.example');
+            expect(request.followRedirects, isFalse);
+            expect(request.headers['authorization'], 'Bearer token-agent-1');
+            expect((request as http.Request).body,
+                method == 'GET' ? '' : '{"test":true}');
+          } finally {
+            api.close();
+          }
+        }
+      }
+    }
+  });
+
+  test('el transporte compartido de ubicación no sigue redirecciones', () async {
+    final client = RecordingRedirectClient(307, 'https://otro.example/recepcion');
+    try {
+      final response = await sendPoliceJsonRequest(
+        client,
+        method: 'POST',
+        uri: Uri.parse('https://api.institucion.example/api/police/mobile/location'),
+        headers: {'Authorization': 'Bearer token-ficticio', 'Content-Type': 'application/json'},
+        body: {'location': {'latitude': 0, 'longitude': 0}},
+      );
+      expect(response.statusCode, 307);
+      expect(client.requests, hasLength(1));
+      final request = client.requests.single as http.Request;
+      expect(request.followRedirects, isFalse);
+      expect(request.url.origin, 'https://api.institucion.example');
+      expect(jsonDecode(request.body), {'location': {'latitude': 0, 'longitude': 0}});
+    } finally {
+      client.close();
+    }
+  });
+
+  test('el cliente HTTP real no contacta el destino de un redirect local', () async {
+    final destination = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final client = http.Client();
+    var originRequests = 0;
+    var destinationRequests = 0;
+    destination.listen((request) async {
+      destinationRequests++;
+      await request.response.close();
+    });
+    origin.listen((request) async {
+      originRequests++;
+      request.response.statusCode = HttpStatus.found;
+      request.response.headers.set(
+        HttpHeaders.locationHeader,
+        'http://127.0.0.1:${destination.port}/destino',
+      );
+      await request.response.close();
+    });
+    try {
+      // HTTP de loopback solo para probar el transporte. PoliceApiClient
+      // sigue exigiendo un origen HTTPS institucional en producción.
+      final response = await sendPoliceJsonRequest(
+        client,
+        method: 'GET',
+        uri: Uri.parse('http://127.0.0.1:${origin.port}/origen'),
+        headers: const {'Authorization': 'Bearer token-sintetico'},
+      ).timeout(const Duration(seconds: 5));
+      expect(response.statusCode, HttpStatus.found);
+      expect(originRequests, 1);
+      expect(destinationRequests, 0);
+    } finally {
+      client.close();
+      await origin.close(force: true);
+      await destination.close(force: true);
+    }
   });
 
   test('rechaza orígenes HTTP, rutas, credenciales y puertos alternativos', () {
