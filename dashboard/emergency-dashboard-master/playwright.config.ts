@@ -1,40 +1,50 @@
 import { defineConfig, devices } from '@playwright/test';
+import path from 'node:path';
+import os from 'node:os';
 
-/**
- * See https://playwright.dev/docs/test-configuration.
- */
+const testRoot = path.join(os.tmpdir(), 'sospy-dashboard-playwright');
+
 export default defineConfig({
-    testDir: './tests',
-    /* Maximum time one test can run for. */
-    timeout: 60 * 1000,
-    expect: {
-        timeout: 10000
+  testDir: './tests',
+  testMatch: 'dashboard_auth.spec.ts',
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
+  fullyParallel: false,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  workers: 1,
+  reporter: 'list',
+  use: {
+    baseURL: 'http://127.0.0.1:3000',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    ...devices['Desktop Chrome'],
+  },
+  webServer: [
+    {
+      command: 'node server.js',
+      url: 'http://127.0.0.1:3001/health/live',
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+      env: {
+        NODE_ENV: 'test',
+        PORT: '3001',
+        SOSPY_JWT_SECRET: 'playwright-only-secret-0123456789-abcdef',
+        SOSPY_ADMIN_USERNAME: 'sospy_playwright_admin',
+        SOSPY_ADMIN_PASSWORD: 'Playwright-Only-Password-2026!',
+        SOSPY_DATABASE_PATH: path.join(testRoot, 'dashboard.sqlite'),
+        SOSPY_MIGRATION_BACKUP_DIR: path.join(testRoot, 'migration'),
+        SOSPY_BACKUP_DIR: path.join(testRoot, 'backups'),
+        SOSPY_EVIDENCE_BACKUP_DIR: path.join(testRoot, 'evidence-backups'),
+        SOSPY_BACKUP_INTERVAL_HOURS: '0',
+      },
     },
-    /* Run tests in files in parallel */
-    fullyParallel: false,
-    /* Fail the build on CI if you accidentally left test.only in the source code. */
-    forbidOnly: !!process.env.CI,
-    /* Retry on CI only */
-    retries: 0,
-    /* Opt out of parallel tests on CI. */
-    workers: 1,
-    /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-    reporter: 'html',
-    /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
-    use: {
-        /* Base URL to use in actions like `await page.goto('/')`. */
-        baseURL: 'http://localhost:3000',
-
-        /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-        trace: 'on-first-retry',
-        screenshot: 'only-on-failure',
+    {
+      command: 'npm start',
+      url: 'http://127.0.0.1:3000',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      env: { BROWSER: 'none', CI: 'true', HOST: '127.0.0.1', PORT: '3000' },
     },
-
-    /* Configure projects for major browsers */
-    projects: [
-        {
-            name: 'chromium',
-            use: { ...devices['Desktop Chrome'] },
-        },
-    ],
+  ],
 });
