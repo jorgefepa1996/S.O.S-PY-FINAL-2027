@@ -1449,3 +1449,7 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - [x] Commit `abebe5a2d58bc45df112240215a789b9107f058c`: `ThemeContext` ahora valida también el objeto devuelto por `matchMedia` mediante optional chaining y usa tema claro si el resultado no existe.
 - [ ] Ejecutar CI de nuevo y exigir tests + build SUCCESS antes de marcar Dashboard web verificado.
 - [ ] Si pasa, revisar el artifact lockfile e incorporarlo al repositorio en una tarea separada.
+
+## Iteración Dashboard CI — 2026-12-30
+- [x] Corregido el primer aviso de dependencias de `useEffect` en `AnalyticsDashboard.tsx`: el efecto ahora declara `timeRange` y `emergencies` como entradas; se documenta la excepción ESLint porque `loadAnalyticsData` no está memoizada y cambia de identidad en cada render.
+- [ ] Validar el cambio con el workflow de Dashboard. No avanzar a la siguiente advertencia hasta obtener resultado del CI.
