@@ -1,5 +1,5 @@
 name: Dashboard web validation
-# Browser runtime validation uses the isolated Playwright config and fake admin account; CRA binds its default localhost host; browser logout assertion uses the actual title attribute.
+# Browser runtime validation uses the isolated Playwright config and fake admin account; CRA binds its default localhost host; browser logout assertion uses the actual title attribute; WebSocket listener stability is covered by the runtime smoke test.
 
 on:
   push:
