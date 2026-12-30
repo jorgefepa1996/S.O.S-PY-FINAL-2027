@@ -1,3 +1,8 @@
+## Dashboard — build de producción aún bloqueada (2026-12-30)
+- Run `52788436477` terminó FAILURE: `npm ci` y el test de login pasaron; `npm run build` falló porque Create React App trata advertencias ESLint como errores cuando `CI=true`.
+- Primera corrección aplicada: se quitó el import `ConnectionStatus` no utilizado de `src/App.tsx` (commit `ec070491013ef11db9d493e93cad4f35cc4240b3`).
+- Siguen pendientes advertencias en varios componentes (hooks con dependencias incompletas y símbolos no utilizados). No desactivar ESLint ni afirmar build válida hasta que el build completo pase.
+
 - Run `52784747870` FAILURE antes de tests/build: lockfile no sincronizado (`yaml@2.9.1` ausente) y engine de `@firebase/util@1.15.4` requiere Node `>=24.12.0`.
 - Workflow corregido para Node `24.12.0` y reconciliación temporal del lockfile; run `52784933845` pendiente. La desincronización del lockfile versionado solo se considera resuelta cuando se revise y se incorpore el artifact generado.
 
