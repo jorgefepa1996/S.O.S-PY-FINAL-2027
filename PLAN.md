@@ -1,3 +1,13 @@
+## Dashboard — primera validación web automatizada (2026-12-30)
+- [x] Revisar árbol real del Dashboard: React/TypeScript, pantalla de login, centro de emergencias, mapa, historial, analítica, auditoría, gestión de usuarios y componente `SospyAIAssistant`.
+- [x] Confirmar que el repositorio ya contiene políticas y pruebas de IA (`ai_assistant_policy`, `ai_audio_policy`, `ai_authorized_identity_search`, contexto y frescura de fuentes); no se debe recrear la IA desde cero.
+- [x] Corregir `src/App.test.tsx`: el test heredado buscaba el enlace genérico de Create React App; ahora comprueba la pantalla real de acceso del operador y su botón.
+- [x] Añadir `.github/workflows/dashboard-web-validation.yml` para `npm ci`, tests React y build de producción.
+- [ ] CI Dashboard run `52784747870` pendiente; no declarar build web validada hasta su conclusión.
+- [ ] Próxima tarea atómica: resolver cualquier fallo de CI y luego preparar captura visual real del Dashboard en entorno local aislado, sin credenciales por defecto ni servicios institucionales.
+
+---
+
 ## App policial — APK debug compilada y artefacto verificado (2026-12-30)
 - [x] CI `52775020699` SUCCESS para commit `359dcbe72ad30433bc7dced66d2e02c7987afcb9`: bootstrap Android/iOS, dependencias, `flutter analyze`, 41 tests, build Android debug y publicación del artefacto.
 - [x] Artefacto `18252205636` descargado; ZIP íntegro; SHA-256 del ZIP `9be8dce4d10ec62293d6c7566fb49d024288f5fe5f71342a5e8b1338b3b8a179`.
