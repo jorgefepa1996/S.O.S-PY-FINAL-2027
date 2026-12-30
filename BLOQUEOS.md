@@ -955,3 +955,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - Aún no está conectada a la interfaz de login; por tanto, el usuario todavía no puede ejecutarla desde la app.
 - La validación CI+correo solo se admite en demo con datos ficticios; no es un mecanismo de verificación de identidad institucional.
 - CI Flutter pendiente tras el cambio.
+
+
+## Dashboard web CI — bloqueo actual (2026-12-30)
+- El run `52784933845` instaló dependencias correctamente, pero Jest falló al cargar `react-leaflet` ESM desde el test de acceso. No se ejecutó ningún test ni el build.
+- La prueba fue aislada con un mock de `EmergencyDashboard`; queda pendiente CI posterior para confirmar que el ajuste resuelve el fallo.
+- El lockfile reconciliado solo está en el artifact `18256045817`; aún no está confirmado en Git.
