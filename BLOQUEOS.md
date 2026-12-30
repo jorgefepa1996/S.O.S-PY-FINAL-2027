@@ -1083,3 +1083,9 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - [ ] Pendiente CI posterior a la corrección. La autenticación sí alcanzó Command Center, pero el flujo completo login/logout aún no está aprobado.
 - [ ] Socket.IO browser smoke mostró `TransportError: websocket error`; la causa no está determinada y debe investigarse tras desbloquear la prueba de auth.
 - [ ] Recepción de emergencia, mapa y cambios de estado en navegador; después recorrido integrado con APK ciudadana y APK policial.
+
+
+## Dashboard — prueba Playwright de recepción en vivo pendiente (2026-12-30)
+- La nueva prueba del navegador usa un ciudadano ficticio y el token de prueba limitado del archivo `tests/server_firebase_verifier_preload.js`; el preloader se aplica solo al proceso backend de Playwright.
+- Debe confirmarse CI antes de declarar operativa la recepción SOS, el marcador Leaflet o la transición de estado desde el navegador.
+- El test de autenticación anterior `52831341433` pasó, pero no cubría recepción de emergencias ni mapa.
