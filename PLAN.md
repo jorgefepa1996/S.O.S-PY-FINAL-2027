@@ -1545,3 +1545,9 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [ ] Pendiente CI posterior a la corrección. La autenticación sí alcanzó Command Center, pero el flujo completo login/logout aún no está aprobado.
 - [ ] Socket.IO browser smoke mostró `TransportError: websocket error`; la causa no está determinada y debe investigarse tras desbloquear la prueba de auth.
 - [ ] Recepción de emergencia, mapa y cambios de estado en navegador; después recorrido integrado con APK ciudadana y APK policial.
+
+
+## Dashboard — validación de ejecución (2026-12-30)
+- [x] CI `52831341433` SUCCESS: instalación, tests frontend, build React, Chromium y Playwright login/logout.
+- [ ] Prueba Playwright de recepción SOS en vivo, marcador del mapa y actualización de estado pendiente.
+- [ ] Prueba integrada de las tres interfaces móvil ciudadana → Dashboard → app policial pendiente; el E2E anterior valida backend/socket/SQLite, no las interfaces móviles.
