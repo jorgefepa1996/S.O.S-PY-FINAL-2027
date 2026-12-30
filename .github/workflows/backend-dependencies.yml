@@ -9,6 +9,9 @@ on:
       - "dashboard/emergency-dashboard-master/package-lock.json"
       - "dashboard/emergency-dashboard-master/database.js"
       - "dashboard/emergency-dashboard-master/database_connection_gate.js"
+      - "dashboard/emergency-dashboard-master/sqlite_driver.js"
+      - "dashboard/emergency-dashboard-master/sqlite_worker.js"
+      - "dashboard/emergency-dashboard-master/tests/sqlite_worker.integration.test.js"
       - "dashboard/emergency-dashboard-master/tests/concurrent_sos_recovery.integration.test.js"
       - "dashboard/emergency-dashboard-master/server.js"
       - "dashboard/emergency-dashboard-master/socket_auth.js"
@@ -29,6 +32,11 @@ on:
 jobs:
   npm-ci-and-sqlite:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22.24.0", "24.12.0"]
     permissions:
       contents: read
     defaults:
@@ -42,7 +50,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "24.12.0"
+          node-version: ${{ matrix.node }}
       - name: Synchronize npm lockfile from declared dependencies
         run: |
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
@@ -65,6 +73,9 @@ jobs:
         run: |
           node --check database.js
           node --check database_connection_gate.js
+          node --check sqlite_driver.js
+          node --check sqlite_worker.js
+          node --check tests/sqlite_worker.integration.test.js
           node --check tests/concurrent_sos_recovery.integration.test.js
           node --check database_path.js
           node --check police_workflow.js
@@ -80,6 +91,8 @@ jobs:
           node --check tests/mobile_emergency_contract.test.js
       - name: Verify SQLite persistence across close and reopen
         run: node tests/database_path.test.js
+      - name: Verify independent SQLite worker and existing database compatibility
+        run: node tests/sqlite_worker.integration.test.js
       - name: Verify concurrent SOS durability and recovery
         run: node tests/concurrent_sos_recovery.integration.test.js
       - name: Verify persisted citizen-to-police dispatch workflow
@@ -103,11 +116,26 @@ jobs:
         run: |
           npm audit --omit=dev --json > npm-audit-production.json || true
           node -e "const fs=require('fs'); const report=JSON.parse(fs.readFileSync('npm-audit-production.json','utf8')); const counts=report.metadata && report.metadata.vulnerabilities || {}; console.log('npm audit --omit=dev summary:', JSON.stringify(counts)); for (const item of Object.values(report.vulnerabilities || {})) console.log(JSON.stringify({name:item.name,severity:item.severity,isDirect:item.isDirect,range:item.range,fixAvailable:item.fixAvailable})); if (report.error) console.log('npm audit error:', JSON.stringify(report.error));"
+      - name: Require valid audits with zero critical findings and no vulnerable tar
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          assert.ok(!Object.keys(require('./package-lock.json').packages).some(p => /\/(sqlite3|tar)$/.test(p)), 'Legacy dependencies must remain absent');
+          for (const name of ['npm-audit.json', 'npm-audit-production.json']) {
+            const report = require('./' + name);
+            assert.ok(report.metadata?.vulnerabilities && !report.error, name + ' must contain a valid audit');
+            assert.equal(report.metadata.vulnerabilities.critical, 0, name + ' critical vulnerabilities');
+            assert.ok(!report.vulnerabilities?.tar, name + ' tar vulnerability');
+          }
+          NODE
       - name: Preserve reconciled backend lockfile for review
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: backend-package-lock-${{ github.sha }}
-          path: dashboard/emergency-dashboard-master/package-lock.json
+          name: backend-package-lock-${{ github.sha }}-${{ matrix.node }}
+          path: |
+            dashboard/emergency-dashboard-master/package-lock.json
+            dashboard/emergency-dashboard-master/npm-audit.json
+            dashboard/emergency-dashboard-master/npm-audit-production.json
           if-no-files-found: error
           retention-days: 7

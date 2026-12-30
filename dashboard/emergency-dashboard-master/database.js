@@ -1,4 +1,4 @@
-const sqlite3 = require('sqlite3').verbose();
+const sqlite3 = require('./sqlite_driver').verbose();
 const path = require('path');
 const fs = require('fs');
 const { canTransitionAssignment } = require('./police_workflow');

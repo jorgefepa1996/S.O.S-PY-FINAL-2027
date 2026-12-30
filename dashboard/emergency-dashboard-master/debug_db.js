@@ -1,4 +1,4 @@
-const sqlite3 = require('sqlite3').verbose();
+const sqlite3 = require('./sqlite_driver').verbose();
 const db = new sqlite3.Database('./emergencies.db');
 
 db.all("PRAGMA table_info(notifications)", (err, rows) => {

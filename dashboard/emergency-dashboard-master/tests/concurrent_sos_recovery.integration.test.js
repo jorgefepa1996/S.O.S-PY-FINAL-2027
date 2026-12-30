@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { performance, monitorEventLoopDelay } = require('node:perf_hooks');
-const sqlite3 = require('sqlite3').verbose();
+const sqlite3 = require('../sqlite_driver').verbose();
 const EmergencyDatabase = require('../database');
 
 const call = (db, method, sql, params = []) =>
