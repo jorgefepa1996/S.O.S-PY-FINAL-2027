@@ -1,3 +1,8 @@
+## Dashboard — siguiente corrección ESLint (2026-12-30)
+- [x] Run `52788436477`: `npm ci` SUCCESS y tests SUCCESS; build bloqueado por ESLint (`CI=true`).
+- [x] Eliminar import no utilizado `ConnectionStatus` de `src/App.tsx`; commit `ec070491013ef11db9d493e93cad4f35cc4240b3`.
+- [ ] Repetir CI; corregir advertencias de forma incremental, sin desactivar ESLint ni ocultar reglas.
+
 - [x] Diagnosticar fallo `52784747870`: `npm ci` se detuvo antes de tests/build porque faltaba `yaml@2.9.1` en lockfile; además una dependencia exige Node `>=24.12.0`.
 - [x] Ajustar workflow a Node `24.12.0`, regenerar lockfile desde `package.json`, ejecutar `npm ci` y publicar lockfile reconciliado como artifact temporal.
 - [ ] Confirmar run `52784933845`; revisar y aplicar el lockfile reconciliado a la rama si tests y build pasan.
