@@ -961,3 +961,8 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 - El run `52784933845` instaló dependencias correctamente, pero Jest falló al cargar `react-leaflet` ESM desde el test de acceso. No se ejecutó ningún test ni el build.
 - La prueba fue aislada con un mock de `EmergencyDashboard`; queda pendiente CI posterior para confirmar que el ajuste resuelve el fallo.
 - El lockfile reconciliado solo está en el artifact `18256045817`; aún no está confirmado en Git.
+
+
+## Dashboard CI — bloqueo actualizado (2026-12-30)
+- `npm ci` ya pasa. El test falló porque jsdom no define `window.matchMedia`, requerido por `ThemeContext`.
+- Se añadió mock solo al setup de Jest; pendiente de verificación en el siguiente run. El build aún no se ha ejecutado.
