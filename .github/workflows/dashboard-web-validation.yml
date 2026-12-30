@@ -1,0 +1,39 @@
+name: Dashboard web validation
+
+on:
+  push:
+    branches:
+      - integration/orionpy-unified-import
+    paths:
+      - "dashboard/emergency-dashboard-master/**"
+      - ".github/workflows/dashboard-web-validation.yml"
+  pull_request:
+    paths:
+      - "dashboard/emergency-dashboard-master/**"
+      - ".github/workflows/dashboard-web-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard-web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard/emergency-dashboard-master
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/emergency-dashboard-master/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run Dashboard frontend tests
+        run: npm test -- --watchAll=false --runInBand
+      - name: Build Dashboard frontend
+        run: npm run build
