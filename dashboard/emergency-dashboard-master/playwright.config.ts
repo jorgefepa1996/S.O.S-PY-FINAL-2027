@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import path from 'node:path';
 import os from 'node:os';
 
-const testRoot = path.join(os.tmpdir(), 'sospy-dashboard-playwright');
+const testRoot = path.join(os.tmpdir(), `sospy-dashboard-playwright-${process.pid}`);
 
 export default defineConfig({
   testDir: './tests',
@@ -22,9 +22,12 @@ export default defineConfig({
   },
   webServer: [
     {
+      name: 'S.O.S-PY backend',
       command: 'node server.js',
       url: 'http://127.0.0.1:3001/health/live',
       reuseExistingServer: !process.env.CI,
+      stdout: 'pipe',
+      stderr: 'pipe',
       timeout: 60_000,
       env: {
         NODE_ENV: 'test',
@@ -37,12 +40,16 @@ export default defineConfig({
         SOSPY_BACKUP_DIR: path.join(testRoot, 'backups'),
         SOSPY_EVIDENCE_BACKUP_DIR: path.join(testRoot, 'evidence-backups'),
         SOSPY_BACKUP_INTERVAL_HOURS: '0',
+        SOSPY_ALLOWED_ORIGINS: 'http://127.0.0.1:3000,http://localhost:3000',
       },
     },
     {
+      name: 'React Dashboard',
       command: 'npm start',
       url: 'http://127.0.0.1:3000',
       reuseExistingServer: !process.env.CI,
+      stdout: 'pipe',
+      stderr: 'pipe',
       timeout: 120_000,
       env: { BROWSER: 'none', CI: 'true', HOST: '127.0.0.1', PORT: '3000' },
     },
