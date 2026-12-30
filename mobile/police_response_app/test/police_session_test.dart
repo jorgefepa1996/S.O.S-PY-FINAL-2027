@@ -99,6 +99,20 @@ void main() {
       await expectLater(pendingToken, throwsStateError);
     });
 
+    test('same UID after logout rejects an old token across wrappers', () async {
+      final token = Completer<String?>();
+      final auth = FakePoliceAuth(DelayedPoliceUser('agent-1', token.future));
+      final original = PoliceSession(auth: auth);
+      final other = PoliceSession(auth: auth);
+      final pending = original.requireIdToken();
+      final expected = expectLater(pending, throwsStateError);
+      await other.signOut();
+      auth.currentUser = FakePoliceUser('agent-1');
+      token.complete('old-token');
+      await expected;
+      expect(await other.requireIdToken(), 'token-agent-1');
+    });
+
     test('signOut delegates to Firebase and clears the active identity', () async {
       final auth = FakePoliceAuth(FakePoliceUser('agent-911'));
       final session = PoliceSession(auth: auth);
