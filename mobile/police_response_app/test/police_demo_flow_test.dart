@@ -42,8 +42,12 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), 'DEMO-101');
     await tester.enterText(find.byType(TextFormField).at(2), 'agente101@demo.invalid');
     await tester.enterText(find.byType(TextFormField).at(3), 'clave123');
-    await tester.ensureVisible(find.byType(FilledButton));
-    await tester.tap(find.byType(FilledButton));
+    await tester.scrollUntilVisible(
+      find.text('Crear cuenta ficticia'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Crear cuenta ficticia'));
     await tester.pumpAndSettle();
 
     expect(find.text('MODO DEMOSTRACIÓN · OFFLINE'), findsOneWidget);
