@@ -1437,3 +1437,10 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 - [x] Run `52786046100` confirmó que `ThemeContext` accedía a `.matches` sobre un `window.matchMedia()` inexistente en el entorno Jest, pese al setup de prueba.
 - [x] Corrección defensiva en `src/contexts/ThemeContext.tsx`: si `matchMedia` no existe, se usa tema claro como fallback; los navegadores compatibles mantienen su preferencia del sistema.
 - [ ] Pendiente CI nuevo para confirmar tests y build. No marcar Dashboard web como verificado hasta resultado terminal SUCCESS.
+
+
+## Dashboard web — corrección defensiva de matchMedia (2026-12-30)
+- [x] CI `52787096280` confirmó `npm ci` SUCCESS y publicación del lockfile temporal como artifact `18255557360`; el test de login falló todavía al leer `.matches` de un resultado `matchMedia` indefinido. El build no se ejecutó.
+- [x] Commit `abebe5a2d58bc45df112240215a789b9107f058c`: `ThemeContext` ahora valida también el objeto devuelto por `matchMedia` mediante optional chaining y usa tema claro si el resultado no existe.
+- [ ] Ejecutar CI de nuevo y exigir tests + build SUCCESS antes de marcar Dashboard web verificado.
+- [ ] Si pasa, revisar el artifact lockfile e incorporarlo al repositorio en una tarea separada.
