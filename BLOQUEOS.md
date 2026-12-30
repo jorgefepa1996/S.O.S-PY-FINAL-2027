@@ -1,3 +1,9 @@
+## App policial — widget test y compilación pendiente (2026-12-30)
+- Run 52773692460 FAILURE: 40 tests pasaron y falló el widget test `police_demo_flow_test.dart` al no encontrar “Agente Prueba” tras el registro; analyze pasó. El build Android y artifact se omitieron por el fallo de tests.
+- Commit `212face48babfbf5b3fafdce7eb3bb36ff85ec25` añade unfocus explícito del teclado antes de desplazar y tocar el botón de registro.
+- Run 52774139746 está IN_PROGRESS; hasta su resultado no existe APK nueva verificable de esta revisión. No afirmar compilación aprobada.
+- Bloqueos institucionales independientes: Firebase policial oficial, host HTTPS aprobado, allowlist, credenciales de prueba y firma release siguen sin estar disponibles. No inventar ni desactivar fail-closed.
+
 ## App ciudadana — validación de aislamiento Firebase (2026-12-30)
 
 - Corrección subida a `integration/orionpy-unified-import`: el arranque consulta primero la preferencia persistida `is_simulation_mode`; en demo no ejecuta `Firebase.initializeApp` ni registra el handler FCM.
