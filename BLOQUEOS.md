@@ -966,3 +966,9 @@ La importación del dashboard/backend y del scaffold de la app policial ya está
 ## Dashboard CI — bloqueo actualizado (2026-12-30)
 - `npm ci` ya pasa. El test falló porque jsdom no define `window.matchMedia`, requerido por `ThemeContext`.
 - Se añadió mock solo al setup de Jest; pendiente de verificación en el siguiente run. El build aún no se ha ejecutado.
+
+
+## Dashboard web — actualización 2026-12-30
+- Run `52786046100` falló en `ThemeContext.tsx:30` porque el entorno de Jest entregó `window.matchMedia` como no disponible. La suite falló (1 test) y el build no se ejecutó.
+- Commit `b0a3d912f5be04f62629bd8bc2dba1eb66eb500c` añade fallback seguro a tema claro cuando `matchMedia` no existe. La corrección está publicada en `integration/orionpy-unified-import`; validación CI aún pendiente.
+- El log también registra un intento de Socket.IO contra `localhost:3001` con `ECONNREFUSED`; no fue la aserción que hizo fallar el test, pero debe revisarse si persiste después de resolver el fallo principal.
