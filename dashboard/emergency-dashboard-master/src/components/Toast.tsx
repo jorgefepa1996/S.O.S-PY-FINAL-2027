@@ -1,4 +1,4 @@
-import React, { useEffect, useState, SetStateAction } from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { useNotifications, ToastNotification } from '../contexts/NotificationContext';
 import { useTheme } from '../contexts/ThemeContext';
