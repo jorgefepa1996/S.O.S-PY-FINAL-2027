@@ -1047,3 +1047,7 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Primera advertencia `react-hooks/exhaustive-deps` de `AnalyticsDashboard.tsx` corregida de forma acotada.
 - [ ] Revisar el CI disparado por el commit `f2bfb5a820977422bdfa53ce0afec07da89bc172`.
 - [ ] Si falla por otra advertencia, abordar solo la siguiente advertencia y repetir validación.
+
+## Dashboard — siguiente comprobación
+- [x] `AuditLogs.tsx`: estabilizar `applyFilters` con `useCallback` y declarar dependencias del efecto.
+- [ ] Revisar CI disparado por `dea161f21c481ce9a883847f26d7c279ca965874`.
