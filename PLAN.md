@@ -1453,3 +1453,7 @@ No aplicar todavía una corrección funcional. La primera corrección debe aisla
 ## Iteración Dashboard CI — 2026-12-30
 - [x] Corregido el primer aviso de dependencias de `useEffect` en `AnalyticsDashboard.tsx`: el efecto ahora declara `timeRange` y `emergencies` como entradas; se documenta la excepción ESLint porque `loadAnalyticsData` no está memoizada y cambia de identidad en cada render.
 - [ ] Validar el cambio con el workflow de Dashboard. No avanzar a la siguiente advertencia hasta obtener resultado del CI.
+
+## Iteración Dashboard CI — continuación 2026-12-30
+- [x] Corregido un aviso adicional de `react-hooks/exhaustive-deps` en `AuditLogs.tsx`: `applyFilters` ahora es estable con `useCallback` y el efecto depende de esa función.
+- [ ] Esperar CI del commit `dea161f21c481ce9a883847f26d7c279ca965874` antes de abordar otro aviso.
