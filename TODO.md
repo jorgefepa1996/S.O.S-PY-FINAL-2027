@@ -1094,3 +1094,13 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 ## Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30)
 - [x] Limpiar referencias sin uso en `LiveEmergencyDisplay.tsx` (commit `6ce07dc312ee3993c2088fbf0d8b081b9540873a`).
 - [ ] Validar build Dashboard en CI; si falla, atender el siguiente error real.
+
+
+## Corrección conjunta de bloqueadores ESLint del Dashboard (2026-12-30)
+- [x] Revisado el run `52822928908`: `npm ci` y Jest SUCCESS; build FAILURE exclusivamente por ESLint en `LiveEmergencyDisplay.tsx`, `Login.tsx`, `NotificationBell.tsx` y `Toast.tsx`.
+- [x] `LiveEmergencyDisplay.tsx`: retirados import/helpers sin uso; el efecto de suscripción ahora declara las dependencias capturadas para evitar cierres obsoletos.
+- [x] `Login.tsx`: retirado import `getThemeClasses` sin uso.
+- [x] `NotificationBell.tsx`: retirados estado, handler, mapa de etiquetas y helper de estado que no tenían consumidores en la UI.
+- [x] `Toast.tsx`: retirado import `SetStateAction` sin uso.
+- [ ] Validar instalación, Jest y build de esta corrección en CI. No marcar Dashboard web aprobado hasta SUCCESS.
+- [ ] Los avisos de consola de AudioContext y Socket.IO observados durante Jest no hicieron fallar la suite; quedan fuera de este bloqueo de compilación y requieren diagnóstico separado si afectan la prueba funcional.
