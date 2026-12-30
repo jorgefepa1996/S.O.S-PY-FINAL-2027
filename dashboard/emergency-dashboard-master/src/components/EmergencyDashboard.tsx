@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import LiveEmergencyDisplay from './LiveEmergencyDisplay';
 import EmergencyHistory from './EmergencyHistory';
-import EmergencyMap from './EmergencyMap';
 import AnalyticsDashboard from './AnalyticsDashboard';
 import { Emergency } from '../services/WebSocketService';
 
@@ -13,7 +12,6 @@ interface EmergencyDashboardProps {
 const EmergencyDashboard: React.FC<EmergencyDashboardProps> = ({ viewMode, setViewMode }) => {
   const [historyFilter, setHistoryFilter] = useState<string>('all');
   const [emergencies, setEmergencies] = useState<Emergency[]>([]);
-  const [selectedEmergency, setSelectedEmergency] = useState<Emergency | null>(null);
 
   const handleViewHistory = (status?: string) => {
     setHistoryFilter(status || 'all');
@@ -23,10 +21,6 @@ const EmergencyDashboard: React.FC<EmergencyDashboardProps> = ({ viewMode, setVi
   const handleBackToLive = () => {
     setViewMode('live');
     setHistoryFilter('all');
-  };
-
-  const handleEmergencySelect = (emergency: Emergency) => {
-    setSelectedEmergency(emergency);
   };
 
   return (
