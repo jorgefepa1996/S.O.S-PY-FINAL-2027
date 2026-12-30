@@ -1,3 +1,8 @@
+## Dashboard — corrección atómica de compilación (2026-12-30)
+- [x] Revisar el resultado del CI `52788436477`: instalación `npm ci` y tests Jest SUCCESS; build FAILURE por advertencias ESLint tratadas como errores.
+- [x] Corregir la primera advertencia independiente: eliminar el import `ConnectionStatus` no utilizado de `src/App.tsx` (commit `ec070491013ef11db9d493e93cad4f35cc4240b3`).
+- [ ] Ejecutar CI de nuevo y continuar con la siguiente advertencia real; no declarar el build aprobado hasta SUCCESS.
+
 - [!] Primera ejecución `52784747870` detectó lockfile desincronizado (`yaml@2.9.1` ausente) y requerimiento de motor Node `>=24.12.0` en dependencia Firebase transitiva. Se ajustó workflow a Node `24.12.0`, regeneración controlada de lockfile y publicación del lock reconciliado como artifact para revisión.
 - [ ] Nueva ejecución `52784933845` pendiente; no declarar build aprobada.
 
