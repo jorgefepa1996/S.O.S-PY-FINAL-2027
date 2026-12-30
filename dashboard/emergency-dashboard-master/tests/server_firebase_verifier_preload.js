@@ -1,0 +1,35 @@
+'use strict';
+
+// This preload is used only by the integration test child process via --require.
+// It replaces the server's imported Firebase verifier in that process only;
+// production server startup never loads this file or reads a test-token setting.
+const Module = require('node:module');
+const path = require('node:path');
+const originalLoad = Module._load;
+const serverPath = path.resolve(process.cwd(), 'server.js');
+const identities = new Map([
+  ['sospy-test-citizen-token-2026-0001', { uid: 'sospy-test-citizen-uid-001', email: 'citizen@example.test', exp: 4102444800 }],
+  ['sospy-test-police-token-2026-0001', { uid: 'sospy-test-police-uid-001', email: 'police@example.test', exp: 4102444800 }]
+]);
+
+Module._load = function(request, parent, isMain) {
+  if (request === './mobile_auth' && parent && path.resolve(parent.filename) === serverPath) {
+    return {
+      createFirebaseTokenVerifier: () => async token => {
+        if (typeof token !== 'string' || token.length < 20) {
+          const error = new Error('Test token missing');
+          error.code = 'auth/argument-error';
+          throw error;
+        }
+        const identity = identities.get(token);
+        if (!identity) {
+          const error = new Error('Test token rejected');
+          error.code = 'auth/invalid-token';
+          throw error;
+        }
+        return { ...identity };
+      }
+    };
+  }
+  return originalLoad.call(this, request, parent, isMain);
+};
