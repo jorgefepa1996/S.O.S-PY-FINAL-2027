@@ -6,14 +6,15 @@
 const Module = require('node:module');
 const path = require('node:path');
 const originalLoad = Module._load;
-const serverPath = path.resolve(process.cwd(), 'server.js');
+console.log('[TEST-ONLY] Firebase verifier preload active');
 const identities = new Map([
   ['sospy-test-citizen-token-2026-0001', { uid: 'sospy-test-citizen-uid-001', email: 'citizen@example.test', exp: 4102444800 }],
   ['sospy-test-police-token-2026-0001', { uid: 'sospy-test-police-uid-001', email: 'police@example.test', exp: 4102444800 }]
 ]);
 
 Module._load = function(request, parent, isMain) {
-  if (request === './mobile_auth' && parent && path.resolve(parent.filename) === serverPath) {
+  if (request === './mobile_auth' && parent && path.basename(parent.filename) === 'server.js') {
+    console.log('[TEST-ONLY] Intercepting server Firebase verifier import');
     return {
       createFirebaseTokenVerifier: () => async token => {
         console.log('[TEST-ONLY] Firebase token verifier invoked for', token === 'sospy-test-citizen-token-2026-0001' ? 'citizen' : token === 'sospy-test-police-token-2026-0001' ? 'police' : 'unknown');
