@@ -4,7 +4,6 @@ import ReactDOM from 'react-dom';
 import L from 'leaflet';
 import { Emergency, PoliceUnit } from '../services/WebSocketService';
 import { useTheme } from '../contexts/ThemeContext';
-import { getThemeClasses } from '../utils/themeUtils';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 
 // Fix para los iconos de Leaflet en React
@@ -197,7 +196,7 @@ const MapController: React.FC<{
         }
       }
     }
-  }, [focusEmergencyId, focusTrigger, emergencies, map, clusterGroupRef, isTacticalMode]);
+  }, [focusEmergencyId, focusTrigger, emergencies, map, clusterGroupRef, setLockedClusterId, isTacticalMode]);
 
   // Nuevo: Limitar la navegación para no perder el foco del punto en modo táctico
   useEffect(() => {
@@ -323,11 +322,8 @@ const EmergencyMap: React.FC<EmergencyMapProps> = ({
   onInteractionChange
 }) => {
   const { isDarkMode } = useTheme();
-  const classes = getThemeClasses(isDarkMode);
-
-  const [selectedEmergency, setSelectedEmergency] = useState<Emergency | null>(null);
-  const [mapCenter, setMapCenter] = useState<[number, number]>([-25.2637, -57.5759]); // Asunción, Paraguay
-  const [mapZoom, setMapZoom] = useState(12);
+  const mapCenter: [number, number] = [-25.2637, -57.5759]; // Asunción, Paraguay
+  const mapZoom = 12;
   const [lockedClusterId, setLockedClusterId] = useState<number | null>(null);
 
   const mapRef = useRef<L.Map | null>(null);
@@ -395,7 +391,7 @@ const EmergencyMap: React.FC<EmergencyMapProps> = ({
       iconSize: [48, 48],
       iconAnchor: [24, 24]
     });
-  }, [isDarkMode]);
+  }, []);
 
   // Efecto para sincronizar los refs y el estado del patch de la librería
   useEffect(() => {
@@ -493,8 +489,6 @@ const EmergencyMap: React.FC<EmergencyMapProps> = ({
       L.DomEvent.stop(e);
     }
 
-    setSelectedEmergency(emergency);
-
     // Bloquear el spiderfied view usando el patch
     if (clusterGroupRef.current) {
       clusterGroupRef.current._spiderfyLocked = true;
@@ -512,49 +506,7 @@ const EmergencyMap: React.FC<EmergencyMapProps> = ({
     }
   };
 
-  const handleMapClick = () => {
-    setSelectedEmergency(null);
-  };
-
-  const formatTime = (timestamp: string) => {
-    return new Date(timestamp).toLocaleString('es-ES', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'active': return 'Activa';
-      case 'resolved': return 'Resuelta';
-      case 'cancelled': return 'Cancelada';
-      case 'attending': return 'En Atención';
-      default: return status;
-    }
-  };
-
-  const formatTriggerType = (type: string) => {
-    if (!type) return 'Desconocido';
-    // Corrección de problemas de codificación comunes para "Boton de panico"
-    let formatted = type;
-    if (/bot[oÃ³\u00f3]n/i.test(formatted) || /p[aÃ¡\u00e1]nico/i.test(formatted)) {
-      return 'Botón de pánico';
-    }
-    return formatted;
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'active': return 'text-red-400 bg-red-500/10 border-red-500/20';
-      case 'resolved': return 'text-green-400 bg-green-500/10 border-green-500/20';
-      case 'cancelled': return 'text-slate-400 bg-slate-500/10 border-slate-500/20';
-      case 'attending': return 'text-blue-400 bg-blue-500/10 border-blue-500/20';
-      default: return 'text-slate-300 bg-slate-500/10 border-slate-500/20';
-    }
-  };
+  const handleMapClick = () => {};
 
   // Componente interno para repintar el mapa cuando su contenedor padre cambie de tamaño
   const ResizeMap = () => {
@@ -610,7 +562,7 @@ const EmergencyMap: React.FC<EmergencyMapProps> = ({
     useEffect(() => {
       mapRef.current = map;
       return () => { mapRef.current = null; };
-    }, [map]);
+    }, [map, mapRef]);
     return null;
   };
 
