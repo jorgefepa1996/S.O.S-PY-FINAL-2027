@@ -2250,8 +2250,10 @@ app.post('/api/emergencies/:id/assign-unit', requireAuth, requirePermission('eme
     if (!assignment) return res.status(404).json({ error: 'Móvil no encontrado' });
     if (assignment.unavailable) return res.status(409).json({ error: assignment.unstaffed ? 'El móvil no tiene un agente institucional vinculado' : assignment.busy ? 'El móvil ya está ocupado o no disponible' : 'El móvil está fuera de servicio' });
     await writeAudit(req, 'police_unit_assigned', 'emergency', `Asignación de móvil ${assignment.unit_code || assignment.unitCode} a expediente ${emergencyId}`);
-    if (!assignment.alreadyAssigned && (assignment.id || assignment.assignmentId)) {
-      const assignmentId = assignment.id || assignment.assignmentId;
+    if (!assignment.alreadyAssigned && (assignment.assignmentId || assignment.id)) {
+      // assignPoliceUnit returns both unit.id and assignmentId; the latter must
+      // take precedence because realtime policy validates the assignment ID.
+      const assignmentId = assignment.assignmentId || assignment.id;
       notifyPoliceUnitRealtime(unitId, 'police_assignment_created', { assignmentId, emergencyId });
       await notifyPoliceUnitAssignment(unitId, emergencyId, assignmentId);
     }
