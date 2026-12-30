@@ -1,3 +1,9 @@
+## App policial — CI widget demo (2026-12-30)
+- [x] Diagnosticar run 52773692460: 40 tests passed, 1 widget flow test failed en la comprobación del nombre del agente tras registro; analyze pasó y build quedó skipped.
+- [x] Añadir unfocus del teclado antes del scroll/tap de registro; commit `212face48babfbf5b3fafdce7eb3bb36ff85ec25`.
+- [ ] Esperar run 52774139746; confirmar el test del flujo completo, build Android debug y artifact publicado.
+- [ ] Descargar e inspeccionar APK (integridad ZIP, manifiesto, tamaño y SHA-256) antes de considerarla compilación verificable.
+
 ## APK ciudadana — compilación y artefacto verificados (2026-12-30)
 - [x] CI run 52698569337 SUCCESS para commit 530a52d2f15b4008fd3898a8187e4254a4aaf292: análisis, 41 pruebas, build Android debug, publicación y enforcement.
 - [x] Artefacto GitHub 18219306585 descargado; ZIP íntegro (testzip=None).
