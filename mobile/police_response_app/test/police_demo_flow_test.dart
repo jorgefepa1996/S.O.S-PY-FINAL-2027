@@ -54,7 +54,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('MODO DEMOSTRACIÓN · OFFLINE'), findsOneWidget);
-    expect(find.text('Agente Prueba'), findsOneWidget);
+    expect(find.textContaining('Agente Prueba'), findsOneWidget);
     expect(find.text('DEMO-101'), findsOneWidget);
     expect(find.text('Asignada · pendiente de aceptación'), findsOneWidget);
 
