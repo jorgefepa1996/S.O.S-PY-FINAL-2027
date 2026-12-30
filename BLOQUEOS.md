@@ -1,3 +1,6 @@
+- Run `52784747870` FAILURE antes de tests/build: lockfile no sincronizado (`yaml@2.9.1` ausente) y engine de `@firebase/util@1.15.4` requiere Node `>=24.12.0`.
+- Workflow corregido para Node `24.12.0` y reconciliación temporal del lockfile; run `52784933845` pendiente. La desincronización del lockfile versionado solo se considera resuelta cuando se revise y se incorpore el artifact generado.
+
 ## Dashboard — validación y captura visual pendientes (2026-12-30)
 - El nuevo workflow `Dashboard web validation` (run `52784747870`) está en cola; hasta que termine no se declara aprobada la instalación, los tests ni el build.
 - El script heredado `capture-dashboard-screenshot.js` requiere `puppeteer`, pero `package.json` no declara esa dependencia. No ejecutarlo ni añadir dependencia a ciegas; preferir la infraestructura Playwright ya declarada o corregir el mecanismo con evidencia.
