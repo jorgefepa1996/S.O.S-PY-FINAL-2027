@@ -28,9 +28,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     }
     // Si no hay tema guardado, usar la preferencia del sistema
     // Algunos navegadores/entornos de prueba no implementan matchMedia.
-    return typeof window.matchMedia === 'function'
-      ? window.matchMedia('(prefers-color-scheme: dark)').matches
-      : false;
+    const systemPreference = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : null;
+    return systemPreference?.matches ?? false;
   });
 
   useEffect(() => {
