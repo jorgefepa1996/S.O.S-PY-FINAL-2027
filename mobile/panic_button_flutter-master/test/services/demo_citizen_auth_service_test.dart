@@ -137,9 +137,17 @@ void main() {
         'demo-recovery-account-not-found',
       )),
     );
+    // Una recuperación rechazada no debe modificar la contraseña vigente.
+    await service.signOut();
+    final originalPasswordProfile = await service.login(
+      identifier: '1234567',
+      password: 'demo123456',
+    );
+    expect(originalPasswordProfile['dni'], '1234567');
+
     await service.signOut();
     await expectLater(
-      service.login(identifier: '1234567', password: 'demo123456'),
+      service.login(identifier: '1234567', password: 'nuevaClave789'),
       throwsA(isA<StateError>()),
     );
   });
