@@ -968,3 +968,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - No se usó Firebase productivo, FCM ni 911 real; no se desplegó; `main` no fue modificada.
 
 - Actualización de validación: tras ajustar los callbacks del test para que respeten `Future<void>`/`void`, el commit final de código es `eca2a244f5a6309a15fe3d8ab75dfca1d669aead`. CI `52691979594` está **pending** para ese commit; los runs previos de commits intermedios fueron cancelados por los nuevos pushes y no cuentan como validación.
+
+
+## App ciudadana — recuperación local demo (2026-12-30)
+- [x] Implementar `resetPassword` local para cuenta demo con CI y correo coincidentes.
+- [x] Generar salt nuevo, derivar hash de contraseña y cerrar la sesión anterior.
+- [x] Añadir tests de recuperación válida y rechazo de datos no coincidentes.
+- [ ] Confirmar CI; conectar la función a la UI de recuperación en la siguiente tarea.
