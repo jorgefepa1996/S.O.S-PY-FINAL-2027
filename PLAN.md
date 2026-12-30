@@ -1,3 +1,10 @@
+## Corrección CI ciudadano — 2026-12-30
+- [x] Causa del APK omitido identificada en el run 52694930318: los pasos `analyze` y `tests` usan `continue-on-error: true`; la condición del build consultaba `steps.*.outcome`, que puede ser `failure` aunque la conclusión final del paso sea `success`.
+- [x] Workflow corregido para condicionar el build con `steps.analyze.conclusion` y `steps.tests.conclusion`; se conserva el resultado `outcome` para detectar fallos reales en la etapa de compilación y publicación.
+- [ ] Pendiente CI posterior al cambio para confirmar analyze, tests, build APK y publicación del artefacto. No declarar APK generada hasta verificar el run y su artifact.
+
+---
+
 S.O.S-PY — actualización de ejecución (2026-12-30)
 
 - [x] Auditoría inicial de arranque ciudadano: se detectó que `main.dart` inicializaba Firebase y registraba el handler FCM antes de leer `is_simulation_mode`.
