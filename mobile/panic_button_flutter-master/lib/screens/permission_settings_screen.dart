@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import '../theme.dart';
 import '../services/permission_service.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -233,6 +234,20 @@ class _PermissionSettingsScreenState extends State<PermissionSettingsScreen>
             _loadStatuses();
           },
         ),
+        if (defaultTargetPlatform == TargetPlatform.android)
+          _buildPermissionItem(
+            icon: Icons.my_location_rounded,
+            title: 'Ubicación en segundo plano',
+            subtitle: 'Permite actualizaciones de posición durante una emergencia activa con la app fuera de pantalla. Android puede exigir habilitar "Permitir siempre" desde Ajustes.',
+            isOk: _statuses['backgroundLocation']?.isGranted ?? false,
+            onTap: () async {
+              final status = await _permissionService.requestBackgroundLocationPermission();
+              if (!status.isGranted && mounted) {
+                await openAppSettings();
+              }
+              await _loadStatuses();
+            },
+          ),
         const SizedBox(height: 16),
         _buildPermissionItem(
           icon: Icons.battery_saver_rounded,
@@ -257,17 +272,26 @@ class _PermissionSettingsScreenState extends State<PermissionSettingsScreen>
           },
         ),
         const SizedBox(height: 16),
-        _buildPermissionItem(
-          icon: Icons.power_settings_new_rounded,
-          title: 'Botones Físicos',
-          subtitle: 'Activar por Vol+ / Vol- o Botón Encendido.',
-          isOk: _accessibilityEnabled,
-          onTap: () async {
-            await _permissionService.requestAccessibilityPermission();
-            // Esperar a que el usuario regrese
-            Future.delayed(const Duration(seconds: 2), _loadStatuses);
-          },
-        ),
+        if (defaultTargetPlatform == TargetPlatform.android)
+          _buildPermissionItem(
+            icon: Icons.volume_up_rounded,
+            title: 'Atajo físico de volumen',
+            subtitle: 'Atajo Vol+ y Vol−. Se conserva el volumen normal; Android puede mostrar su indicador de volumen.',
+            isOk: _accessibilityEnabled,
+            onTap: () async {
+              await _permissionService.requestAccessibilityPermission();
+              Future.delayed(const Duration(seconds: 2), _loadStatuses);
+            },
+          )
+        else
+          ListTile(
+            leading: const Icon(Icons.info_outline_rounded, color: Colors.white54),
+            title: const Text('Atajo físico', style: TextStyle(color: Colors.white)),
+            subtitle: const Text(
+              'La activación por teclas de volumen no está disponible en iOS. Usá el botón SOS de la aplicación.',
+              style: TextStyle(color: Colors.white60),
+            ),
+          ),
         const SizedBox(height: 16),
       ],
     );

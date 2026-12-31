@@ -1,0 +1,15 @@
+'use strict';
+const assert = require('assert');
+const { sanitizePoliceRealtimeEvent } = require('../police_realtime_policy');
+const unitId = 'unit_12345678-1234-1234-1234-123456789012';
+const assignmentId = 'asg_12345678-1234-1234-1234-123456789012';
+const emergencyId = 'emg_12345678';
+const created = sanitizePoliceRealtimeEvent(unitId, 'police_assignment_created', { assignmentId, emergencyId, citizenName: 'NO DEBE SALIR', latitude: -25.3 });
+assert.deepStrictEqual(created, { unitId, assignmentId, emergencyId });
+assert.strictEqual(Object.hasOwn(created, 'citizenName'), false);
+assert.strictEqual(Object.hasOwn(created, 'latitude'), false);
+assert.strictEqual(sanitizePoliceRealtimeEvent(unitId, 'police_unit_status_updated', { unitId, status: 'unknown' }), null);
+assert.strictEqual(sanitizePoliceRealtimeEvent('other-unit', 'police_unit_status_updated', { unitId, status: 'available' }), null);
+assert.strictEqual(sanitizePoliceRealtimeEvent(unitId, 'unlisted_event', {}), null);
+assert.strictEqual(sanitizePoliceRealtimeEvent(unitId, 'police_assignment_updated', { assignmentId: 'bad', emergencyId }), null);
+console.log('police_realtime_policy.test.js: PASS');

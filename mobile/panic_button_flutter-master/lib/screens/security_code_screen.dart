@@ -32,6 +32,14 @@ class _SecurityCodeScreenState extends State<SecurityCodeScreen> {
     _checkBiometrics();
   }
 
+  @override
+  void dispose() {
+    _currentCodeController.dispose();
+    _newCodeController.dispose();
+    _confirmCodeController.dispose();
+    super.dispose();
+  }
+
   Future<void> _checkBiometrics() async {
     final available = await _biometrics.isBiometricAvailable();
     if (mounted) {
@@ -49,8 +57,8 @@ class _SecurityCodeScreenState extends State<SecurityCodeScreen> {
     }
 
     // 2. Validar nuevo código
-    if (_newCodeController.text.length != 4) {
-      _showError('El código debe tener 4 dígitos');
+    if (_newCodeController.text.length != 6 || int.tryParse(_newCodeController.text) == null) {
+      _showError('El PIN debe tener exactamente 6 dígitos numéricos');
       return;
     }
 
@@ -114,7 +122,7 @@ class _SecurityCodeScreenState extends State<SecurityCodeScreen> {
                 const SizedBox(height: 32),
               ],
               _buildSectionLabel('CONFIGURAR NUEVO CÓDIGO'),
-              _buildPinInput(_newCodeController, 'Nuevo código (4 dígitos)'),
+              _buildPinInput(_newCodeController, 'Nuevo PIN (6 dígitos)'),
               const SizedBox(height: 16),
               _buildPinInput(_confirmCodeController, 'Confirmar nuevo código'),
               const SizedBox(height: 32),
@@ -195,12 +203,12 @@ class _SecurityCodeScreenState extends State<SecurityCodeScreen> {
         controller: controller,
         obscureText: true,
         keyboardType: TextInputType.number,
-        maxLength: 4,
+        maxLength: 6,
         textAlign: TextAlign.center,
         style: const TextStyle(
           color: Colors.white,
           fontSize: 24,
-          letterSpacing: 20,
+          letterSpacing: 12,
           fontWeight: FontWeight.bold,
         ),
         decoration: InputDecoration(
@@ -316,7 +324,7 @@ class _SecurityCodeScreenState extends State<SecurityCodeScreen> {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Usa un código que puedas recordar bajo estrés, pero evita combinaciones obvias como 1234 o 0000.',
+            'Usa un PIN que puedas recordar bajo estrés, pero evita combinaciones obvias como 123456 o 000000.',
             style: TextStyle(color: Colors.white38, fontSize: 12, height: 1.4),
           ),
         ],

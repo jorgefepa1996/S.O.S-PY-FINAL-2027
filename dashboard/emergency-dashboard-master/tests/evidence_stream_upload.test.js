@@ -1,0 +1,22 @@
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { Readable } = require('stream');
+const crypto = require('crypto');
+const { streamEvidenceToFile } = require('../evidence_stream_upload');
+(async()=>{
+  const dir=await fs.promises.mkdtemp(path.join(os.tmpdir(),'sospy-stream-'));
+  const file=path.join(dir,'evidence.bin');
+  const data=Buffer.from('evidence-stream-content');
+  const result=await streamEvidenceToFile(Readable.from([data.subarray(0,5),data.subarray(5)]),file,1024);
+  assert.strictEqual(result.sizeBytes,data.length);
+  assert.strictEqual(result.sha256,crypto.createHash('sha256').update(data).digest('hex'));
+  assert.deepStrictEqual(await fs.promises.readFile(file),data);
+  const oversized=path.join(dir,'oversized.bin');
+  await assert.rejects(()=>streamEvidenceToFile(Readable.from([Buffer.alloc(10)]),oversized,5),error=>error.code==='LIMIT_FILE_SIZE');
+  assert.strictEqual(await fs.promises.access(oversized).then(()=>true).catch(()=>false),false);
+  await fs.promises.rm(dir,{recursive:true,force:true});
+  console.log('evidence_stream_upload.test.js: PASS');
+})().catch(error=>{console.error(error);process.exit(1);});

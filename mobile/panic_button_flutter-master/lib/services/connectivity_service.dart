@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'storage_service.dart';
 import 'config_service.dart';
+import 'dashboard_endpoint_policy.dart';
+import 'emergency_acknowledgement_registry.dart';
 
 class ConnectivityService {
   static final ConnectivityService _instance = ConnectivityService._internal();
@@ -20,7 +22,9 @@ class ConnectivityService {
   Timer? _connectionWatchdogTimer;
   bool _isConnecting = false;
   bool _manualDisconnect = false;
+  String? _socketOwnerUid;
   StreamSubscription<User?>? _authSubscription;
+  final EmergencyAcknowledgementRegistry _acknowledgements = EmergencyAcknowledgementRegistry();
 
   // Streams para notificar a la UI
   final _connectionController = StreamController<bool>.broadcast();
@@ -50,7 +54,20 @@ class ConnectivityService {
     final primaryUrl = _storage.dashboardUrl;
     final fallbackUrl = _storage.localDashboardUrl;
     final currentUrl = isFallback ? fallbackUrl : primaryUrl;
+    final endpointAllowed = isFallback
+        ? DashboardEndpointPolicy.configured.isTrustedFallback(currentUrl)
+        : DashboardEndpointPolicy.configured.isTrustedPrimary(currentUrl);
+    if (currentUrl.trim().isEmpty || !endpointAllowed) {
+      print('🔒 Conexión bloqueada: no hay un endpoint ORIÓN PY autorizado configurado para este build.');
+      _connectionController.add(false);
+      return;
+    }
     final user = FirebaseAuth.instance.currentUser;
+    if (_socketOwnerUid != null && _socketOwnerUid != user?.uid) {
+      _socket?.disconnect();
+      _socket = null;
+      _socketOwnerUid = null;
+    }
     if (user == null) {
       print('🔒 Conexión móvil aplazada: no hay sesión Firebase autenticada. El SOS local permanece en cola.');
       _connectionController.add(false);
@@ -69,12 +86,16 @@ class ConnectivityService {
       _startConnectionWatchdog();
       return;
     }
-    if (firebaseIdToken == null || firebaseIdToken.isEmpty) {
+    if (_manualDisconnect ||
+        firebaseIdToken == null ||
+        firebaseIdToken.isEmpty ||
+        FirebaseAuth.instance.currentUser?.uid != user.uid) {
       _connectionController.add(false);
       _startConnectionWatchdog();
       return;
     }
 
+    _socketOwnerUid = user.uid;
     print('🔌 [${isFallback ? "FALLBACK" : "PRIMARIO"}] Intentando conectar a: $currentUrl/mobile');
 
     _socket = io.io(
@@ -152,12 +173,16 @@ class ConnectivityService {
     
     _connectTimer?.cancel();
     // Alternamos el modo y reintentamos
-    final nextIsFallback = !_isTryingFallback;
-    print('🔄 Cambiando estrategia a: ${nextIsFallback ? "FALLBACK LOCAL" : "PRODUCCIÓN RENDER"}');
+    final hasTrustedFallback = DashboardEndpointPolicy.configured
+        .isTrustedFallback(_storage.localDashboardUrl);
+    final nextIsFallback = !_isTryingFallback && hasTrustedFallback;
+    print('🔄 Cambiando estrategia a: ${nextIsFallback ? "SERVIDOR ALTERNATIVO AUTORIZADO" : "SERVIDOR PRINCIPAL AUTORIZADO"}');
     
     // Pequeño delay para no saturar si fallan ambos instantáneamente
     Future.delayed(const Duration(seconds: 2), () {
+      if (!_manualDisconnect) {
         connect(isFallback: nextIsFallback);
+      }
     });
   }
 
@@ -170,17 +195,54 @@ class ConnectivityService {
   Future<void> _processData(Map<String, dynamic> data) async {
     final type = data['type'];
 
-    if (type == 'emergency_received_ack' && data['messageId'] != null) {
-      // Validar también emergencyId antes de retirar el mensaje de la outbox.
-      await _storage.acknowledgeCriticalMessage(
-        data['messageId'].toString(),
-        emergencyId: data['emergencyId']?.toString(),
-      );
-      print('✅ Servidor confirmó recepción SOS: ${data['emergencyId']}');
+    if (type == 'emergency_received_ack' &&
+        data['messageId'] != null &&
+        data['emergencyId'] != null) {
+      final messageId = data['messageId'].toString();
+      final emergencyId = data['emergencyId'].toString();
+      // Solo un ACK con ambos identificadores coincidentes puede retirar el SOS local.
+      final ownerUid = FirebaseAuth.instance.currentUser?.uid;
+      if (ownerUid != null && ownerUid == _socketOwnerUid) {
+        await _storage.acknowledgeCriticalMessage(
+          messageId,
+          emergencyId: emergencyId,
+          ownerUid: ownerUid,
+        );
+        if (data['messageType'] == 'emergency_activated') {
+          await _storage.markEmergencyDeliveryConfirmed(emergencyId);
+        }
+        _acknowledgements.complete(messageId, emergencyId, accepted: true);
+        print('✅ Servidor confirmó recepción de mensaje crítico: $messageId');
+      }
     }
     if (type == 'message_rejected') {
-      // No retirar automáticamente mensajes críticos rechazados: conservar evidencia
-      // local y mostrar el motivo para revisión/recuperación.
+      final messageId = data['messageId']?.toString();
+      final emergencyId = data['emergencyId']?.toString();
+      final reason = data['reason']?.toString();
+      final ownerUid = FirebaseAuth.instance.currentUser?.uid;
+      if (messageId != null &&
+          emergencyId != null &&
+          ownerUid != null &&
+          ownerUid == _socketOwnerUid) {
+        _acknowledgements.complete(messageId, emergencyId, accepted: false);
+        const permanentRejections = {
+          'EMERGENCY_NOT_OWNED',
+          'EMERGENCY_NOT_ACTIVE',
+          'EMERGENCY_NOT_FOUND',
+          'EMERGENCY_ALREADY_CLOSED',
+          'MESSAGE_ID_REQUIRED',
+        };
+        // Los rechazos permanentes no deben quedar en un bucle infinito.
+        // Los errores de persistencia/transporte conservan el mensaje para retry.
+        if (permanentRejections.contains(reason)) {
+          // La identidad ya fue validada en la condición exterior de este bloque.
+          await _storage.acknowledgeCriticalMessage(
+            messageId,
+            emergencyId: emergencyId,
+            ownerUid: ownerUid,
+          );
+        }
+      }
       _statusController.add(data);
     }
 
@@ -251,31 +313,90 @@ class ConnectivityService {
     _socket!.emit('message', message);
   }
 
-  /// Persiste primero el mensaje crítico y lo envía hasta recibir ACK del servidor.
-  Future<void> emitReliable(String type, Map<String, dynamic> data) async {
+  String _reliableMessageId(String type, Map<String, dynamic> data) {
     final emergencyId = data['emergencyId']?.toString() ??
         DateTime.now().millisecondsSinceEpoch.toString();
-    // Mantener un único mensaje pendiente por emergencia para la activación
-    // y otro para la última ubicación. Así el GPS no hace crecer la cola sin
-    // límite cuando el teléfono permanece sin conexión.
-    final messageId = (type == 'emergency_activated' || type == 'location_update')
+    // Mantener un único mensaje pendiente por emergencia para activación y ubicación.
+    return (type == 'emergency_activated' || type == 'location_update')
         ? '${type}_$emergencyId'
         : '${type}_${emergencyId}_${DateTime.now().microsecondsSinceEpoch}';
+  }
+
+  Future<void> _enqueueReliableMessage(
+    String type,
+    Map<String, dynamic> data,
+    String messageId,
+  ) async {
+    final ownerUid = FirebaseAuth.instance.currentUser?.uid;
+    if (ownerUid == null || ownerUid.isEmpty) {
+      throw StateError('No se puede encolar un mensaje crítico sin sesión Firebase.');
+    }
     final envelope = <String, dynamic>{
       'messageId': messageId,
+      'ownerUid': ownerUid,
       'type': type,
       'data': data,
       'createdAt': DateTime.now().toUtc().toIso8601String(),
     };
     await _storage.enqueueCriticalMessage(envelope);
+  }
+
+  /// Persiste y transmite un mensaje crítico sin interpretar la cola como ACK.
+  Future<void> emitReliable(String type, Map<String, dynamic> data) async {
+    final messageId = _reliableMessageId(type, data);
+    await _enqueueReliableMessage(type, data, messageId);
     await _flushPendingCriticalMessages();
   }
 
+  /// Espera confirmación del servidor para un SOS concreto.
+  /// Ante timeout/rechazo devuelve false y conserva el mensaje en la outbox.
+  Future<bool> emitReliableAndWaitForAck(
+    String type,
+    Map<String, dynamic> data, {
+    Duration timeout = const Duration(seconds: 15),
+  }) async {
+    final emergencyId = data['emergencyId']?.toString();
+    const acknowledgedTypes = {
+      'emergency_activated',
+      'emergency_resolved',
+      'emergency_cancelled',
+      'mobile_reinforcements_request',
+      'emergency_finalization_rejected',
+    };
+    if (!acknowledgedTypes.contains(type) ||
+        emergencyId == null ||
+        emergencyId.isEmpty) {
+      throw ArgumentError('Tipo de mensaje crítico o emergencyId inválido: $type');
+    }
+
+    final messageId = _reliableMessageId(type, data);
+    return _acknowledgements.waitForAck(
+      messageId: messageId,
+      emergencyId: emergencyId,
+      timeout: timeout,
+      send: () async {
+        await _enqueueReliableMessage(type, data, messageId);
+        await _flushPendingCriticalMessages();
+      },
+    );
+  }
+
   Future<void> _flushPendingCriticalMessages() async {
-    if (!isConnected || _isFlushingOutbox) return;
+    if (!isConnected) return;
+    final ownerUid = FirebaseAuth.instance.currentUser?.uid;
+    if (ownerUid == null || ownerUid.isEmpty || ownerUid != _socketOwnerUid) return;
+    // La outbox se lee únicamente en el ámbito de la cuenta autenticada actual.
+    // Los mensajes de otras cuentas nunca se transmiten con el token de esta sesión.
+    // Si otro vaciado está en curso, esperar a que termine para no dejar un SOS
+    // recién encolado esperando únicamente al siguiente temporizador periódico.
+    while (_isFlushingOutbox && isConnected) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    if (!isConnected) return;
     _isFlushingOutbox = true;
     try {
-      final pending = await _storage.getPendingCriticalMessages();
+      await _storage.migrateLegacyCriticalMessagesForUid(ownerUid);
+      final pending = await _storage.getPendingCriticalMessages(ownerUid: ownerUid);
       for (final item in pending) {
         if (!isConnected) break;
         final data = item['data'];
@@ -295,7 +416,14 @@ class ConnectivityService {
     }
   }
 
-  Future<bool> testConnection(String url) async {
+  Future<bool> testConnection(String url, {bool isFallback = false}) async {
+    final allowed = isFallback
+        ? DashboardEndpointPolicy.configured.isTrustedFallback(url)
+        : DashboardEndpointPolicy.configured.isTrustedPrimary(url);
+    if (!allowed) {
+      print('🔒 Prueba de conexión bloqueada: endpoint no autorizado.');
+      return false;
+    }
     final completer = Completer<bool>();
     io.Socket? testSocket;
 
@@ -356,5 +484,6 @@ class ConnectivityService {
     _outboxRetryTimer?.cancel();
     _socket?.disconnect();
     _socket = null;
+    _socketOwnerUid = null;
   }
 }

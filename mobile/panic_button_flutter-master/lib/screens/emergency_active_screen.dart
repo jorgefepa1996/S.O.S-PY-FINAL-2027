@@ -35,6 +35,7 @@ class _EmergencyActiveScreenState extends State<EmergencyActiveScreen> {
   late Position _currentPosition;
   late final MapController _mapController;
   StreamSubscription<Position>? _positionSubscription;
+  StreamSubscription<Map<String, dynamic>>? _statusSubscription;
   final _connectivity = ConnectivityService();
   final _storage = StorageService();
   final _homeController = HomeController(); // Usar singleton
@@ -116,7 +117,7 @@ class _EmergencyActiveScreenState extends State<EmergencyActiveScreen> {
         });
 
     // Escuchar cambios de estado
-    _connectivity.statusStream.listen((data) {
+    _statusSubscription = _connectivity.statusStream.listen((data) {
       if (mounted && data['emergencyId'] == widget.emergencyId) {
         _currentStatus = data['status']?.toUpperCase() ?? 'ENVIANDO ALERTA...';
 
@@ -152,6 +153,7 @@ class _EmergencyActiveScreenState extends State<EmergencyActiveScreen> {
   @override
   void dispose() {
     _positionSubscription?.cancel();
+    _statusSubscription?.cancel();
     _timer.cancel();
     _mapController.dispose();
     _elapsedTimeNotifier.dispose();
@@ -188,11 +190,19 @@ class _EmergencyActiveScreenState extends State<EmergencyActiveScreen> {
       return;
     }
     
-    // Detener y preguntar por la carga antes de cerrar el expediente.
-    final evidence = await EvidenceCaptureService.instance.stop(reason: 'emergency_closed');
-    if (evidence != null && mounted) await EvidenceUploadService.askAndUpload(context, evidence);
-    // Esto disparará automáticamente el diálogo de categorización en HomeController
-    final success = await _homeController.deactivateEmergency();
+    // Primero pedir el desenlace. Si el usuario cancela el diálogo, la
+    // emergencia y cualquier captura activa siguen funcionando.
+    final selectedType = await _homeController.showUserClosureDialog();
+    if (selectedType == null || !mounted) return;
+
+    final success = await _homeController.deactivateEmergency(
+      type: selectedType,
+      onEvidenceStopped: (evidence) async {
+        if (evidence != null && mounted) {
+          await EvidenceUploadService.askAndUpload(context, evidence);
+        }
+      },
+    );
 
     if (success && mounted) {
       Navigator.pop(context, true);

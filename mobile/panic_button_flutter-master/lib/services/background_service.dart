@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:vibration/vibration.dart';
 import 'storage_service.dart';
 import 'connectivity_service.dart';
 import 'shake_detector_service.dart';
@@ -18,6 +19,12 @@ import '../firebase_options.dart';
 // Evita que dos eventos físicos casi simultáneos creen dos emergencias
 // mientras el primer SOS todavía está persistiendo su identificador local.
 bool _panicActivationInProgress = false;
+Timer? _physicalTriggerPollingTimer;
+bool _physicalTriggerProcessing = false;
+Timer? _locationMonitorTimer;
+StreamSubscription<Position>? _locationSubscription;
+bool _locationMonitorBusy = false;
+bool _locationMonitoringEnabled = false;
 
 class BackgroundService {
   static const String notificationChannelId = 'emergency_monitoring_v2';
@@ -77,7 +84,14 @@ void onStart(ServiceInstance service) async {
   // vea que el servicio "arrancó" y no lo mate por timeout.
   _initializeAsyncWork(service);
 
-  service.on('stopService').listen((event) {
+  service.on('stopService').listen((event) async {
+    _physicalTriggerPollingTimer?.cancel();
+    _physicalTriggerPollingTimer = null;
+    _locationMonitoringEnabled = false;
+    _locationMonitorTimer?.cancel();
+    _locationMonitorTimer = null;
+    await _locationSubscription?.cancel();
+    _locationSubscription = null;
     service.stopSelf();
   });
 }
@@ -132,12 +146,17 @@ Future<void> _initializeAsyncWork(ServiceInstance service) async {
           );
         } else {
           print('🤝 [BG] Sacudida detectada. Solicitando refuerzos...');
-          connectivity.emit('mobile_reinforcements_request', {
-            'emergencyId': emergencyId,
-            'message': 'REFUERZO SOLICITADO POR SACUDIDA (BACKGROUND)',
-            'trigger': 'shake',
-            'timestamp': DateTime.now().toIso8601String(),
-          });
+          final confirmed = await connectivity.emitReliableAndWaitForAck(
+            'mobile_reinforcements_request',
+            {
+              'emergencyId': emergencyId,
+              'trigger': 'shake',
+              'timestamp': DateTime.now().toIso8601String(),
+            },
+          );
+          print(confirmed
+              ? '✅ Refuerzo por sacudida registrado por el servidor.'
+              : '⚠️ Refuerzo por sacudida pendiente de confirmación.');
         }
       });
 
@@ -178,7 +197,22 @@ Future<void> _initializeAsyncWork(ServiceInstance service) async {
       });
 
       // 4. Configurar el stream de ubicación
-      _setupLocationStream(service, storage, connectivity);
+      _setupLocationStream(storage, connectivity);
+
+      // Actualizar el aviso incluso si el ACK llega después del timeout inicial.
+      connectivity.messageStream.listen((data) async {
+        if (data['type'] != 'emergency_received_ack' ||
+            data['messageType'] != 'emergency_activated' ||
+            data['emergencyId']?.toString() != storage.activeEmergencyId) {
+          return;
+        }
+        const title = 'SOS RECIBIDO POR EL 911';
+        const body = 'El centro recibió la alerta. Esperá las instrucciones del operador.';
+        if (service is AndroidServiceInstance) {
+          service.setForegroundNotificationInfo(title: title, content: body);
+        }
+        await notifications.showNotification(id: 100, title: title, body: body);
+      });
 
       // 5. Notificación Inicial de "Protegido" (si no hay emergencia)
       if (storage.activeEmergencyId == null && service is AndroidServiceInstance) {
@@ -188,78 +222,128 @@ Future<void> _initializeAsyncWork(ServiceInstance service) async {
         );
       }
 
-      // 6. Escuchar gatillo físico interno
-      service.on('internal_physical_trigger').listen((data) async {
-        final trigger = data?['trigger'] ?? 'physical_button';
-        await storage.reload();
-        
-        if (storage.isSimulationMode) {
-          print('🧪 [BG] Gatillo de SIMULACIÓN detectado ($trigger)');
-          await notifications.showNotification(
-            id: 777,
-            title: "Simulación exitosa",
-            body: "Prueba de conexión correcta",
-          );
-          return;
-        }
+      // 6. Consumir el gatillo físico persistido por PanicTriggerReceiver.
+      // El plugin flutter_background_service no reenvía extras arbitrarios de
+      // onStartCommand al isolate; por eso se usa la outbox temporal nativa.
+      _physicalTriggerPollingTimer?.cancel();
+      _physicalTriggerPollingTimer = Timer.periodic(
+        const Duration(seconds: 1),
+        (_) async {
+          if (_physicalTriggerProcessing) return;
+          _physicalTriggerProcessing = true;
+          try {
+            final trigger = await storage.consumePendingPhysicalTrigger();
+            if (trigger == null) return;
 
-        final emergencyId = storage.activeEmergencyId;
-        
-        if (emergencyId == null) {
-          print('🚨 [BG-FÍSICO] Iniciando pánico por: $trigger');
-          await _handleBackgroundPanic(
-            service,
-            storage,
-            connectivity,
-            notifications,
-            emergencyRepository,
-            triggerType: trigger,
-          );
-        } else {
-          print('🤝 [BG-FÍSICO] Refuerzos solicitados por: $trigger');
-          connectivity.emit('mobile_reinforcements_request', {
-            'emergencyId': emergencyId,
-            'message': 'REFUERZO SOLICITADO POR BOTÓN FÍSICO ($trigger)',
-            'trigger': trigger,
-            'timestamp': DateTime.now().toIso8601String(),
-          });
-        }
-      });
+            if (storage.isSimulationMode) {
+              print('🧪 [BG] Gatillo de SIMULACIÓN detectado ($trigger)');
+              await notifications.showNotification(
+                id: 777,
+                title: 'Simulación exitosa',
+                body: 'Prueba de conexión correcta',
+              );
+              return;
+            }
+
+            final emergencyId = storage.activeEmergencyId;
+            if (emergencyId == null) {
+              print('🚨 [BG-FÍSICO] Iniciando pánico por: $trigger');
+              await _handleBackgroundPanic(
+                service,
+                storage,
+                connectivity,
+                notifications,
+                emergencyRepository,
+                triggerType: trigger,
+              );
+            } else {
+              print('🤝 [BG-FÍSICO] Gatillo recibido con emergencia activa: $trigger');
+              final confirmed = await connectivity.emitReliableAndWaitForAck(
+                'mobile_reinforcements_request',
+                {
+                  'emergencyId': emergencyId,
+                  'trigger': trigger,
+                  'timestamp': DateTime.now().toIso8601String(),
+                },
+              );
+              print(confirmed
+                  ? '✅ Refuerzo físico registrado por el servidor.'
+                  : '⚠️ Refuerzo físico pendiente de confirmación.');
+            }
+          } catch (error) {
+            print('⚠️ [BG] No se pudo procesar el gatillo físico: $error');
+          } finally {
+            _physicalTriggerProcessing = false;
+          }
+        },
+      );
     } catch (e) {
       print("❌ [BG] Error en inicialización asíncrona: $e");
     }
   }
 
 void _setupLocationStream(
-  ServiceInstance service,
   StorageService storage,
   ConnectivityService connectivity,
 ) {
-    final androidSettings = AndroidSettings(
-      accuracy: LocationAccuracy.bestForNavigation,
-      distanceFilter: 5,
-      intervalDuration: const Duration(seconds: 3),
-    );
+  final androidSettings = AndroidSettings(
+    accuracy: LocationAccuracy.bestForNavigation,
+    distanceFilter: 5,
+    intervalDuration: const Duration(seconds: 3),
+  );
 
-  Geolocator.getPositionStream(locationSettings: androidSettings).listen(
-    (Position position) async {
+  _locationMonitoringEnabled = true;
+  _locationMonitorTimer?.cancel();
+  _locationMonitorTimer = Timer.periodic(
+    const Duration(seconds: 1),
+    (_) async {
+      if (!_locationMonitoringEnabled || _locationMonitorBusy) return;
+      _locationMonitorBusy = true;
+      try {
+        // Leer estado compartido: GPS solo funciona mientras exista un SOS activo.
+        await storage.reload();
+        if (!_locationMonitoringEnabled) return;
         final emergencyId = storage.activeEmergencyId;
-        if (emergencyId != null) {
-          await connectivity.emitReliable('location_update', {
-            'emergencyId': emergencyId,
-            'location': {
-              'latitude': position.latitude,
-              'longitude': position.longitude,
-              'accuracy': position.accuracy,
-              'source': 'gps',
-              'capturedAt': position.timestamp.toUtc().toIso8601String(),
-            },
-          });
+        if (emergencyId == null) {
+          await _locationSubscription?.cancel();
+          _locationSubscription = null;
+          return;
         }
-      },
-      onError: (e) => print("❌ [BG] Error en stream de ubicación: $e"),
-    );
-  }
+        if (_locationSubscription != null) return;
+
+        _locationSubscription = Geolocator.getPositionStream(
+          locationSettings: androidSettings,
+        ).listen(
+          (Position position) async {
+            final activeEmergencyId = storage.activeEmergencyId;
+            if (activeEmergencyId == null) return;
+            await connectivity.emitReliable('location_update', {
+              'emergencyId': activeEmergencyId,
+              'location': {
+                'latitude': position.latitude,
+                'longitude': position.longitude,
+                'accuracy': position.accuracy,
+                'source': 'gps',
+                'capturedAt': position.timestamp.toUtc().toIso8601String(),
+              },
+            });
+          },
+          onError: (error) {
+            print('❌ [BG] Error en stream de ubicación SOS: $error');
+            _locationSubscription = null;
+          },
+          onDone: () {
+            _locationSubscription = null;
+          },
+        );
+      } catch (error) {
+        print('⚠️ [BG] No se pudo supervisar ubicación SOS: $error');
+      } finally {
+        _locationMonitorBusy = false;
+      }
+    },
+  );
+}
 
 Future<void> _handleBackgroundPanic(
   ServiceInstance service,
@@ -296,8 +380,7 @@ Future<void> _handleBackgroundPanic(
       } catch (e) {
         print('⚠️ [BG] No se pudo actualizar el widget; SOS continúa: $e');
       }
-      service.invoke('panic_activated', {'emergencyId': emergencyId});
-      await connectivity.emitReliable('emergency_activated', {
+      final serverConfirmed = await connectivity.emitReliableAndWaitForAck('emergency_activated', {
         'emergencyId': emergencyId,
         'triggerType': triggerType,
         'userProfile': {
@@ -309,6 +392,17 @@ Future<void> _handleBackgroundPanic(
         'locationStatus': 'pending',
         'timestamp': DateTime.now().toUtc().toIso8601String(),
       });
+      service.invoke('panic_activated', {
+        'emergencyId': emergencyId,
+        'deliveryConfirmed': serverConfirmed,
+      });
+      if (serverConfirmed) {
+        if (await Vibration.hasVibrator() ?? false) {
+          await Vibration.vibrate(duration: 120);
+        }
+      } else {
+        print('⏳ [BG] SOS conservado en outbox; no se recibió ACK del servidor.');
+      }
 
       // 3. Intentar obtener ubicación después de encolar el SOS.
       Position? position;
@@ -366,21 +460,26 @@ Future<void> _handleBackgroundPanic(
       // sin un consentimiento verificable por emergencia. Se mantiene la alerta SOS
       // al servidor; SMS requerirá un flujo separado de consentimiento y confirmación.
 
-      // 8. Actualizar Notificación de Fondo
+      // 8. Informar el estado real: recepción del servidor no equivale a despacho.
+      final deliveryTitle = serverConfirmed
+          ? 'SOS RECIBIDO POR EL 911'
+          : 'SOS PENDIENTE DE CONFIRMACIÓN';
+      final deliveryBody = serverConfirmed
+          ? 'El centro recibió la alerta. Esperá las instrucciones del operador.'
+          : 'La alerta sigue guardada en el teléfono y se reintentará enviar.';
+
       if (service is AndroidServiceInstance) {
-        final displayTrigger = (triggerType == 'physical_volume_buttons' || triggerType == 'volume_up_down_chord') ? 'VOLUMEN + Y −' : 
-                               triggerType == 'physical_power_button' ? 'BOTÓN DE ENCENDIDO' : 'SACUDIDA';
         service.setForegroundNotificationInfo(
-          title: "¡EMERGENCIA ACTIVADA POR $displayTrigger!",
-          content: "Tu ubicación está siendo monitoreada por la central.",
+          title: deliveryTitle,
+          content: deliveryBody,
         );
       }
 
-      // 9. Mostrar Notificación Local de Confirmación
+      // No afirmar “ayuda en camino” sin una asignación confirmada por el operador.
       await notifications.showNotification(
         id: 100,
-        title: "¡ALERTA DE PÁNICO ENVIADA!",
-        body: "Activación por botones físicos/sacudida detectada. Ayuda en camino.",
+        title: deliveryTitle,
+        body: deliveryBody,
       );
     } catch (e) {
       print("❌ [BG] Error crítico en _handleBackgroundPanic: $e");

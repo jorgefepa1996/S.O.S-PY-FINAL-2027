@@ -1,19 +1,34 @@
-name: Backend dependency reproducibility
+name: Backend dependency reproducibility and SQLite persistence
+
+# CI revalidation: exercise SQLite close/reopen persistence on the corrected integration branch.
 
 on:
   push:
     paths:
       - "dashboard/emergency-dashboard-master/package.json"
       - "dashboard/emergency-dashboard-master/package-lock.json"
+      - "dashboard/emergency-dashboard-master/database.js"
+      - "dashboard/emergency-dashboard-master/server.js"
+      - "dashboard/emergency-dashboard-master/socket_auth.js"
+      - "dashboard/emergency-dashboard-master/mobile_emergency_contract.js"
+      - "dashboard/emergency-dashboard-master/tests/mobile_emergency_contract.test.js"
+      - "dashboard/emergency-dashboard-master/database_path.js"
+      - "dashboard/emergency-dashboard-master/police_workflow.js"
+      - "dashboard/emergency-dashboard-master/tests/database_path.test.js"
+      - "dashboard/emergency-dashboard-master/tests/dispatch_persistence.integration.test.js"
+      - "dashboard/emergency-dashboard-master/tests/dashboard_http_dispatch.integration.test.js"
+      - "dashboard/emergency-dashboard-master/tests/socket_auth.integration.test.js"
+      - "dashboard/emergency-dashboard-master/tests/server_socket_e2e.integration.test.js"
+      - "dashboard/emergency-dashboard-master/tests/server_firebase_verifier_preload.js"
+      - "dashboard/emergency-dashboard-master/server/ENVIRONMENT.example"
       - ".github/workflows/backend-dependencies.yml"
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  npm-ci:
+  npm-ci-and-sqlite:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     defaults:
       run:
         working-directory: dashboard/emergency-dashboard-master
@@ -23,23 +38,64 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
-      - name: Generate lockfile from declared dependencies
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Install exactly from lockfile
+          node-version: "24.12.0"
+      - name: Synchronize npm lockfile from declared dependencies
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          git -C "$GITHUB_WORKSPACE" config user.name "github-actions[bot]"
+          git -C "$GITHUB_WORKSPACE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$GITHUB_WORKSPACE" add dashboard/emergency-dashboard-master/package-lock.json
+          if ! git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
+            git -C "$GITHUB_WORKSPACE" commit -m "chore(backend): synchronize npm lockfile"
+            git -C "$GITHUB_WORKSPACE" fetch origin "$GITHUB_REF_NAME"
+            git -C "$GITHUB_WORKSPACE" rebase --autostash "origin/$GITHUB_REF_NAME"
+            git -C "$GITHUB_WORKSPACE" push origin "HEAD:$GITHUB_REF_NAME"
+          else
+            echo "Backend package-lock.json already matches package.json."
+          fi
+      - name: Install exactly from synchronized lockfile
         run: npm ci --no-audit --no-fund
+      - name: Verify patched SockJS WebSocket driver
+        run: node -e "const path=require('path'); const sockjsPath=require.resolve('sockjs'); const driverPath=require.resolve('websocket-driver/package.json',{paths:[path.dirname(sockjsPath)]}); const version=require(driverPath).version; console.log('SockJS websocket-driver '+version); if(version!=='0.8.3') process.exit(1);"
       - name: Verify Firebase Admin major version
         run: |
           npm ls firebase-admin
           node -e "const fs=require('fs'),path=require('path'); let d=path.dirname(require.resolve('firebase-admin')); while(d!==path.dirname(d)&&!fs.existsSync(path.join(d,'package.json'))) d=path.dirname(d); const v=JSON.parse(fs.readFileSync(path.join(d,'package.json'),'utf8')).version; if(!v.startsWith('13.')) { console.error('Expected firebase-admin 13.x, got '+v); process.exit(1); } console.log('firebase-admin '+v+' verified');"
-      - name: Commit regenerated lockfile
+      - name: Check JavaScript syntax
         run: |
-          if ! git diff --quiet -- package-lock.json || [ -n "$(git ls-files --others --exclude-standard package-lock.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "chore(backend): align npm lockfile with manifest"
-            git push
-          else
-            echo "Lockfile already aligned; no commit required."
-          fi
+          node --check database.js
+          node --check database_path.js
+          node --check police_workflow.js
+          node --check server.js
+          node --check socket_auth.js
+          node --check mobile_emergency_contract.js
+          node --check tests/database_path.test.js
+          node --check tests/dispatch_persistence.integration.test.js
+          node --check tests/dashboard_http_dispatch.integration.test.js
+          node --check tests/socket_auth.integration.test.js
+          node --check tests/server_socket_e2e.integration.test.js
+          node --check tests/server_firebase_verifier_preload.js
+          node --check tests/mobile_emergency_contract.test.js
+      - name: Verify SQLite persistence across close and reopen
+        run: node tests/database_path.test.js
+      - name: Verify persisted citizen-to-police dispatch workflow
+        run: npm run test:dispatch-integration
+      - name: Verify authenticated Dashboard HTTP dispatch workflow
+        run: npm run test:dashboard-http
+      - name: Verify Socket.IO mobile and police authentication middleware
+        run: npm run test:socket-auth
+      - name: Verify real-server citizen-to-police Socket.IO E2E
+        run: npm run test:server-socket-e2e
+      - name: Verify citizen mobile emergency message contract
+        run: node tests/mobile_emergency_contract.test.js
+      - name: Audit dependency vulnerabilities
+        continue-on-error: true
+        run: |
+          npm audit --json > npm-audit.json || audit_status=$?
+          node -e "const fs=require('fs'); const report=JSON.parse(fs.readFileSync('npm-audit.json','utf8')); const counts=report.metadata && report.metadata.vulnerabilities || {}; console.log('npm audit summary:', JSON.stringify(counts)); for (const item of Object.values(report.vulnerabilities || {})) { console.log(JSON.stringify({name:item.name,severity:item.severity,isDirect:item.isDirect,via:item.via,range:item.range,fixAvailable:item.fixAvailable})); } if (report.error) console.log('npm audit error:', JSON.stringify(report.error));"
+          exit ${audit_status:-0}
+      - name: Audit production dependency vulnerabilities
+        continue-on-error: true
+        run: |
+          npm audit --omit=dev --json > npm-audit-production.json || true
+          node -e "const fs=require('fs'); const report=JSON.parse(fs.readFileSync('npm-audit-production.json','utf8')); const counts=report.metadata && report.metadata.vulnerabilities || {}; console.log('npm audit --omit=dev summary:', JSON.stringify(counts)); for (const item of Object.values(report.vulnerabilities || {})) console.log(JSON.stringify({name:item.name,severity:item.severity,isDirect:item.isDirect,range:item.range,fixAvailable:item.fixAvailable})); if (report.error) console.log('npm audit error:', JSON.stringify(report.error));"

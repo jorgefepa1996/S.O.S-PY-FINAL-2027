@@ -30,6 +30,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up Java for Android Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -57,16 +63,38 @@ jobs:
         continue-on-error: true
         run: flutter test --no-pub
 
+      - name: Build Android debug APK
+        id: android_build
+        if: always() && steps.pub_get.outcome == 'success' && steps.analyze.outcome == 'success' && steps.tests.outcome == 'success'
+        continue-on-error: true
+        run: flutter build apk --debug
+
+      - name: Publish Android debug APK artifact
+        id: apk_artifact
+        if: steps.android_build.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sos-py-ciudadana-debug-${{ github.sha }}
+          path: mobile/panic_button_flutter-master/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Enforce validation results
         if: always()
         env:
           PUB_GET_RESULT: ${{ steps.pub_get.outcome }}
           ANALYZE_RESULT: ${{ steps.analyze.outcome }}
           TEST_RESULT: ${{ steps.tests.outcome }}
+          ANDROID_BUILD_RESULT: ${{ steps.android_build.outcome }}
+          APK_ARTIFACT_RESULT: ${{ steps.apk_artifact.outcome }}
         run: |
           echo "pub_get=${PUB_GET_RESULT}"
           echo "analyze=${ANALYZE_RESULT}"
           echo "test=${TEST_RESULT}"
+          echo "android_build=${ANDROID_BUILD_RESULT}"
+          echo "apk_artifact=${APK_ARTIFACT_RESULT}"
           test "${PUB_GET_RESULT}" = "success"
           test "${ANALYZE_RESULT}" = "success"
           test "${TEST_RESULT}" = "success"
+          test "${ANDROID_BUILD_RESULT}" = "success"
+          test "${APK_ARTIFACT_RESULT}" = "success"

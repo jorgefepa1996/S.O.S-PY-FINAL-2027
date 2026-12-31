@@ -1,0 +1,11 @@
+'use strict';
+const assert = require('assert');
+const { signEvidencePreviewToken, verifyEvidencePreviewToken } = require('../evidence_preview_token');
+const secret = '0123456789abcdef0123456789abcdef';
+const claims = { userId:'operator_1', evidenceId:'evd_1', emergencyId:'EMG_1730000000000', expiresAt:2000 };
+const token = signEvidencePreviewToken(claims, secret);
+assert.deepStrictEqual(verifyEvidencePreviewToken(token, secret, 1000), claims);
+assert.strictEqual(verifyEvidencePreviewToken(token, secret, 3000), null);
+assert.strictEqual(verifyEvidencePreviewToken(token + 'x', secret, 1000), null);
+assert.strictEqual(verifyEvidencePreviewToken(token, 'weak', 1000), null);
+console.log('evidence_preview_token.test.js: PASS');

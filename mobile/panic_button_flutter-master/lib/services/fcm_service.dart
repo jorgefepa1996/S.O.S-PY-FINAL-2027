@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -13,6 +14,8 @@ class FCMService {
 
   final FirebaseMessaging _fcm = FirebaseMessaging.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  bool _messageListenersRegistered = false;
+  StreamSubscription<String>? _tokenRefreshSubscription;
 
   Future<void> initialize() async {
     // 1. Solicitar permisos
@@ -27,8 +30,12 @@ class FCMService {
       log('User granted permission');
     }
 
-    // 2. Actualizar Token
+    // 2. Actualizar Token y registrar listeners una sola vez aunque la
+    // sesión biométrica/login vuelva a inicializar FCM.
     await updateTokenInFirestore();
+    onTokenRefresh();
+    if (_messageListenersRegistered) return;
+    _messageListenersRegistered = true;
 
     // 3. Manejar mensajes en primer plano (Foreground)
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
@@ -92,6 +99,37 @@ class FCMService {
     return data['message'] ?? data['body'] ?? 'Pulse para ver detalles';
   }
 
+  Future<bool> unregisterCurrentUserToken() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return true;
+
+    await _tokenRefreshSubscription?.cancel();
+    _tokenRefreshSubscription = null;
+
+    var removedFromFirestore = false;
+    var deletedFromMessaging = false;
+    try {
+      await _firestore.collection('users').doc(user.uid).set({
+        'fcmToken': FieldValue.delete(),
+        'lastTokenUpdate': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+      removedFromFirestore = true;
+    } catch (error) {
+      log('No se pudo retirar el token FCM de Firestore: $error');
+    }
+
+    try {
+      await _fcm.deleteToken();
+      deletedFromMessaging = true;
+    } catch (error) {
+      log('No se pudo invalidar el token FCM local: $error');
+    }
+
+    final revoked = removedFromFirestore || deletedFromMessaging;
+    if (!revoked) onTokenRefresh();
+    return revoked;
+  }
+
   Future<void> updateTokenInFirestore() async {
     try {
       String? token = await _fcm.getToken();
@@ -110,12 +148,18 @@ class FCMService {
   }
 
   void onTokenRefresh() {
-    _fcm.onTokenRefresh.listen((newToken) async {
+    if (_tokenRefreshSubscription != null) return;
+    _tokenRefreshSubscription = _fcm.onTokenRefresh.listen((newToken) async {
       final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        await _firestore.collection('users').doc(user.uid).update({
+      if (user == null || newToken.isEmpty) return;
+      try {
+        await _firestore.collection('users').doc(user.uid).set({
           'fcmToken': newToken,
-        });
+          'lastTokenUpdate': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+        log('FCM token renovado y sincronizado');
+      } catch (error) {
+        log('No se pudo sincronizar el token FCM renovado: $error');
       }
     });
   }
