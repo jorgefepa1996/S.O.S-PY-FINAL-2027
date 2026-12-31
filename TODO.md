@@ -1,3 +1,10 @@
+# Integración de Claude y seguridad CI — 2026-12-31
+- [x] PR #11 fusionado en `main`; commit `9dcf322f7071393ceaf665af9d2e1188cf376f71`.
+- [x] GitHub Actions run `53036345579`: validación Flutter, analyze y tests SUCCESS.
+- [x] Mantener permisos read-only en los workflows de integración.
+- [ ] Resolver conflictos del PR #12 y validar CI.
+- [ ] Añadir al repositorio los 19 commits posteriores del bundle Claude (131 archivos; +10,244/-2,924) sin perder los cambios actuales de `main`.
+
 ## Dashboard — siguiente corrección ESLint (2026-12-30)
 - [x] Run `52788436477`: `npm ci` SUCCESS y tests SUCCESS; build bloqueado por ESLint (`CI=true`).
 - [x] Eliminar import no utilizado `ConnectionStatus` de `src/App.tsx`; commit `ec070491013ef11db9d493e93cad4f35cc4240b3`.
