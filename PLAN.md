@@ -1,3 +1,10 @@
+# Integración de Claude y seguridad CI — 2026-12-31
+- [x] PR #11 fusionado en `main`; commit `9dcf322f7071393ceaf665af9d2e1188cf376f71`.
+- [x] Workflow ciudadano de solo lectura ejecutado en GitHub Actions: run `53036345579`, analyze/tests SUCCESS.
+- [x] Se conserva el control de solo lectura al incorporar validación de build Android y artefacto.
+- [ ] Reconciliar los 19 commits posteriores del bundle Claude (HEAD `41c75fbed14f4b18b55b70668376dc5cd31d0ae9`) con la rama de integración existente; no sobrescribir `main`.
+- [ ] Completar PR #12 y ejecutar CI de integración.
+
 ## Dashboard — corrección atómica de compilación (2026-12-30)
 - [x] Revisar el resultado del CI `52788436477`: instalación `npm ci` y tests Jest SUCCESS; build FAILURE por advertencias ESLint tratadas como errores.
 - [x] Corregir la primera advertencia independiente: eliminar el import `ConnectionStatus` no utilizado de `src/App.tsx` (commit `ec070491013ef11db9d493e93cad4f35cc4240b3`).
