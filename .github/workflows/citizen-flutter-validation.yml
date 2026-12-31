@@ -1,12 +1,10 @@
 name: Citizen Flutter validation
-# CI trigger refresh: validate latest branch HEAD after Android API 36 alignment and transient Maven Central HTTP 429 retry.
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
-      - integration/orionpy-unified-import
     paths:
       - "mobile/panic_button_flutter-master/**"
       - ".github/workflows/citizen-flutter-validation.yml"
@@ -15,12 +13,8 @@ on:
       - "mobile/panic_button_flutter-master/**"
       - ".github/workflows/citizen-flutter-validation.yml"
 
-concurrency:
-  group: citizen-flutter-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   flutter-validation:
@@ -33,18 +27,20 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Java for Android Gradle
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: "3.41.4"
+          flutter-version: "3.50.4"
           cache: true
 
       - name: Report toolchain
@@ -52,26 +48,9 @@ jobs:
           flutter --version
           dart --version
 
-      - name: Resolve dependencies and refresh lockfile
+      - name: Resolve dependencies without modifying the lockfile
         id: pub_get
-        run: flutter pub get
-
-      - name: Commit refreshed lockfile on main pushes
-        id: publish_lockfile
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        continue-on-error: true
-        run: |
-          git -C "$GITHUB_WORKSPACE" config user.name "github-actions[bot]"
-          git -C "$GITHUB_WORKSPACE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C "$GITHUB_WORKSPACE" add mobile/panic_button_flutter-master/pubspec.lock
-          if ! git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
-            git -C "$GITHUB_WORKSPACE" commit -m "chore(flutter): refresh citizen app lockfile"
-            git -C "$GITHUB_WORKSPACE" fetch origin main
-            git -C "$GITHUB_WORKSPACE" rebase --autostash origin/main
-            git -C "$GITHUB_WORKSPACE" push origin HEAD:main
-          else
-            echo "Lockfile already matches pubspec.yaml."
-          fi
+        run: flutter pub get --enforce-lockfile
 
       - name: Analyze Dart and Flutter code
         id: analyze
@@ -86,10 +65,9 @@ jobs:
 
       - name: Build Android debug APK
         id: android_build
-        if: always() && steps.pub_get.outcome == 'success' && steps.analyze.conclusion == 'success' && steps.tests.conclusion == 'success'
+        if: always() && steps.pub_get.outcome == 'success' && steps.analyze.outcome == 'success' && steps.tests.outcome == 'success'
         continue-on-error: true
-        run: |
-          flutter build apk --debug --verbose || (cd android && ./gradlew assembleDebug --stacktrace --info)
+        run: flutter build apk --debug
 
       - name: Publish Android debug APK artifact
         id: apk_artifact
@@ -97,9 +75,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sos-py-ciudadana-debug-${{ github.sha }}
-          path: |
-            mobile/panic_button_flutter-master/build/app/outputs/flutter-apk/app-debug.apk
-            mobile/panic_button_flutter-master/build/app/outputs/apk/debug/app-debug.apk
+          path: mobile/panic_button_flutter-master/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -107,22 +83,17 @@ jobs:
         if: always()
         env:
           PUB_GET_RESULT: ${{ steps.pub_get.outcome }}
-          LOCKFILE_PUBLISH_RESULT: ${{ steps.publish_lockfile.outcome }}
           ANALYZE_RESULT: ${{ steps.analyze.outcome }}
           TEST_RESULT: ${{ steps.tests.outcome }}
           ANDROID_BUILD_RESULT: ${{ steps.android_build.outcome }}
           APK_ARTIFACT_RESULT: ${{ steps.apk_artifact.outcome }}
         run: |
           echo "pub_get=${PUB_GET_RESULT}"
-          echo "lockfile_publish=${LOCKFILE_PUBLISH_RESULT}"
           echo "analyze=${ANALYZE_RESULT}"
           echo "test=${TEST_RESULT}"
           echo "android_build=${ANDROID_BUILD_RESULT}"
           echo "apk_artifact=${APK_ARTIFACT_RESULT}"
           test "${PUB_GET_RESULT}" = "success"
-          if [ "${GITHUB_EVENT_NAME}" = "push" ] && [ "${GITHUB_REF}" = "refs/heads/main" ]; then
-            test "${LOCKFILE_PUBLISH_RESULT}" = "success"
-          fi
           test "${ANALYZE_RESULT}" = "success"
           test "${TEST_RESULT}" = "success"
           test "${ANDROID_BUILD_RESULT}" = "success"
