@@ -1,5 +1,14 @@
 # PLAN — S.O.S-PY-FINAL-2027
 
+## Iteración activa — endurecimiento de GitHub Actions (2026-12-31)
+- [x] Crear rama aislada `fix/secure-github-actions-workflows` desde `main`; no se modifica `main`.
+- [x] El workflow de validación Flutter queda con `contents: read`, checkout sin credenciales persistentes y `flutter pub get --enforce-lockfile`; se elimina el commit/push automático del lockfile.
+- [x] El workflow de importación ZIP queda manual (`workflow_dispatch`), solo lectura y publica el paquete validado como artefacto temporal; se elimina `git push origin HEAD:main`.
+- [ ] Validar sintaxis YAML y shell, revisar diff y ejecutar ambos workflows en GitHub Actions.
+- [ ] Abrir PR hacia `main` solo después de validación satisfactoria; no auto-merge.
+
+
+
 ## Objetivo
 Integrar las aplicaciones S.O.S.PY de forma segura y construir controles independientes en GitHub Actions para Dart, Flutter y Android.
 
