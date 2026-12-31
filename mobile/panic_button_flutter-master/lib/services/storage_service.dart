@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dashboard_endpoint_policy.dart';
 
 class StorageService {
   static final StorageService _instance = StorageService._internal();
@@ -26,27 +27,61 @@ class StorageService {
   static const String _keyDashboardToken = 'dashboard_token';
   static const String _keyLocalDashboardUrl = 'local_dashboard_url';
 
-  Future<void> saveDashboardConfig(String url, String token) async {
-    await _prefs.setString(_keyDashboardUrl, url);
-    await _prefs.setString(_keyDashboardToken, token);
+  Future<void> saveDashboardConfig(String url) async {
+    final normalized = url.trim();
+    if (!DashboardEndpointPolicy.configured.isTrustedPrimary(normalized)) {
+      throw ArgumentError(
+        'El servidor no está autorizado en esta compilación. Se requiere la URL HTTPS aprobada por ORIÓN PY.',
+      );
+    }
+    await _prefs.setString(_keyDashboardUrl, normalized);
+    // El cliente se autentica con Firebase ID token; no guardar API keys
+    // manuales ni credenciales de servidor en SharedPreferences.
+    await _prefs.remove(_keyDashboardToken);
   }
 
   Future<void> saveLocalDashboardUrl(String url) async {
-    await _prefs.setString(_keyLocalDashboardUrl, url);
+    final normalized = url.trim();
+    if (normalized.isEmpty) {
+      await _prefs.remove(_keyLocalDashboardUrl);
+      return;
+    }
+    if (!DashboardEndpointPolicy.configured.isTrustedFallback(normalized)) {
+      throw ArgumentError('El servidor alternativo no está autorizado para esta compilación.');
+    }
+    await _prefs.setString(_keyLocalDashboardUrl, normalized);
   }
 
-  String get dashboardUrl => _prefs.getString(_keyDashboardUrl) ?? 'https://emergency-dashboard-utyi.onrender.com';
-  String get localDashboardUrl => _prefs.getString(_keyLocalDashboardUrl) ?? 'http://10.0.2.2:3002';
-  String get dashboardToken => _prefs.getString(_keyDashboardToken) ?? '';
+  String get dashboardUrl {
+    final saved = _prefs.getString(_keyDashboardUrl) ?? '';
+    if (DashboardEndpointPolicy.configured.isTrustedPrimary(saved)) return saved;
+    return DashboardEndpointPolicy.configured.primaryBaseUrl;
+  }
+
+  String get localDashboardUrl {
+    final saved = _prefs.getString(_keyLocalDashboardUrl) ?? '';
+    if (DashboardEndpointPolicy.configured.isTrustedFallback(saved)) return saved;
+    return DashboardEndpointPolicy.configured.fallbackBaseUrl;
+  }
+
+  String get dashboardToken => '';
 
   // Security Code
   static const String _keySecurityCode = 'security_code';
 
   Future<void> saveSecurityCode(String code) async {
+    if (code.length != 6 || int.tryParse(code) == null) {
+      throw ArgumentError('El PIN debe contener exactamente 6 dígitos');
+    }
     await _prefs.setString(_keySecurityCode, code);
   }
 
-  String get securityCode => _prefs.getString(_keySecurityCode) ?? '1234';
+  // Los PIN heredados de 4 dígitos y el antiguo valor por defecto 1234
+  // no se aceptan: el usuario debe configurar un PIN nuevo de 6 dígitos.
+  String get securityCode {
+    final stored = _prefs.getString(_keySecurityCode) ?? '';
+    return stored.length == 6 && int.tryParse(stored) != null ? stored : '';
+  }
 
   // Biometrics
   static const String _keyUseBiometrics = 'use_biometrics';
@@ -91,6 +126,7 @@ class StorageService {
 
   // Active Emergency State
   static const String _keyActiveEmergencyId = 'active_emergency_id';
+  static const String _keyConfirmedEmergencyId = 'confirmed_emergency_id';
 
   Future<void> setActiveEmergencyId(String? id) async {
     if (id == null) {
@@ -101,13 +137,28 @@ class StorageService {
   }
 
   String? get activeEmergencyId => _prefs.getString(_keyActiveEmergencyId);
+
+  Future<void> markEmergencyDeliveryConfirmed(String emergencyId) async {
+    if (emergencyId.trim().isEmpty) return;
+    await _prefs.setString(_keyConfirmedEmergencyId, emergencyId);
+  }
+
+  String? get confirmedEmergencyId => _prefs.getString(_keyConfirmedEmergencyId);
   
 
   // Outbox local de mensajes críticos: permite reintentar alertas SOS sin conexión.
   static const String _keyPendingMessages = 'pending_critical_messages';
 
-  Future<List<Map<String, dynamic>>> getPendingCriticalMessages() async {
-    final raw = _prefs.getString(_keyPendingMessages);
+  String _pendingMessagesKeyForUid(String ownerUid) =>
+      '${_keyPendingMessages}_${ownerUid.trim()}';
+
+  Future<List<Map<String, dynamic>>> getPendingCriticalMessages({
+    String? ownerUid,
+  }) async {
+    final key = ownerUid == null || ownerUid.trim().isEmpty
+        ? _keyPendingMessages
+        : _pendingMessagesKeyForUid(ownerUid);
+    final raw = _prefs.getString(key);
     if (raw == null || raw.isEmpty) return <Map<String, dynamic>>[];
     try {
       final decoded = jsonDecode(raw);
@@ -122,9 +173,13 @@ class StorageService {
   }
 
   Future<void> savePendingCriticalMessages(
-    List<Map<String, dynamic>> messages,
-  ) async {
-    await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
+    List<Map<String, dynamic>> messages, {
+    String? ownerUid,
+  }) async {
+    final key = ownerUid == null || ownerUid.trim().isEmpty
+        ? _keyPendingMessages
+        : _pendingMessagesKeyForUid(ownerUid);
+    await _prefs.setString(key, jsonEncode(messages));
   }
 
   Future<void> _serializePendingMessageMutation(Future<void> Function() action) {
@@ -133,9 +188,72 @@ class StorageService {
     return operation;
   }
 
+  /// Migra solo mensajes legacy cuyo UID puede demostrarse desde el payload
+  /// original. Los mensajes sin propietario verificable quedan aislados y nunca
+  /// se transmiten con la sesión de otra persona.
+  Future<void> migrateLegacyCriticalMessagesForUid(String ownerUid) {
+    if (ownerUid.trim().isEmpty) return Future<void>.value();
+    return _serializePendingMessageMutation(() async {
+      final legacy = await getPendingCriticalMessages();
+      if (legacy.isEmpty) return;
+
+      final ownedEmergencyIds = <String>{};
+      for (final item in legacy) {
+        final data = item['data'];
+        if (data is! Map) continue;
+        final profile = data['userProfile'];
+        final payloadUid = data['ownerUid']?.toString() ??
+            (profile is Map ? profile['uid']?.toString() : null);
+        final emergencyId = data['emergencyId']?.toString();
+        if (payloadUid == ownerUid && emergencyId != null && emergencyId.isNotEmpty) {
+          ownedEmergencyIds.add(emergencyId);
+        }
+      }
+
+      final migratable = <Map<String, dynamic>>[];
+      final retained = <Map<String, dynamic>>[];
+      for (final item in legacy) {
+        final data = item['data'];
+        final profile = data is Map ? data['userProfile'] : null;
+        final payloadUid = data is Map
+            ? (data['ownerUid']?.toString() ??
+                (profile is Map ? profile['uid']?.toString() : null))
+            : null;
+        final emergencyId = data is Map ? data['emergencyId']?.toString() : null;
+        final provenOwner = payloadUid == ownerUid ||
+            (payloadUid == null &&
+                emergencyId != null &&
+                ownedEmergencyIds.contains(emergencyId));
+        if (provenOwner) {
+          migratable.add({...item, 'ownerUid': ownerUid});
+        } else {
+          retained.add(item);
+        }
+      }
+
+      if (migratable.isEmpty) return;
+      final scoped = await getPendingCriticalMessages(ownerUid: ownerUid);
+      for (final item in migratable) {
+        final id = item['messageId'];
+        final existingIndex = scoped.indexWhere((entry) => entry['messageId'] == id);
+        if (existingIndex < 0) {
+          scoped.add(item);
+        } else if (item['type'] == 'location_update') {
+          scoped[existingIndex] = item;
+        }
+      }
+      await savePendingCriticalMessages(scoped, ownerUid: ownerUid);
+      await savePendingCriticalMessages(retained);
+    });
+  }
+
   Future<void> enqueueCriticalMessage(Map<String, dynamic> message) {
     return _serializePendingMessageMutation(() async {
-      final messages = await getPendingCriticalMessages();
+      final ownerUid = message['ownerUid']?.toString();
+      if (ownerUid == null || ownerUid.trim().isEmpty) {
+        throw ArgumentError('La cola crítica requiere ownerUid para aislar identidades');
+      }
+      final messages = await getPendingCriticalMessages(ownerUid: ownerUid);
       final id = message['messageId'];
       if (id != null) {
         final existingIndex = messages.indexWhere((item) => item['messageId'] == id);
@@ -143,28 +261,30 @@ class StorageService {
           // Ubicación: conservar el punto más reciente; activación SOS: el primero.
           if (message['type'] == 'location_update') {
             messages[existingIndex] = message;
-            await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
+            await savePendingCriticalMessages(messages, ownerUid: ownerUid);
           }
           return;
         }
       }
       messages.add(message);
-      await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
+      await savePendingCriticalMessages(messages, ownerUid: ownerUid);
     });
   }
 
   Future<void> acknowledgeCriticalMessage(
-    String messageId, {String? emergencyId}
-  ) {
+    String messageId, {
+    String? emergencyId,
+    String? ownerUid,
+  }) {
     return _serializePendingMessageMutation(() async {
-      final messages = await getPendingCriticalMessages();
+      final messages = await getPendingCriticalMessages(ownerUid: ownerUid);
       messages.removeWhere((item) {
         if (item['messageId'] != messageId) return false;
         if (emergencyId == null || emergencyId.isEmpty) return true;
         final payload = item['data'];
         return payload is Map && payload['emergencyId']?.toString() == emergencyId;
       });
-      await _prefs.setString(_keyPendingMessages, jsonEncode(messages));
+      await savePendingCriticalMessages(messages, ownerUid: ownerUid);
     });
   }
 
@@ -226,6 +346,32 @@ class StorageService {
   }
 
   int get lastShakeTrigger => _prefs.getInt(_keyLastShakeTrigger) ?? 0;
+
+  // Puente nativo Android: el BroadcastReceiver deja un gatillo temporal en
+  // FlutterSharedPreferences cuando la app no tiene un isolate Dart activo.
+  static const String _keyPendingPhysicalTrigger = 'pending_physical_trigger';
+  static const String _keyPendingPhysicalTriggerAt = 'pending_physical_trigger_at';
+
+  Future<String?> consumePendingPhysicalTrigger({
+    Duration maxAge = const Duration(seconds: 30),
+  }) async {
+    await _prefs.reload();
+    final trigger = _prefs.getString(_keyPendingPhysicalTrigger);
+    final capturedAt = _prefs.getInt(_keyPendingPhysicalTriggerAt);
+    await _prefs.remove(_keyPendingPhysicalTrigger);
+    await _prefs.remove(_keyPendingPhysicalTriggerAt);
+
+    if (trigger == null || capturedAt == null) return null;
+    final ageMs = DateTime.now().millisecondsSinceEpoch - capturedAt;
+    if (ageMs < 0 || ageMs > maxAge.inMilliseconds) return null;
+
+    const supportedTriggers = {
+      'volume_up_down_chord',
+      'android_widget',
+      'physical_power_button',
+    };
+    return supportedTriggers.contains(trigger) ? trigger : null;
+  }
   
   // Emergency Start Time
   static const String _keyEmergencyStartTime = 'emergency_start_time';
@@ -242,11 +388,15 @@ class StorageService {
 
   Future<void> clearUserData() async {
     await _prefs.remove(_keyContacts);
+    await _prefs.remove(_keyUserProfile);
     await _prefs.remove(_keyActiveEmergencyId);
+    await _prefs.remove(_keyConfirmedEmergencyId);
     await _prefs.remove(_keyEmergencyStartTime);
-    // No borramos la configuración biométrica aquí si queremos que persista 
-    // para el próximo login, solo la borramos si el usuario lo pide o si
-    // falla la autenticación repetidamente.
+    await _prefs.remove(_keyPendingPhysicalTrigger);
+    await _prefs.remove(_keyPendingPhysicalTriggerAt);
+    // La outbox crítica no se borra: está aislada por UID y se reanudará
+    // únicamente cuando vuelva a autenticarse el mismo propietario.
+    // La configuración biométrica permanece; no contiene contraseñas ni CI.
   }
 
   // First Run / Onboarding

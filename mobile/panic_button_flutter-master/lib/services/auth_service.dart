@@ -3,29 +3,42 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:local_auth/local_auth.dart';
 import 'storage_service.dart';
+import 'connectivity_service.dart';
+import 'package:flutter_background_service/flutter_background_service.dart';
 import 'fcm_service.dart';
 import 'dart:convert';
 import 'dart:developer';
-import 'package:http/http.dart' as http;
+import 'ci_normalizer.dart';
+import 'demo_citizen_auth_service.dart';
 
 class AuthService {
   static final AuthService _instance = AuthService._internal();
   factory AuthService() => _instance;
   AuthService._internal();
 
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  FirebaseAuth get _auth => FirebaseAuth.instance;
+  FirebaseFirestore get _firestore => FirebaseFirestore.instance;
+  final DemoCitizenAuthService _demoAuth = DemoCitizenAuthService();
   final LocalAuthentication _localAuth = LocalAuthentication();
   final _storage = StorageService();
 
   // Login con CI o Email y Password
   Future<UserCredential?> login(String identifier, String password) async {
     try {
+      if (_storage.isSimulationMode) {
+        final profile = await _demoAuth.login(
+          identifier: identifier,
+          password: password,
+        );
+        await _storage.saveUserProfile(jsonEncode(profile));
+        await _storage.saveContacts(jsonEncode(profile['contacts']));
+        return null;
+      }
       String email = identifier;
 
       // Si parece una CI (solo números y puntos), intentamos resolver el correo real desde Firestore
       if (!identifier.contains('@')) {
-        final cleanCI = identifier.replaceAll('.', '').trim();
+        final cleanCI = normalizeParaguayanCi(identifier);
 
         try {
           // Buscamos en la colección 'users' el documento que tenga este DNI/CI
@@ -37,14 +50,14 @@ class AuthService {
 
           if (querySnapshot.docs.isNotEmpty) {
             email = querySnapshot.docs.first.get('email');
-            log("CI resuelta a correo: $email");
+            log("CI asociada a una cuenta registrada.");
           } else {
             // Fallback para usuarios antiguos o si Firestore falla
             email = "$cleanCI@panicbutton.com";
-            log("CI no encontrada en Firestore, usando formato legacy: $email");
+            log("No se encontró CI en el índice de usuarios; se aplicó compatibilidad legacy.");
           }
         } catch (e) {
-          log("Error resolviendo CI en Firestore: $e. Usando formato legacy.");
+          log("No se pudo consultar el índice de CI; se aplicó compatibilidad legacy.");
           email = "$cleanCI@panicbutton.com";
         }
       }
@@ -61,10 +74,11 @@ class AuthService {
       // mantiene la sesión de forma persistente y el SO protege el desbloqueo local.
       // Actualizar FCM Token después del login
       await FCMService().initialize();
+      ConnectivityService().connect();
 
       return userCredential;
     } catch (e) {
-      log("Error en login: $e");
+      log("Error en login: ${e.runtimeType}");
       rethrow;
     }
   }
@@ -80,31 +94,50 @@ class AuthService {
     required String password,
   }) async {
     try {
-      log("Iniciando registro para DNI: $ci, Email: $email");
+      if (_storage.isSimulationMode) {
+        final profile = await _demoAuth.register(
+          ci: ci,
+          fullName: fullName,
+          email: email,
+          phone: phone,
+          emergencyName: emergencyName,
+          emergencyPhone: emergencyPhone,
+          password: password,
+        );
+        await _storage.saveUserProfile(jsonEncode(profile));
+        await _storage.saveContacts(jsonEncode(profile['contacts']));
+        return null;
+      }
+      final normalizedCi = normalizeParaguayanCi(ci);
+      if (normalizedCi.isEmpty ||
+          !normalizedCi.codeUnits.every((unit) => unit >= 48 && unit <= 57)) {
+        throw ArgumentError('La cédula debe contener únicamente números.');
+      }
+      log("Iniciando registro de ciudadano.");
       // 0. Verificar si el DNI ya está registrado
       final dniQuery = await FirebaseFirestore.instance
           .collection('users')
-          .where('dni', isEqualTo: ci)
+          .where('dni', isEqualTo: normalizedCi)
           .limit(1)
           .get();
 
       if (dniQuery.docs.isNotEmpty) {
-        log("DNI ya registrado: $ci");
+        log("DNI ya registrado.");
         throw 'dni-already-in-use';
       }
 
-      log("DNI no registrado, procediendo a crear cuenta en Auth...");
+      log("CI no encontrada en el índice; procediendo con registro.");
       // 1. Crear usuario en Firebase Auth
       UserCredential userCredential = await _auth
           .createUserWithEmailAndPassword(email: email, password: password);
 
-      log("Usuario Auth creado: ${userCredential.user?.uid}");
+      log("Cuenta Firebase Auth creada.");
 
       if (userCredential.user != null) {
         // 2. Preparar datos del perfil
         final profileData = {
           'uid': userCredential.user!.uid,
-          'dni': ci,
+          'dni': normalizedCi,
           'fullName': fullName,
           'email': email,
           'phone': phone,
@@ -135,6 +168,20 @@ class AuthService {
 
         await _storage.saveUserProfile(jsonEncode(localProfileData));
         await _storage.saveContacts(jsonEncode(localProfileData['contacts']));
+
+        // FCM es un servicio secundario: un fallo de permisos/token/notificaciones
+        // no debe convertir en fallido un registro ya guardado en Auth y Firestore.
+        try {
+          await FCMService().initialize();
+        } catch (error, stackTrace) {
+          log(
+            "Registro guardado; la inicialización de notificaciones FCM quedó pendiente.",
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+
+        ConnectivityService().connect();
         log("Registro completado con éxito");
       }
 
@@ -145,16 +192,17 @@ class AuthService {
       );
       rethrow;
     } catch (e) {
-      log("Error inesperado en registro: $e");
+      log("Error inesperado en registro: ${e.runtimeType}");
       rethrow;
     }
   }
 
   Future<void> syncProfile() async {
+    if (_storage.isSimulationMode) return;
     final uid = _auth.currentUser?.uid;
     if (uid == null) return;
     try {
-      log("Sincronizando perfil para UID: $uid");
+      log("Sincronizando perfil de usuario.");
       final doc = await FirebaseFirestore.instance
           .collection('users')
           .doc(uid)
@@ -162,7 +210,7 @@ class AuthService {
       if (doc.exists) {
         final data = doc.data();
         if (data != null) {
-          log("Perfil encontrado en Firestore para $uid: ${data['dni']} | ${data['email']}");
+          log("Perfil de usuario encontrado en Firestore.");
           data['uid'] = uid; 
           final sanitizedData = _sanitizeForLocal(data);
           await _storage.saveUserProfile(jsonEncode(sanitizedData));
@@ -172,24 +220,28 @@ class AuthService {
           }
         }
       } else {
-        log("¡ADVERTENCIA! El documento de perfil para el UID $uid no existe en Firestore.");
+        log("¡ADVERTENCIA! El documento de perfil del usuario no existe en Firestore.");
       }
     } catch (e) {
-      log("Error syncing profile: $e");
+      log("No se pudo sincronizar el perfil de usuario.");
     }
   }
 
   // Verificar si hay una sesión activa
-  bool get isLoggedIn => _auth.currentUser != null;
+  bool get isLoggedIn => _storage.isSimulationMode
+      ? _storage.userProfile != null
+      : _auth.currentUser != null;
 
   // Reanuda únicamente una sesión Firebase ya existente tras autenticación local.
   // Si Firebase no conserva una sesión válida, el usuario debe iniciar sesión
   // manualmente; nunca se recupera ni se almacena una contraseña.
   Future<bool> resumeSessionAfterBiometric() async {
+    if (_storage.isSimulationMode) return false;
     if (!await authenticateBiometric()) return false;
     if (_auth.currentUser == null) return false;
     await syncProfile();
     await FCMService().initialize();
+    ConnectivityService().connect();
     return _auth.currentUser != null;
   }
 
@@ -209,13 +261,64 @@ class AuthService {
         biometricOnly: true,
       );
     } catch (e) {
-      log("Error en biometría: $e");
+      log("Error en autenticación biométrica: ${e.runtimeType}");
       return false;
     }
   }
 
   // Logout
   Future<void> logout() async {
+    if (_storage.isSimulationMode) {
+      await _demoAuth.signOut();
+      await _storage.clearUserData();
+      return;
+    }
+    final user = _auth.currentUser;
+    final activeEmergencyId = _storage.activeEmergencyId;
+    final pending = user == null
+        ? <Map<String, dynamic>>[]
+        : await _storage.getPendingCriticalMessages(ownerUid: user.uid);
+    final unresolvedCriticalMessage = pending.any((item) {
+      final type = item['type']?.toString();
+      return type == 'emergency_activated' ||
+          type == 'emergency_resolved' ||
+          type == 'emergency_cancelled' ||
+          type == 'mobile_reinforcements_request' ||
+          type == 'emergency_finalization_rejected';
+    });
+    if (activeEmergencyId != null || unresolvedCriticalMessage) {
+      throw StateError(
+        'No se puede cerrar sesión mientras exista una emergencia o un mensaje crítico pendiente de confirmación del servidor.',
+      );
+    }
+
+    final tokenRevoked = await FCMService().unregisterCurrentUserToken();
+    if (!tokenRevoked) {
+      throw StateError(
+        'No se pudo revocar el token de notificaciones. La sesión permanece abierta para evitar notificaciones dirigidas a otra cuenta.',
+      );
+    }
+
+    ConnectivityService().disconnect();
+    final backgroundService = FlutterBackgroundService();
+    if (await backgroundService.isRunning()) {
+      backgroundService.invoke('stopService');
+      var stopped = false;
+      for (var attempt = 0; attempt < 20; attempt++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        if (!await backgroundService.isRunning()) {
+          stopped = true;
+          break;
+        }
+      }
+      if (!stopped) {
+        await FCMService().initialize();
+        ConnectivityService().connect();
+        throw StateError(
+          'El servicio de emergencia sigue activo. No se cerró la sesión para evitar que continúe enviando mensajes bajo otra identidad.',
+        );
+      }
+    }
     await _auth.signOut();
     await _storage.clearUserData();
   }
@@ -241,15 +344,22 @@ class AuthService {
   // Restablecer contraseña con validación de Match DNI-Email
   Future<void> sendPasswordResetEmail({required String dni, required String email}) async {
     try {
-      final cleanCI = dni.replaceAll('.', '').trim();
+      final cleanCI = normalizeParaguayanCi(dni);
+      final cleanEmail = normalizeCitizenEmail(email);
+      // Buscar primero por CI y comparar el correo de forma canónica en la app.
+      // Firestore compara strings literalmente; mayúsculas/espacios heredados
+      // podían provocar un falso "datos no coinciden".
       final querySnapshot = await _firestore
           .collection('users')
           .where('dni', isEqualTo: cleanCI)
-          .where('email', isEqualTo: email.trim())
-          .limit(1)
           .get();
+      final matchingProfile = querySnapshot.docs.any((document) {
+        final storedEmail = document.data()['email'];
+        return storedEmail is String &&
+            normalizeCitizenEmail(storedEmail) == cleanEmail;
+      });
 
-      if (querySnapshot.docs.isEmpty) {
+      if (!matchingProfile) {
         throw FirebaseAuthException(
           code: 'user-not-found',
           message:
@@ -260,42 +370,14 @@ class AuthService {
       // Llamada a la Cloud Function personalizada para enviar el email con la plantilla premium
       final result = await FirebaseFunctions.instance
           .httpsCallable('sendCustomPasswordReset')
-          .call({'email': email.trim()});
+          .call({'email': cleanEmail});
 
       if (result.data['success'] != true) {
         throw Exception(result.data['message'] ?? 'Error desconocido enviando el email.');
       }
     } catch (e) {
-      log("Error enviando correo de recuperación: $e");
+      log("No se pudo enviar el correo de recuperación.");
       rethrow;
-    }
-  }
-
-  // Consultar datos de ciudadano por CI (Externo/RUC/Firestore)
-  Future<Map<String, dynamic>?> lookupCitizen(String ci) async {
-    try {
-      final cleanCI = ci.replaceAll('.', '').trim();
-      log("Consultando API tuRUC para CI: $cleanCI");
-
-      final response = await http.get(
-        Uri.parse('https://turuc.com.py/api/contribuyente?ruc=$cleanCI'),
-        headers: {'accept': 'application/json'},
-      );
-
-      if (response.statusCode == 200) {
-        final body = jsonDecode(response.body);
-        if (body['data'] != null && body['data']['razonSocial'] != null) {
-          final fullName = body['data']['razonSocial'].toString().toUpperCase();
-          return {
-            'fullName': fullName,
-            'ci': cleanCI,
-          };
-        }
-      }
-      return null;
-    } catch (e) {
-      log("Error buscando ciudadano: $e");
-      return null;
     }
   }
 }

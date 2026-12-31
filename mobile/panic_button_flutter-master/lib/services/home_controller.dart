@@ -29,16 +29,20 @@ class HomeController {
   final _emergencyRepository = EmergencyRepository();
 
   bool isActivated = false;
+  bool isDeliveryConfirmed = false;
   String? currentEmergencyId;
 
-  // Callback for UI updates
+  // Callbacks for UI updates and late server confirmations.
   VoidCallback? onStateChanged;
+  void Function(String emergencyId)? onDeliveryConfirmed;
   Future<void> Function(String emergencyId)? onEmergencyStarted;
 
   // Inicialización del estado desde almacenamiento
   void init() {
     currentEmergencyId = _storage.activeEmergencyId;
     isActivated = currentEmergencyId != null;
+    isDeliveryConfirmed = currentEmergencyId != null &&
+        _storage.confirmedEmergencyId == currentEmergencyId;
     print(
       '🏠 HomeController inicializado: isActivated=$isActivated, id=$currentEmergencyId',
     );
@@ -76,6 +80,15 @@ class HomeController {
     // Escuchar solicitudes de finalización (Dashboard -> Mobile)
     _connectivity.messageStream.listen((data) {
       final type = data['type'];
+      if (type == 'emergency_received_ack' &&
+          data['messageType'] == 'emergency_activated' &&
+          data['emergencyId']?.toString() == currentEmergencyId) {
+        isDeliveryConfirmed = true;
+        onStateChanged?.call();
+        final callback = onDeliveryConfirmed;
+        onDeliveryConfirmed = null;
+        callback?.call(currentEmergencyId!);
+      }
       if (type == 'emergency_finalization_request') {
         _handleRemoteFinalizationRequest(data);
       }
@@ -87,9 +100,10 @@ class HomeController {
       print('🔔 [MAIN] Notificación de pánico desde segundo plano recibida.');
       await _storage.reload();
       final id = _storage.activeEmergencyId;
-      if (id != null && id != currentEmergencyId) {
+      if (id != null) {
         currentEmergencyId = id;
         isActivated = true;
+        isDeliveryConfirmed = event?['deliveryConfirmed'] == true;
         onStateChanged?.call();
       }
     });
@@ -110,20 +124,22 @@ class HomeController {
     if (isActivated) {
       // Ya hay emergencia activa → enviar refuerzo (ping)
       print('🤝 Shake: Emergencia ya activa, enviando refuerzo...');
-      _connectivity.emit('mobile_reinforcements_request', {
-        'emergencyId': currentEmergencyId,
-        'message': 'REFUERZO SOLICITADO POR SACUDIDA',
-        'timestamp': DateTime.now().toIso8601String(),
-        'trigger': 'shake',
-      });
+      final confirmed = await _connectivity.emitReliableAndWaitForAck(
+        'mobile_reinforcements_request',
+        {
+          'emergencyId': currentEmergencyId,
+          'trigger': 'shake',
+          'timestamp': DateTime.now().toIso8601String(),
+        },
+      );
+      print(confirmed
+          ? '✅ El servidor registró el refuerzo por sacudida.'
+          : '⚠️ El refuerzo sigue pendiente de confirmación.');
     } else {
       // No hay emergencia → activar pánico
       print('🚨 Shake: Activando PÁNICO por agitación del dispositivo...');
       try {
-        // Vibrar para dar feedback al usuario
-        if (await Vibration.hasVibrator() ?? false) {
-          await Vibration.vibrate(pattern: [0, 200, 100, 200, 100, 500]);
-        }
+        // El feedback SOS se emite únicamente después del ACK real del servidor.
         await handlePanic(triggerType: 'shake');
       } catch (e) {
         print('❌ Error activando pánico por shake: $e');
@@ -202,12 +218,18 @@ class HomeController {
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                _connectivity.emit('emergency_finalization_rejected', {
-                  'emergencyId': currentEmergencyId,
-                  'reason': 'Usuario rechazó la finalización',
-                });
+              onPressed: () async {
                 Navigator.pop(context);
+                final confirmed = await _connectivity.emitReliableAndWaitForAck(
+                  'emergency_finalization_rejected',
+                  {
+                    'emergencyId': currentEmergencyId,
+                    'reason': 'Usuario rechazó la finalización',
+                  },
+                );
+                if (!confirmed) {
+                  print('⚠️ El servidor no confirmó el rechazo de finalización; se conserva la emergencia activa.');
+                }
               },
               child: const Text(
                 'NO, CONTINUAR',
@@ -219,14 +241,12 @@ class HomeController {
                 backgroundColor: AppTheme.cyan400,
                 foregroundColor: AppTheme.slate950,
               ),
-              onPressed: () {
-                _connectivity.emit('emergency_finalization_confirmed', {
-                  'emergencyId': currentEmergencyId,
-                  'action': action,
-                  'notes': notes,
-                });
+              onPressed: () async {
                 Navigator.pop(context);
-                deactivateEmergency(type: action);
+                final confirmed = await deactivateEmergency(type: action);
+                if (!confirmed) {
+                  print('⚠️ El servidor no confirmó el cierre; la emergencia permanece activa en el teléfono.');
+                }
               },
               child: const Text('SÍ, ACEPTAR'),
             ),
@@ -403,16 +423,10 @@ class HomeController {
     );
   }
 
-  Future<void> handlePanic({
+  Future<bool> handlePanic({
     String triggerType = 'manual_long_press',
     bool isTest = false,
   }) async {
-    if (await Vibration.hasVibrator() ?? false) {
-      await Vibration.vibrate(duration: 500);
-    } else {
-      await HapticFeedback.heavyImpact();
-    }
-
     if (isActivated && currentEmergencyId != null) {
       Position? position;
       try {
@@ -420,21 +434,31 @@ class HomeController {
       } catch (_) {}
 
       print('🤝 [MAIN] Re-pánico detectado (manual/botón). Enviando REFUERZO...');
-      _connectivity.emit('mobile_reinforcements_request', {
-        'emergencyId': currentEmergencyId,
-        'message': 'USUARIO SOLICITANDO ASISTENCIA INMEDIATA (RE-PÁNICO)',
-        'trigger': triggerType,
-        'location': position != null
-            ? {'latitude': position.latitude, 'longitude': position.longitude}
-            : null,
-        'timestamp': DateTime.now().toIso8601String(),
-      });
-      return;
+      final confirmed = await _connectivity.emitReliableAndWaitForAck(
+        'mobile_reinforcements_request',
+        {
+          'emergencyId': currentEmergencyId,
+          'trigger': triggerType,
+          'location': position != null
+              ? {
+                  'latitude': position.latitude,
+                  'longitude': position.longitude,
+                  'quality': 'current_device_fix',
+                }
+              : null,
+          'timestamp': DateTime.now().toIso8601String(),
+        },
+      );
+      if (!confirmed) {
+        print('⚠️ El servidor aún no confirmó el refuerzo; la emergencia sigue activa.');
+      }
+      return confirmed;
     }
 
     // Registrar la emergencia localmente ANTES de consultar GPS o red.
     // La solicitud SOS no debe depender de obtener una posición exacta.
     isActivated = true;
+    isDeliveryConfirmed = false;
     final emergencyId = 'EMG_${DateTime.now().millisecondsSinceEpoch}';
     currentEmergencyId = emergencyId;
     await _storage.setActiveEmergencyId(emergencyId);
@@ -447,6 +471,7 @@ class HomeController {
       }));
     }
 
+    var serverConfirmed = false;
     try {
       Map<String, dynamic> userProfile = {};
       try {
@@ -492,7 +517,20 @@ class HomeController {
         'locationStatus': 'pending',
         'timestamp': DateTime.now().toUtc().toIso8601String(),
       };
-      await _connectivity.emitReliable('emergency_activated', emergencyPayload);
+      serverConfirmed = await _connectivity.emitReliableAndWaitForAck(
+        'emergency_activated',
+        emergencyPayload,
+      );
+      isDeliveryConfirmed = serverConfirmed;
+      if (serverConfirmed) {
+        if (await Vibration.hasVibrator() ?? false) {
+          await Vibration.vibrate(duration: 120);
+        } else {
+          await HapticFeedback.selectionClick();
+        }
+      } else {
+        print('⏳ SOS conservado localmente; todavía no hay ACK del servidor.');
+      }
 
       // GPS y dirección se obtienen DESPUÉS de poner SOS en la cola de envío.
       Position? position;
@@ -566,46 +604,77 @@ class HomeController {
       } catch (e) {
         print('⚠️ No se pudo iniciar seguimiento en segundo plano: $e');
       }
+      onStateChanged?.call();
+      return serverConfirmed;
     } catch (e) {
-      // Mantener estado activo: la alerta local ya fue registrada.
+      // Mantener estado activo: la alerta local ya fue registrada y sigue pendiente.
       print('⚠️ SOS registrado localmente; operación secundaria falló: $e');
       onStateChanged?.call();
+      return serverConfirmed;
     }
   }
 
-  Future<bool> deactivateEmergency({String? type}) async {
+  Future<bool> deactivateEmergency({
+    String? type,
+    Future<void> Function(Map<String, dynamic>? evidence)? onEvidenceStopped,
+  }) async {
     print('🛑 Intentando desactivar emergencia: $currentEmergencyId (Tipo: $type)');
 
     if (currentEmergencyId != null && type == null) {
       final selectedType = await showUserClosureDialog();
       if (selectedType == null) return false;
-      return await deactivateEmergency(type: selectedType);
-    }
-
-    if (currentEmergencyId != null) {
-      if (type != null) {
-        _connectivity.emit('emergency_finalization_confirmed', {
-          'emergencyId': currentEmergencyId,
-          'action': type,
-          'notes': 'Finalizado por el usuario desde la app móvil',
-        });
-      } else {
-        _connectivity.emit('emergency_cancelled', {
-          'emergencyId': currentEmergencyId,
-          'reason': 'user_cancelled',
-        });
-      }
-
-      // Update Firestore History
-      await _emergencyRepository.updateEmergencyStatus(
-        emergencyId: currentEmergencyId!,
-        status: type == 'resolve' ? 'resolved_by_user' : 'cancelled_by_user',
-        closureType: type,
+      return await deactivateEmergency(
+        type: selectedType,
+        onEvidenceStopped: onEvidenceStopped,
       );
     }
 
-    // Detener evidencia local antes de cerrar el expediente.
-    try { await EvidenceCaptureService.instance.stop(reason: 'emergency_closed'); } catch (_) {}
+    if (currentEmergencyId != null) {
+      final emergencyId = currentEmergencyId!;
+      final cancellation = type == 'cancel' || type == 'cancelled';
+      final messageType = cancellation ? 'emergency_cancelled' : 'emergency_resolved';
+      final payload = cancellation
+          ? <String, dynamic>{
+              'emergencyId': emergencyId,
+              'reason': 'user_cancelled',
+            }
+          : <String, dynamic>{
+              'emergencyId': emergencyId,
+              'notes': 'Finalizado por el usuario desde la app móvil',
+            };
+
+      final serverConfirmed = await _connectivity.emitReliableAndWaitForAck(
+        messageType,
+        payload,
+      );
+      if (!serverConfirmed) {
+        print('⚠️ El servidor no confirmó el cierre. Se conserva la emergencia activa localmente.');
+        onStateChanged?.call();
+        return false;
+      }
+
+      await _emergencyRepository.updateEmergencyStatus(
+        emergencyId: emergencyId,
+        status: cancellation ? 'cancelled_by_user' : 'resolved_by_user',
+        closureType: cancellation ? 'cancel' : 'resolve',
+      );
+    }
+
+    // La evidencia se detiene solo después del ACK del servidor. Si la
+    // confirmación no llega, la emergencia y su captura permanecen activas.
+    Map<String, dynamic>? stoppedEvidence;
+    try {
+      stoppedEvidence = await EvidenceCaptureService.instance.stop(reason: 'emergency_closed');
+    } catch (error) {
+      print('⚠️ No se pudo finalizar la captura de evidencia: $error');
+    }
+    if (onEvidenceStopped != null) {
+      try {
+        await onEvidenceStopped(stoppedEvidence);
+      } catch (error) {
+        print('⚠️ No se pudo ofrecer la carga de evidencia; el cierre confirmado continúa: $error');
+      }
+    }
 
     // Cleanup
     FlutterBackgroundService().invoke('stopService');

@@ -1,0 +1,18 @@
+'use strict';
+const assert = require('assert');
+const { validateEvidenceUploadMetadata } = require('../evidence_upload_policy');
+const base = { emergencyId:'EMG_1730000000000', clientEvidenceId:'local_1234567890123', mode:'audio', consent:'yes', mimeType:'audio/mp4', startedAt:'2026-12-17T10:00:00Z', stoppedAt:'2026-12-17T10:01:00Z', sizeBytes:1024 };
+const fs = require('fs');
+const path = require('path');
+const backgroundService = fs.readFileSync(path.resolve(__dirname, '../../../mobile/panic_button_flutter-master/lib/services/background_service.dart'), 'utf8');
+assert.match(backgroundService, /final emergencyId = 'EMG_\$\{DateTime\.now\(\)\.microsecondsSinceEpoch\}';/);
+assert.doesNotMatch(backgroundService, /EMG_BG_/);
+assert.strictEqual(validateEvidenceUploadMetadata(base), null);
+assert.ok(validateEvidenceUploadMetadata({...base, consent:'no'}));
+assert.ok(validateEvidenceUploadMetadata({...base, mimeType:'video/mp4'}));
+assert.ok(validateEvidenceUploadMetadata({...base, stoppedAt:'2026-12-17T09:59:00Z'}));
+assert.ok(validateEvidenceUploadMetadata({...base, sizeBytes:100*1024*1024+1}));
+assert.ok(validateEvidenceUploadMetadata({...base, emergencyId:'../private'}));
+assert.ok(validateEvidenceUploadMetadata({...base, emergencyId:'EMG_BG_1730000000000'}));
+assert.strictEqual(validateEvidenceUploadMetadata({...base, mode:'audio_video',mimeType:'video/mp4'}), null);
+console.log('evidence_upload_policy.test.js: PASS');

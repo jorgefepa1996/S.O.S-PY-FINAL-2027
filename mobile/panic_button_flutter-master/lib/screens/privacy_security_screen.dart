@@ -34,12 +34,12 @@ class PrivacySecurityScreen extends StatelessWidget {
                   _buildItem(
                     Icons.location_on_rounded,
                     'Ubicación en Tiempo Real',
-                    'Solo transmitimos tu ubicación exacta cuando una alerta de pánico está ACTIVA. No rastreamos tu posición en segundo plano sin tu consentimiento.',
+                    'La app obtiene y transmite ubicación para una emergencia activa, según los permisos del dispositivo. La dirección puede resolverse mediante el geocodificador nativo de Android/iOS; el proveedor y sus condiciones dependen de la plataforma.',
                   ),
                   _buildItem(
                     Icons.history_rounded,
                     'Historial Local',
-                    'El historial de alertas se almacena de forma segura en tu dispositivo y solo se sincroniza con el Command Center para fines operativos.',
+                    'El historial y los datos de perfil pueden mantenerse en el almacenamiento local y sincronizarse con Firebase/servidor. El almacenamiento local actual no debe considerarse cifrado de extremo a extremo; la protección en nube depende de reglas y configuración institucional.',
                   ),
                 ],
               ),
@@ -51,12 +51,12 @@ class PrivacySecurityScreen extends StatelessWidget {
                   _buildItem(
                     Icons.fingerprint_rounded,
                     'Biometría Local',
-                    'Utilizamos la seguridad de tu dispositivo (Huella o Rostro) para confirmar acciones críticas sin enviar tus datos biométricos a la nube.',
+                    'La biometría del sistema operativo puede desbloquear una sesión local. Esta app ciudadana no enrola ni envía plantillas de rostro, huella o voz al servidor.',
                   ),
                   _buildItem(
                     Icons.lock_rounded,
                     'Cifrado de Extremo a Extremo',
-                    'Todas las comunicaciones entre tu dispositivo y el Command Center están cifradas mediante protocolos de seguridad industrial (WSS/TLS).',
+                    'Cuando se configura un endpoint HTTPS autorizado, la comunicación viaja protegida por TLS/WSS. Esto cifra el transporte, pero no equivale a cifrado de extremo a extremo; el servidor autorizado procesa los mensajes.',
                   ),
                 ],
               ),
@@ -68,7 +68,7 @@ class PrivacySecurityScreen extends StatelessWidget {
                   _buildItem(
                     Icons.camera_alt_rounded,
                     'Cámara y Multimedia',
-                    'Permite adjuntar evidencia visual a las alertas si el operador lo solicita para una mejor respuesta.',
+                    'La captura de audio/video es opcional y se configura previamente. Puede iniciarse al activar SOS mientras la app permanece en primer plano; Android puede detenerla al pasar a segundo plano. La carga al servidor requiere consentimiento explícito.',
                   ),
                   _buildItem(
                     Icons.notifications_active_rounded,

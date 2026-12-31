@@ -1,0 +1,12 @@
+'use strict';
+const assert = require('assert');
+const { sanitizeAiAssignment, sanitizeAiEvidenceMetadata } = require('../ai_context_policy');
+const assignment=sanitizeAiAssignment({id:'a1',unit_code:'M-10',department:'Central',status:'en_route',assigned_at:'2026-12-17T10:00:00Z',released_at:null,agent_uid:'private',unit_id:'private'});
+assert.deepStrictEqual(Object.keys(assignment).sort(),['assignmentId','unitCode','department','status','assignedAt','releasedAt'].sort());
+assert.strictEqual(assignment.unitCode,'M-10');
+const evidence=sanitizeAiEvidenceMetadata({id:'evd_1',evidence_mode:'video',mime_type:'video/mp4',file_size:1234,uploaded_at:'2026-12-17T10:02:00Z',status:'uploaded',storage_path:'/private/path',sha256:'secret-hash',owner_uid:'private',consent_at:'private'});
+assert.deepStrictEqual(Object.keys(evidence).sort(),['evidenceId','mode','mimeType','sizeBytes','uploadedAt','status'].sort());
+assert.strictEqual(evidence.sizeBytes,1234);
+assert.ok(!JSON.stringify(evidence).includes('/private/path'));
+assert.ok(!JSON.stringify(evidence).includes('secret-hash'));
+console.log('ai_context_policy.test.js: PASS');

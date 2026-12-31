@@ -1,0 +1,59 @@
+name: Dashboard web validation
+# Browser runtime validation uses the isolated Playwright config and fake admin account; CRA binds its default localhost host; browser logout assertion uses the actual title attribute; WebSocket listener stability and exhaustive effect dependencies are covered by the runtime smoke test.
+
+on:
+  push:
+    branches:
+      - integration/orionpy-unified-import
+    paths:
+      - "dashboard/emergency-dashboard-master/**"
+      - ".github/workflows/dashboard-web-validation.yml"
+  pull_request:
+    paths:
+      - "dashboard/emergency-dashboard-master/**"
+      - ".github/workflows/dashboard-web-validation.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: dashboard/emergency-dashboard-master
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.12.0"
+          cache: npm
+          cache-dependency-path: dashboard/emergency-dashboard-master/package-lock.json
+      - name: Reconcile lockfile from declared dependencies
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install from reconciled lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Run Dashboard frontend tests
+        run: npm test -- --watchAll=false --runInBand
+      - name: Build Dashboard frontend
+        run: npm run build
+      - name: Install Chromium for browser validation
+        run: npx playwright install --with-deps chromium
+      - name: Run Dashboard browser authentication test
+        run: npm run test:e2e
+      - name: Preserve reconciled lockfile for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-package-lock-${{ github.sha }}
+          path: dashboard/emergency-dashboard-master/package-lock.json
+          if-no-files-found: error
+          retention-days: 7

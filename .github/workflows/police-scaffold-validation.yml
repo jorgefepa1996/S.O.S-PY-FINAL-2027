@@ -1,0 +1,65 @@
+name: Police scaffold validation
+on:
+  push:
+    branches: [main, integration/orionpy-unified-import]
+    paths:
+      - 'mobile/police_response_app/**'
+      - 'scripts/bootstrap-police-platforms.sh'
+      - 'scripts/verify-police-scaffold.sh'
+      - '.github/workflows/police-scaffold-validation.yml'
+  pull_request:
+    paths:
+      - 'mobile/police_response_app/**'
+      - 'scripts/bootstrap-police-platforms.sh'
+      - 'scripts/verify-police-scaffold.sh'
+      - '.github/workflows/police-scaffold-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-bootstrap-and-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate original scaffold before generation
+        run: bash scripts/verify-police-scaffold.sh
+      - name: Set up Java for Android Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.41.4"
+          cache: true
+      - name: Generate Android and iOS platform files in CI workspace
+        run: bash scripts/bootstrap-police-platforms.sh
+      - name: Report Flutter and Dart toolchain
+        run: |
+          flutter --version
+          dart --version
+      - name: Resolve dependencies
+        working-directory: mobile/police_response_app
+        run: flutter pub get
+      - name: Analyze Dart
+        working-directory: mobile/police_response_app
+        run: flutter analyze
+      - name: Run Flutter tests
+        working-directory: mobile/police_response_app
+        run: flutter test --no-pub
+      - name: Build Android debug APK (validation only)
+        working-directory: mobile/police_response_app
+        run: flutter build apk --debug --no-pub
+      - name: Retain generated native platforms and validation APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: police-native-platforms-review
+          path: |
+            mobile/police_response_app/android/
+            mobile/police_response_app/ios/
+            mobile/police_response_app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7

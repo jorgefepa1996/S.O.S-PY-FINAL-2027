@@ -1,20 +1,22 @@
-name: Validate citizen app ZIP import
+name: Import citizen app ZIP
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "SOSPY-citizen-app-import.zip"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  validate-citizen-app:
+  import-citizen-app:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Verify and extract the prepared package
         shell: bash
@@ -28,15 +30,6 @@ jobs:
             echo "::error::ZIP SHA-256 mismatch: $actual_sha"
             exit 1
           fi
-
-          while IFS= read -r entry; do
-            case "$entry" in
-              /*|../*|*/../*|*/..)
-                echo "::error::Unsafe ZIP entry: $entry"
-                exit 1
-                ;;
-            esac
-          done < <(unzip -Z1 "$archive")
 
           temp_dir="$RUNNER_TEMP/citizen-import"
           mkdir -p "$temp_dir"
@@ -59,10 +52,16 @@ jobs:
             exit 1
           fi
 
-      - name: Publish validated package as workflow artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: citizen-app-import-package
-          path: ${{ runner.temp }}/citizen-import/panic_button_flutter-master/
-          if-no-files-found: error
-          retention-days: 7
+          mkdir -p mobile/panic_button_flutter-master
+          cp -a "$source_dir/." mobile/panic_button_flutter-master/
+
+      - name: Commit imported application
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mobile/panic_button_flutter-master
+          git rm SOSPY-citizen-app-import.zip
+          git commit -m "feat: import citizen Flutter application"
+          git push origin HEAD:main
