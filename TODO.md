@@ -1,5 +1,18 @@
 # TODO — S.O.S-PY-FINAL-2027
 
+## Tarea activa: eliminar escrituras automáticas de GitHub Actions
+- [x] Crear rama `fix/secure-github-actions-workflows` desde `main`.
+- [x] Cambiar validación Flutter a `contents: read` y checkout sin credenciales persistentes.
+- [x] Eliminar publicación automática de `pubspec.lock`; exigir lockfile sincronizado con `flutter pub get --enforce-lockfile`.
+- [x] Convertir importación ZIP a ejecución manual, solo lectura y artefacto de workflow; eliminar push a `main`.
+- [ ] Validar YAML y scripts shell.
+- [ ] Ejecutar los workflows en GitHub Actions y corregir fallos.
+- [ ] Abrir PR a `main` tras validación; no fusionar automáticamente.
+
+## Después de esta tarea
+- [ ] Integrar los cambios del bundle de Claude sobre una rama derivada de la historia remota actual, reconciliando primero divergencias con `main`; conservar historial y no reemplazarlo.
+- [ ] Desarrollar iterativamente los componentes faltantes según `PLAN.md`, una tarea atómica por vez.
+
 ## Tarea activa: persistencia configurable SQLite
 - [x] Recuperar y verificar el ZIP original (7 archivos; SHA-256 `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`).
 - [x] Validar sintaxis con `node --check` en los cuatro archivos JavaScript.
