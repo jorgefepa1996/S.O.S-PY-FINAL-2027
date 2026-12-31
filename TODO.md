@@ -1,31 +1,16 @@
 # TODO — S.O.S-PY-FINAL-2027
 
-## Tarea activa: persistencia configurable SQLite
-- [x] Recuperar y verificar el ZIP original (7 archivos; SHA-256 `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`).
-- [x] Validar sintaxis con `node --check` en los cuatro archivos JavaScript.
-- [x] Validar aisladamente el helper de rutas y permisos de directorio (PASS).
-- [ ] Transferir los siete archivos originales íntegros a `main`.
-- [ ] Actualizar el workflow existente conservando generación de lockfile, `npm ci` y verificación Firebase Admin 13.x.
-- [ ] Ejecutar `npm ci` y `node tests/database_path.test.js` en GitHub Actions.
-- [ ] Corregir cualquier fallo y verificar cierre/reapertura real de SQLite.
-- [ ] Cerrar la tarea solo con workflow exitoso y evidencia de persistencia.
+## Tarea activa: eliminar escrituras automáticas de GitHub Actions
+- [x] Crear rama `fix/secure-github-actions-workflows` desde `main`.
+- [x] Cambiar validación Flutter a `contents: read` y checkout sin credenciales persistentes.
+- [x] Eliminar publicación automática de `pubspec.lock`; exigir lockfile sincronizado con `flutter pub get --enforce-lockfile`.
+- [x] Convertir importación ZIP a ejecución manual, solo lectura y artefacto de workflow; eliminar `git push origin HEAD:main`.
+- [x] Revisión estática de seguridad: 10/10 aserciones PASS (permisos, credenciales, lockfile y ausencia de commit/push).
+- [x] Abrir PR draft #11: https://github.com/jorgefepa1996/S.O.S-PY-FINAL-2027/pull/11
+- [ ] CI remoto y parseo YAML/shell en runner: GitHub aún no muestra ejecuciones para el HEAD del PR.
+- [ ] Cerrar la tarea cuando los workflows se ejecuten correctamente; no fusionar automáticamente.
 
-## Bloqueo
-La integración está detenida porque las herramientas GitHub disponibles no aceptan el ZIP ni una ruta local del contenedor como entrada de carga; el contenido de `database.js` debe transferirse completo, sin reconstrucción parcial. La prueba integrada local tampoco puede ejecutarse aquí porque falta `sqlite3`; el workflow debe instalarlo con `npm ci`.
+## Siguiente bloque
+- [ ] Integrar los cambios del bundle Claude sobre una rama basada en la historia remota actual, reconciliando divergencias con `main` y conservando el historial.
+- [ ] Desarrollar iterativamente lo faltante por módulos, con pruebas por cada cambio.
 
-## Restricciones
-- No desplegar.
-- No reemplazar el workflow vigente por la variante simplificada del parche.
-- No marcar SQLite como integrado o probado hasta completar la prueba real en Actions.
-
-## Actualización de transferencia SQLite — 2026-12-24
-- [x] Recuperado desde Library el ZIP original `SOSPY_SQLITE_PERSISTENCE_PATCH.zip` (21.595 bytes).
-- [x] Integridad ZIP PASS; SHA-256 confirmado: `fa019be619838a49fbcbf7662beb82c137634d7778c1a3fa3db894eea642adc3`.
-- [x] Inventario confirmado: 7 archivos (README, workflow, database.js de 70.462 bytes, database_path.js, police_workflow.js, tests/database_path.test.js y server/ENVIRONMENT.example).
-- [x] Confirmado que el paquete incluye la prueba Node que cierra y reabre `EmergencyDatabase` y verifica que el registro persiste.
-- [ ] Transferir los 7 archivos completos a una rama de integración. No se publicó ningún archivo en esta iteración.
-- [ ] Fusionar en el workflow existente los paths y pasos de sintaxis/prueba; conservar la generación de lockfile, `npm ci` y verificación Firebase Admin 13.x. El workflow incluido en el ZIP omite la generación/publicación del lockfile y no debe reemplazar directamente el vigente.
-- [ ] Ejecutar `npm ci`, `node --check` y `node tests/database_path.test.js` después de integrar.
-- [ ] No desplegar ni declarar persistencia validada hasta que la prueba de cierre/reapertura pase con el driver `sqlite3` real.
-
-**Bloqueo actualizado:** el ZIP sí está recuperado y verificado. El límite actual es el puente de transferencia: las acciones GitHub disponibles aceptan contenido textual/Base64 como argumento, pero no pueden leer directamente el archivo del contenedor; no se dispone de una acción de carga de archivo local. El archivo `database.js` debe publicarse íntegro, sin truncarlo ni reconstruirlo.
