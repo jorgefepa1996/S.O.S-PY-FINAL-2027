@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:ui';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -9,6 +8,7 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
+import 'police_http_transport.dart';
 import 'police_server_config.dart';
 
 class PoliceBackgroundTracking {
@@ -146,16 +146,28 @@ void policeTrackingServiceOnStart(ServiceInstance service) async {
       }
       if (token == null) throw Exception('No se pudo renovar la sesión institucional');
       final uri = Uri.parse('${baseUrl!.replaceAll(RegExp(r'/$'), '')}/api/police/mobile/location');
-      final response = await http.post(uri,
-        headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
-        body: jsonEncode({'location': {
-          'latitude': position.latitude,
-          'longitude': position.longitude,
-          'accuracy': position.accuracy,
-          'source': 'gps',
-          'capturedAt': position.timestamp.toUtc().toIso8601String(),
-        }}),
-      ).timeout(const Duration(seconds: 15));
+      final client = http.Client();
+      final http.Response response;
+      try {
+        response = await sendPoliceJsonRequest(
+          client,
+          method: 'POST',
+          uri: uri,
+          headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+          body: {'location': {
+            'latitude': position.latitude,
+            'longitude': position.longitude,
+            'accuracy': position.accuracy,
+            'source': 'gps',
+            'capturedAt': position.timestamp.toUtc().toIso8601String(),
+          }},
+        ).timeout(const Duration(seconds: 15));
+      } finally {
+        client.close();
+      }
+      if (response.statusCode >= 300 && response.statusCode < 400) {
+        throw Exception('Redirección del servidor institucional no permitida');
+      }
       if (response.statusCode == 401 || response.statusCode == 403) {
         if (service is AndroidServiceInstance) await service.setForegroundNotificationInfo(title: 'S.O.S-PY · Seguimiento detenido', content: 'La sesión o vinculación institucional ya no está autorizada.');
         await stopForIdentityChange();

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'police_http_transport.dart';
 import 'police_session.dart';
 import 'package:http/http.dart' as http;
 
@@ -87,20 +88,24 @@ class PoliceApiClient {
       throw StateError('La identidad del agente cambió antes de enviar la solicitud.');
     }
     final uri = _endpoint(path);
-    late final http.Response response;
-    switch (normalizedMethod) {
-      case 'POST':
-        response = await _client
-            .post(uri, headers: headers, body: jsonEncode(body ?? const {}))
-            .timeout(timeout);
-        break;
-      case 'PATCH':
-        response = await _client
-            .patch(uri, headers: headers, body: jsonEncode(body ?? const {}))
-            .timeout(timeout);
-        break;
-      default:
-        response = await _client.get(uri, headers: headers).timeout(timeout);
+    final response = await sendPoliceJsonRequest(
+      _client,
+      method: normalizedMethod,
+      uri: uri,
+      headers: headers,
+      body: normalizedMethod == 'GET' ? null : (body ?? const {}),
+    ).timeout(timeout);
+
+    if (_session.currentUser?.uid != requestUid) {
+      throw StateError('La identidad del agente cambió mientras se procesaba la solicitud.');
+    }
+    // Las rutas autorizadas deben contestar directamente. No revelar el
+    // destino de una redirección ni interpretar su cuerpo como éxito.
+    if (response.statusCode >= 300 && response.statusCode < 400) {
+      throw PoliceApiException(
+        response.statusCode,
+        'El servidor institucional devolvió una redirección no permitida.',
+      );
     }
 
     dynamic data;
@@ -112,10 +117,6 @@ class PoliceApiClient {
       } on FormatException {
         throw const FormatException('El servidor policial devolvió una respuesta JSON inválida.');
       }
-    }
-
-    if (_session.currentUser?.uid != requestUid) {
-      throw StateError('La identidad del agente cambió mientras se procesaba la solicitud.');
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
