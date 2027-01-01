@@ -1158,3 +1158,8 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - `record_android 2.1.2+` migró a built-in Kotlin; actualizado `record` a `^7.2.0`.
 - El cambio mayor elimina el servicio interno de grabación en background. El flujo actual detiene la evidencia al detectar `AppLifecycleState.paused` con razón `app_backgrounded`; verificar esta conducta en dispositivo real antes de producción.
 - Pendiente CI y validación física de captura de audio.
+
+## Build Android — sensors_plus (2027-01-01)
+- Run `53193114494`: analyze/tests pasaron; build falló en `sensors_plus-7.0.0` por aplicación de KGP.
+- `sensors_plus 7.1.0` incorporó soporte built-in Kotlin; actualizado a `^7.1.1`.
+- Pendiente CI posterior.
