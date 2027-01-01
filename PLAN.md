@@ -1620,3 +1620,8 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Run `53190874766`: pub get, analyze y tests pasaron; analyze detectó que `native.showPicker()` devuelve `Contact?` en 2.6.4, no un ID string.
 - [x] Actualizados registro y lista de contactos para solicitar `ContactProperties.allProperties` al picker y consumir directamente el `Contact` retornado.
 - [ ] CI nuevo para confirmar analyze/tests/APK con la API actualizada.
+
+## Contactos — corrección de control de flujo (2027-01-01)
+- [x] Adaptación inicial del picker dejó cierres duplicados al eliminar el antiguo segundo `if` del ID.
+- [x] Corregidos los bloques de registro y lista de contactos: un único `Contact?` del picker y una sola rama de nulidad.
+- [ ] CI nuevo pendiente para confirmar análisis, tests y APK.
