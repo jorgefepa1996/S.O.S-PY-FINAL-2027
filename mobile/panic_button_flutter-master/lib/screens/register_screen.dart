@@ -193,25 +193,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    if (_storage.isSimulationMode)
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.amber.withValues(alpha: 0.10),
-                          border: Border.all(color: Colors.amberAccent),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Text(
-                          'MODO DEMOSTRACIÓN ACTIVO · Registra una identidad ficticia. No se consulta ni valida contra bases oficiales.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.amberAccent,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
                     const SizedBox(height: 24),
 
                     // Datos Personales
