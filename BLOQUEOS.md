@@ -1095,3 +1095,9 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - CI de esta rama todavía pendiente; no se declara la compilación ni el flujo institucional como verificados.
 - La configuración Android Firebase está presente en `lib/firebase_options.dart` (`projectId: sos-py-final-2027`), pero esto por sí solo no demuestra que Auth, Firestore, la Cloud Function `sendCustomPasswordReset`, reglas de seguridad ni cuotas estén operativos.
 - No se inventarán endpoints institucionales. El endpoint HTTPS de backend aprobado y las credenciales/permisos institucionales deben verificarse antes de afirmar que el SOS llega a un centro real.
+
+## Retiro completo de modo demostración — 2027-01-01
+- El modo demo ya no tiene UI, servicio de autenticación local ni ramas de autenticación/sesión en `AuthService`; se eliminaron también los tests y la política de arranque exclusivos de demo.
+- El arranque inicializa Firebase institucional directamente y limpia la preferencia legacy `is_simulation_mode`.
+- CI de PR #17 pendiente. No declarar la app verificada hasta completar analyze, tests, APK y publicación del artefacto.
+- Persisten validaciones externas independientes: estado real de Firebase Auth/Firestore/Cloud Functions, reglas y despliegue de `sendCustomPasswordReset`, endpoint HTTPS aprobado del backend y credenciales/permisos institucionales.
