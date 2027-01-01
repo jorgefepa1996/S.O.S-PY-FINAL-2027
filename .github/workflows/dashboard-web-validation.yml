@@ -41,6 +41,8 @@ jobs:
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install from reconciled lockfile
         run: npm ci --no-audit --no-fund
+      - name: Validate S.O.S-PY AI Responses API contract
+        run: npm run test:ai-contract
       - name: Run Dashboard frontend tests
         run: npm test -- --watchAll=false --runInBand
       - name: Build Dashboard frontend
