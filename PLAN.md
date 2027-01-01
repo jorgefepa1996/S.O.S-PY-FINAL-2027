@@ -1573,6 +1573,12 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Configurado `android.builtInKotlin=true` y `android.newDsl=false` para mantener compatibilidad del build raíz con `BaseExtension`.
 - [ ] Ejecutar CI nuevo y confirmar compilación APK y artefacto; no marcar como resuelto antes del resultado terminal.
 
+## Android ciudadano — migración de plugin CameraX (2027-01-01)
+- [x] Run `53188197141`: `pub get`, analyze y tests SUCCESS; build FAILURE al evaluar `camera_android_camerax 0.6.30`, que aplica `kotlin-android` incompatible con AGP 9 built-in Kotlin.
+- [x] Verificado que `camera_android_camerax 0.7.2+1` migra a Kotlin integrado; el paquete `camera 0.12.2` declara dependencia en `camera_android_camerax ^0.7.6` y requiere Flutter >=3.44/Dart ^3.12, compatible con el toolchain CI 3.50.4.
+- [x] Actualizado `camera` a `^0.12.2`; CI ahora ejecuta `flutter pub get` y publica `pubspec.lock` como artefacto para revisión.
+- [ ] Validar resolución lockfile, analyze, tests, APK y artefacto en CI nuevo.
+
 ## Ciudadano — retiro completo del modo demostración (2027-01-01)
 - [x] Eliminado el selector demo/institucional del login.
 - [x] Eliminado el servicio de autenticación local demo y sus pruebas.
@@ -1581,3 +1587,9 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Eliminada la API de modo simulación de `StorageService`; se purga la preferencia legacy al iniciar.
 - [x] Registro ciudadano sin banner demo; recuperación de contraseña usa el flujo institucional.
 - [ ] CI Flutter sobre PR #17: analyze, tests, APK y artifact pendientes de resultado terminal.
+
+## Onboarding ciudadano — eliminación de última simulación (2027-01-01)
+- [x] Eliminado el slide de simulación del onboarding; el recorrido queda en bienvenida, permisos y resumen.
+- [x] Eliminados los cambios de estado demo al navegar/cerrar onboarding.
+- [x] Retiradas las ramas de simulación de los disparadores físicos y de sacudida en el servicio de fondo; los triggers siguen el flujo SOS institucional.
+- [ ] CI analyze/tests/build APK pendiente tras estos cambios.
