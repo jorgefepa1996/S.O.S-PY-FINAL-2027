@@ -1147,3 +1147,8 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - Run `53191267763`: `flutter analyze` y `flutter test` pasaron; APK falló en `home_widget-0.7.0+1` por aplicación de `kotlin-android` bajo AGP 9.
 - El changelog de home_widget indica soporte AGP 9.x desde `0.9.2`; actualizado a `^0.9.4` para evitar el cambio mayor 0.10/0.11.
 - Pendiente CI posterior.
+
+## Build Android — package_info_plus (2027-01-01)
+- Run `53191876737`: analyze/tests pasaron; build falló en `package_info_plus-9.0.0` por aplicación de KGP bajo AGP 9.
+- Actualizado a `package_info_plus: ^10.2.2`, cuya versión 10.2.0 migró a Kotlin integrado y 10.2.2 contiene ajuste adicional para la selección KGP.
+- Pendiente CI posterior.
