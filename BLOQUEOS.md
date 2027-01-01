@@ -1168,3 +1168,10 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - Run `53193714379`: analyze/tests pasaron; build falló en `shared_preferences_android-2.4.21` por aplicación de KGP.
 - La versión 2.4.24 migró a Kotlin integrado; añadido `dependency_overrides` mínimo `shared_preferences_android: ^2.4.24`.
 - Pendiente CI posterior.
+
+## Estado de build ciudadano — 2027-01-01
+- Run `53195883885` pasó completamente: dependencias, analyze, tests, APK debug y publicación del artefacto.
+- El lockfile se guardó en commit `94b2c2e70caca4620f01e827896b76bdf6b1fd5f`; se verificaron las versiones compatibles con AGP 9.
+- Se eliminó el job temporal que escribía el lockfile; el workflow vuelve a ser read-only y exige `flutter pub get --enforce-lockfile`.
+- Pendiente un run final con lockfile fijado. La compilación debug no equivale a validación de release ni prueba en dispositivo.
+- La autenticación Firebase, Firestore, Cloud Functions, endpoint HTTPS del backend y acceso a instituciones reales deben probarse con credenciales y entorno autorizados; no se simulan ni se declaran operativos sin evidencia.
