@@ -1168,6 +1168,11 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Workflow publica el lockfile resuelto como artifact.
 - [ ] Confirmar CI completo y conservar el lockfile generado en el repositorio.
 
+## Android ciudadano — device_info_plus
+- [x] Identificar `device_info_plus 11.5.0` como siguiente bloqueo AGP 9.
+- [x] Actualizar a `^13.3.0` con soporte Kotlin integrado.
+- [ ] Verificar resolución y APK en CI; fijar lockfile final.
+
 ## Ciudadano — modo institucional exclusivo
 - [x] Retirar UI, servicio local demo y ramas demo de autenticación.
 - [x] Forzar Firebase Auth/Firestore y servicios reales desde el arranque.
