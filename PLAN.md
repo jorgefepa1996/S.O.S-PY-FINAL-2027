@@ -1630,3 +1630,8 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Run `53191267763`: pub get, analyze y tests pasaron; build falló en `home_widget 0.7.0+1` por aplicación de `kotlin-android` incompatible con AGP 9.
 - [x] Changelog oficial indica soporte AGP 9.x desde `home_widget 0.9.2`; actualizado a `^0.9.4` para conservar APIs previas y obtener esa compatibilidad.
 - [ ] Ejecutar CI nuevo y confirmar APK.
+
+## Android ciudadano — migración package_info_plus (2027-01-01)
+- [x] Run `53191876737`: pub get, analyze y tests pasaron; build falló en `package_info_plus 9.0.0` por aplicación de `kotlin-android` incompatible con AGP 9.
+- [x] Changelog oficial confirma soporte built-in Kotlin desde 10.2.0 y ajuste de KGP en 10.2.2; añadida dependencia directa `package_info_plus: ^10.2.2` para evitar resolver 9.0.0.
+- [ ] CI nuevo y APK.
