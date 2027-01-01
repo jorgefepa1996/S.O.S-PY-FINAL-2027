@@ -1089,3 +1089,9 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - La nueva prueba del navegador usa un ciudadano ficticio y el token de prueba limitado del archivo `tests/server_firebase_verifier_preload.js`; el preloader se aplica solo al proceso backend de Playwright.
 - Debe confirmarse CI antes de declarar operativa la recepción SOS, el marcador Leaflet o la transición de estado desde el navegador.
 - El test de autenticación anterior `52831341433` pasó, pero no cubría recepción de emergencias ni mapa.
+
+## Autenticación institucional ciudadana — estado 2027-01-01
+- El modo demostración fue retirado del flujo visible de acceso/registro; la preferencia heredada se borra en el arranque y el getter queda forzado a `false`.
+- CI de esta rama todavía pendiente; no se declara la compilación ni el flujo institucional como verificados.
+- La configuración Android Firebase está presente en `lib/firebase_options.dart` (`projectId: sos-py-final-2027`), pero esto por sí solo no demuestra que Auth, Firestore, la Cloud Function `sendCustomPasswordReset`, reglas de seguridad ni cuotas estén operativos.
+- No se inventarán endpoints institucionales. El endpoint HTTPS de backend aprobado y las credenciales/permisos institucionales deben verificarse antes de afirmar que el SOS llega a un centro real.
