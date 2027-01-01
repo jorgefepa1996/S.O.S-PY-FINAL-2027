@@ -1089,3 +1089,18 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - La nueva prueba del navegador usa un ciudadano ficticio y el token de prueba limitado del archivo `tests/server_firebase_verifier_preload.js`; el preloader se aplica solo al proceso backend de Playwright.
 - Debe confirmarse CI antes de declarar operativa la recepción SOS, el marcador Leaflet o la transición de estado desde el navegador.
 - El test de autenticación anterior `52831341433` pasó, pero no cubría recepción de emergencias ni mapa.
+
+
+## Bloqueo de transferencia — bundle Claude (2026-12-31)
+- **Estado:** bloqueado, no integrado.
+- **Origen:** bundle local `SOSPY_repositorio.bundle`, HEAD `41c75fbed14f4b18b55b70668376dc5cd31d0ae9`.
+- **Base remota:** `integration/orionpy-unified-import` (ancestor del bundle).
+- **Delta verificado:** 131 archivos; +10.244 / -2.924 líneas; 27 commits en el rango consultado. (El recuento anterior de 19 commits no coincide con el log del bundle y debe corregirse al reanudar.)
+- **Causa real:** el bundle existe solo en el almacenamiento local de esta sesión; la conexión GitHub desde el contenedor falla por DNS (`Could not resolve host: github.com`). Las acciones del conector permiten cambios de texto/API, pero no una transferencia binaria de este bundle de 18 MB. No se ha escrito el delta remoto.
+- **No hacer:** no declarar Claude integrado, no fusionar PR #13 a `main` como integración completa y no crear un repositorio nuevo.
+- **Desbloqueo:** transferir el bundle a un runner/branch de GitHub (por ejemplo, como artefacto de Actions o archivo en una rama temporal) y ejecutar una importación con verificación de SHA-256, preservando los archivos preexistentes y revisando colisiones.
+
+## CI Flutter ciudadana — validación en curso
+- Run `53076924029` valida Flutter 3.50.4, lockfile estricto y build con `--android-skip-build-dependency-validation`; último estado observado: queued.
+- El intento previo `53076578560` falló porque Flutter 3.41.9 quería modificar 8 dependencias del lockfile; no se fusionó.
+- El run original `53037441028` aprobó pub get, analyze y tests; falló únicamente en el preflight que exige Gradle 9.3.1 frente al wrapper 8.14.3.
