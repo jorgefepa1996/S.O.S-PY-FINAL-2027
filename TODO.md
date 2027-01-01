@@ -1225,3 +1225,7 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 ## Android ciudadano — sensors_plus
 - [x] Actualizar `sensors_plus` a `^7.1.1` para AGP 9 built-in Kotlin.
 - [ ] Confirmar APK en CI.
+
+## Android ciudadano — shared_preferences_android
+- [x] Forzar `shared_preferences_android >=2.4.24` para compatibilidad AGP 9.
+- [ ] Validar resolución y APK.
