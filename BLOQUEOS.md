@@ -1142,3 +1142,8 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - Run `53191077042`: analyze detectó errores estructurales tras migrar a `showPicker()` que devuelve `Contact?`; quedó un cierre de bloque extra en cada pantalla.
 - Eliminados los cierres duplicados en `contacts_screen.dart` y `register_screen.dart`.
 - Pendiente CI nuevo.
+
+## Build Android — home_widget (2027-01-01)
+- Run `53191267763`: `flutter analyze` y `flutter test` pasaron; APK falló en `home_widget-0.7.0+1` por aplicación de `kotlin-android` bajo AGP 9.
+- El changelog de home_widget indica soporte AGP 9.x desde `0.9.2`; actualizado a `^0.9.4` para evitar el cambio mayor 0.10/0.11.
+- Pendiente CI posterior.
