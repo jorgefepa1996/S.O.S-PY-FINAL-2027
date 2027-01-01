@@ -1216,3 +1216,8 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 ## Android ciudadano — package_info_plus
 - [x] Actualizar `package_info_plus` a `^10.2.2` con soporte Kotlin integrado.
 - [ ] Confirmar CI y APK.
+
+## Android ciudadano — grabación de evidencia
+- [x] Actualizar `record` a `^7.2.0` para usar `record_android` compatible con AGP 9.
+- [x] Confirmar que el flujo de evidencia ya detiene grabación al pasar a background.
+- [ ] Validar compilación y comportamiento de grabación en CI/dispositivo.
