@@ -1,3 +1,11 @@
+## Corrección CI Flutter ciudadana — 2026-12-31
+- [x] Diagnóstico del run `53037441028`: `flutter analyze` y `flutter test` pasan; build Android falla por incompatibilidad de toolchain: Flutter 3.50.4 exige Gradle 9.3.1 y AGP 9.1.1, mientras el proyecto mantiene AGP 8.13.2 y Gradle 8.14.3 con DSL legacy.
+- [x] Cambio atómico: fijar CI a Flutter 3.41.9, compatible con Dart 3.11.x del `pubspec.yaml` y con el toolchain Android ya versionado; no introducir migración AGP 9 ni saltarse validaciones.
+- [ ] Esperar CI de esta rama: analyze, tests, build APK debug y publicación del artefacto deben terminar SUCCESS antes de integrar.
+- [ ] Después de validar, aplicar la corrección a la rama de integración y reanudar incorporación del delta de 19 commits/131 archivos del bundle Claude.
+
+---
+
 # Integración de Claude y seguridad CI — 2026-12-31
 - [x] PR #11 fusionado en `main`; commit `9dcf322f7071393ceaf665af9d2e1188cf376f71`.
 - [x] Workflow ciudadano de solo lectura ejecutado en GitHub Actions: run `53036345579`, analyze/tests SUCCESS.
