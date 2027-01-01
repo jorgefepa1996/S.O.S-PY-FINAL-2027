@@ -1102,6 +1102,11 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - Cambio aplicado: `camera: ^0.12.2`; workflow resuelve dependencias sin imponer lockfile viejo y publica el nuevo `pubspec.lock` como artefacto.
 - Pendiente CI: comprobar compatibilidad de APIs Dart, resolver cualquier siguiente plugin AGP9 incompatible, confirmar APK y revisar el lockfile antes de incorporarlo.
 
+## Build Android — device_info_plus (2027-01-01)
+- Run `53189369701`: `flutter analyze` y `flutter test` pasaron; el APK falló en `device_info_plus-11.5.0` por aplicación del plugin `kotlin-android` bajo AGP 9 con built-in Kotlin.
+- `device_info_plus 13.2.0` migró a Kotlin integrado y `13.3.0` conserva soporte; actualizado el proyecto a `device_info_plus: ^13.3.0`.
+- Pendiente CI posterior. El workflow genera y publica `pubspec.lock` actualizado como artifact; aún debe fijarse el lockfile resultante en el repositorio.
+
 ## Retiro completo de modo demostración — 2027-01-01
 - El modo demo ya no tiene UI, servicio de autenticación local ni ramas de autenticación/sesión en `AuthService`; se eliminaron también los tests y la política de arranque exclusivos de demo.
 - El arranque inicializa Firebase institucional directamente y limpia la preferencia legacy `is_simulation_mode`.
