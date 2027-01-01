@@ -10,3 +10,10 @@
 - [x] Diagnóstico del run `53184677601`: `pub get`, análisis y 41 tests pasan; APK falla al compilar `GeneratedPluginRegistrant.java` porque no encuentra `FlutterFirebaseFunctionsPlugin`.
 - [x] Corregida la configuración Android: retirados `android.builtInKotlin=false` y `android.newDsl=false`, incompatibles con la migración a AGP 9 y los plugins FlutterFire actuales que detectan Kotlin integrado.
 - [ ] Ejecutar CI nuevamente y confirmar APK + artefacto descargable antes de cerrar PR #14.
+
+## Toolchain Android — corrección de Kotlin integrado (2027-01-01)
+- [x] Run `53187212280`: `pub get`, `flutter analyze` y `flutter test` SUCCESS; APK build FAILURE en `GeneratedPluginRegistrant.java` por clase FlutterFire Functions no encontrada.
+- [x] Causa: retirar los flags legacy no activa por sí solo Kotlin integrado; Flutter 3.50 reintroduce `android.builtInKotlin=false` cuando falta la propiedad. El módulo app aún aplicaba `kotlin-android`.
+- [x] Migrado `android/app/build.gradle.kts`: retirado `kotlin-android`, conservado `kotlin.compilerOptions`.
+- [x] Configurado `android.builtInKotlin=true` y `android.newDsl=false` para mantener compatibilidad del build raíz con `BaseExtension`.
+- [ ] Ejecutar CI nuevo y confirmar compilación APK y artefacto; no marcar como resuelto antes del resultado terminal.
