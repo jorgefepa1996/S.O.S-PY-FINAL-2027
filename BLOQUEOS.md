@@ -1163,3 +1163,8 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - Run `53193114494`: analyze/tests pasaron; build falló en `sensors_plus-7.0.0` por aplicación de KGP.
 - `sensors_plus 7.1.0` incorporó soporte built-in Kotlin; actualizado a `^7.1.1`.
 - Pendiente CI posterior.
+
+## Build Android — shared_preferences_android (2027-01-01)
+- Run `53193714379`: analyze/tests pasaron; build falló en `shared_preferences_android-2.4.21` por aplicación de KGP.
+- La versión 2.4.24 migró a Kotlin integrado; añadido `dependency_overrides` mínimo `shared_preferences_android: ^2.4.24`.
+- Pendiente CI posterior.
