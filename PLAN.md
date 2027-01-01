@@ -1565,3 +1565,11 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Se amplió el test Playwright para emitir un SOS con identidad ciudadana sintética, comprobar ACK, recepción en el Dashboard, marcador Leaflet y transición a `attending`.
 - [x] El backend del entorno Playwright carga el verificador Firebase exclusivamente de pruebas mediante `server_firebase_verifier_preload.js`; no se incorpora al arranque de producción.
 - [ ] Ejecutar y revisar CI de la nueva prueba antes de declarar recepción/mapa/estado verificados.
+
+## Autenticación ciudadana institucional — 2027-01-01
+- [x] Retirado de la pantalla de acceso el selector para entrar/salir del modo demostración.
+- [x] Retirados los avisos de identidad ficticia del registro ciudadano y el bloqueo de recuperación de contraseña exclusivo de demo.
+- [x] La inicialización elimina cualquier preferencia `is_simulation_mode` heredada y fuerza `isSimulationMode=false`; el arranque queda en el flujo Firebase institucional.
+- [x] Añadida prueba de regresión para instalaciones que tenían el modo simulación guardado.
+- [ ] CI de analyze/tests/build APK pendiente. No declarar autenticación institucional validada hasta resultado verde.
+- [ ] Revisar y retirar el código de autenticación local demo que queda sin acceso desde la UI.
