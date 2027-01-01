@@ -1095,3 +1095,9 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - La configuración anterior solo quitaba `android.builtInKotlin=false`; Flutter 3.50 vuelve a insertar el valor legacy cuando la propiedad falta. La app aún aplicaba `kotlin-android`.
 - Corrección publicada: retirar `id("kotlin-android")` del módulo app, mantener `kotlin.compilerOptions`, fijar `android.builtInKotlin=true` y `android.newDsl=false`.
 - Pendiente CI posterior para confirmar que todos los plugins Android son compatibles con Kotlin integrado. Si aparece un plugin incompatible, se corregirá de forma específica; no se dará por resuelto por documentación solamente.
+
+## Build Android — CameraX incompatible (2027-01-01)
+- Run `53188197141`: `flutter analyze` y `flutter test` pasaron; el build falló en `camera_android_camerax-0.6.30` porque aplica `kotlin-android`, rechazado por AGP 9 con Kotlin integrado.
+- El plugin CameraX `0.7.2+1` migra a built-in Kotlin; `camera 0.12.2` declara `camera_android_camerax ^0.7.6` y exige Dart ^3.12/Flutter >=3.44, compatibles con Flutter CI 3.50.4.
+- Cambio aplicado: `camera: ^0.12.2`; workflow resuelve dependencias sin imponer lockfile viejo y publica el nuevo `pubspec.lock` como artefacto.
+- Pendiente CI: comprobar compatibilidad de APIs Dart, resolver cualquier siguiente plugin AGP9 incompatible, confirmar APK y revisar el lockfile antes de incorporarlo.
