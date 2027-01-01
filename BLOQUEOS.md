@@ -1109,3 +1109,8 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - Run `53076924029`: `pub get`, analyze y tests SUCCESS; build APK FAILURE.
 - Excepción visible: `ApplicationDefaultConfig ... ApplicationExtension.getDefaultConfig()` en `android/build.gradle.kts:45`; el log previo no contiene stacktrace, por lo que la causa exacta no está determinada.
 - Se añadió `--stacktrace` al comando de build de la PR #14. No cambiar AGP/Gradle ni modificar el script Android hasta revisar el nuevo stacktrace.
+
+## CI Android — corrección del argumento de diagnóstico (2027-01-01)
+- Run `53183191887` no reprodujo el error Android: Flutter rechazó `--stacktrace` (no es opción del comando `flutter build apk`), aunque `pub get`, analyze y 41 tests pasaron.
+- Se corrigió el workflow: `GRADLE_OPTS=-Dorg.gradle.logging.stacktrace=all`; se quitó `--stacktrace` del comando Flutter.
+- Pendiente run posterior para obtener el stacktrace Gradle real. La compilación aún no está aprobada.
