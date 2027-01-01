@@ -1161,3 +1161,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Identificado que Flutter 3.50 reinyecta modo Kotlin legacy si `android.builtInKotlin` no está definido.
 - [x] Retirado el plugin KGP del módulo de aplicación y habilitado Kotlin integrado.
 - [ ] Confirmar CI: analyze, tests, APK y upload artifact.
+
+## Android ciudadano — compatibilidad de CameraX con AGP 9
+- [x] Identificado `camera_android_camerax 0.6.30` como plugin incompatible con Kotlin integrado.
+- [x] Actualizado `camera` a `^0.12.2` para resolver CameraX con soporte AGP 9.
+- [x] Workflow publica el lockfile resuelto como artifact.
+- [ ] Confirmar CI completo y conservar el lockfile generado en el repositorio.
