@@ -1101,3 +1101,14 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - El plugin CameraX `0.7.2+1` migra a built-in Kotlin; `camera 0.12.2` declara `camera_android_camerax ^0.7.6` y exige Dart ^3.12/Flutter >=3.44, compatibles con Flutter CI 3.50.4.
 - Cambio aplicado: `camera: ^0.12.2`; workflow resuelve dependencias sin imponer lockfile viejo y publica el nuevo `pubspec.lock` como artefacto.
 - Pendiente CI: comprobar compatibilidad de APIs Dart, resolver cualquier siguiente plugin AGP9 incompatible, confirmar APK y revisar el lockfile antes de incorporarlo.
+
+## Retiro completo de modo demostración — 2027-01-01
+- El modo demo ya no tiene UI, servicio de autenticación local ni ramas de autenticación/sesión en `AuthService`; se eliminaron también los tests y la política de arranque exclusivos de demo.
+- El arranque inicializa Firebase institucional directamente y limpia la preferencia legacy `is_simulation_mode`.
+- CI de PR #17 pendiente. No declarar la app verificada hasta completar analyze, tests, APK y publicación del artefacto.
+- Persisten validaciones externas independientes: estado real de Firebase Auth/Firestore/Cloud Functions, reglas y despliegue de `sendCustomPasswordReset`, endpoint HTTPS aprobado del backend y credenciales/permisos institucionales.
+
+## Onboarding y triggers — actualización 2027-01-01
+- El onboarding ya no incluye slide de simulación ni cambia preferencias demo; el servicio de fondo ya no transforma disparadores físicos/shake en notificaciones simuladas.
+- La eliminación fue guiada por `flutter analyze` en run `53188658613`, que detectó seis referencias restantes a la API demo en onboarding y background service.
+- Correcciones publicadas en PR #18; falta CI posterior para confirmar que no quedan referencias ni errores.
