@@ -1169,3 +1169,8 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Añadido `--stacktrace` al build CI para identificar la excepción exacta.
 - [ ] Analizar el nuevo stacktrace y aplicar una corrección mínima; no integrar PR #14 hasta APK + artifact SUCCESS.
 
+## Tarea activa — compilación Android ciudadana
+- [x] Confirmados `pub get`, analyze y 41 tests SUCCESS en run `53183191887`.
+- [x] Corregido el argumento diagnóstico inválido de Flutter: stacktrace ahora se configura vía `GRADLE_OPTS`.
+- [ ] Inspeccionar nuevo CI y corregir el error Android real, si persiste. No fusionar PR #14 hasta APK y artifact SUCCESS.
+
