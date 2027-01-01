@@ -1104,3 +1104,8 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - Run `53076924029` valida Flutter 3.50.4, lockfile estricto y build con `--android-skip-build-dependency-validation`; último estado observado: queued.
 - El intento previo `53076578560` falló porque Flutter 3.41.9 quería modificar 8 dependencias del lockfile; no se fusionó.
 - El run original `53037441028` aprobó pub get, analyze y tests; falló únicamente en el preflight que exige Gradle 9.3.1 frente al wrapper 8.14.3.
+
+## Bloqueo CI Android — stacktrace pendiente (2027-01-01)
+- Run `53076924029`: `pub get`, analyze y tests SUCCESS; build APK FAILURE.
+- Excepción visible: `ApplicationDefaultConfig ... ApplicationExtension.getDefaultConfig()` en `android/build.gradle.kts:45`; el log previo no contiene stacktrace, por lo que la causa exacta no está determinada.
+- Se añadió `--stacktrace` al comando de build de la PR #14. No cambiar AGP/Gradle ni modificar el script Android hasta revisar el nuevo stacktrace.
