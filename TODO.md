@@ -1163,3 +1163,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Ejecutar validaciones completas sobre el árbol ya integrado antes de fusionar a `main`.
 - El delta no está en GitHub: el bundle está disponible en el entorno de trabajo de esta sesión, pero el entorno no puede resolver `github.com` para hacer push y la integración GitHub disponible no expone carga binaria masiva del bundle. No simular integración ni fusionar un subconjunto como si fuera el bundle completo.
 - [ ] Reanudar en cuanto el bundle pueda transferirse al repositorio/runner de Actions sin alterar los archivos existentes.
+
+## Tarea activa — diagnóstico de compilación Android ciudadana
+- [x] Confirmado: dependencias, análisis y tests pasan en run `53076924029`.
+- [x] Añadido `--stacktrace` al build CI para identificar la excepción exacta.
+- [ ] Analizar el nuevo stacktrace y aplicar una corrección mínima; no integrar PR #14 hasta APK + artifact SUCCESS.
+
