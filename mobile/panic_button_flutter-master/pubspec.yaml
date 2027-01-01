@@ -43,7 +43,7 @@ dependencies:
   socket_io_client: ^3.1.4
   shared_preferences: ^2.5.4
   crypto: ^3.0.7
-  flutter_contacts: ^2.0.0
+  flutter_contacts: ^2.6.4
   permission_handler: ^12.0.1
   flutter_background_service: ^5.1.0
   flutter_local_notifications: ^21.0.0
