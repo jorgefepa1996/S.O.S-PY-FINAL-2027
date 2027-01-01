@@ -417,7 +417,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   // ─── BOTTOM BAR ─────────────────────────────────────────────────────────
 
   Widget _buildBottomBar() {
-    const canAdvance = true;
     final isLast = _currentPage == 2;
 
     return Container(
@@ -442,10 +441,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             }),
           ),
           AnimatedOpacity(
-            opacity: canAdvance ? 1.0 : 0.0,
+            opacity: 1.0,
             duration: const Duration(milliseconds: 300),
             child: IgnorePointer(
-              ignoring: !canAdvance,
+              ignoring: false,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(26),
                 child: BackdropFilter(
@@ -577,4 +576,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       );
     }
   }
+}
+
+// ─── SUMMARY ITEM ───────────────────────────────────────────────────────────
+
+class _SI {
+  final String label;
+  final IconData icon;
+  final bool ok;
+  const _SI(this.label, this.icon, this.ok);
 }
