@@ -10,3 +10,9 @@
 - El run `53184677601` confirma `pub get`, `flutter analyze` y `flutter test` correctos; build APK falla porque no encuentra `FlutterFirebaseFunctionsPlugin` durante `compileDebugJavaWithJavac`.
 - Causa probable identificada en la configuración del proyecto: `android.builtInKotlin=false` desactivaba la capacidad Kotlin integrada que AGP 9 y FlutterFire actual requieren. Se retiró junto con `android.newDsl=false`.
 - Corrección publicada en `fix/citizen-flutter-341-ci`, commit `9a067daf9ddabecd00de6da5c1a4d352907095bf`. CI posterior pendiente; no declarar APK listo hasta validar artefacto.
+
+## Build Android ciudadano — diagnóstico actualizado 2027-01-01
+- Run `53187212280`: análisis y tests pasaron; build falló porque `GeneratedPluginRegistrant.java` no encontraba `FlutterFirebaseFunctionsPlugin`.
+- La configuración anterior solo quitaba `android.builtInKotlin=false`; Flutter 3.50 vuelve a insertar el valor legacy cuando la propiedad falta. La app aún aplicaba `kotlin-android`.
+- Corrección publicada: retirar `id("kotlin-android")` del módulo app, mantener `kotlin.compilerOptions`, fijar `android.builtInKotlin=true` y `android.newDsl=false`.
+- Pendiente CI posterior para confirmar que todos los plugins Android son compatibles con Kotlin integrado. Si aparece un plugin incompatible, se corregirá de forma específica; no se dará por resuelto por documentación solamente.
