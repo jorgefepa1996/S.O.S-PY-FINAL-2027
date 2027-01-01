@@ -6,7 +6,6 @@ import '../theme.dart';
 import '../widgets/command_center_background.dart';
 import '../widgets/glass_toast.dart';
 import '../services/auth_service.dart';
-import '../services/storage_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -31,7 +30,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _isLoading = false;
   bool _obscurePass = true;
   final _auth = AuthService();
-  final _storage = StorageService();
 
   @override
   void dispose() {
