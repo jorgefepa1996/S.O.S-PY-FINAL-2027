@@ -1572,3 +1572,9 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Migrado `android/app/build.gradle.kts`: retirado `kotlin-android`, conservado `kotlin.compilerOptions`.
 - [x] Configurado `android.builtInKotlin=true` y `android.newDsl=false` para mantener compatibilidad del build raíz con `BaseExtension`.
 - [ ] Ejecutar CI nuevo y confirmar compilación APK y artefacto; no marcar como resuelto antes del resultado terminal.
+
+## Android ciudadano — migración de plugin CameraX (2027-01-01)
+- [x] Run `53188197141`: `pub get`, analyze y tests SUCCESS; build FAILURE al evaluar `camera_android_camerax 0.6.30`, que aplica `kotlin-android` incompatible con AGP 9 built-in Kotlin.
+- [x] Verificado que `camera_android_camerax 0.7.2+1` migra a Kotlin integrado; el paquete `camera 0.12.2` declara dependencia en `camera_android_camerax ^0.7.6` y requiere Flutter >=3.44/Dart ^3.12, compatible con el toolchain CI 3.50.4.
+- [x] Actualizado `camera` a `^0.12.2`; CI ahora ejecuta `flutter pub get` y publica `pubspec.lock` como artefacto para revisión.
+- [ ] Validar resolución lockfile, analyze, tests, APK y artefacto en CI nuevo.
