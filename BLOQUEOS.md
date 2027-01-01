@@ -1132,3 +1132,8 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - Run `53190437839`: `flutter analyze` y `flutter test` pasaron; APK falló en `flutter_contacts-2.0.0` por aplicación de `kotlin-android` bajo AGP 9.
 - El maintainer indica que `2.2.0` migró a Kotlin integrado; actualizado el proyecto a `^2.6.4`, compatible con Flutter >=3.44/Dart ^3.12.
 - Pendiente CI posterior para validar resolución, APIs y build.
+
+## API de contactos — actualización flutter_contacts (2027-01-01)
+- Run `53190874766`: dependencia resolvió; analyze reportó dos errores porque `FlutterContacts.native.showPicker()` ahora retorna `Contact?`, mientras el código antiguo lo trataba como ID y lo pasaba a `FlutterContacts.get(String)`.
+- Corregidos `contacts_screen.dart` y `register_screen.dart`: solicitar propiedades en `showPicker()` y consumir el contacto retornado.
+- Pendiente CI posterior.
