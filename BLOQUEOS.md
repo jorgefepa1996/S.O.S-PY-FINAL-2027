@@ -1114,3 +1114,11 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - Run `53183191887` no reprodujo el error Android: Flutter rechazó `--stacktrace` (no es opción del comando `flutter build apk`), aunque `pub get`, analyze y 41 tests pasaron.
 - Se corrigió el workflow: `GRADLE_OPTS=-Dorg.gradle.logging.stacktrace=all`; se quitó `--stacktrace` del comando Flutter.
 - Pendiente run posterior para obtener el stacktrace Gradle real. La compilación aún no está aprobada.
+
+ 
+## CI Android — causa exacta y migración aplicada (2027-01-01)
+- Run `53183686720`: pub get, analyze y 41 tests SUCCESS; build APK FAILURE por `NoSuchMethodError` en `FlutterPlugin.configureAbiWithoutSplits`.
+- Causa: Flutter 3.50 requiere AGP 9.1.1+, Gradle 9.3.1+ y KGP 2.4.10+; el proyecto usaba AGP 8.13.2, Gradle 8.14.3 y KGP 2.2.21.
+- Migración aplicada en la PR #14. Las opciones de transición `android.builtInKotlin=false` y `android.newDsl=false` ya estaban configuradas y se mantienen.
+- Se retiró `--android-skip-build-dependency-validation`; el CI validará sin saltarse controles.
+- Pendiente run posterior con APK y artefacto SUCCESS. No fusionar hasta completar validación.
