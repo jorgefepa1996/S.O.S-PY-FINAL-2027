@@ -10,6 +10,16 @@ void main() {
     await storage.init();
   });
 
+  test('clears a previously saved simulation mode on startup', () async {
+    SharedPreferences.setMockInitialValues({'is_simulation_mode': true});
+
+    await storage.init();
+
+    final preferences = await SharedPreferences.getInstance();
+    expect(storage.isSimulationMode, isFalse);
+    expect(preferences.getBool('is_simulation_mode'), isNull);
+  });
+
   Map<String, dynamic> envelope(String id, String emergencyId, String type, {String ownerUid = 'citizen-uid'}) => {
         'messageId': id,
         'ownerUid': ownerUid,
