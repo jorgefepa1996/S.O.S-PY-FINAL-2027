@@ -1156,3 +1156,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Si falla, inspeccionar logs y corregir únicamente el primer defecto reproducible.
 - [ ] Añadir validación de resolución/cancelación y consistencia del estado persistido después de la transición `attending`.
 - [ ] Ejecutar recorrido integrado de las interfaces ciudadana, Dashboard y policial; no confundirlo con el E2E de backend/socket ya aprobado.
+
+## S.O.S-PY AI — siguiente iteración Astra / Responses API
+- [x] Encapsular y probar el contrato estricto de Responses API sin credenciales ni llamadas externas.
+- [x] Enlazar el test de contrato al workflow CI del Dashboard.
+- [ ] Revisar CI y corregir cualquier fallo antes de ampliar la integración.
+- [ ] Verificar disponibilidad del identificador `gpt-6.3-astra` en el proyecto API y ejecutar una prueba sintética sin datos reales.
+- [ ] Tras autorización institucional, validar la asistencia con datos operacionales minimizados, fuentes verificables y revisión humana obligatoria; nunca ejecutar acciones operativas desde la IA.
