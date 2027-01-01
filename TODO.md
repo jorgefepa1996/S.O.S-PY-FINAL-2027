@@ -1199,3 +1199,7 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Identificar `flutter_contacts 2.0.0` como plugin KGP incompatible.
 - [x] Actualizar a `^2.6.4`, con soporte Kotlin integrado.
 - [ ] Confirmar CI y APK.
+
+## Contactos — API flutter_contacts
+- [x] Adaptar `showPicker()` a su retorno `Contact?` en la versión 2.6.4.
+- [ ] Confirmar CI completo y build APK.
