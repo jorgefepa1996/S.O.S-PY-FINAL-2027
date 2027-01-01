@@ -1565,3 +1565,10 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Se amplió el test Playwright para emitir un SOS con identidad ciudadana sintética, comprobar ACK, recepción en el Dashboard, marcador Leaflet y transición a `attending`.
 - [x] El backend del entorno Playwright carga el verificador Firebase exclusivamente de pruebas mediante `server_firebase_verifier_preload.js`; no se incorpora al arranque de producción.
 - [ ] Ejecutar y revisar CI de la nueva prueba antes de declarar recepción/mapa/estado verificados.
+
+
+## Dashboard — deduplicación de alertas en tiempo real (2027-01-01)
+- [x] Detectado riesgo: `emergency_activated` agregaba siempre una fila nueva; reintentos/reconexiones podían duplicar una misma emergencia y repetir notificaciones.
+- [x] Implementado upsert inmutable por ID; eventos repetidos actualizan el registro existente y no incrementan contador ni notifican otra vez.
+- [x] Añadidas pruebas unitarias para inserción, actualización, no duplicación e inmutabilidad.
+- [ ] Ejecutar CI del Dashboard en PR antes de integrar.
