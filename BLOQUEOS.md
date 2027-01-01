@@ -1137,3 +1137,8 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - Run `53190874766`: dependencia resolvió; analyze reportó dos errores porque `FlutterContacts.native.showPicker()` ahora retorna `Contact?`, mientras el código antiguo lo trataba como ID y lo pasaba a `FlutterContacts.get(String)`.
 - Corregidos `contacts_screen.dart` y `register_screen.dart`: solicitar propiedades en `showPicker()` y consumir el contacto retornado.
 - Pendiente CI posterior.
+
+## Contact picker — corrección de sintaxis (2027-01-01)
+- Run `53191077042`: analyze detectó errores estructurales tras migrar a `showPicker()` que devuelve `Contact?`; quedó un cierre de bloque extra en cada pantalla.
+- Eliminados los cierres duplicados en `contacts_screen.dart` y `register_screen.dart`.
+- Pendiente CI nuevo.
