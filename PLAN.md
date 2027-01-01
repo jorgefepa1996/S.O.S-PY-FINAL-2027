@@ -1584,3 +1584,9 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Confirmado en changelog oficial que `device_info_plus 13.2.0` migró a Kotlin integrado y `13.3.0` conserva soporte con built-in Kotlin activo.
 - [x] Fijada dependencia directa `device_info_plus: ^13.3.0` para evitar resolver la versión transitive 11.5.0.
 - [ ] Ejecutar CI nuevo y continuar resolviendo plugins incompatibles que aparezcan hasta obtener APK.
+
+## Android ciudadano — resolución de conflicto vibration/device_info (2027-01-01)
+- [x] Run `53190080690`: la resolución falló porque `vibration 2.0.1` dependía de `vibration_platform_interface 0.0.2`, que restringía `device_info_plus <12`; la actualización directa a 13.3.0 era incompatible.
+- [x] Changelog oficial de `vibration 3.3.0`: elimina la dependencia transitoria de `device_info_plus` al consultar capacidades nativamente.
+- [x] Actualizado `vibration` a `^3.3.0` y retirado el pin directo innecesario de `device_info_plus`.
+- [ ] CI nuevo: resolver dependencias, analyze, tests y build APK.
