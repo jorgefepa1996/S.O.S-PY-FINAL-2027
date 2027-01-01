@@ -65,7 +65,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
               );
             }
           }
-        }
       } else {
         if (mounted) {
           GlassToast.show(
