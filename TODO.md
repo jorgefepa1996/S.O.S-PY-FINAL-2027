@@ -1221,3 +1221,7 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Actualizar `record` a `^7.2.0` para usar `record_android` compatible con AGP 9.
 - [x] Confirmar que el flujo de evidencia ya detiene grabación al pasar a background.
 - [ ] Validar compilación y comportamiento de grabación en CI/dispositivo.
+
+## Android ciudadano — sensors_plus
+- [x] Actualizar `sensors_plus` a `^7.1.1` para AGP 9 built-in Kotlin.
+- [ ] Confirmar APK en CI.
