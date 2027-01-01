@@ -1194,3 +1194,8 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 ## Flutter — vibración y análisis estático
 - [x] Actualizar checks `Vibration.hasVibrator()` a retorno no nullable.
 - [ ] Confirmar analyze sin warnings, tests y APK en CI.
+
+## Android ciudadano — flutter_contacts
+- [x] Identificar `flutter_contacts 2.0.0` como plugin KGP incompatible.
+- [x] Actualizar a `^2.6.4`, con soporte Kotlin integrado.
+- [ ] Confirmar CI y APK.
