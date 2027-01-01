@@ -1615,3 +1615,8 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Run `53190437839`: pub get, analyze y tests pasaron; build falló en `flutter_contacts 2.0.0` por aplicación de `kotlin-android` incompatible con AGP 9.
 - [x] Confirmado que `flutter_contacts 2.2.0` migra a Kotlin integrado; se actualizó a `^2.6.4` (Flutter >=3.44/Dart ^3.12).
 - [ ] Ejecutar CI nuevo y continuar hasta compilar APK.
+
+## Contactos — adaptación API flutter_contacts 2.6.4 (2027-01-01)
+- [x] Run `53190874766`: pub get, analyze y tests pasaron; analyze detectó que `native.showPicker()` devuelve `Contact?` en 2.6.4, no un ID string.
+- [x] Actualizados registro y lista de contactos para solicitar `ContactProperties.allProperties` al picker y consumir directamente el `Contact` retornado.
+- [ ] CI nuevo para confirmar analyze/tests/APK con la API actualizada.
