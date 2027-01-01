@@ -1089,3 +1089,8 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - La nueva prueba del navegador usa un ciudadano ficticio y el token de prueba limitado del archivo `tests/server_firebase_verifier_preload.js`; el preloader se aplica solo al proceso backend de Playwright.
 - Debe confirmarse CI antes de declarar operativa la recepción SOS, el marcador Leaflet o la transición de estado desde el navegador.
 - El test de autenticación anterior `52831341433` pasó, pero no cubría recepción de emergencias ni mapa.
+
+
+## Dashboard — validación de deduplicación pendiente (2027-01-01)
+- La corrección de eventos `emergency_activated` está en la rama `fix/dashboard-realtime-emergency-dedup`.
+- Los tests unitarios están añadidos, pero todavía no ejecutados en CI. No declarar esta corrección integrada hasta que el workflow pase.
