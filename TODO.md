@@ -1212,3 +1212,7 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Identificar `home_widget 0.7.0+1` como plugin KGP incompatible.
 - [x] Actualizar a `^0.9.4`, que incorpora soporte AGP 9.x.
 - [ ] Confirmar CI y build APK.
+
+## Android ciudadano — package_info_plus
+- [x] Actualizar `package_info_plus` a `^10.2.2` con soporte Kotlin integrado.
+- [ ] Confirmar CI y APK.
