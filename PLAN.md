@@ -1641,3 +1641,8 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] El mantenedor confirma que `record_android 2.1.2+` migró a Kotlin integrado; actualizado `record` a `^7.2.0`.
 - [x] Verificado en código: la app detiene evidencia al pasar a segundo plano (`app_backgrounded`), por lo que la eliminación del servicio de grabación en background en record 7 no cambia el comportamiento previsto.
 - [ ] Validar API, pruebas y APK en CI.
+
+## Android ciudadano — migración sensors_plus (2027-01-01)
+- [x] Run `53193114494`: pub get, analyze y tests pasaron; build falló en `sensors_plus 7.0.0` por aplicar `kotlin-android` bajo AGP 9.
+- [x] Changelog oficial: `sensors_plus 7.1.0` incorpora soporte built-in Kotlin; actualizado a `^7.1.1`.
+- [ ] CI nuevo y APK.
