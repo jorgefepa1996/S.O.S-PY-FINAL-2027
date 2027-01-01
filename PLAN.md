@@ -1610,3 +1610,8 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Run `53190263657`: pub get, analyze y tests pasaron, pero el build quedó omitido porque `flutter analyze --fatal-warnings` detectó tres expresiones null-aware obsoletas tras actualizar vibration.
 - [x] Actualizados los tres checks `Vibration.hasVibrator()` en background service y home controller para la API no-nullable de vibration 3.3.0.
 - [ ] Ejecutar CI nuevo y confirmar APK.
+
+## Android ciudadano — migración flutter_contacts (2027-01-01)
+- [x] Run `53190437839`: pub get, analyze y tests pasaron; build falló en `flutter_contacts 2.0.0` por aplicación de `kotlin-android` incompatible con AGP 9.
+- [x] Confirmado que `flutter_contacts 2.2.0` migra a Kotlin integrado; se actualizó a `^2.6.4` (Flutter >=3.44/Dart ^3.12).
+- [ ] Ejecutar CI nuevo y continuar hasta compilar APK.
