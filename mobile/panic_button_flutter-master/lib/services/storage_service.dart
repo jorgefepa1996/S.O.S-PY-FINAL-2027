@@ -13,6 +13,9 @@ class StorageService {
 
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
+    // Esta compilación es exclusivamente institucional: eliminar cualquier
+    // preferencia de simulación heredada antes de inicializar Firebase.
+    await _prefs.remove(_keyIsSimulationMode);
     // Migración de seguridad: elimina credenciales heredadas guardadas en texto
     // plano por versiones anteriores. La sesión Firebase se conserva aparte.
     await _prefs.remove(_keyBiometricCi);
@@ -420,9 +423,11 @@ class StorageService {
   // Simulation Mode (for onboarding/testing)
   static const String _keyIsSimulationMode = 'is_simulation_mode';
 
-  bool get isSimulationMode => _prefs.getBool(_keyIsSimulationMode) ?? false;
+  // Se conserva el getter por compatibilidad interna, pero el modo
+  // simulación está deshabilitado en builds institucionales.
+  bool get isSimulationMode => false;
 
   Future<void> setSimulationMode(bool value) async {
-    await _prefs.setBool(_keyIsSimulationMode, value);
+    await _prefs.remove(_keyIsSimulationMode);
   }
 }
