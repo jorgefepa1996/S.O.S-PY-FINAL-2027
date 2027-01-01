@@ -113,3 +113,42 @@ jobs:
           test "${ANDROID_BUILD_RESULT}" = "success"
           test "${APK_ARTIFACT_RESULT}" = "success"
           test "${LOCK_ARTIFACT_RESULT}" = "success"
+  update-lockfile:
+    name: Commit resolved citizen lockfile
+    needs: flutter-validation
+    if: github.event_name == 'pull_request' && github.event.pull_request.number == 19 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: mobile/panic_button_flutter-master
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          persist-credentials: false
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.4"
+          cache: true
+
+      - name: Resolve and commit lockfile
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          flutter pub get
+          if git diff --quiet -- pubspec.lock; then
+            echo "pubspec.lock already current"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pubspec.lock
+          git commit -m "chore(citizen): lock resolved Flutter dependencies"
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic ${AUTH}" push origin "HEAD:${GITHUB_HEAD_REF}"
