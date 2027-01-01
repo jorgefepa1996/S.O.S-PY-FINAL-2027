@@ -19,7 +19,6 @@ import 'services/background_service.dart' as bg;
 import 'services/config_service.dart';
 import 'services/connectivity_service.dart';
 import 'services/fcm_service.dart';
-import 'services/firebase_startup_policy.dart';
 import 'services/home_controller.dart';
 import 'services/notification_service.dart';
 import 'services/storage_service.dart';
@@ -47,16 +46,10 @@ void main() async {
   await storage.init();
 
   try {
-    await initializeFirebaseForCitizenMode(
-      isSimulationMode: storage.isSimulationMode,
-      initialize: () async {
-        await Firebase.initializeApp(
-          options: DefaultFirebaseOptions.currentPlatform,
-        );
-      },
-      registerBackgroundHandler: () =>
-          FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler),
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
     );
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   } catch (error, stackTrace) {
     debugPrint("Firebase initialization error: $error");
     dev.log('Firebase initialization failed', error: error, stackTrace: stackTrace);
@@ -73,10 +66,6 @@ void main() async {
 }
 
 Future<void> _initializeRuntimeServices(StorageService storage) async {
-  // En modo demo no iniciar conectividad, FCM, sensores ni servicios de fondo:
-  // la cuenta y sus acciones permanecen locales y aisladas.
-  if (storage.isSimulationMode) return;
-
   try {
     await NotificationService().init(requestPermission: !storage.isFirstRun);
   } catch (error, stackTrace) {
