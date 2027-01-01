@@ -1625,3 +1625,8 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Adaptación inicial del picker dejó cierres duplicados al eliminar el antiguo segundo `if` del ID.
 - [x] Corregidos los bloques de registro y lista de contactos: un único `Contact?` del picker y una sola rama de nulidad.
 - [ ] CI nuevo pendiente para confirmar análisis, tests y APK.
+
+## Android ciudadano — migración home_widget (2027-01-01)
+- [x] Run `53191267763`: pub get, analyze y tests pasaron; build falló en `home_widget 0.7.0+1` por aplicación de `kotlin-android` incompatible con AGP 9.
+- [x] Changelog oficial indica soporte AGP 9.x desde `home_widget 0.9.2`; actualizado a `^0.9.4` para conservar APIs previas y obtener esa compatibilidad.
+- [ ] Ejecutar CI nuevo y confirmar APK.
