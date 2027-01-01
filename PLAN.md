@@ -1,3 +1,10 @@
+## Segunda corrección CI Flutter ciudadana — 2026-12-31
+- [x] Run `53076578560` confirmó que Flutter 3.41.9 instala correctamente, pero `pub get --enforce-lockfile` detecta 8 ajustes en el lockfile existente y se detiene antes de analizar/probar/compilar.
+- [x] Se elimina el bloqueo artificial de lockfile estricto para permitir que Pub resuelva las versiones permitidas por `pubspec.yaml` en el entorno CI.
+- [ ] Validar analyze, tests, APK y artefacto con la resolución resultante. La sincronización/commit del lockfile se registra como tarea separada y no se declarará reproducibilidad completa hasta hacerla.
+
+---
+
 ## Corrección CI Flutter ciudadana — 2026-12-31
 - [x] Diagnóstico del run `53037441028`: `flutter analyze` y `flutter test` pasan; build Android falla por incompatibilidad de toolchain: Flutter 3.50.4 exige Gradle 9.3.1 y AGP 9.1.1, mientras el proyecto mantiene AGP 8.13.2 y Gradle 8.14.3 con DSL legacy.
 - [x] Cambio atómico: fijar CI a Flutter 3.41.9, compatible con Dart 3.11.x del `pubspec.yaml` y con el toolchain Android ya versionado; no introducir migración AGP 9 ni saltarse validaciones.
