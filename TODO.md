@@ -1173,6 +1173,12 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Actualizar a `^13.3.0` con soporte Kotlin integrado.
 - [ ] Verificar resolución y APK en CI; fijar lockfile final.
 
+## Android ciudadano — resolver dependencia de vibración
+- [x] Identificar conflicto de rango `device_info_plus` causado por `vibration 2.0.1`.
+- [x] Actualizar `vibration` a `^3.3.0`, que elimina esa dependencia transitoria.
+- [x] Retirar el pin directo `device_info_plus`.
+- [ ] Validar pub get y build Android en CI.
+
 ## Ciudadano — modo institucional exclusivo
 - [x] Retirar UI, servicio local demo y ramas demo de autenticación.
 - [x] Forzar Firebase Auth/Firestore y servicios reales desde el arranque.
