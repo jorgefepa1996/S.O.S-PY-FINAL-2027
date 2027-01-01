@@ -6,6 +6,7 @@ import EmergencyMap from './EmergencyMap';
 import { useTheme } from '../contexts/ThemeContext';
 import { useNotifications } from '../contexts/NotificationContext';
 import { useUser } from '../contexts/UserContext';
+import { upsertById } from '../utils/emergencyCollection';
 
 interface LiveEmergencyDisplayProps {
   className?: string;
@@ -100,15 +101,20 @@ const LiveEmergencyDisplay: React.FC<LiveEmergencyDisplayProps> = ({ className =
 
     const handleEmergencyActivated = (data: any) => {
       if (data.emergency) {
-        setEmergencies(prev => [...prev, data.emergency]);
+        const alreadyReceived = emergenciesRef.current.some(
+          emergency => emergency.id === data.emergency.id
+        );
+        const nextEmergencies = upsertById(emergenciesRef.current, data.emergency);
+        emergenciesRef.current = nextEmergencies;
+        setEmergencies(nextEmergencies);
 
-        // Incrementar contador de nuevas emergencias
+        // Los reintentos/reconexiones pueden repetir un evento. Actualizar el
+        // registro existente sin duplicar la alerta ni volver a notificarla.
+        if (alreadyReceived) return;
+
         setNewEmergencyCount(prev => prev + 1);
-
-        // Mostrar notificación
         notificationService.notifyNewEmergency(data.emergency);
 
-        // Nuevo: Mostrar Toast estilo Waze con datos enriquecidos si vienen del server
         if (data.notification) {
           addToast(data.notification);
         } else {
