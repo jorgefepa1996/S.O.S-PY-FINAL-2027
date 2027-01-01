@@ -1164,3 +1164,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Añadir prueba de migración de preferencia demo.
 - [ ] Validar en CI Flutter: analyze, tests y APK debug.
 - [ ] Auditar las rutas de Firebase Auth/Firestore/Cloud Functions y confirmar despliegue/configuración real.
+
+## Ciudadano — modo institucional exclusivo
+- [x] Retirar UI, servicio local demo y ramas demo de autenticación.
+- [x] Forzar Firebase Auth/Firestore y servicios reales desde el arranque.
+- [x] Borrar preferencia de simulación heredada y cubrir migración con test.
+- [ ] Confirmar CI completo de PR #17 y corregir cualquier fallo.
+- [ ] Validar Auth/Firestore/Cloud Functions reales y el endpoint backend autorizado.
