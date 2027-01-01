@@ -1600,3 +1600,10 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Corregido el workflow: eliminado `--stacktrace` del CLI Flutter y configurado `GRADLE_OPTS=-Dorg.gradle.logging.stacktrace=all` para pasar la opción JVM a Gradle.
 - [ ] Revisar el siguiente run; obtener causa Gradle real si vuelve a fallar y conseguir APK + artifact SUCCESS.
 
+
+ 
+## Migración Android para Flutter 3.50 — 2027-01-01
+- [x] Stacktrace de run `53183686720` identificó la causa: `NoSuchMethodError` en `FlutterPlugin.configureAbiWithoutSplits`; Flutter 3.50 requiere AGP 9.1.1+, Gradle 9.3.1+ y KGP 2.4.10+.
+- [x] Se actualizó el proyecto a AGP 9.1.1, Gradle 9.3.1 y KGP 2.4.10, manteniendo las opciones transitorias `android.builtInKotlin=false` y `android.newDsl=false` ya presentes en `gradle.properties`.
+- [x] Se quitó el bypass `--android-skip-build-dependency-validation`; CI vuelve a validar el toolchain real.
+- [ ] Validar en GitHub Actions: pub get estricto, analyze, 41 tests, APK debug y publicación del artefacto.
