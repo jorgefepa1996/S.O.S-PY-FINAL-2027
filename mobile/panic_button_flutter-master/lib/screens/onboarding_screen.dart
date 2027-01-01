@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
 import 'dart:ui';
-import 'dart:async';
-import 'dart:math';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:vibration/vibration.dart';
-import 'package:sensors_plus/sensors_plus.dart';
 import '../theme.dart';
 import '../widgets/command_center_background.dart';
 import '../services/permission_service.dart';
 import '../services/storage_service.dart';
 import '../services/auth_service.dart';
-import '../services/notification_service.dart';
 import 'panic_home_screen.dart';
 import 'login_screen.dart';
 
@@ -28,7 +23,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   final PageController _pageController = PageController();
   final _permissionService = PermissionService();
   int _currentPage = 0;
-  bool _demoCompleted = false;
   List<bool> _summaryVisible = List.filled(4, false);
 
   // Permission statuses
@@ -65,7 +59,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    StorageService().setSimulationMode(false); // Asegurar que se apague
     _fadeController.dispose();
     _pageController.dispose();
     super.dispose();
@@ -104,13 +97,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 child: PageView(
                   controller: _pageController,
                   onPageChanged: _onPageChanged,
-                  physics: (_currentPage == 2 && !_demoCompleted)
-                      ? const NeverScrollableScrollPhysics()
-                      : const BouncingScrollPhysics(),
+                  physics: const BouncingScrollPhysics(),
                   children: [
                     _buildWelcomeSlide(),
                     _buildPermissionsSlide(),
-                    _buildDemoSlide(),
                     _buildSummarySlide(),
                   ],
                 ),
@@ -309,73 +299,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     );
   }
 
-  // ─── SLIDE 2 — DEMO ─────────────────────────────────────────────────────
-
-  Widget _buildDemoSlide() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 36),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          DemoActivationWidget(
-            onSuccess: () {
-              if (mounted) setState(() => _demoCompleted = true);
-            },
-          ),
-          const SizedBox(height: 36),
-          const Text(
-            'SIMULACIÓN',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 3,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 10),
-          _chip('Prueba la activación'),
-          const SizedBox(height: 14),
-          Text(
-            'Agita el teléfono o toca el icono\npara verificar el sistema.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: Colors.white.withOpacity(0.4),
-              height: 1.5,
-            ),
-          ),
-          if (!_demoCompleted) ...[
-            const SizedBox(height: 24),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.04),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white10),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.touch_app_rounded, color: Colors.white24, size: 14),
-                  SizedBox(width: 6),
-                  Text('AGITA O TOCA EL ÍCONO',
-                      style: TextStyle(
-                          color: Colors.white24,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1)),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  // ─── SLIDE 3 — SUMMARY ──────────────────────────────────────────────────
-
   Widget _buildSummarySlide() {
     final items = [
       _SI('GPS', Icons.my_location_rounded, _granted['location'] == true),
@@ -494,8 +417,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   // ─── BOTTOM BAR ─────────────────────────────────────────────────────────
 
   Widget _buildBottomBar() {
-    final canAdvance = !(_currentPage == 2 && !_demoCompleted);
-    final isLast = _currentPage == 3;
+    const canAdvance = true;
+    final isLast = _currentPage == 2;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(32, 12, 32, 40),
@@ -503,7 +426,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
-            children: List.generate(4, (i) {
+            children: List.generate(3, (i) {
               final active = _currentPage == i;
               return AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
@@ -616,16 +539,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       _currentPage = index;
     });
 
-    // Activar modo simulación si estamos en el slide 3 (index 2)
-    final storage = StorageService();
-    if (index == 2) {
-      storage.setSimulationMode(true);
-    } else {
-      storage.setSimulationMode(false);
-    }
-
     // Lógica escalonada para el summary (slide 4 / index 3)
-    if (index == 3) {
+    if (index == 2) {
       setState(() => _summaryVisible = List.filled(4, false));
       for (int i = 0; i < 6; i++) {
         Future.delayed(Duration(milliseconds: 600 + (i * 500)), () {
@@ -648,7 +563,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     final storage = StorageService();
     final auth = AuthService();
     await storage.setFirstRun(false);
-    await storage.setSimulationMode(false); // Asegurar apagado total
 
     if (mounted) {
       Navigator.pushReplacement(
@@ -663,192 +577,4 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       );
     }
   }
-}
-
-// ─── DEMO WIDGET (ISOLATED — NO REAL EMERGENCY) ─────────────────────────────
-
-class DemoActivationWidget extends StatefulWidget {
-  final VoidCallback onSuccess;
-  const DemoActivationWidget({super.key, required this.onSuccess});
-
-  @override
-  State<DemoActivationWidget> createState() => _DemoActivationWidgetState();
-}
-
-class _DemoActivationWidgetState extends State<DemoActivationWidget>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _pulse;
-  bool _activated = false;
-
-  StreamSubscription<UserAccelerometerEvent>? _accelSub;
-  int _shakeCount = 0;
-  int _lastShakeTime = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulse = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat(reverse: true);
-
-    _accelSub = userAccelerometerEventStream(
-      samplingPeriod: SensorInterval.gameInterval,
-    ).listen((e) {
-      final mag = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
-      final now = DateTime.now().millisecondsSinceEpoch;
-      if (_shakeCount > 0 && now - _lastShakeTime > 3000) _shakeCount = 0;
-      if (mag > 25.0 && now - _lastShakeTime > 250) {
-        _shakeCount++;
-        _lastShakeTime = now;
-        if (_shakeCount >= 3) {
-          _shakeCount = 0;
-          _onDemo();
-        }
-      }
-    });
-  }
-
-  void _onDemo() async {
-    if (_activated) return;
-    setState(() => _activated = true);
-    if (await Vibration.hasVibrator() ?? false) {
-      await Vibration.vibrate(pattern: [0, 150, 80, 150, 80, 300]);
-    }
-    try {
-      await NotificationService().showSimulationSuccess();
-    } catch (_) {}
-    widget.onSuccess();
-  }
-
-  @override
-  void dispose() {
-    _pulse.dispose();
-    _accelSub?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: SizedBox(
-        width: 220,
-        height: 220,
-        child: AnimatedBuilder(
-          animation: _pulse,
-          builder: (context, _) {
-            final scaleFactor = 1.0 + (_pulse.value * 0.15);
-            return Stack(
-              alignment: Alignment.center,
-              children: [
-                // Pulsos de fondo
-                ...List.generate(2, (i) {
-                  final s = scaleFactor + (i * 0.3);
-                  final o = (1.0 - _pulse.value) * (0.15 / (i + 1));
-                  return Transform.scale(
-                    scale: s,
-                    child: Container(
-                      width: 180,
-                      height: 180,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: (_activated ? AppTheme.cyan400 : AppTheme.blue600)
-                            .withOpacity(o),
-                      ),
-                    ),
-                  );
-                }),
-                // Botón principal (Réplica de PanicHomeScreen but Cyan)
-                Transform.scale(
-                  scale: scaleFactor,
-                  child: ClipOval(
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                      child: GestureDetector(
-                        onTap: _onDemo,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          width: 180,
-                          height: 180,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              transform: _activated
-                                  ? GradientRotation(_pulse.value * 2 * 3.14159)
-                                  : null,
-                              colors: _activated
-                                  ? [AppTheme.blue600, AppTheme.cyan400]
-                                  : [
-                                      AppTheme.blue600.withOpacity(0.15),
-                                      AppTheme.cyan400.withOpacity(0.05),
-                                    ],
-                            ),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: _activated
-                                  ? Colors.white24
-                                  : AppTheme.blue400.withOpacity(0.2),
-                              width: 2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: (_activated
-                                        ? AppTheme.cyan400
-                                        : AppTheme.blue400)
-                                    .withOpacity(_activated ? 0.6 : 0.1),
-                                blurRadius: _activated ? 60 : 20,
-                                spreadRadius: _activated ? 20 : 2,
-                              ),
-                            ],
-                          ),
-                          child: Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  _activated
-                                      ? Icons.notifications_active_rounded
-                                      : Icons.fingerprint_rounded,
-                                  size: 56,
-                                  color: _activated
-                                      ? Colors.white
-                                      : AppTheme.cyan400.withOpacity(0.8),
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  _activated ? 'TEST' : 'PRUEBA',
-                                  style: TextStyle(
-                                    color: _activated
-                                        ? Colors.white
-                                        : AppTheme.blue400.withOpacity(0.6),
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-// ─── HELPERS ─────────────────────────────────────────────────────────────────
-
-class _SI {
-  final String label;
-  final IconData icon;
-  final bool ok;
-  const _SI(this.label, this.icon, this.ok);
 }
