@@ -1174,3 +1174,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Corregido el argumento diagnóstico inválido de Flutter: stacktrace ahora se configura vía `GRADLE_OPTS`.
 - [ ] Inspeccionar nuevo CI y corregir el error Android real, si persiste. No fusionar PR #14 hasta APK y artifact SUCCESS.
 
+
+ 
+## Tarea activa — migración del toolchain Android ciudadano
+- [x] Diagnóstico exacto confirmado en run `53183686720`: Flutter 3.50.4 no es compatible con AGP 8.13.2; el plugin Flutter invoca una API AGP 9 ausente.
+- [x] Actualizar AGP a 9.1.1, Gradle a 9.3.1 y Kotlin Gradle Plugin a 2.4.10.
+- [x] Retirar el flag de bypass del build; mantener Java 17 y lockfile estricto.
+- [ ] Revisar el nuevo CI completo y corregir cualquier fallo reproducible antes de integrar PR #14.
