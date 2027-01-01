@@ -121,14 +121,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleForgotPassword() async {
-    if (_storage.isSimulationMode) {
-      GlassToast.show(
-        context,
-        'La recuperación por correo está desactivada en modo demostración.',
-        icon: Icons.info_outline,
-      );
-      return;
-    }
     final TextEditingController ciResetController =
         TextEditingController(text: _ciController.text);
     final TextEditingController emailResetController = TextEditingController();
@@ -241,28 +233,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Future<void> _toggleDemoMode() async {
-    if (_isLoading) return;
-    if (_storage.isSimulationMode) {
-      await _auth.logout();
-      await _storage.setSimulationMode(false);
-      if (mounted) {
-        setState(() {});
-        GlassToast.show(context, 'Modo institucional seleccionado.');
-      }
-      return;
-    }
-    await _storage.setSimulationMode(true);
-    if (mounted) {
-      setState(() {});
-      GlassToast.show(
-        context,
-        'MODO DEMOSTRACIÓN activado. Usa datos ficticios.',
-        icon: Icons.science_outlined,
-      );
-    }
-  }
-
   void _checkProfileAndNavigate() {
     // Si el perfil está vacío, forzar completación
     if (_storage.userProfile == null) {
@@ -273,10 +243,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
     } else {
-      // El modo demo nunca inicia servicios de fondo ni captura SOS real.
-      if (!_storage.isSimulationMode) {
-        FlutterBackgroundService().startService();
-      }
+      FlutterBackgroundService().startService();
 
       // Navegar a Home y abrir Perfil encima para corroborar datos
       Navigator.pushReplacementNamed(context, '/home');
@@ -447,49 +414,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   const SizedBox(height: 24),
 
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: _isLoading ? null : _toggleDemoMode,
-                      icon: Icon(
-                        _storage.isSimulationMode
-                            ? Icons.verified_user_outlined
-                            : Icons.science_outlined,
-                      ),
-                      label: Text(
-                        _storage.isSimulationMode
-                            ? 'SALIR DEL MODO DEMOSTRACIÓN'
-                            : 'ENTRAR EN MODO DEMOSTRACIÓN',
-                        textAlign: TextAlign.center,
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: _storage.isSimulationMode
-                            ? Colors.amberAccent
-                            : AppTheme.cyan400,
-                        side: BorderSide(
-                          color: _storage.isSimulationMode
-                              ? Colors.amberAccent
-                              : AppTheme.cyan400,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 14,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (_storage.isSimulationMode) ...[
-                    const SizedBox(height: 8),
-                    const Text(
-                      'MODO DEMOSTRACIÓN ACTIVO · Usa únicamente datos ficticios. No se envían emergencias ni correos reales.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.amberAccent,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
                   const SizedBox(height: 16),
 
                   // Registro
