@@ -1162,9 +1162,20 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Retirado el plugin KGP del módulo de aplicación y habilitado Kotlin integrado.
 - [ ] Confirmar CI: analyze, tests, APK y upload artifact.
 
+## Android ciudadano — compatibilidad de CameraX con AGP 9
+- [x] Identificado `camera_android_camerax 0.6.30` como plugin incompatible con Kotlin integrado.
+- [x] Actualizado `camera` a `^0.12.2` para resolver CameraX con soporte AGP 9.
+- [x] Workflow publica el lockfile resuelto como artifact.
+- [ ] Confirmar CI completo y conservar el lockfile generado en el repositorio.
+
 ## Ciudadano — modo institucional exclusivo
 - [x] Retirar UI, servicio local demo y ramas demo de autenticación.
 - [x] Forzar Firebase Auth/Firestore y servicios reales desde el arranque.
 - [x] Borrar preferencia de simulación heredada y cubrir migración con test.
 - [ ] Confirmar CI completo de PR #17 y corregir cualquier fallo.
 - [ ] Validar Auth/Firestore/Cloud Functions reales y el endpoint backend autorizado.
+
+## Onboarding y servicio de fondo institucional
+- [x] Quitar slide/activación de simulación del onboarding.
+- [x] Retirar respuestas simuladas en disparadores físicos y shake; conservar activación SOS real.
+- [ ] Confirmar CI Flutter completo.
