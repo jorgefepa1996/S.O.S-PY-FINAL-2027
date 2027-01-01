@@ -61,13 +61,10 @@ class _ContactsScreenState extends State<ContactsScreen> {
 
   Future<void> _importContact() async {
     if (await Permission.contacts.request().isGranted) {
-      final contactId = await FlutterContacts.native.showPicker();
-      if (contactId != null) {
-        final contact = await FlutterContacts.get(
-          contactId,
-          properties: ContactProperties.allProperties,
-        );
-        if (contact != null) {
+      final contact = await FlutterContacts.native.showPicker(
+        properties: ContactProperties.allProperties,
+      );
+      if (contact != null) {
           setState(() {
             _contacts.add({
               'name': contact.displayName,
