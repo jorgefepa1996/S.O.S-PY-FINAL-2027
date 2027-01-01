@@ -21,6 +21,7 @@ const { sanitizePoliceRealtimeEvent } = require('./police_realtime_policy');
 const { streamEvidenceToFile } = require('./evidence_stream_upload');
 const { classifySourceFreshness } = require('./ai_source_freshness');
 const { sanitizeAiAssignment, sanitizeAiEvidenceMetadata } = require('./ai_context_policy');
+const { buildAiResponseRequest } = require('./ai_responses_contract');
 const { isServiceReady } = require('./health_policy');
 const { createRateLimiter } = require('./rate_limit');
 const { copyEvidenceTree, listEvidenceSnapshots, pruneEvidenceSnapshots } = require('./evidence_backup');
@@ -1974,24 +1975,12 @@ app.post('/api/ai/assist', requireAuth, requirePermission('ai.assist.use'), asyn
         method: 'POST',
         headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
         signal: controller.signal,
-        body: JSON.stringify({
+        body: JSON.stringify(buildAiResponseRequest({
           model: process.env.OPENAI_MODEL,
           instructions: SOSPY_AI_INSTRUCTIONS,
-          input: JSON.stringify({ question: cleanQuestion, operationalContext: sourceData }),
-          store: false,
-          max_output_tokens: 900,
-          text: { format: { type: 'json_schema', name: 'sospy_ai_assistance', strict: true, schema: {
-            type: 'object', additionalProperties: false,
-            properties: {
-              answer: { type: 'string' },
-              status: { type: 'string', enum: ['grounded','insufficient_data','not_connected'] },
-              sourceIds: { type: 'array', items: { type: 'string' } },
-              recommendedActions: { type: 'array', items: { type: 'string' } },
-              requiresHumanReview: { type: 'boolean' }
-            },
-            required: ['answer','status','sourceIds','recommendedActions','requiresHumanReview']
-          } } }
-        })
+          question: cleanQuestion,
+          operationalContext: sourceData
+        }))
       });
     } finally { clearTimeout(timeout); }
     if (!providerResponse.ok) {

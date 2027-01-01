@@ -13,8 +13,11 @@
 - La IA no ejecuta despachos, cambios de estado, cierres ni detenciones.
 
 ## Configuración necesaria
-- Definir `OPENAI_API_KEY` y `OPENAI_MODEL` en el entorno privado del servidor.
+- Modelo recomendado para asistencia operacional y desarrollo: `gpt-6.3-astra` mediante OpenAI Responses API.
+- Configurar `OPENAI_MODEL=gpt-6.3-astra` y `OPENAI_API_KEY` únicamente en el entorno privado del servidor; nunca en React, Flutter, APK ni repositorio.
+- `OPENAI_MODEL` continúa siendo obligatorio y explícito: no se agrega un fallback silencioso que pueda activar consumo de API sin decisión del operador.
 - La API no llama al proveedor si falta cualquiera de esas variables.
+- Antes de habilitar datos operacionales reales, verificar acceso del proyecto API al modelo, presupuesto/límites de consumo y aprobación institucional del proveedor y tratamiento de datos.
 - La institución debe aprobar proveedor, tratamiento de datos, retención, contrato y controles de seguridad antes de usar datos operacionales reales.
 
 ## Límites

@@ -1089,3 +1089,10 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - La nueva prueba del navegador usa un ciudadano ficticio y el token de prueba limitado del archivo `tests/server_firebase_verifier_preload.js`; el preloader se aplica solo al proceso backend de Playwright.
 - Debe confirmarse CI antes de declarar operativa la recepción SOS, el marcador Leaflet o la transición de estado desde el navegador.
 - El test de autenticación anterior `52831341433` pasó, pero no cubría recepción de emergencias ni mapa.
+
+## S.O.S-PY AI — activación de Astra (2027-01-01)
+- La ruta de asistencia usa OpenAI Responses API y el modelo explícito `OPENAI_MODEL`; se añadió contrato aislado con `store: false` y salida JSON Schema estricta.
+- Prueba de contrato local PASS. CI pendiente.
+- **Bloqueo externo no resuelto:** no existe `OPENAI_API_KEY` configurada/verificada en el entorno institucional. Tampoco está confirmado por una llamada real que el proyecto API tenga acceso al identificador `gpt-6.3-astra`.
+- No inventar el ID del modelo ni afirmar que Astra está conectado. El valor de `OPENAI_MODEL` solo debe ser `gpt-6.3-astra` después de confirmar disponibilidad en el proyecto API. No incluir claves en GitHub ni en el cliente.
+- No transmitir expedientes, coordenadas, identidad ni audio reales hasta que existan credenciales seguras, aprobación institucional, límites de presupuesto/retención y prueba de seguridad. La IA sigue siendo asistiva; la decisión y ejecución operacional permanecen en manos del operador autorizado.
