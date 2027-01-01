@@ -1095,3 +1095,9 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - La configuración anterior solo quitaba `android.builtInKotlin=false`; Flutter 3.50 vuelve a insertar el valor legacy cuando la propiedad falta. La app aún aplicaba `kotlin-android`.
 - Corrección publicada: retirar `id("kotlin-android")` del módulo app, mantener `kotlin.compilerOptions`, fijar `android.builtInKotlin=true` y `android.newDsl=false`.
 - Pendiente CI posterior para confirmar que todos los plugins Android son compatibles con Kotlin integrado. Si aparece un plugin incompatible, se corregirá de forma específica; no se dará por resuelto por documentación solamente.
+
+## Retiro completo de modo demostración — 2027-01-01
+- El modo demo ya no tiene UI, servicio de autenticación local ni ramas de autenticación/sesión en `AuthService`; se eliminaron también los tests y la política de arranque exclusivos de demo.
+- El arranque inicializa Firebase institucional directamente y limpia la preferencia legacy `is_simulation_mode`.
+- CI de PR #17 pendiente. No declarar la app verificada hasta completar analyze, tests, APK y publicación del artefacto.
+- Persisten validaciones externas independientes: estado real de Firebase Auth/Firestore/Cloud Functions, reglas y despliegue de `sendCustomPasswordReset`, endpoint HTTPS aprobado del backend y credenciales/permisos institucionales.
