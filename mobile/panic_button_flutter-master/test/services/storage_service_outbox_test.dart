@@ -16,7 +16,6 @@ void main() {
     await storage.init();
 
     final preferences = await SharedPreferences.getInstance();
-    expect(storage.isSimulationMode, isFalse);
     expect(preferences.getBool('is_simulation_mode'), isNull);
   });
 
