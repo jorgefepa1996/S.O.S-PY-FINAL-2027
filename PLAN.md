@@ -1651,3 +1651,11 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Run `53193714379`: pub get, analyze y tests pasaron; build falló en `shared_preferences_android 2.4.21` por KGP.
 - [x] Changelog oficial: `shared_preferences_android 2.4.24` migra a Kotlin integrado y Flutter 3.44/Dart 3.12; fijado override mínimo `^2.4.24`.
 - [ ] CI nuevo y APK.
+
+## Ciudadano — build Android y lockfile reproducible (2027-01-01)
+- [x] Run `53195883885` SUCCESS: `flutter pub get`, analyze, tests, APK debug build y publicación de artifact.
+- [x] Generado APK debug válido; ZIP artifact `sos-py-ciudadana-debug-4bdbb0044f16fe842cd2a785523735775bdedfad`.
+- [x] Lockfile resuelto por CI y comprometido en `94b2c2e70caca4620f01e827896b76bdf6b1fd5f`; versiones confirmadas: camera 0.12.2, CameraX 0.7.6+5, contacts 2.6.4, record 7.2.0, sensors 7.1.1, shared_preferences_android 2.5.5, vibration 3.3.0, home_widget 0.9.4, package_info_plus 10.2.2.
+- [x] Retirado el job temporal de escritura; workflow vuelve a permisos read-only y ejecuta `flutter pub get --enforce-lockfile`.
+- [ ] Validar una última ejecución CI con el lockfile ya comprometido.
+- [ ] Probar instalación/flujo SOS en dispositivo Android físico con Firebase y backend institucional autorizados.
