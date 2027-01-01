@@ -1156,3 +1156,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Si falla, inspeccionar logs y corregir únicamente el primer defecto reproducible.
 - [ ] Añadir validación de resolución/cancelación y consistencia del estado persistido después de la transición `attending`.
 - [ ] Ejecutar recorrido integrado de las interfaces ciudadana, Dashboard y policial; no confundirlo con el E2E de backend/socket ya aprobado.
+
+
+## Integración final del bundle Claude — 2026-12-31
+- [ ] Incorporar el delta local del bundle `41c75fbed14f4b18b55b70668376dc5cd31d0ae9` respecto de `integration/orionpy-unified-import`: 131 archivos, 10.244 inserciones y 2.924 eliminaciones.
+- [ ] Ejecutar validaciones completas sobre el árbol ya integrado antes de fusionar a `main`.
+- El delta no está en GitHub: el bundle está disponible en el entorno de trabajo de esta sesión, pero el entorno no puede resolver `github.com` para hacer push y la integración GitHub disponible no expone carga binaria masiva del bundle. No simular integración ni fusionar un subconjunto como si fuera el bundle completo.
+- [ ] Reanudar en cuanto el bundle pueda transferirse al repositorio/runner de Actions sin alterar los archivos existentes.
