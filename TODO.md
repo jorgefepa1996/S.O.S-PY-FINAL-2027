@@ -1229,3 +1229,11 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 ## Android ciudadano — shared_preferences_android
 - [x] Forzar `shared_preferences_android >=2.4.24` para compatibilidad AGP 9.
 - [ ] Validar resolución y APK.
+
+## Ciudadano — cierre de toolchain y build
+- [x] Analyze y pruebas Flutter verdes.
+- [x] Build APK debug y publicación de artifact verdes.
+- [x] Commit de `pubspec.lock` reproducible.
+- [x] Workflow read-only con `flutter pub get --enforce-lockfile` restaurado.
+- [ ] Confirmar CI final con lockfile fijado.
+- [ ] Validar dispositivo físico y servicios institucionales reales.
