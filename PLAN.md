@@ -1588,3 +1588,10 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Se amplió el test Playwright para emitir un SOS con identidad ciudadana sintética, comprobar ACK, recepción en el Dashboard, marcador Leaflet y transición a `attending`.
 - [x] El backend del entorno Playwright carga el verificador Firebase exclusivamente de pruebas mediante `server_firebase_verifier_preload.js`; no se incorpora al arranque de producción.
 - [ ] Ejecutar y revisar CI de la nueva prueba antes de declarar recepción/mapa/estado verificados.
+
+## Diagnóstico Gradle Android — 2027-01-01
+- [x] Run `53076924029`: `pub get`, `flutter analyze` y `flutter test` SUCCESS; build APK FAILURE en `android/build.gradle.kts:45`.
+- [x] Error observado: `ApplicationDefaultConfig ... ApplicationExtension.getDefaultConfig()`; el log sin stacktrace no identifica el origen binario.
+- [x] Se añade `--stacktrace` al comando de build CI para capturar la causa exacta sin cambiar versiones ni código Android a ciegas.
+- [ ] Revisar el siguiente run y corregir únicamente la incompatibilidad confirmada; exigir build APK y artifact SUCCESS.
+
