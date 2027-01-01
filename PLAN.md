@@ -1572,3 +1572,12 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Migrado `android/app/build.gradle.kts`: retirado `kotlin-android`, conservado `kotlin.compilerOptions`.
 - [x] Configurado `android.builtInKotlin=true` y `android.newDsl=false` para mantener compatibilidad del build raíz con `BaseExtension`.
 - [ ] Ejecutar CI nuevo y confirmar compilación APK y artefacto; no marcar como resuelto antes del resultado terminal.
+
+## Ciudadano — retiro completo del modo demostración (2027-01-01)
+- [x] Eliminado el selector demo/institucional del login.
+- [x] Eliminado el servicio de autenticación local demo y sus pruebas.
+- [x] Eliminadas las ramas demo de login, registro, sesión, biometría y logout en `AuthService`.
+- [x] Arranque ciudadano inicializa Firebase y servicios institucionales directamente; eliminado el selector de política de arranque demo.
+- [x] Eliminada la API de modo simulación de `StorageService`; se purga la preferencia legacy al iniciar.
+- [x] Registro ciudadano sin banner demo; recuperación de contraseña usa el flujo institucional.
+- [ ] CI Flutter sobre PR #17: analyze, tests, APK y artifact pendientes de resultado terminal.
