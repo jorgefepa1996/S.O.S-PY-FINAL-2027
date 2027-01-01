@@ -9,3 +9,8 @@
 - [x] Identificar el fallo exacto de compilación del plugin `cloud_functions` en `GeneratedPluginRegistrant.java`.
 - [x] Habilitar Kotlin integrado y nueva DSL de AGP 9 eliminando los flags de desactivación heredados.
 - [ ] Confirmar build APK y publicación de artefacto en CI.
+
+## Ciudadano Android — migración AGP 9 / Kotlin integrado
+- [x] Identificado que Flutter 3.50 reinyecta modo Kotlin legacy si `android.builtInKotlin` no está definido.
+- [x] Retirado el plugin KGP del módulo de aplicación y habilitado Kotlin integrado.
+- [ ] Confirmar CI: analyze, tests, APK y upload artifact.
