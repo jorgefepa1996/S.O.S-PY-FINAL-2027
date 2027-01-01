@@ -1107,6 +1107,11 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - `device_info_plus 13.2.0` migró a Kotlin integrado y `13.3.0` conserva soporte; actualizado el proyecto a `device_info_plus: ^13.3.0`.
 - Pendiente CI posterior. El workflow genera y publica `pubspec.lock` actualizado como artifact; aún debe fijarse el lockfile resultante en el repositorio.
 
+## Resolución de dependencias — vibration/device_info_plus (2027-01-01)
+- Run `53190080690`: `flutter pub get` falló porque `vibration 2.0.1` requería `device_info_plus >=9.0.2 <12.0.0`; el pin 13.3.0 no podía resolverse.
+- La versión `vibration 3.3.0` elimina la dependencia transitoria de `device_info_plus` y es compatible con Flutter 3.50/Dart 3.12.
+- Actualizado `vibration: ^3.3.0` y retirado `device_info_plus: ^13.3.0` directo. Pendiente CI posterior.
+
 ## Retiro completo de modo demostración — 2027-01-01
 - El modo demo ya no tiene UI, servicio de autenticación local ni ramas de autenticación/sesión en `AuthService`; se eliminaron también los tests y la política de arranque exclusivos de demo.
 - El arranque inicializa Firebase institucional directamente y limpia la preferencia legacy `is_simulation_mode`.
