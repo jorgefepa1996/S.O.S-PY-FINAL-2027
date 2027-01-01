@@ -76,7 +76,6 @@ class _ContactsScreenState extends State<ContactsScreen> {
           });
           _saveContacts();
         }
-      }
     } else {
       GlassToast.show(
         context,
