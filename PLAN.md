@@ -1646,3 +1646,8 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Run `53193114494`: pub get, analyze y tests pasaron; build falló en `sensors_plus 7.0.0` por aplicar `kotlin-android` bajo AGP 9.
 - [x] Changelog oficial: `sensors_plus 7.1.0` incorpora soporte built-in Kotlin; actualizado a `^7.1.1`.
 - [ ] CI nuevo y APK.
+
+## Android ciudadano — shared_preferences_android AGP 9 (2027-01-01)
+- [x] Run `53193714379`: pub get, analyze y tests pasaron; build falló en `shared_preferences_android 2.4.21` por KGP.
+- [x] Changelog oficial: `shared_preferences_android 2.4.24` migra a Kotlin integrado y Flutter 3.44/Dart 3.12; fijado override mínimo `^2.4.24`.
+- [ ] CI nuevo y APK.
