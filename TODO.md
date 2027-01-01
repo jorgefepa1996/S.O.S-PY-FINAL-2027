@@ -1203,3 +1203,7 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 ## Contactos — API flutter_contacts
 - [x] Adaptar `showPicker()` a su retorno `Contact?` en la versión 2.6.4.
 - [ ] Confirmar CI completo y build APK.
+
+## Contactos — validación final del picker
+- [x] Corregir llaves/ramas duplicadas tras migrar `showPicker()` a `Contact?`.
+- [ ] Repetir CI completo.
