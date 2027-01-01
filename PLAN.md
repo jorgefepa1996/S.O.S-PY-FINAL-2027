@@ -1635,3 +1635,9 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Run `53191876737`: pub get, analyze y tests pasaron; build falló en `package_info_plus 9.0.0` por aplicación de `kotlin-android` incompatible con AGP 9.
 - [x] Changelog oficial confirma soporte built-in Kotlin desde 10.2.0 y ajuste de KGP en 10.2.2; añadida dependencia directa `package_info_plus: ^10.2.2` para evitar resolver 9.0.0.
 - [ ] CI nuevo y APK.
+
+## Android ciudadano — migración record (2027-01-01)
+- [x] Run `53192373026`: pub get, analyze y tests pasaron; build falló en `record_android 1.5.2` por aplicación de KGP incompatible con AGP 9.
+- [x] El mantenedor confirma que `record_android 2.1.2+` migró a Kotlin integrado; actualizado `record` a `^7.2.0`.
+- [x] Verificado en código: la app detiene evidencia al pasar a segundo plano (`app_backgrounded`), por lo que la eliminación del servicio de grabación en background en record 7 no cambia el comportamiento previsto.
+- [ ] Validar API, pruebas y APK en CI.
