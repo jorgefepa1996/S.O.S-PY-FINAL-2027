@@ -1127,3 +1127,8 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - Run `53190263657`: `pub get`, analyze y tests concluyeron en los pasos visibles, pero el gate omitió APK por warnings `dead_code`/`dead_null_aware_expression` en tres usos de `Vibration.hasVibrator() ?? false`.
 - Corregidos los tres usos en `background_service.dart` y `home_controller.dart` para comprobar directamente el bool no nullable.
 - Pendiente CI posterior para confirmar el gate completo y build APK.
+
+## Build Android — flutter_contacts (2027-01-01)
+- Run `53190437839`: `flutter analyze` y `flutter test` pasaron; APK falló en `flutter_contacts-2.0.0` por aplicación de `kotlin-android` bajo AGP 9.
+- El maintainer indica que `2.2.0` migró a Kotlin integrado; actualizado el proyecto a `^2.6.4`, compatible con Flutter >=3.44/Dart ^3.12.
+- Pendiente CI posterior para validar resolución, APIs y build.
