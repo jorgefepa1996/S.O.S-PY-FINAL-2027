@@ -1161,3 +1161,10 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Identificado que Flutter 3.50 reinyecta modo Kotlin legacy si `android.builtInKotlin` no está definido.
 - [x] Retirado el plugin KGP del módulo de aplicación y habilitado Kotlin integrado.
 - [ ] Confirmar CI: analyze, tests, APK y upload artifact.
+
+## Ciudadano — modo institucional exclusivo
+- [x] Retirar UI, servicio local demo y ramas demo de autenticación.
+- [x] Forzar Firebase Auth/Firestore y servicios reales desde el arranque.
+- [x] Borrar preferencia de simulación heredada y cubrir migración con test.
+- [ ] Confirmar CI completo de PR #17 y corregir cualquier fallo.
+- [ ] Validar Auth/Firestore/Cloud Functions reales y el endpoint backend autorizado.
