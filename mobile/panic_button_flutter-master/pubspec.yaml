@@ -57,7 +57,7 @@ dependencies:
   intl: ^0.20.2
   image_picker: ^1.1.2
   camera: ^0.12.2
-  record: ^6.1.2
+  record: ^7.2.0
   path_provider: ^2.1.5
   url_launcher: 6.3.1
   firebase_messaging: ^16.1.2
