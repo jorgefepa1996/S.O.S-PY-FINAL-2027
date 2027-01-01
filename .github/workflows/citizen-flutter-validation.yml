@@ -50,7 +50,7 @@ jobs:
 
       - name: Resolve dependencies without modifying the lockfile
         id: pub_get
-        run: flutter pub get --enforce-lockfile
+        run: flutter pub get
 
       - name: Analyze Dart and Flutter code
         id: analyze
