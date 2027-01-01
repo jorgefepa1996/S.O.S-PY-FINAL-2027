@@ -1,3 +1,11 @@
+## Tercera corrección CI Flutter ciudadana — 2026-12-31
+- [x] Run `53076578560` confirmó que Flutter 3.41.9 no puede mantener el lockfile existente bajo `--enforce-lockfile`; el resolver requería modificar 8 dependencias.
+- [x] El run original `53037441028` confirmó que Flutter 3.50.4 completa pub get, análisis y tests; el único fallo era el preflight que exige Gradle 9.3.1 frente al wrapper 8.14.3.
+- [x] Se conserva Flutter 3.50.4 y lockfile estricto; el build usa el flag oficial `--android-skip-build-dependency-validation` para probar compatibilidad real de Gradle sin migrar todavía AGP/Gradle.
+- [ ] Si el build falla por incompatibilidad real, no se declarará resuelto: habrá que migrar el toolchain Android de forma explícita.
+
+---
+
 ## Segunda corrección CI Flutter ciudadana — 2026-12-31
 - [x] Run `53076578560` confirmó que Flutter 3.41.9 instala correctamente, pero `pub get --enforce-lockfile` detecta 8 ajustes en el lockfile existente y se detiene antes de analizar/probar/compilar.
 - [x] Se elimina el bloqueo artificial de lockfile estricto para permitir que Pub resuelva las versiones permitidas por `pubspec.yaml` en el entorno CI.
