@@ -1,4 +1,11 @@
 # Integración de Claude y seguridad CI — 2026-12-31
+
+## S.O.S-PY AI — selección del modelo de asistencia (2027-01-01)
+- [x] Verificar la ruta existente: `POST /api/ai/assist` ya utiliza OpenAI Responses API y toma el modelo de `OPENAI_MODEL`; la clave se lee solo del entorno del servidor.
+- [x] Documentar `gpt-6.3-astra` como modelo recomendado para esta integración, manteniendo `OPENAI_MODEL` explícito y sin fallback silencioso.
+- [ ] Bloqueo real: no hay `OPENAI_API_KEY` configurada ni llamada real verificada; confirmar acceso del proyecto API a `gpt-6.3-astra`, presupuesto y aprobación institucional antes de activar el proveedor con datos operacionales.
+- [ ] Próxima tarea: preparar prueba de contrato de la integración Responses API con proveedor simulado, sin credenciales ni tráfico externo.
+
 - [x] PR #11 fusionado en `main`; commit `9dcf322f7071393ceaf665af9d2e1188cf376f71`.
 - [x] Workflow ciudadano de solo lectura ejecutado en GitHub Actions: run `53036345579`, analyze/tests SUCCESS.
 - [x] Se conserva el control de solo lectura al incorporar validación de build Android y artefacto.
