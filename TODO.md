@@ -1156,3 +1156,11 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Si falla, inspeccionar logs y corregir únicamente el primer defecto reproducible.
 - [ ] Añadir validación de resolución/cancelación y consistencia del estado persistido después de la transición `attending`.
 - [ ] Ejecutar recorrido integrado de las interfaces ciudadana, Dashboard y policial; no confundirlo con el E2E de backend/socket ya aprobado.
+
+## Ciudadano — autenticación institucional exclusiva (2027-01-01)
+- [x] Eliminar acceso UI al modo demostración.
+- [x] Limpiar el flag demo heredado al iniciar y forzar modo institucional.
+- [x] Retirar el banner demo del registro y habilitar la ruta normal de recuperación.
+- [x] Añadir prueba de migración de preferencia demo.
+- [ ] Validar en CI Flutter: analyze, tests y APK debug.
+- [ ] Auditar las rutas de Firebase Auth/Firestore/Cloud Functions y confirmar despliegue/configuración real.
