@@ -50,7 +50,8 @@
     "test:dashboard-http": "node tests/dashboard_http_dispatch.integration.test.js",
     "test:socket-auth": "node tests/socket_auth.integration.test.js",
     "test:server-socket-e2e": "node tests/server_socket_e2e.integration.test.js",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:ai-contract": "node tests/ai_responses_contract.test.js"
   },
   "eslintConfig": {
     "extends": [
