@@ -1156,3 +1156,9 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Si falla, inspeccionar logs y corregir únicamente el primer defecto reproducible.
 - [ ] Añadir validación de resolución/cancelación y consistencia del estado persistido después de la transición `attending`.
 - [ ] Ejecutar recorrido integrado de las interfaces ciudadana, Dashboard y policial; no confundirlo con el E2E de backend/socket ya aprobado.
+
+
+## Dashboard — confiabilidad de alertas en vivo
+- [x] Corregir duplicación de emergencias por eventos Socket.IO repetidos/reconexiones.
+- [x] Añadir tests unitarios del upsert por ID.
+- [ ] Validar tests y build web en CI; luego continuar con pruebas del flujo operativo ciudadano → operador → unidad policial.
