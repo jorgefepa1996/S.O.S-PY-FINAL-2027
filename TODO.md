@@ -1190,3 +1190,7 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [x] Quitar slide/activación de simulación del onboarding.
 - [x] Retirar respuestas simuladas en disparadores físicos y shake; conservar activación SOS real.
 - [ ] Confirmar CI Flutter completo.
+
+## Flutter — vibración y análisis estático
+- [x] Actualizar checks `Vibration.hasVibrator()` a retorno no nullable.
+- [ ] Confirmar analyze sin warnings, tests y APK en CI.
