@@ -1122,3 +1122,8 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - El onboarding ya no incluye slide de simulación ni cambia preferencias demo; el servicio de fondo ya no transforma disparadores físicos/shake en notificaciones simuladas.
 - La eliminación fue guiada por `flutter analyze` en run `53188658613`, que detectó seis referencias restantes a la API demo en onboarding y background service.
 - Correcciones publicadas en PR #18; falta CI posterior para confirmar que no quedan referencias ni errores.
+
+## Flutter analyze — advertencias tras vibration 3.3.0 (2027-01-01)
+- Run `53190263657`: `pub get`, analyze y tests concluyeron en los pasos visibles, pero el gate omitió APK por warnings `dead_code`/`dead_null_aware_expression` en tres usos de `Vibration.hasVibrator() ?? false`.
+- Corregidos los tres usos en `background_service.dart` y `home_controller.dart` para comprobar directamente el bool no nullable.
+- Pendiente CI posterior para confirmar el gate completo y build APK.
