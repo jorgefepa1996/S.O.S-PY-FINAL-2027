@@ -1605,3 +1605,8 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Eliminados los cambios de estado demo al navegar/cerrar onboarding.
 - [x] Retiradas las ramas de simulación de los disparadores físicos y de sacudida en el servicio de fondo; los triggers siguen el flujo SOS institucional.
 - [ ] CI analyze/tests/build APK pendiente tras estos cambios.
+
+## Flutter — adaptación API vibration 3.3.0 (2027-01-01)
+- [x] Run `53190263657`: pub get, analyze y tests pasaron, pero el build quedó omitido porque `flutter analyze --fatal-warnings` detectó tres expresiones null-aware obsoletas tras actualizar vibration.
+- [x] Actualizados los tres checks `Vibration.hasVibrator()` en background service y home controller para la API no-nullable de vibration 3.3.0.
+- [ ] Ejecutar CI nuevo y confirmar APK.
