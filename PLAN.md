@@ -1572,3 +1572,11 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Se amplió el test Playwright para emitir un SOS con identidad ciudadana sintética, comprobar ACK, recepción en el Dashboard, marcador Leaflet y transición a `attending`.
 - [x] El backend del entorno Playwright carga el verificador Firebase exclusivamente de pruebas mediante `server_firebase_verifier_preload.js`; no se incorpora al arranque de producción.
 - [ ] Ejecutar y revisar CI de la nueva prueba antes de declarar recepción/mapa/estado verificados.
+
+## S.O.S-PY AI — contrato Responses API aislado (2027-01-01)
+- [x] Extraído el contrato JSON Schema estricto de la ruta `POST /api/ai/assist` a `ai_responses_contract.js`; el servidor usa ahora el constructor probado sin alterar las políticas de autorización, contexto, auditoría ni revisión humana.
+- [x] `store: false` permanece obligatorio; el modelo sigue siendo configuración explícita `OPENAI_MODEL`, sin fallback silencioso.
+- [x] Añadido test Node para modelo configurado, contexto operacional, salida estructurada estricta, almacenamiento desactivado y entradas inválidas. Validación local: `node tests/ai_responses_contract.test.js` PASS.
+- [x] Añadida ejecución del test al workflow `Dashboard web validation`.
+- [ ] CI de esta rama/PR pendiente. No declarar la integración validada hasta pasar el workflow.
+- [ ] Prueba real pendiente: requiere `OPENAI_API_KEY`, confirmar que el proyecto API permite `gpt-6.3-astra`, presupuesto y aprobación institucional. No se envían datos operacionales hasta entonces.
