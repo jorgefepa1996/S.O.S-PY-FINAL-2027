@@ -1152,3 +1152,9 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - Run `53191876737`: analyze/tests pasaron; build falló en `package_info_plus-9.0.0` por aplicación de KGP bajo AGP 9.
 - Actualizado a `package_info_plus: ^10.2.2`, cuya versión 10.2.0 migró a Kotlin integrado y 10.2.2 contiene ajuste adicional para la selección KGP.
 - Pendiente CI posterior.
+
+## Build Android — record (2027-01-01)
+- Run `53192373026`: `flutter analyze` y `flutter test` pasaron; APK falló en `record_android-1.5.2` por KGP bajo AGP 9.
+- `record_android 2.1.2+` migró a built-in Kotlin; actualizado `record` a `^7.2.0`.
+- El cambio mayor elimina el servicio interno de grabación en background. El flujo actual detiene la evidencia al detectar `AppLifecycleState.paused` con razón `app_backgrounded`; verificar esta conducta en dispositivo real antes de producción.
+- Pendiente CI y validación física de captura de audio.
