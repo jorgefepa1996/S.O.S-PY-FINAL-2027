@@ -1101,3 +1101,8 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - El plugin CameraX `0.7.2+1` migra a built-in Kotlin; `camera 0.12.2` declara `camera_android_camerax ^0.7.6` y exige Dart ^3.12/Flutter >=3.44, compatibles con Flutter CI 3.50.4.
 - Cambio aplicado: `camera: ^0.12.2`; workflow resuelve dependencias sin imponer lockfile viejo y publica el nuevo `pubspec.lock` como artefacto.
 - Pendiente CI: comprobar compatibilidad de APIs Dart, resolver cualquier siguiente plugin AGP9 incompatible, confirmar APK y revisar el lockfile antes de incorporarlo.
+
+## Build Android — device_info_plus (2027-01-01)
+- Run `53189369701`: `flutter analyze` y `flutter test` pasaron; el APK falló en `device_info_plus-11.5.0` por aplicación del plugin `kotlin-android` bajo AGP 9 con built-in Kotlin.
+- `device_info_plus 13.2.0` migró a Kotlin integrado y `13.3.0` conserva soporte; actualizado el proyecto a `device_info_plus: ^13.3.0`.
+- Pendiente CI posterior. El workflow genera y publica `pubspec.lock` actualizado como artifact; aún debe fijarse el lockfile resultante en el repositorio.
