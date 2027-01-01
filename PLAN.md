@@ -1579,6 +1579,12 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Actualizado `camera` a `^0.12.2`; CI ahora ejecuta `flutter pub get` y publica `pubspec.lock` como artefacto para revisión.
 - [ ] Validar resolución lockfile, analyze, tests, APK y artefacto en CI nuevo.
 
+## Android ciudadano — migración device_info_plus (2027-01-01)
+- [x] Run `53189369701`: pub get, analyze y tests SUCCESS; APK build falló al evaluar `device_info_plus 11.5.0`, que aplica `kotlin-android` incompatible con AGP 9 built-in Kotlin.
+- [x] Confirmado en changelog oficial que `device_info_plus 13.2.0` migró a Kotlin integrado y `13.3.0` conserva soporte con built-in Kotlin activo.
+- [x] Fijada dependencia directa `device_info_plus: ^13.3.0` para evitar resolver la versión transitive 11.5.0.
+- [ ] Ejecutar CI nuevo y continuar resolviendo plugins incompatibles que aparezcan hasta obtener APK.
+
 ## Ciudadano — retiro completo del modo demostración (2027-01-01)
 - [x] Eliminado el selector demo/institucional del login.
 - [x] Eliminado el servicio de autenticación local demo y sus pruebas.
