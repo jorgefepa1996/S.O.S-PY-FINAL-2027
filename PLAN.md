@@ -1595,3 +1595,8 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Se añade `--stacktrace` al comando de build CI para capturar la causa exacta sin cambiar versiones ni código Android a ciegas.
 - [ ] Revisar el siguiente run y corregir únicamente la incompatibilidad confirmada; exigir build APK y artifact SUCCESS.
 
+## Corrección del diagnóstico CI — 2027-01-01
+- [x] Run `53183191887`: `pub get`, analyze y 41 tests SUCCESS; build no llegó a Gradle porque Flutter rechazó `--stacktrace` como opción propia (exit 64). Este fallo fue introducido por la instrumentación diagnóstica, no es un fallo de Android.
+- [x] Corregido el workflow: eliminado `--stacktrace` del CLI Flutter y configurado `GRADLE_OPTS=-Dorg.gradle.logging.stacktrace=all` para pasar la opción JVM a Gradle.
+- [ ] Revisar el siguiente run; obtener causa Gradle real si vuelve a fallar y conseguir APK + artifact SUCCESS.
+
