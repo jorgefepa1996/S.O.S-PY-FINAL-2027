@@ -124,16 +124,6 @@ Future<void> _initializeAsyncWork(ServiceInstance service) async {
         }
         await storage.setLastShakeTrigger(now);
 
-        if (storage.isSimulationMode) {
-          print('🧪 [BG] Gatillo de SIMULACIÓN detectado (Shake)');
-          await notifications.showNotification(
-            id: 777,
-            title: "Simulación exitosa",
-            body: "Prueba de conexión correcta",
-          );
-          return;
-        }
-
         final emergencyId = storage.activeEmergencyId;
         if (emergencyId == null) {
           print('🚨 [BG] Sacudida detectada. Iniciando pánico...');
@@ -234,16 +224,6 @@ Future<void> _initializeAsyncWork(ServiceInstance service) async {
           try {
             final trigger = await storage.consumePendingPhysicalTrigger();
             if (trigger == null) return;
-
-            if (storage.isSimulationMode) {
-              print('🧪 [BG] Gatillo de SIMULACIÓN detectado ($trigger)');
-              await notifications.showNotification(
-                id: 777,
-                title: 'Simulación exitosa',
-                body: 'Prueba de conexión correcta',
-              );
-              return;
-            }
 
             final emergencyId = storage.activeEmergencyId;
             if (emergencyId == null) {
@@ -397,7 +377,7 @@ Future<void> _handleBackgroundPanic(
         'deliveryConfirmed': serverConfirmed,
       });
       if (serverConfirmed) {
-        if (await Vibration.hasVibrator() ?? false) {
+        if (await Vibration.hasVibrator()) {
           await Vibration.vibrate(duration: 120);
         }
       } else {

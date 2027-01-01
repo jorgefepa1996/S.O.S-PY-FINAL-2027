@@ -6,7 +6,6 @@ import '../theme.dart';
 import '../widgets/command_center_background.dart';
 import '../widgets/glass_toast.dart';
 import '../services/auth_service.dart';
-import '../services/storage_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -31,7 +30,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _isLoading = false;
   bool _obscurePass = true;
   final _auth = AuthService();
-  final _storage = StorageService();
 
   @override
   void dispose() {
@@ -49,13 +47,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _pickContact() async {
     try {
       if (await Permission.contacts.request().isGranted) {
-        final contactId = await FlutterContacts.native.showPicker();
-        if (contactId != null) {
-          final contact = await FlutterContacts.get(
-            contactId,
-            properties: ContactProperties.allProperties,
-          );
-          if (contact != null) {
+        final contact = await FlutterContacts.native.showPicker(
+          properties: ContactProperties.allProperties,
+        );
+        if (contact != null) {
             setState(() {
               _emergencyNameController.text = contact.displayName ?? '';
               _emergencyPhoneController.text = contact.phones.isNotEmpty
@@ -70,7 +65,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
               );
             }
           }
-        }
       } else {
         if (mounted) {
           GlassToast.show(
@@ -193,25 +187,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    if (_storage.isSimulationMode)
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.amber.withValues(alpha: 0.10),
-                          border: Border.all(color: Colors.amberAccent),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Text(
-                          'MODO DEMOSTRACIÓN ACTIVO · Registra una identidad ficticia. No se consulta ni valida contra bases oficiales.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.amberAccent,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
                     const SizedBox(height: 24),
 
                     // Datos Personales

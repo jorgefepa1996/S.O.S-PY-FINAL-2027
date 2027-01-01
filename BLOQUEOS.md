@@ -1089,3 +1089,89 @@ La ejecución `52798823157` permanecía en `Build Dashboard frontend` más de do
 - La nueva prueba del navegador usa un ciudadano ficticio y el token de prueba limitado del archivo `tests/server_firebase_verifier_preload.js`; el preloader se aplica solo al proceso backend de Playwright.
 - Debe confirmarse CI antes de declarar operativa la recepción SOS, el marcador Leaflet o la transición de estado desde el navegador.
 - El test de autenticación anterior `52831341433` pasó, pero no cubría recepción de emergencias ni mapa.
+
+## Build Android ciudadano — diagnóstico actualizado 2027-01-01
+- Run `53187212280`: análisis y tests pasaron; build falló porque `GeneratedPluginRegistrant.java` no encontraba `FlutterFirebaseFunctionsPlugin`.
+- La configuración anterior solo quitaba `android.builtInKotlin=false`; Flutter 3.50 vuelve a insertar el valor legacy cuando la propiedad falta. La app aún aplicaba `kotlin-android`.
+- Corrección publicada: retirar `id("kotlin-android")` del módulo app, mantener `kotlin.compilerOptions`, fijar `android.builtInKotlin=true` y `android.newDsl=false`.
+- Pendiente CI posterior para confirmar que todos los plugins Android son compatibles con Kotlin integrado. Si aparece un plugin incompatible, se corregirá de forma específica; no se dará por resuelto por documentación solamente.
+
+## Build Android — CameraX incompatible (2027-01-01)
+- Run `53188197141`: `flutter analyze` y `flutter test` pasaron; el build falló en `camera_android_camerax-0.6.30` porque aplica `kotlin-android`, rechazado por AGP 9 con Kotlin integrado.
+- El plugin CameraX `0.7.2+1` migra a built-in Kotlin; `camera 0.12.2` declara `camera_android_camerax ^0.7.6` y exige Dart ^3.12/Flutter >=3.44, compatibles con Flutter CI 3.50.4.
+- Cambio aplicado: `camera: ^0.12.2`; workflow resuelve dependencias sin imponer lockfile viejo y publica el nuevo `pubspec.lock` como artefacto.
+- Pendiente CI: comprobar compatibilidad de APIs Dart, resolver cualquier siguiente plugin AGP9 incompatible, confirmar APK y revisar el lockfile antes de incorporarlo.
+
+## Build Android — device_info_plus (2027-01-01)
+- Run `53189369701`: `flutter analyze` y `flutter test` pasaron; el APK falló en `device_info_plus-11.5.0` por aplicación del plugin `kotlin-android` bajo AGP 9 con built-in Kotlin.
+- `device_info_plus 13.2.0` migró a Kotlin integrado y `13.3.0` conserva soporte; actualizado el proyecto a `device_info_plus: ^13.3.0`.
+- Pendiente CI posterior. El workflow genera y publica `pubspec.lock` actualizado como artifact; aún debe fijarse el lockfile resultante en el repositorio.
+
+## Resolución de dependencias — vibration/device_info_plus (2027-01-01)
+- Run `53190080690`: `flutter pub get` falló porque `vibration 2.0.1` requería `device_info_plus >=9.0.2 <12.0.0`; el pin 13.3.0 no podía resolverse.
+- La versión `vibration 3.3.0` elimina la dependencia transitoria de `device_info_plus` y es compatible con Flutter 3.50/Dart 3.12.
+- Actualizado `vibration: ^3.3.0` y retirado `device_info_plus: ^13.3.0` directo. Pendiente CI posterior.
+
+## Retiro completo de modo demostración — 2027-01-01
+- El modo demo ya no tiene UI, servicio de autenticación local ni ramas de autenticación/sesión en `AuthService`; se eliminaron también los tests y la política de arranque exclusivos de demo.
+- El arranque inicializa Firebase institucional directamente y limpia la preferencia legacy `is_simulation_mode`.
+- CI de PR #17 pendiente. No declarar la app verificada hasta completar analyze, tests, APK y publicación del artefacto.
+- Persisten validaciones externas independientes: estado real de Firebase Auth/Firestore/Cloud Functions, reglas y despliegue de `sendCustomPasswordReset`, endpoint HTTPS aprobado del backend y credenciales/permisos institucionales.
+
+## Onboarding y triggers — actualización 2027-01-01
+- El onboarding ya no incluye slide de simulación ni cambia preferencias demo; el servicio de fondo ya no transforma disparadores físicos/shake en notificaciones simuladas.
+- La eliminación fue guiada por `flutter analyze` en run `53188658613`, que detectó seis referencias restantes a la API demo en onboarding y background service.
+- Correcciones publicadas en PR #18; falta CI posterior para confirmar que no quedan referencias ni errores.
+
+## Flutter analyze — advertencias tras vibration 3.3.0 (2027-01-01)
+- Run `53190263657`: `pub get`, analyze y tests concluyeron en los pasos visibles, pero el gate omitió APK por warnings `dead_code`/`dead_null_aware_expression` en tres usos de `Vibration.hasVibrator() ?? false`.
+- Corregidos los tres usos en `background_service.dart` y `home_controller.dart` para comprobar directamente el bool no nullable.
+- Pendiente CI posterior para confirmar el gate completo y build APK.
+
+## Build Android — flutter_contacts (2027-01-01)
+- Run `53190437839`: `flutter analyze` y `flutter test` pasaron; APK falló en `flutter_contacts-2.0.0` por aplicación de `kotlin-android` bajo AGP 9.
+- El maintainer indica que `2.2.0` migró a Kotlin integrado; actualizado el proyecto a `^2.6.4`, compatible con Flutter >=3.44/Dart ^3.12.
+- Pendiente CI posterior para validar resolución, APIs y build.
+
+## API de contactos — actualización flutter_contacts (2027-01-01)
+- Run `53190874766`: dependencia resolvió; analyze reportó dos errores porque `FlutterContacts.native.showPicker()` ahora retorna `Contact?`, mientras el código antiguo lo trataba como ID y lo pasaba a `FlutterContacts.get(String)`.
+- Corregidos `contacts_screen.dart` y `register_screen.dart`: solicitar propiedades en `showPicker()` y consumir el contacto retornado.
+- Pendiente CI posterior.
+
+## Contact picker — corrección de sintaxis (2027-01-01)
+- Run `53191077042`: analyze detectó errores estructurales tras migrar a `showPicker()` que devuelve `Contact?`; quedó un cierre de bloque extra en cada pantalla.
+- Eliminados los cierres duplicados en `contacts_screen.dart` y `register_screen.dart`.
+- Pendiente CI nuevo.
+
+## Build Android — home_widget (2027-01-01)
+- Run `53191267763`: `flutter analyze` y `flutter test` pasaron; APK falló en `home_widget-0.7.0+1` por aplicación de `kotlin-android` bajo AGP 9.
+- El changelog de home_widget indica soporte AGP 9.x desde `0.9.2`; actualizado a `^0.9.4` para evitar el cambio mayor 0.10/0.11.
+- Pendiente CI posterior.
+
+## Build Android — package_info_plus (2027-01-01)
+- Run `53191876737`: analyze/tests pasaron; build falló en `package_info_plus-9.0.0` por aplicación de KGP bajo AGP 9.
+- Actualizado a `package_info_plus: ^10.2.2`, cuya versión 10.2.0 migró a Kotlin integrado y 10.2.2 contiene ajuste adicional para la selección KGP.
+- Pendiente CI posterior.
+
+## Build Android — record (2027-01-01)
+- Run `53192373026`: `flutter analyze` y `flutter test` pasaron; APK falló en `record_android-1.5.2` por KGP bajo AGP 9.
+- `record_android 2.1.2+` migró a built-in Kotlin; actualizado `record` a `^7.2.0`.
+- El cambio mayor elimina el servicio interno de grabación en background. El flujo actual detiene la evidencia al detectar `AppLifecycleState.paused` con razón `app_backgrounded`; verificar esta conducta en dispositivo real antes de producción.
+- Pendiente CI y validación física de captura de audio.
+
+## Build Android — sensors_plus (2027-01-01)
+- Run `53193114494`: analyze/tests pasaron; build falló en `sensors_plus-7.0.0` por aplicación de KGP.
+- `sensors_plus 7.1.0` incorporó soporte built-in Kotlin; actualizado a `^7.1.1`.
+- Pendiente CI posterior.
+
+## Build Android — shared_preferences_android (2027-01-01)
+- Run `53193714379`: analyze/tests pasaron; build falló en `shared_preferences_android-2.4.21` por aplicación de KGP.
+- La versión 2.4.24 migró a Kotlin integrado; añadido `dependency_overrides` mínimo `shared_preferences_android: ^2.4.24`.
+- Pendiente CI posterior.
+
+## Estado de build ciudadano — 2027-01-01
+- Run `53195883885` pasó completamente: dependencias, analyze, tests, APK debug y publicación del artefacto.
+- El lockfile se guardó en commit `94b2c2e70caca4620f01e827896b76bdf6b1fd5f`; se verificaron las versiones compatibles con AGP 9.
+- Se eliminó el job temporal que escribía el lockfile; el workflow vuelve a ser read-only y exige `flutter pub get --enforce-lockfile`.
+- Pendiente un run final con lockfile fijado. La compilación debug no equivale a validación de release ni prueba en dispositivo.
+- La autenticación Firebase, Firestore, Cloud Functions, endpoint HTTPS del backend y acceso a instituciones reales deben probarse con credenciales y entorno autorizados; no se simulan ni se declaran operativos sin evidencia.

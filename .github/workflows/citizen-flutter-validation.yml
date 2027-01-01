@@ -48,9 +48,19 @@ jobs:
           flutter --version
           dart --version
 
-      - name: Resolve dependencies without modifying the lockfile
+      - name: Resolve dependencies and refresh the lockfile
         id: pub_get
         run: flutter pub get --enforce-lockfile
+
+      - name: Publish resolved dependency lockfile
+        id: lock_artifact
+        if: steps.pub_get.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sos-py-ciudadana-lock-${{ github.sha }}
+          path: mobile/panic_button_flutter-master/pubspec.lock
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Analyze Dart and Flutter code
         id: analyze
@@ -67,6 +77,8 @@ jobs:
         id: android_build
         if: always() && steps.pub_get.outcome == 'success' && steps.analyze.outcome == 'success' && steps.tests.outcome == 'success'
         continue-on-error: true
+        env:
+          GRADLE_OPTS: -Dorg.gradle.logging.stacktrace=all
         run: flutter build apk --debug
 
       - name: Publish Android debug APK artifact
@@ -87,14 +99,17 @@ jobs:
           TEST_RESULT: ${{ steps.tests.outcome }}
           ANDROID_BUILD_RESULT: ${{ steps.android_build.outcome }}
           APK_ARTIFACT_RESULT: ${{ steps.apk_artifact.outcome }}
+          LOCK_ARTIFACT_RESULT: ${{ steps.lock_artifact.outcome }}
         run: |
           echo "pub_get=${PUB_GET_RESULT}"
           echo "analyze=${ANALYZE_RESULT}"
           echo "test=${TEST_RESULT}"
           echo "android_build=${ANDROID_BUILD_RESULT}"
           echo "apk_artifact=${APK_ARTIFACT_RESULT}"
+          echo "lock_artifact=${LOCK_ARTIFACT_RESULT}"
           test "${PUB_GET_RESULT}" = "success"
           test "${ANALYZE_RESULT}" = "success"
           test "${TEST_RESULT}" = "success"
           test "${ANDROID_BUILD_RESULT}" = "success"
           test "${APK_ARTIFACT_RESULT}" = "success"
+          test "${LOCK_ARTIFACT_RESULT}" = "success"

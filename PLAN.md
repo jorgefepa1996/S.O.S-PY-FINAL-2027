@@ -1565,3 +1565,97 @@ Iteración Dashboard CI — LiveEmergencyDisplay (2026-12-30): se retiraron refe
 - [x] Se amplió el test Playwright para emitir un SOS con identidad ciudadana sintética, comprobar ACK, recepción en el Dashboard, marcador Leaflet y transición a `attending`.
 - [x] El backend del entorno Playwright carga el verificador Firebase exclusivamente de pruebas mediante `server_firebase_verifier_preload.js`; no se incorpora al arranque de producción.
 - [ ] Ejecutar y revisar CI de la nueva prueba antes de declarar recepción/mapa/estado verificados.
+
+## Toolchain Android — corrección de Kotlin integrado (2027-01-01)
+- [x] Run `53187212280`: `pub get`, `flutter analyze` y `flutter test` SUCCESS; APK build FAILURE en `GeneratedPluginRegistrant.java` por clase FlutterFire Functions no encontrada.
+- [x] Causa: retirar los flags legacy no activa por sí solo Kotlin integrado; Flutter 3.50 reintroduce `android.builtInKotlin=false` cuando falta la propiedad. El módulo app aún aplicaba `kotlin-android`.
+- [x] Migrado `android/app/build.gradle.kts`: retirado `kotlin-android`, conservado `kotlin.compilerOptions`.
+- [x] Configurado `android.builtInKotlin=true` y `android.newDsl=false` para mantener compatibilidad del build raíz con `BaseExtension`.
+- [ ] Ejecutar CI nuevo y confirmar compilación APK y artefacto; no marcar como resuelto antes del resultado terminal.
+
+## Android ciudadano — migración de plugin CameraX (2027-01-01)
+- [x] Run `53188197141`: `pub get`, analyze y tests SUCCESS; build FAILURE al evaluar `camera_android_camerax 0.6.30`, que aplica `kotlin-android` incompatible con AGP 9 built-in Kotlin.
+- [x] Verificado que `camera_android_camerax 0.7.2+1` migra a Kotlin integrado; el paquete `camera 0.12.2` declara dependencia en `camera_android_camerax ^0.7.6` y requiere Flutter >=3.44/Dart ^3.12, compatible con el toolchain CI 3.50.4.
+- [x] Actualizado `camera` a `^0.12.2`; CI ahora ejecuta `flutter pub get` y publica `pubspec.lock` como artefacto para revisión.
+- [ ] Validar resolución lockfile, analyze, tests, APK y artefacto en CI nuevo.
+
+## Android ciudadano — migración device_info_plus (2027-01-01)
+- [x] Run `53189369701`: pub get, analyze y tests SUCCESS; APK build falló al evaluar `device_info_plus 11.5.0`, que aplica `kotlin-android` incompatible con AGP 9 built-in Kotlin.
+- [x] Confirmado en changelog oficial que `device_info_plus 13.2.0` migró a Kotlin integrado y `13.3.0` conserva soporte con built-in Kotlin activo.
+- [x] Fijada dependencia directa `device_info_plus: ^13.3.0` para evitar resolver la versión transitive 11.5.0.
+- [ ] Ejecutar CI nuevo y continuar resolviendo plugins incompatibles que aparezcan hasta obtener APK.
+
+## Android ciudadano — resolución de conflicto vibration/device_info (2027-01-01)
+- [x] Run `53190080690`: la resolución falló porque `vibration 2.0.1` dependía de `vibration_platform_interface 0.0.2`, que restringía `device_info_plus <12`; la actualización directa a 13.3.0 era incompatible.
+- [x] Changelog oficial de `vibration 3.3.0`: elimina la dependencia transitoria de `device_info_plus` al consultar capacidades nativamente.
+- [x] Actualizado `vibration` a `^3.3.0` y retirado el pin directo innecesario de `device_info_plus`.
+- [ ] CI nuevo: resolver dependencias, analyze, tests y build APK.
+
+## Ciudadano — retiro completo del modo demostración (2027-01-01)
+- [x] Eliminado el selector demo/institucional del login.
+- [x] Eliminado el servicio de autenticación local demo y sus pruebas.
+- [x] Eliminadas las ramas demo de login, registro, sesión, biometría y logout en `AuthService`.
+- [x] Arranque ciudadano inicializa Firebase y servicios institucionales directamente; eliminado el selector de política de arranque demo.
+- [x] Eliminada la API de modo simulación de `StorageService`; se purga la preferencia legacy al iniciar.
+- [x] Registro ciudadano sin banner demo; recuperación de contraseña usa el flujo institucional.
+- [ ] CI Flutter sobre PR #17: analyze, tests, APK y artifact pendientes de resultado terminal.
+
+## Onboarding ciudadano — eliminación de última simulación (2027-01-01)
+- [x] Eliminado el slide de simulación del onboarding; el recorrido queda en bienvenida, permisos y resumen.
+- [x] Eliminados los cambios de estado demo al navegar/cerrar onboarding.
+- [x] Retiradas las ramas de simulación de los disparadores físicos y de sacudida en el servicio de fondo; los triggers siguen el flujo SOS institucional.
+- [ ] CI analyze/tests/build APK pendiente tras estos cambios.
+
+## Flutter — adaptación API vibration 3.3.0 (2027-01-01)
+- [x] Run `53190263657`: pub get, analyze y tests pasaron, pero el build quedó omitido porque `flutter analyze --fatal-warnings` detectó tres expresiones null-aware obsoletas tras actualizar vibration.
+- [x] Actualizados los tres checks `Vibration.hasVibrator()` en background service y home controller para la API no-nullable de vibration 3.3.0.
+- [ ] Ejecutar CI nuevo y confirmar APK.
+
+## Android ciudadano — migración flutter_contacts (2027-01-01)
+- [x] Run `53190437839`: pub get, analyze y tests pasaron; build falló en `flutter_contacts 2.0.0` por aplicación de `kotlin-android` incompatible con AGP 9.
+- [x] Confirmado que `flutter_contacts 2.2.0` migra a Kotlin integrado; se actualizó a `^2.6.4` (Flutter >=3.44/Dart ^3.12).
+- [ ] Ejecutar CI nuevo y continuar hasta compilar APK.
+
+## Contactos — adaptación API flutter_contacts 2.6.4 (2027-01-01)
+- [x] Run `53190874766`: pub get, analyze y tests pasaron; analyze detectó que `native.showPicker()` devuelve `Contact?` en 2.6.4, no un ID string.
+- [x] Actualizados registro y lista de contactos para solicitar `ContactProperties.allProperties` al picker y consumir directamente el `Contact` retornado.
+- [ ] CI nuevo para confirmar analyze/tests/APK con la API actualizada.
+
+## Contactos — corrección de control de flujo (2027-01-01)
+- [x] Adaptación inicial del picker dejó cierres duplicados al eliminar el antiguo segundo `if` del ID.
+- [x] Corregidos los bloques de registro y lista de contactos: un único `Contact?` del picker y una sola rama de nulidad.
+- [ ] CI nuevo pendiente para confirmar análisis, tests y APK.
+
+## Android ciudadano — migración home_widget (2027-01-01)
+- [x] Run `53191267763`: pub get, analyze y tests pasaron; build falló en `home_widget 0.7.0+1` por aplicación de `kotlin-android` incompatible con AGP 9.
+- [x] Changelog oficial indica soporte AGP 9.x desde `home_widget 0.9.2`; actualizado a `^0.9.4` para conservar APIs previas y obtener esa compatibilidad.
+- [ ] Ejecutar CI nuevo y confirmar APK.
+
+## Android ciudadano — migración package_info_plus (2027-01-01)
+- [x] Run `53191876737`: pub get, analyze y tests pasaron; build falló en `package_info_plus 9.0.0` por aplicación de `kotlin-android` incompatible con AGP 9.
+- [x] Changelog oficial confirma soporte built-in Kotlin desde 10.2.0 y ajuste de KGP en 10.2.2; añadida dependencia directa `package_info_plus: ^10.2.2` para evitar resolver 9.0.0.
+- [ ] CI nuevo y APK.
+
+## Android ciudadano — migración record (2027-01-01)
+- [x] Run `53192373026`: pub get, analyze y tests pasaron; build falló en `record_android 1.5.2` por aplicación de KGP incompatible con AGP 9.
+- [x] El mantenedor confirma que `record_android 2.1.2+` migró a Kotlin integrado; actualizado `record` a `^7.2.0`.
+- [x] Verificado en código: la app detiene evidencia al pasar a segundo plano (`app_backgrounded`), por lo que la eliminación del servicio de grabación en background en record 7 no cambia el comportamiento previsto.
+- [ ] Validar API, pruebas y APK en CI.
+
+## Android ciudadano — migración sensors_plus (2027-01-01)
+- [x] Run `53193114494`: pub get, analyze y tests pasaron; build falló en `sensors_plus 7.0.0` por aplicar `kotlin-android` bajo AGP 9.
+- [x] Changelog oficial: `sensors_plus 7.1.0` incorpora soporte built-in Kotlin; actualizado a `^7.1.1`.
+- [ ] CI nuevo y APK.
+
+## Android ciudadano — shared_preferences_android AGP 9 (2027-01-01)
+- [x] Run `53193714379`: pub get, analyze y tests pasaron; build falló en `shared_preferences_android 2.4.21` por KGP.
+- [x] Changelog oficial: `shared_preferences_android 2.4.24` migra a Kotlin integrado y Flutter 3.44/Dart 3.12; fijado override mínimo `^2.4.24`.
+- [ ] CI nuevo y APK.
+
+## Ciudadano — build Android y lockfile reproducible (2027-01-01)
+- [x] Run `53195883885` SUCCESS: `flutter pub get`, analyze, tests, APK debug build y publicación de artifact.
+- [x] Generado APK debug válido; ZIP artifact `sos-py-ciudadana-debug-4bdbb0044f16fe842cd2a785523735775bdedfad`.
+- [x] Lockfile resuelto por CI y comprometido en `94b2c2e70caca4620f01e827896b76bdf6b1fd5f`; versiones confirmadas: camera 0.12.2, CameraX 0.7.6+5, contacts 2.6.4, record 7.2.0, sensors 7.1.1, shared_preferences_android 2.5.5, vibration 3.3.0, home_widget 0.9.4, package_info_plus 10.2.2.
+- [x] Retirado el job temporal de escritura; workflow vuelve a permisos read-only y ejecuta `flutter pub get --enforce-lockfile`.
+- [ ] Validar una última ejecución CI con el lockfile ya comprometido.
+- [ ] Probar instalación/flujo SOS en dispositivo Android físico con Firebase y backend institucional autorizados.

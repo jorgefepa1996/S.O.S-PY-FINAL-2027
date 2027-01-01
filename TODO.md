@@ -1156,3 +1156,84 @@ Una sola tarea funcional por iteración. No crear mocks que aparenten integraci�
 - [ ] Si falla, inspeccionar logs y corregir únicamente el primer defecto reproducible.
 - [ ] Añadir validación de resolución/cancelación y consistencia del estado persistido después de la transición `attending`.
 - [ ] Ejecutar recorrido integrado de las interfaces ciudadana, Dashboard y policial; no confundirlo con el E2E de backend/socket ya aprobado.
+
+## Ciudadano Android — migración AGP 9 / Kotlin integrado
+- [x] Identificado que Flutter 3.50 reinyecta modo Kotlin legacy si `android.builtInKotlin` no está definido.
+- [x] Retirado el plugin KGP del módulo de aplicación y habilitado Kotlin integrado.
+- [ ] Confirmar CI: analyze, tests, APK y upload artifact.
+
+## Android ciudadano — compatibilidad de CameraX con AGP 9
+- [x] Identificado `camera_android_camerax 0.6.30` como plugin incompatible con Kotlin integrado.
+- [x] Actualizado `camera` a `^0.12.2` para resolver CameraX con soporte AGP 9.
+- [x] Workflow publica el lockfile resuelto como artifact.
+- [ ] Confirmar CI completo y conservar el lockfile generado en el repositorio.
+
+## Android ciudadano — device_info_plus
+- [x] Identificar `device_info_plus 11.5.0` como siguiente bloqueo AGP 9.
+- [x] Actualizar a `^13.3.0` con soporte Kotlin integrado.
+- [ ] Verificar resolución y APK en CI; fijar lockfile final.
+
+## Android ciudadano — resolver dependencia de vibración
+- [x] Identificar conflicto de rango `device_info_plus` causado por `vibration 2.0.1`.
+- [x] Actualizar `vibration` a `^3.3.0`, que elimina esa dependencia transitoria.
+- [x] Retirar el pin directo `device_info_plus`.
+- [ ] Validar pub get y build Android en CI.
+
+## Ciudadano — modo institucional exclusivo
+- [x] Retirar UI, servicio local demo y ramas demo de autenticación.
+- [x] Forzar Firebase Auth/Firestore y servicios reales desde el arranque.
+- [x] Borrar preferencia de simulación heredada y cubrir migración con test.
+- [ ] Confirmar CI completo de PR #17 y corregir cualquier fallo.
+- [ ] Validar Auth/Firestore/Cloud Functions reales y el endpoint backend autorizado.
+
+## Onboarding y servicio de fondo institucional
+- [x] Quitar slide/activación de simulación del onboarding.
+- [x] Retirar respuestas simuladas en disparadores físicos y shake; conservar activación SOS real.
+- [ ] Confirmar CI Flutter completo.
+
+## Flutter — vibración y análisis estático
+- [x] Actualizar checks `Vibration.hasVibrator()` a retorno no nullable.
+- [ ] Confirmar analyze sin warnings, tests y APK en CI.
+
+## Android ciudadano — flutter_contacts
+- [x] Identificar `flutter_contacts 2.0.0` como plugin KGP incompatible.
+- [x] Actualizar a `^2.6.4`, con soporte Kotlin integrado.
+- [ ] Confirmar CI y APK.
+
+## Contactos — API flutter_contacts
+- [x] Adaptar `showPicker()` a su retorno `Contact?` en la versión 2.6.4.
+- [ ] Confirmar CI completo y build APK.
+
+## Contactos — validación final del picker
+- [x] Corregir llaves/ramas duplicadas tras migrar `showPicker()` a `Contact?`.
+- [ ] Repetir CI completo.
+
+## Android ciudadano — home_widget
+- [x] Identificar `home_widget 0.7.0+1` como plugin KGP incompatible.
+- [x] Actualizar a `^0.9.4`, que incorpora soporte AGP 9.x.
+- [ ] Confirmar CI y build APK.
+
+## Android ciudadano — package_info_plus
+- [x] Actualizar `package_info_plus` a `^10.2.2` con soporte Kotlin integrado.
+- [ ] Confirmar CI y APK.
+
+## Android ciudadano — grabación de evidencia
+- [x] Actualizar `record` a `^7.2.0` para usar `record_android` compatible con AGP 9.
+- [x] Confirmar que el flujo de evidencia ya detiene grabación al pasar a background.
+- [ ] Validar compilación y comportamiento de grabación en CI/dispositivo.
+
+## Android ciudadano — sensors_plus
+- [x] Actualizar `sensors_plus` a `^7.1.1` para AGP 9 built-in Kotlin.
+- [ ] Confirmar APK en CI.
+
+## Android ciudadano — shared_preferences_android
+- [x] Forzar `shared_preferences_android >=2.4.24` para compatibilidad AGP 9.
+- [ ] Validar resolución y APK.
+
+## Ciudadano — cierre de toolchain y build
+- [x] Analyze y pruebas Flutter verdes.
+- [x] Build APK debug y publicación de artifact verdes.
+- [x] Commit de `pubspec.lock` reproducible.
+- [x] Workflow read-only con `flutter pub get --enforce-lockfile` restaurado.
+- [ ] Confirmar CI final con lockfile fijado.
+- [ ] Validar dispositivo físico y servicios institucionales reales.
