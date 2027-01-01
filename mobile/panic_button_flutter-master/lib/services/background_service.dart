@@ -377,7 +377,7 @@ Future<void> _handleBackgroundPanic(
         'deliveryConfirmed': serverConfirmed,
       });
       if (serverConfirmed) {
-        if (await Vibration.hasVibrator() ?? false) {
+        if (await Vibration.hasVibrator()) {
           await Vibration.vibrate(duration: 120);
         }
       } else {
